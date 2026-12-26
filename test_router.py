@@ -77,7 +77,7 @@ def test_bar_rises_after_thinking_and_falls_again():
 
 
 def test_noticing():
-    percept = {"nature": NATURE, "events": [], "here": "vesk"}
+    percept = {"nature": NATURE, "events": [], "here": "thornbush"}
     def notices(state, *events):
         r = Router("jev")
         r.due = True
@@ -85,11 +85,11 @@ def test_noticing():
         return " / ".join(r.noticed)
     assert notices({}) == "" == notices({}, {"type": "appeared", "text": "x"})
     assert "food has fallen to 30" in notices({"deficit": {**FINE, "food": .7}})
-    assert "hurt you at vesk" in notices({}, {"type": "hurt", "text": "x"})
+    assert "hurt you at thornbush" in notices({}, {"type": "hurt", "text": "x"})
     assert "price of bread rose" in notices({}, {"type": "price", "text": "price of bread rose"})
     assert "worse than expected" in notices({"prediction_error": -.04})
-    failed = errand("orrin", "food", "food", .4, -.02)
-    assert "orrin should have helped food but did not" in notices({"recent": [failed]})
+    failed = errand("orchard", "food", "food", .4, -.02)
+    assert "orchard should have helped food but did not" in notices({"recent": [failed]})
 
 
 def test_same_thing_is_not_noticed_again_at_once():
@@ -123,11 +123,11 @@ def test_every_tier_answers_in_one_life():
         assert done and done[0]["minute"] + (30 if grave > .5 else 15) <= s.tick
 
 
-def test_jev_never_sees_real_names_and_gets_plain_questions():
+def test_jev_gets_plain_questions():
     s, _, jev = life(think=0.0)
     s.run(1)
     text = str([r["state"] for r in jev])
-    assert "vesk" in text and "thornbush" not in text and "orchard" not in text
+    assert "- thornbush (food, should help food)" in text
     assert set(jev[0]["questions"]) == {"think", "grave"}
 
 
@@ -137,7 +137,7 @@ def test_crisis_is_noticed():
     calm = len(jev)
     empty_orchard(s)
     s.run(1)
-    assert any("orrin should have helped food" in str(r["state"]["just_noticed"])
+    assert any("orchard should have helped food" in str(r["state"]["just_noticed"])
                for r in jev[calm:])
 
 

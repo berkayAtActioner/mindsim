@@ -1,0 +1,166 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>mindsim: look inside a recorded life</title>
+<style>
+:root { color-scheme: light dark; --ink: light-dark(#222, #ddd); --quiet: light-dark(#6b6b6b, #999);
+  --line: light-dark(#ddd, #444); --card: light-dark(#fff, #1e1e1e); --page: light-dark(#f6f6f4, #141414);
+  --hit: light-dark(#fff1c2, #4d3f10) }
+body { font: 14px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--page); margin: 0 auto;
+  max-width: 1200px; padding: 16px }
+h1 { font-size: 18px; margin: 0 } h2 { font-size: 13px; margin: 0 0 8px; color: var(--quiet); font-weight: 600 }
+header, .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0 }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; margin-top: 12px }
+canvas { width: 100%; height: 190px; display: block; cursor: crosshair }
+input[type=range] { width: 100%; margin: 8px 0 0 }
+table { border-collapse: collapse; width: 100% } td, th { text-align: right; padding: 2px 6px; font-variant-numeric: tabular-nums }
+td:first-child, th:first-child { text-align: left } th { color: var(--quiet); font-weight: 500 }
+tr.on td { font-weight: 600 } .quiet { color: var(--quiet) } .hit { background: var(--hit); border-radius: 3px }
+details { margin-left: 14px } summary { cursor: pointer; margin-left: -14px } .leaf { margin-left: 0 }
+.tree { font: 12px/1.6 ui-monospace, monospace; overflow-wrap: anywhere } #legend span { margin-right: 14px }
+button, select { font: inherit } #main { display: none } #when { font-weight: 600; min-width: 11em }
+</style>
+<header><h1>Look inside a recorded life</h1><input type="file" id="file" accept=".jsonl"><span id="note" class="quiet">
+Pick a .ticks.jsonl file. It stays on this computer.</span></header>
+<div id="main">
+  <div class="bar"><select id="who"></select><button data-go="-60">−1 h</button><button data-go="-1">−1 min</button>
+    <button data-go="1">+1 min</button><button data-go="60">+1 h</button><span id="when"></span>
+    <button id="prev">◀ thought</button><button id="next">thought ▶</button>
+    <span class="quiet">Arrow keys step one tick; with Shift, sixty.</span></div>
+  <div class="card"><div id="legend"></div><canvas id="chart"></canvas><input type="range" id="slide" min="0"></div>
+  <div class="grid">
+    <div class="card"><h2>Now</h2><div id="now"></div></div>
+    <div class="card"><h2>What pulls it, strongest first</h2><div id="pulls"></div></div>
+    <div class="card"><h2>Plan</h2><div id="plan"></div></div>
+    <div class="card"><h2>Memory: last errands, then what comes to mind</h2><div id="memory"></div></div>
+  </div>
+  <div class="card tree" style="margin-top:12px"><h2>Everything, as stored (highlighted: changed this tick)</h2><div id="tree"></div></div>
+</div>
+<script>
+const $ = id => document.getElementById(id), COLORS = ["#d9822b", "#3b7dd8", "#c23b4b", "#2e9e6b", "#8a5cd0", "#777"];
+let about, lives, life, at = 0, open = new Set(), cache = {};
+const copy = x => JSON.parse(JSON.stringify(x));
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const num = (v, d = 2) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(d);
+const name = p => p === "explore" ? "wander" : p;
+const per_day = () => 86400 / about.tick_seconds;
+const clock = t => { const m = Math.floor(t % per_day() * about.tick_seconds / 60);
+  return `day ${Math.floor(t / per_day()) + 1}, ${String(Math.floor(m / 60)).padStart(2, 0)}:${String(m % 60).padStart(2, 0)}`; };
+
+function apply(whole, steps) {                 // the same steps as in recorder.py
+  for (const [what, path, ...more] of steps) {
+    let spot = whole;
+    for (const k of path.slice(0, -1)) spot = spot[k];
+    const k = path[path.length - 1];
+    if (what === "set") spot[k] = copy(more[0]);
+    else if (what === "del") delete spot[k];
+    else spot[k].splice(more[0], more[1], ...copy(more[2]));
+  }
+}
+function frame(i) {                            // rebuild from the last full copy, or go on from the last one shown
+  let j = i, whole;
+  while (!life.lines[j].full && !(cache.life === life && cache.i === j)) j--;
+  whole = life.lines[j].full ? copy(life.lines[j].full) : cache.whole;
+  while (j < i) apply(whole, life.lines[++j].change);
+  cache = {life, i, whole};
+  return whole;
+}
+function load(text) {
+  const rows = text.split("\n").slice(0, -1).map(x => JSON.parse(x));
+  if (!rows.length || rows[0].recording !== 1) throw new Error("this is not a recording made by recorder.py");
+  about = rows[0]; lives = {}; cache = {};
+  for (const w of about.who) lives[w] = {who: w, lines: [], needs: [], thoughts: [], died: null};
+  for (const r of rows.slice(1)) r.died ? lives[r.who].died = r.tick : lives[r.who].lines.push(r);
+  for (const w of about.who) {                 // one pass, for the chart
+    life = lives[w]; let whole, last = null;
+    for (const r of life.lines) {
+      if (r.full) whole = copy(r.full); else apply(whole, r.change);
+      life.needs.push(Object.values(whole.state.deficit || {}).map(d => 1 - d));
+      const asked = whole.modules.deliberation && whole.modules.deliberation.waiting;
+      if (asked && asked.id !== last) { life.thoughts.push([life.needs.length - 1, asked.tier]); last = asked.id; }
+    }
+  }
+  $("who").replaceChildren(...about.who.filter(w => lives[w].lines.length).map(w => el("option", w)));
+  $("main").style.display = "block"; pick($("who").value);
+}
+function pick(w) {
+  life = lives[w]; at = 0; $("slide").max = life.lines.length - 1;
+  $("legend").replaceChildren(...Object.keys(about.body).map((n, i) => {
+    const s = el("span", "● "); s.style.color = COLORS[i % 6]; s.append(el("b", n)); return s; }),
+    el("span", life.thoughts.length ? "▲ asked Sonnet   ▲ (red) asked Opus" : "no thoughts in this life", "quiet"));
+  show();
+}
+function chart() {
+  const c = $("chart"), r = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight, g = c.getContext("2d");
+  c.width = W * r; c.height = H * r; g.scale(r, r);
+  const n = life.lines.length, X = i => n > 1 ? i / (n - 1) * (W - 2) + 1 : W / 2, Y = v => 6 + (1 - v) * (H - 28);
+  const css = getComputedStyle(document.body), t0 = life.lines[0].tick;
+  g.strokeStyle = css.getPropertyValue("color"); g.globalAlpha = .15;
+  for (const v of [0, .5, 1]) { g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(W, Y(v)); g.stroke(); }
+  for (let t = Math.ceil(t0 / per_day()) * per_day(); t < t0 + n; t += per_day()) { g.beginPath(); g.moveTo(X(t - t0), 0); g.lineTo(X(t - t0), H); g.stroke(); }
+  g.globalAlpha = 1; const skip = Math.max(1, Math.floor(n / W / 2));
+  Object.keys(about.body).forEach((_, k) => { g.strokeStyle = COLORS[k % 6]; g.lineWidth = 1.5; g.beginPath();
+    for (let i = 0; i < n; i += skip) g.lineTo(X(i), Y(life.needs[i][k])); g.stroke(); });
+  for (const [i, tier] of life.thoughts) { g.fillStyle = tier === "opus" ? "#d22" : "#888"; g.beginPath();
+    g.moveTo(X(i), H - 14); g.lineTo(X(i) - 5, H - 4); g.lineTo(X(i) + 5, H - 4); g.fill(); }
+  g.strokeStyle = css.color; g.lineWidth = 1; g.beginPath(); g.moveTo(X(at), 0); g.lineTo(X(at), H); g.stroke();
+}
+function table(head, rows, on) {
+  const t = el("table"), h = el("tr"); head.forEach(x => h.append(el("th", x))); t.append(h);
+  rows.forEach((r, i) => { const tr = el("tr", null, on === i ? "on" : ""); r.forEach(x => tr.append(el("td", x))); t.append(tr); });
+  return t;
+}
+function errands(list) {
+  return table(["place", "ago", ...Object.keys(about.body)], list.map(e => [name(e.place),
+    `${(e.ago * about.tick_seconds / 3600).toFixed(1)} h`, ...Object.keys(about.body).map(n => num(100 * e.change[n], 0))]));
+}
+function tree(value, key, path, hits) {
+  const id = path.join("\u0000"), hit = hits.has(id), inner = value && typeof value === "object";
+  if (!inner || !Object.keys(value).length) {
+    const d = el("div", null, "leaf"), s = el("span", `${key}: ${JSON.stringify(value)}`, hit ? "hit" : ""); d.append(s); return d; }
+  const d = el("details"), s = el("summary"), n = Object.keys(value).length;
+  s.append(el("span", `${key} (${n})`, hit ? "hit" : "")); d.append(s);
+  const fill = () => { if (d.children.length === 1) for (const k of Object.keys(value)) d.append(tree(value[k], k, [...path, k], hits)); };
+  if (open.has(id)) { d.open = true; fill(); }
+  d.addEventListener("toggle", () => { if (d.open) { open.add(id); fill(); } else open.delete(id); });
+  return d;
+}
+function show() {
+  const line = life.lines[at], w = frame(at), s = w.state, seen = w.seen;
+  $("slide").value = at; $("when").textContent = `${clock(line.tick)} (tick ${line.tick})`; chart();
+  const here = (seen.things.find(t => t.minutes_away === 0) || {}).id;
+  const facts = [["heading for", s.intention ? name(s.intention) : "nothing"], ["at", here || "nowhere in particular"]];
+  for (const [k, v] of Object.entries(seen.senses)) if (k !== "position") facts.push([k, v === true ? "yes" : v === false ? "no" : v]);
+  if (s.mood != null) facts.push(["mood (−1 to 1)", num(s.mood)]);
+  facts.push(["surprise at last errand", num(s.prediction_error || 0, 3)]);
+  if (s.thinking_about) facts.push(["thinking about", s.thinking_about]);
+  if (life.died === line.tick) facts.push(["", "died this minute"]);
+  $("now").replaceChildren(table(["need", ...Object.keys(about.body)], [["0 to 100", ...life.needs[at].map(v => (100 * v).toFixed(0))]]),
+    table(["", ""], facts), el("div", seen.events.map(e => e.text).join("; ") || "nothing happened", "quiet"));
+  const gain = about.gain[life.who], kinds = Object.keys(gain).filter(k => s[k]), all = new Set(kinds.flatMap(k => Object.keys(s[k])));
+  const rows = [...all].map(o => [o, ...kinds.map(k => gain[k] * (s[k][o] || 0))]).map(r => [r[0], r.slice(1).reduce((a, b) => a + b, 0), ...r.slice(1)])
+    .sort((a, b) => b[1] - a[1]);
+  $("pulls").replaceChildren(table(["place", "total", ...kinds.map(k => k.replace("_bids", ""))], rows.map(r => [name(r[0]), ...r.slice(1).map(v => num(v))]),
+    rows.findIndex(r => r[0] === s.intention)), el("div", "Bold: what it is doing. It chose earlier, so another pull may lead by now.", "quiet"));
+  $("plan").replaceChildren(...(s.plan ? [el("p", s.plan.thought), table(["when low", "place", "push"], s.plan.leanings.map(l => [l.when_low, l.place, num(l.lean)]))]
+    : [el("span", "none", "quiet")]));
+  const mem = [s.recent, s.recalled].filter(x => x && x.length);
+  $("memory").replaceChildren(...(mem.length ? mem.map(errands) : [el("span", "nothing yet", "quiet")]));
+  const hits = new Set();
+  for (const c of line.change || []) c[1].forEach((_, i) => hits.add(c[1].slice(0, i + 1).join("\u0000")));
+  $("tree").replaceChildren(...Object.keys(w).map(k => tree(w[k], k, [k], hits)));
+}
+const go = i => { at = Math.min(Math.max(i, 0), life.lines.length - 1); show(); };
+$("file").onchange = async e => { const f = e.target.files[0]; if (!f) return; $("note").textContent = "reading…";
+  try { load(await f.text()); $("note").textContent = ""; } catch (x) { $("note").textContent = `Could not read it: ${x.message}`; } };
+$("who").onchange = e => pick(e.target.value);
+$("slide").oninput = e => go(+e.target.value);
+$("chart").onclick = e => go(Math.round(e.offsetX / $("chart").clientWidth * (life.lines.length - 1)));
+$("prev").onclick = () => { const t = life.thoughts.filter(x => x[0] < at).pop(); if (t) go(t[0]); };
+$("next").onclick = () => { const t = life.thoughts.find(x => x[0] > at); if (t) go(t[0]); };
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(at + +b.dataset.go));
+addEventListener("keydown", e => { if (!life || !/^Arrow(Left|Right)$/.test(e.key) || e.target.tagName === "SELECT") return;
+  e.preventDefault(); go(at + (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 60 : 1)); });
+addEventListener("resize", () => life && chart());
+</script>

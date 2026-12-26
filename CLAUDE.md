@@ -46,7 +46,8 @@ README.md explains the code. Built: a toy world, body, drives, mood, reflexes, v
 habit, episodic memory and recall, a router, deliberation with Sonnet or Opus, model-call log and
 replay. The mind
 knows its world only through the contract. The run controller can pause, step, run until something
-happens, look inside a mind, snapshot to disk and branch, with several actors at once.
+happens, look inside a mind, snapshot to disk and branch, with several actors at once. `recorder.py` writes
+down a whole mind at every tick, and `view.html` shows it.
 
 Against the architecture:
 - Actors share a world but cannot perceive or affect each other yet.
@@ -63,7 +64,7 @@ Known failure: when the orchard goes empty, every actor starves (10 of 10, in 1.
 although a hand-written policy lives 60 days on the other food by resting more. Keep this as a
 regression test. Two single lives with thinking (rules, Sonnet and Opus), so a hint and no more:
 one died after 1.6 days, against 1.2 for the same life on gut alone; the other was alive and
-healing after 3.2 days when it reached the Opus limit, having worked out "eat at vesk only when
+healing after 3.2 days when it reached the Opus limit, having worked out "eat at the thornbush only when
 hungry, then rest". Both first took the thornbush for nearly empty: pain cuts meals there to about
 4 minutes, and memory does not record that the actor left because it hurt.
 
@@ -113,5 +114,7 @@ Hosted models are not reproducible. Every call is logged with its full request a
 actor, request hash and occurrence number. Same seed + same log = same life. One log per life.
 
 ## Names
-Models must not lean on what they know about thorns or orchards. Give them invented names
-("vesk", "orrin"). In a world a model knows well, such as Minecraft, this protection is weaker.
+Decided 2026-12-26: models see real names ("orchard", "thornbush") and may use common sense about
+them. Before, names were invented. The cost: avoiding thorns no longer shows that the creature
+learned it. In the first life with real names, Sonnet looked for shelter in the ruin because of
+its name. If an experiment must separate learning from prior knowledge, rename the places for it.

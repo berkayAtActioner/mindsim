@@ -310,14 +310,14 @@ if __name__ == "__main__":
     if sys.argv[1:] in (["sonnet"], ["opus"]):
         print(Models(cap=1, opus_cap=1).reason(
             "check", "You are the deliberate reasoning of a small creature.",
-            "You are hungry. The orrin is empty. The vesk is untested. Which do you try?",
+            "You are hungry. The orchard is empty. The thornbush is untested. Which do you try?",
             {"type": "object", "additionalProperties": False,
-             "properties": {"target": {"type": "string", "enum": ["orrin", "vesk"]},
+             "properties": {"target": {"type": "string", "enum": ["orchard", "thornbush"]},
                             "why": {"type": "string"}},
              "required": ["target", "why"]}, tier=sys.argv[1]))
     elif sys.argv[1:] == ["jev"]:
         print(Models(jev_cap=1).choose(
-            "check", "Very hungry. The orrin is empty. The vesk is untested.",
-            "What does this creature do next?", {"go to orrin": None, "go to vesk": None}))
+            "check", "Very hungry. The orchard is empty. The thornbush is untested.",
+            "What does this creature do next?", {"go to orchard": None, "go to thornbush": None}))
     else:
         sys.exit(__doc__)

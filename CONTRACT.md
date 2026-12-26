@@ -42,9 +42,9 @@ offers a `wander` verb instead.
 {"tick": 5120,
  "body": {"food": 0.31, "rest": 0.74, "warmth": 0.90, "health": 0.98},
  "senses": {"dark": false, "position": [15, 13]},
- "things": [{"id": "orrin", "kind": "food", "minutes_away": 1, "position": [16, 13]}],
+ "things": [{"id": "orchard", "kind": "food", "minutes_away": 1, "position": [16, 13]}],
  "affordances": [
-   {"verb": "eat", "target": "orrin", "minutes": 10},
+   {"verb": "eat", "target": "orchard", "minutes": 10},
    {"verb": "go_to", "target": "any"}],
  "events": [{"type": "action_done", "action": "a41", "text": "you arrived"}]}
 ```
@@ -52,7 +52,8 @@ offers a `wander` verb instead.
 - `position` is optional, since a text world may have none. `minutes_away` is what choices use.
 - `affordances` lists what can be done now with what is in reach. In a rich world the adapter
   sends the nearby or relevant ones, not thousands.
-- Names are already invented ones. Hiding real names is the adapter's job.
+- Minds and models see names as the world sends them. An experiment that must hide them does so in
+  the adapter.
 
 ## 3. Events
 Core types: `appeared`, `vanished`, `hurt`, `spoken_to`, and the action events below. `hurt`
@@ -61,7 +62,7 @@ else is an extra and needs `text`. Events say what happened, never how important
 importance belongs to the mind; it is the first question the router answers.
 
 ## 4. Actions
-The mind sends `{"do": "eat", "target": "orrin", "id": "a42"}` or `{"cancel": "a42"}`.
+The mind sends `{"do": "eat", "target": "orchard", "id": "a42"}` or `{"cancel": "a42"}`.
 
     requested -> rejected
               -> started -> done | failed | interrupted

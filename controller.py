@@ -95,6 +95,7 @@ class Controller:
         self.thoughts = []          # filed and not yet delivered; plain data
         self.calls = {}             # (who, thought id) -> Future; never saved
         self.news = {}              # what the last tick brought, for conditions
+        self.recorder = None        # see recorder.py; a branch starts without one
         self._pause = threading.Event()
 
     # ---- time
@@ -156,10 +157,12 @@ class Controller:
             filed += [self._file(who, x, t) for x in thoughts]
         self.world.step(commands)
         after = self.world.observe()
-        self.news = {"thoughts": filed, "answers": due,
+        self.news = {"seen": seen, "thoughts": filed, "answers": due,
                      "died": [w for w in seen if w not in after],
                      "events": {w: after[w]["events"] for w in after}}
         self.after_tick(t, list(seen))
+        if self.recorder:
+            self.recorder.note(self, t)
         return True
 
     def after_tick(self, t, who_lived):

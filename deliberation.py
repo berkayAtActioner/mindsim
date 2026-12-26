@@ -3,7 +3,7 @@
 The gut (reflexes, learned value, habit) chooses every action, also while the
 actor is thinking. When the router says so, this module files a thought for
 the tier the router chose. Some simulated minutes later the answer comes back
-as a plan: leanings such as "when food is low, avoid orrin". Each leaning adds
+as a plan: leanings such as "when food is low, avoid the orchard". Each leaning adds
 to the gut's bids in proportion to the need it names, until the plan runs out.
 
 The module never calls a model itself. It returns the request as plain data,
@@ -27,8 +27,9 @@ unknown places are found. Your new plan replaces the old one entirely, so repeat
 worth keeping. No leanings is a valid plan if the gut is doing well.
 
 Needs run from 0 to 100, and 100 is best. The body keeps moving while you think, so your plan \
-starts a little later than now. You know only what is written in the message. Names of places \
-carry no meaning. Judge places by what happened there."""
+starts a little later than now. You see only what is written in the message. Use common sense \
+about what a place is likely to be, but where its name and what happened there disagree, trust what \
+happened."""
 
 class Deliberator(Module):
     name = "deliberation"

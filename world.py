@@ -15,7 +15,7 @@ class Place:
 
 
 def default_places():
-    # Both patches look like food. Only experience reveals which is better.
+    # Both patches look like food. To the gut, only experience reveals which is better.
     return [
         Place("thornbush", "food", (6, 4), food=0.009, harm=0.004),
         Place("orchard", "food", (16, 13), food=0.012),

@@ -4,7 +4,6 @@ from collections import Counter
 from multiprocessing import Pool
 
 from sim import Sim
-from toy import ALIAS
 from world import DAY, World
 
 SEEDS = 20
@@ -95,7 +94,7 @@ def one_life(seed=2, days=30):
     for _ in range(days):
         s.run(1)
         # worth of each food when hungry and awake in daylight, away from places
-        values.append([sum(learner.q[(f, r, 0, False, None), ALIAS[p]]
+        values.append([sum(learner.q[(f, r, 0, False, None), p]
                            for f in (1, 2) for r in (0, 1)) / 4
                        for p in ("thornbush", "orchard")])
     return {"values": values, "log": [r[:8] for r in s.log["ada"][-3 * DAY:]]}

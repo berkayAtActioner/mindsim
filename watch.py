@@ -14,6 +14,7 @@ import signal
 import controller as ctl
 from describe import shown, tell_plan
 from models import CapReached, ModelError, Models, NotInLog
+from recorder import Recorder
 from sim import Sim
 from world import DAY
 
@@ -27,6 +28,7 @@ food PLACE AMOUNT          change a place in this world, e.g. food orchard 0
 branch NAME [afresh]       copy this moment; afresh asks the models anew
 use NAME                   switch to another branch ("main" is the first)
 save FILE                  write a snapshot
+record FILE                write down the whole mind at every tick from here on (see view.html)
 quit"""
 
 
@@ -118,6 +120,8 @@ class Session:
             self.name = args[0]
         elif what == "save":
             sim.save(args[0])
+        elif what == "record":
+            sim.recorder = Recorder(args[0], sim)
         else:
             print("unknown command; try help")
         return True

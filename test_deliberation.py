@@ -9,12 +9,11 @@ from memory import EpisodicMemory, Mood
 from mind import Nature
 from models import FakeClaude, Models
 from sim import Sim
-from toy import ALIAS, TEMPERAMENT, ToyWorld
-from world import default_places
+from toy import TEMPERAMENT, ToyWorld
 
 FULL = {"food": 1.0, "rest": 1.0, "warmth": 1.0, "health": 1.0}
 NATURE = Nature(ToyWorld().manifest(), TEMPERAMENT)
-AVOID = {"thought": "", "hours": 48, "leanings": [{"when_low": "always", "place": "orrin", "lean": -1}]}
+AVOID = {"thought": "", "hours": 48, "leanings": [{"when_low": "always", "place": "orchard", "lean": -1}]}
 
 
 def fake(plan=None):
@@ -120,14 +119,11 @@ def test_stale_plan_is_dropped():
     assert slow.plan is None and not slow.waiting       # but not for ever
 
 
-def test_model_never_sees_real_names():
-    assert {p.name for p in default_places()} == set(ALIAS)
-    assert [ALIAS[k] for k in sorted(ALIAS)] == sorted(set(ALIAS.values()))
+def test_model_sees_the_names_the_world_uses():
     seen = []
     m = Models(cap=999, claude=FakeClaude(lambda r: seen.append(str(r)) or AVOID))
     Sim(2, models=m).run(4)
-    assert seen and not [n for p in default_places() for n in [p.name]
-                         if n != "bed" and any(n in text for text in seen)]
+    assert seen and all("- thornbush (food, should help food)" in text for text in seen)
 
 
 def test_thinking_life_replays_and_forks():

@@ -10,6 +10,7 @@ from collections import Counter
 from describe import tell_plan
 from mind import ESSENTIAL, MODULES
 from models import CapReached, ModelError, Models, NotInLog
+from recorder import Recorder
 from sim import Sim
 from world import DAY
 
@@ -28,6 +29,8 @@ if __name__ == "__main__":
                    help="who judges what deserves thought: hand-set rules, or Jev")
     p.add_argument("--cap", type=int, default=20, help="most real Sonnet calls in this run")
     p.add_argument("--opus-cap", type=int, default=5, help="most real Opus calls")
+    p.add_argument("--record", metavar="FILE", help="write down the whole mind at every tick; "
+                   "look at it with view.html")
     a = p.parse_args()
     if not a.think and (a.replay or set(a.off) & set(SLOW)):
         p.error("--replay and switching off %s need --think" % ", ".join(SLOW))
@@ -36,6 +39,8 @@ if __name__ == "__main__":
         os.makedirs(os.path.dirname(a.think) or ".", exist_ok=True)
         models = Models(a.think, live=not a.replay, cap=a.cap, opus_cap=a.opus_cap)
     sim = Sim(a.seed, tuple(a.off), models=models, router=a.router)
+    if a.record:
+        sim.recorder = Recorder(a.record, sim)
     slow = sim.minds["ada"].module("deliberation")
     told = 0
     print("day  food  rest  warm  health  asleep  orchard  thornbush   (last three in minutes)")

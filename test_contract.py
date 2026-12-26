@@ -106,12 +106,12 @@ def test_rejected_cancelled_and_replaced_actions():
     def after(*commands):
         w.step({"ada": list(commands)})
         return [(e["type"], e["action"]) for e in w.observe()["ada"]["events"] if "action" in e]
-    for i, bad in enumerate(({"do": "fly"}, {"do": "eat", "target": "orrin"}, {"do": "go_to"},
+    for i, bad in enumerate(({"do": "fly"}, {"do": "eat", "target": "orchard"}, {"do": "go_to"},
                              {"do": "go_to", "position": [99, 0]},
-                             {"do": "go_to", "target": "orchard"})):
+                             {"do": "go_to", "target": "nowhere"})):
         assert after({"id": str(i), **bad}) == [("action_rejected", str(i))]
-    assert after({"id": "a", "do": "go_to", "target": "anvo"}) == [("action_started", "a")]
-    assert after({"id": "b", "do": "go_to", "target": "vesk"}) == \
+    assert after({"id": "a", "do": "go_to", "target": "bed"}) == [("action_started", "a")]
+    assert after({"id": "b", "do": "go_to", "target": "thornbush"}) == \
         [("action_interrupted", "a"), ("action_started", "b")]
     assert after({"cancel": "a"}) == []
     assert after({"cancel": "b"}) == [("action_interrupted", "b")]

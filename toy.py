@@ -1,20 +1,12 @@
 """The adapter: puts the toy world in world.py behind the contract.
 
-It limits the senses, hides real place names, and carries out whole actions
+It limits the senses and carries out whole actions
 (walk there, eat for ten minutes) one minute at a time.
 """
 from dataclasses import asdict
 
 from contract import VERSION
 from world import DAY, Body, Place, World
-
-# Minds never see real names, or a language model would know that thorns hurt.
-# Same alphabetical order as the real names, because ties between options are
-# settled in name order.
-ALIAS = {"bed": "anvo", "boulder": "brell", "cairn": "dulm", "orchard": "orrin",
-         "pond": "pelk", "ruin": "ruvo", "statue": "sarn", "stump": "tovik",
-         "thornbush": "vesk"}
-REAL = {v: k for k, v in ALIAS.items()}
 
 VERBS = {
     "go_to": {"text": "walk to a thing or a position"},
@@ -42,7 +34,7 @@ class ToyWorld:
         return self.physics.t
 
     def place(self, name):
-        """For experiments, by real name."""
+        """For experiments."""
         return self.physics.place(name)
 
     # ---- the contract
@@ -67,10 +59,10 @@ class ToyWorld:
         things, can = [], [{"verb": "go_to", "target": "any"}, {"verb": "wait", "target": None}]
         for name, (kind, pos) in self.physics.percept(body)["seen"].items():
             away = max(abs(pos[0] - x), abs(pos[1] - y))
-            things.append({"id": ALIAS[name], "kind": kind, "minutes_away": away,
+            things.append({"id": name, "kind": kind, "minutes_away": away,
                            "position": list(pos)})
             if away == 0:
-                can += [{"verb": v, "target": ALIAS[name], "minutes": VERBS[v]["minutes"]}
+                can += [{"verb": v, "target": name, "minutes": VERBS[v]["minutes"]}
                         for v in VERBS if kind in VERBS[v].get("on", ())]
         return {"tick": self.physics.t, "body": body.needs(),
                 "senses": {"dark": self.physics.is_night(), "position": [x, y]},
@@ -112,13 +104,13 @@ class ToyWorld:
                 ok = len(goal) == 2 and all(isinstance(v, int) and 0 <= v < self.physics.size
                                             for v in goal)
             else:
-                ok = c.get("target") in REAL
-                goal = self.physics.place(REAL[c["target"]]).pos if ok else None
+                ok = c.get("target") in {p.name for p in self.physics.places}
+                goal = self.physics.place(c["target"]).pos if ok else None
             job["goal"] = goal
         elif ok:
             here = self.physics.place_at(body.pos)
             ok = verb == "wait" or (here is not None and here.kind in VERBS[verb]["on"]
-                                    and c.get("target") == ALIAS[here.name])
+                                    and c.get("target") == here.name)
             job["left"] = VERBS[verb]["minutes"]
         if not ok:
             self._tell(a, "action_rejected", "you cannot do that here", action=c["id"])
@@ -147,7 +139,7 @@ class ToyWorld:
             self._stop(a, "action_done", "you finished")
         if body.health < health_before:
             self._tell(a, "hurt", "something hurt you")
-        now = [ALIAS[n] for n in self.physics.percept(body)["seen"]]
+        now = list(self.physics.percept(body)["seen"])
         for type, new, old in (("appeared", now, self.in_view[a]),
                                ("vanished", self.in_view[a], now)):
             for thing in new:

@@ -16,6 +16,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python test_mindsim.py                        # checks
     python test_contract.py                       # checks for the line between world and mind
     python test_controller.py                     # checks for pausing, snapshots and branches
+    python test_recorder.py                       # checks for recordings of a mind
     python test_router.py                         # checks for routing; no network
     python test_deliberation.py                   # checks for memory and planning; no network
     python test_models.py                         # checks for model calls; no network
@@ -29,12 +30,13 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
 ## Files
 
 - `world.py`: places, night, cold, and what each action does to the body
-- `toy.py`: puts that world behind the contract; hides real place names
+- `toy.py`: puts that world behind the contract
 - `contract.py`: checks for what may cross between a world and a mind; see `CONTRACT.md`
 - `mind.py`: the modules; knows no particular world
 - `controller.py`: the clock, conditions, slow thoughts, snapshots, branches, looking inside
 - `sim.py`: the controller for the toy world, with seeding and a log
 - `watch.py`: a console for the controller
+- `recorder.py`, `view.html`: write down a whole mind at every tick; look at it in a browser
 - `memory.py`: mood, episodic memory and recall; plain code
 - `router.py`: what deserves thought, and from which tier
 - `deliberation.py`: asks the chosen tier for a plan; how the plan reaches the gut
@@ -65,6 +67,22 @@ decides|dies`, `look`, `why`, `routes`, `branch`, `use`, `save`. Ctrl-C pauses. 
   `afresh=True` it asks the models anew.
 - Saving waits for thoughts under way and stores their answers.
 
+## Seeing a mind at every tick
+
+A running mind exists only in memory, and `lives/*.jsonl` holds model calls, not minds. To keep every
+tick, record it:
+
+    python run.py --days 3 --seed 2 --record lives/x.ticks.jsonl      # or `record FILE` in watch.py
+
+Then open `view.html` in a browser and pick the file: needs over time, what pulls the creature
+where, its plan and memories, and everything else as stored, with this tick's changes marked. It
+runs on your computer only. In Python, `Recording(path).at(tick)` gives one whole tick and
+`.series("state", "deficit", "food")` one value over time.
+
+- Each line holds what changed, with a full copy every 720 ticks. About 2 to 3 MB per simulated day.
+- Recording never changes a life. A branch starts without a recorder. Existing files are refused.
+- Git ignores `*.ticks.jsonl`, since the same seed and call log produce them again.
+
 ## Slow thinking
 
 - **Memory** stores each finished errand with the change in every need. At each decision it brings
@@ -92,9 +110,11 @@ decides|dies`, `look`, `why`, `routes`, `branch`, `use`, `save`. Ctrl-C pauses. 
 - **Deliberation** puts the question to the chosen tier. The answer takes 15 simulated minutes
   from Sonnet and 30 from Opus, during which the gut carries on. If a need changed by more than 30
   points meanwhile, the answer is dropped and the question asked once more.
-- **Plans** are leanings such as "when food is low, vesk -0.4". Each adds to the gut's bids in
+- **Plans** are leanings such as "when food is low, thornbush -0.4". Each adds to the gut's bids in
   proportion to the need it names and expires with the plan. The gut still picks every action.
-- Minds see only invented place names (`ALIAS` in `toy.py`). Kinds (food, bed, object) are given, as to the gut.
+- Models see real place names, and are told to use common sense about them but to trust experience
+  where the two disagree. So a model may avoid the thornbush because of its name. To the gut a name
+  is only a label. Until 2026-12-26 names were invented; the comparison above was made that way.
 - Thresholds were set by hand. "Unfamiliar" and "unsure" never fired in 8 trial lives of up to 8 days.
 
 ## Model calls
@@ -114,7 +134,8 @@ log first and call the real model only when the answer is not there.
 ## Shortcuts to know about
 
 - Actors in one world do not perceive or affect each other.
-- Recordings in `lives/old/` are from older code and cannot be replayed by this one. Any change to
+- Recordings in `lives/old/` and `lives/router-comparison/` are from older code and cannot be replayed
+  by this one. Commit `973541e` replays the comparison and `tiers-hidden-names.jsonl`. Any change to
   prompts or routing does this to earlier recordings.
 - `results.json` is reproduced exactly except for 4 of 4,320 log rows, which differ in the last
   digit of discomfort (below 1e-17). The code before the contract differed the same way. Likely
