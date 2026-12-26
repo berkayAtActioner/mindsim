@@ -1,0 +1,55 @@
+"""Puts a creature's situation into words for a language model."""
+from mind import WANDER, minutes_to
+
+ALWAYS = "always"
+
+
+def shown(place):
+    return "wander" if place == WANDER else place
+
+
+def describe(state, percept):
+    """The situation in words, from the creature's side. For any model."""
+    nature, tried, here = percept["nature"], state.get("tried"), percept["here"]
+    senses = [f"{k}: {'yes' if v is True else 'no' if v is False else v}"
+              for k, v in sorted(percept["senses"].items()) if k != "position"]
+    lines = ["Your needs:"]
+    lines += [f"- {k}: {100 * (1 - d):.0f}{' (you die at 0)' if k in nature.vital else ''}"
+              for k, d in percept["deficit"].items()]
+    lines += ["", "Around you: " + "; ".join(senses + [f"you are at {here}"] * bool(here)),
+              "", "Places you know:"]
+    for name, thing in sorted(state["known"].items()):
+        serves = nature.serves(thing["kind"])
+        line = f"- {name} ({thing['kind']}, "
+        line += f"should help {' and '.join(serves)})" if serves else "helps no need)"
+        line += f", {minutes_to(thing, percept)} minutes away"
+        if tried is not None:
+            line += f", visited {tried.get(name, 0)} times"
+        lines.append(line)
+    if not state["known"]:
+        lines.append("- none yet")
+    missing = [k for k in percept["deficit"] if k in nature.served and not any(
+        k in nature.serves(t["kind"]) for t in state["known"].values())]
+    if missing:
+        lines.append(f"You know no place that should help {' or '.join(missing)}.")
+    for title, field in (("Your last errands, oldest first:", "recent"),
+                         ("Other times that come to mind:", "recalled")):
+        seen = {e["ended"] for e in state.get("recent", [])} if field == "recalled" else ()
+        told = [tell(e) for e in state.get(field, []) if e["ended"] not in seen]
+        if told:
+            lines += ["", title] + told
+    lines += ["", "Your plan until now: " + (
+        tell_plan(state["plan"]) if state.get("plan") else "none")]
+    return "\n".join(lines)
+
+
+def tell(e):
+    change = ", ".join(f"{k} {100 * v:+.0f}" for k, v in e["change"].items())
+    before = ", ".join(f"{k} {100 * v:.0f}" for k, v in e["before"].items())
+    return (f"- {e['ago'] / 60:.1f} hours ago, with {before}: {shown(e['place'])} "
+            f"({e['kind']}), {e['ended'] - e['began']} minutes. Change: {change}")
+
+
+def tell_plan(plan):
+    return "; ".join((ALWAYS if x["when_low"] == ALWAYS else f"when {x['when_low']} is low")
+                     + f", {x['place']} {x['lean']:+g}" for x in plan["leanings"]) or "no leanings"

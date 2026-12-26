@@ -1,0 +1,128 @@
+# mindsim: stages 1 to 3, and slow thinking
+
+A tick-based agent with a body, innate reflexes, value learning and habit. Optionally
+it also has mood, memory of events, and deliberation; only deliberation uses a language model.
+One tick is one simulated minute. Everything is seeded, so any life can be replayed or forked.
+
+## Run it
+
+Needs Python 3.9+. Only `charts.py` needs matplotlib.
+
+    python run.py --days 10 --seed 2              # one life
+    python run.py --days 10 --seed 2 --off habit  # same life, no habit module
+    python run.py --days 2 --seed 2 --think lives/a.jsonl                # with Sonnet; recorded
+    python run.py --days 2 --seed 2 --think lives/a.jsonl --replay       # again, no calls
+    python watch.py --seed 2 --agents ada bob     # drive it by hand: pause, step, look, branch
+    python test_mindsim.py                        # checks
+    python test_contract.py                       # checks for the line between world and mind
+    python test_controller.py                     # checks for pausing, snapshots and branches
+    python test_router.py                         # checks for routing; no network
+    python test_deliberation.py                   # checks for memory and planning; no network
+    python test_models.py                         # checks for model calls; no network
+    python models.py sonnet                       # one real call, to test access (or: jev)
+    python experiments.py                         # 20 lives per condition; slow
+    python charts.py                              # redraw charts from results.json
+
+`--off` accepts `reflex`, `value` and `habit`, in any combination. With `--think` it also accepts
+`mood`, `memory`, `router` and `deliberation`. `--cap` and `--opus-cap` limit real calls (20 and 5).
+
+## Files
+
+- `world.py`: places, night, cold, and what each action does to the body
+- `toy.py`: puts that world behind the contract; hides real place names
+- `contract.py`: checks for what may cross between a world and a mind; see `CONTRACT.md`
+- `mind.py`: the modules; knows no particular world
+- `controller.py`: the clock, conditions, slow thoughts, snapshots, branches, looking inside
+- `sim.py`: the controller for the toy world, with seeding and a log
+- `watch.py`: a console for the controller
+- `memory.py`: mood, episodic memory and recall; plain code
+- `router.py`: what deserves thought, and from which tier
+- `deliberation.py`: asks the chosen tier for a plan; how the plan reaches the gut
+- `describe.py`: puts the situation into words for any model
+- `models.py`: the only door to outside models, with recording and replay
+- `experiments.py`, `charts.py`, `results.json`: the experiments and their output
+
+## Add or swap a module
+
+Subclass `Module`, give it a `name`, and return the fields it owns from `step()`. Modules see
+only last tick's state. Two modules writing the same field raises an error. Add the class to
+`MODULES`. To influence choices, publish a dict of bids and list it in `Executive.GAIN`.
+
+## Pausing, snapshots and branches
+
+The world stands still unless told to move. In `watch.py`: `step`, `run`, `until hurt|thinks|
+decides|dies`, `look`, `why`, `routes`, `branch`, `use`, `save`. Ctrl-C pauses. From Python:
+
+    s = Sim(2, agents=("ada", "bob"), models=Models("lives/x.jsonl"))
+    s.run_until(thinks(), hurt("bob"))        # or any function of the controller
+    s.look("ada")                             # needs, mood, urges and where they come from, plan
+    b = s.branch(empty_orchard)               # change one thing, compare two futures
+    s.save("lives/x.snapshot"); Sim.open("lives/x.snapshot", Models("lives/x.jsonl"))
+
+- A pause or a slow model never changes a life. The world is held only when an answer falls due.
+- If a model call fails, the world is held at that tick; advancing again retries.
+- A branch shares the call log, so both lives get equal answers to equal questions. With
+  `afresh=True` it asks the models anew.
+- Saving waits for thoughts under way and stores their answers.
+
+## Slow thinking
+
+- **Memory** stores each finished errand with the change in every need. At each decision it brings
+  back up to 8, scored by similarity, recency and mood. Matching is graded, unlike the value
+  table. Recall does not influence the gut, so memory without deliberation changes nothing.
+- **The router** decides what deserves thought and from how strong a mind. Those are two separate
+  questions: is this worth thinking about, and would a mistake be grave? No to the first leaves it
+  to the gut; otherwise the second picks Sonnet or Opus. It has two judges (`--router`):
+  - `code` (default): hand-set rules. Danger, being stuck, a surprise, nothing similar remembered,
+    or two urges nearly equal. Opus if health is very low or the same trouble came back within 12
+    hours. At most one thought per 4 hours, or one per hour in danger.
+  - `jev`: code notices anything that might matter, about 5 to 20 moments a day in calm lives and
+    40 to 50 in a crisis; Jev answers both questions. Just after a thought it must be surer.
+    Works, but has not beaten the rules yet; see below.
+- **Jev against the rules** (2026-12-26; recordings in `lives/router-comparison/`). Three lives per
+  judge, for 2 days after the orchard empties. Gut-only lives last about 1.2 days.
+
+  | Judge | Alive at 2 days | Health of those alive | Thoughts in 3 lives |
+  |---|---|---|---|
+  | Rules, as set | 1 of 3 | 0.44 | 26 |
+  | Jev | 3 of 3 | 0.04 to 0.42 | 48 |
+  | Rules, thinking up to every 90 min (40 in danger) | 3 of 3 | 0.60 to 0.69 | 33 |
+
+  Thinking more often helped, whoever decided on it. Three lives each: a hint, not a result.
+- **Deliberation** puts the question to the chosen tier. The answer takes 15 simulated minutes
+  from Sonnet and 30 from Opus, during which the gut carries on. If a need changed by more than 30
+  points meanwhile, the answer is dropped and the question asked once more.
+- **Plans** are leanings such as "when food is low, vesk -0.4". Each adds to the gut's bids in
+  proportion to the need it names and expires with the plan. The gut still picks every action.
+- Minds see only invented place names (`ALIAS` in `toy.py`). Kinds (food, bed, object) are given, as to the gut.
+- Thresholds were set by hand. "Unfamiliar" and "unsure" never fired in 8 trial lives of up to 8 days.
+
+## Model calls
+
+`Models.reason()` asks Sonnet or Opus through Claude Code; `Models.choose()` asks Jev. Both look in the
+log first and call the real model only when the answer is not there.
+
+- Use one log file per life. Lives sharing a log would share answers and not be independent.
+- A log entry is keyed by actor, hash of the request, and how many times that actor has asked it.
+- `live=False` replays only and raises `NotInLog` if the life asks anything new.
+- `cap`, `opus_cap` and `jev_cap` limit real calls per run, failed ones included. Forks share the cap and the log.
+- Failed calls raise and are not logged. Rerun with the same log to resume.
+- Known leak: Claude Code still shows Sonnet the account's email address and a line saying it is
+  a Claude agent. Date, folder and machine details are switched off by environment variables
+  found by inspecting version 2.1.358, so recheck them after upgrades.
+
+## Shortcuts to know about
+
+- Actors in one world do not perceive or affect each other.
+- Recordings in `lives/old/` are from older code and cannot be replayed by this one. Any change to
+  prompts or routing does this to earlier recordings.
+- `results.json` is reproduced exactly except for 4 of 4,320 log rows, which differ in the last
+  digit of discomfort (below 1e-17). The code before the contract differed the same way. Likely
+  cause: a different Python version, since `sum()` rounds differently from 3.12 on. So replay
+  lives with the Python version that recorded them.
+- The agent is handed categories: it knows "food" from "bed" on sight.
+- Its place map is perfect and never fades. Stage 3 should replace it.
+- Learned values are a table, so nothing carries over to unfamiliar situations.
+- It can sleep when fully rested. There is no internal clock.
+- Gains, rates and world settings were set by hand, not fitted to human data. The world was
+  made harsher during development because random choice survived in the first versions.

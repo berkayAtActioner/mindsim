@@ -1,0 +1,134 @@
+# The contract between a world and a mind
+
+**Agreed and built 2026-12-26 for stepped worlds.** `contract.py` checks it, `toy.py` is the first
+world behind it. Not built: speech, interviews, real-time worlds. It says what crosses the line between any world and
+any mind, so one mind can live in a grid, a text world, Minecraft or Unity.
+
+Which model thinks about what is *not* part of the contract. A world cannot tell whether a choice
+came from code or from Opus.
+
+## Rules
+1. **The world owns facts; the mind owns meaning.** The world says food is 0.3. The mind makes
+   that hunger.
+2. **The mind knows only what it is sent.** Limits on the senses are part of the experiment, so
+   the adapter applies them deliberately and never passes "everything nearby" for convenience.
+3. **Everything that crosses is plain data** (JSON), so it can be logged, replayed and saved.
+4. **Extras are welcome.** Worlds may send events and actions beyond the core. Each carries a
+   plain `text` description, so a mind that has no code for it can still think about it.
+
+## 1. Manifest: sent once, at the start
+```json
+{"contract": "0.1",
+ "tick_seconds": 60,
+ "supports": {"step": true, "snapshot": true, "realtime": false},
+ "body": {
+   "food":   {"range": [0, 1], "best": 1, "text": "how well fed"},
+   "health": {"range": [0, 1], "best": 1, "vital": true, "text": "death at 0"}},
+ "verbs": {
+   "go_to": {"text": "walk to a thing or position"},
+   "eat":   {"text": "eat at a place", "on": ["food"], "serves": ["food"], "minutes": 10},
+   "sleep": {"text": "sleep in a bed", "on": ["bed"], "serves": ["rest", "warmth"], "minutes": 30}},
+ "area": [20, 20]}
+```
+The mind builds one drive per `body` entry instead of having four written in. `serves` is what the
+creature knows from birth: which kind of act helps which need, never which place is better. `on` lists the kinds of thing a
+verb works on, so the mind can plan for a place it remembers but cannot see.
+
+To wander, a mind picks a random spot in `area`. A world without positions leaves `area` out and
+offers a `wander` verb instead.
+
+## 2. Observation: every tick
+```json
+{"tick": 5120,
+ "body": {"food": 0.31, "rest": 0.74, "warmth": 0.90, "health": 0.98},
+ "senses": {"dark": false, "position": [15, 13]},
+ "things": [{"id": "orrin", "kind": "food", "minutes_away": 1, "position": [16, 13]}],
+ "affordances": [
+   {"verb": "eat", "target": "orrin", "minutes": 10},
+   {"verb": "go_to", "target": "any"}],
+ "events": [{"type": "action_done", "action": "a41", "text": "you arrived"}]}
+```
+- `things` lists only what is sensed now. Remembering the rest is the mind's job.
+- `position` is optional, since a text world may have none. `minutes_away` is what choices use.
+- `affordances` lists what can be done now with what is in reach. In a rich world the adapter
+  sends the nearby or relevant ones, not thousands.
+- Names are already invented ones. Hiding real names is the adapter's job.
+
+## 3. Events
+Core types: `appeared`, `vanished`, `hurt`, `spoken_to`, and the action events below. `hurt`
+means damage, not a need running down by itself; it is the mind's only source of pain. Anything
+else is an extra and needs `text`. Events say what happened, never how important it is. Judging
+importance belongs to the mind; it is the first question the router answers.
+
+## 4. Actions
+The mind sends `{"do": "eat", "target": "orrin", "id": "a42"}` or `{"cancel": "a42"}`.
+
+    requested -> rejected
+              -> started -> done | failed | interrupted
+
+- Every request ends in exactly one of `rejected`, `done`, `failed` or `interrupted`.
+- One bodily action at a time. Speech is a second channel, so an actor can talk while walking.
+- A new bodily action interrupts the current one.
+- `failed` carries a `reason` only if the creature could tell. Eating at an empty orchard is
+  `done`, with food unchanged. If the world announced "nothing here", the puzzle would be gone.
+- The world carries out one action, such as finding the way. A sequence, such as "gather wood,
+  then build", is a skill and belongs to the mind.
+
+A dead actor simply drops out of the observations.
+
+## 5. Clock and thinking time
+Each tick the controller gives the mind an observation and the mind answers **at once** with zero
+or more commands. Slow thinking never blocks that answer:
+
+1. The mind files a thought: `{"id": "t7", "cost_ticks": 15, "model": "sonnet", "request": {...}}`.
+2. The gut keeps running the body meanwhile. It may choose to stand still.
+3. The answer comes back in a later tick. The mind checks that it still fits before using it.
+
+**Stepped worlds come first.** The controller owns the clock, so the world can wait for a model or
+for the owner. Two kinds of time stay separate:
+- **Simulated time:** a thought always costs `cost_ticks`, and its answer arrives exactly then.
+- **Real time:** if the model has not replied by that tick, the controller holds the world until
+  it has. The creature never notices, and neither computer speed nor a pause changes a life.
+
+The world need not stop as soon as someone starts thinking, only when an answer falls due. With
+many actors, their model calls can therefore run side by side.
+
+**The controller offers:** pause, step N ticks, run until a tick or a condition (an actor starts
+to think, is hurt, dies), look inside any mind, interview a copy, snapshot, and branch.
+
+**Many actors:** all observe the same moment, then all actions resolve together. The order in
+which actors are listed, or in which model replies come back, must not matter.
+
+**Real-time worlds later.** The same steps apply, except that an answer arrives whenever the
+model replies and is dropped if past a deadline.
+
+## 6. Snapshots
+Taken between ticks, as one JSON bundle: contract version, tick, world, every mind, every random
+generator, actions in progress, undelivered events, unanswered thoughts, and position in the call
+log.
+- **Restore** continues the same life. **Branch** changes one thing, or asks models afresh.
+- **Interview**: question a copy of the mind while the world stays paused.
+- **Waiting thoughts:** the controller waits for their answers and saves them too.
+- A world that cannot snapshot says so in `supports`. The mind can still be saved, but not
+  restored into the same moment.
+
+## How it was checked
+- Lives without deliberation match the code from before the contract: 56 lives of 5 to 9 days, and
+  the full experiment suite.
+- `test_contract.py` runs the same mind, unedited, in a second world with no positions, other
+  needs, other units, a need that is best at zero, and verbs it has never met. This found one
+  flaw: the mind had taken any drop in a vital signal for pain.
+- A real, very different world is still the true test.
+
+## Choices made
+Agreed by the owner. Each can be revisited if building shows it was wrong.
+
+1. **Does the body carry on during slow thinking?** Yes. Real-time worlds will need it, and
+   people walk while they ponder. The cost: the plan may be out of date when it arrives.
+2. **Who finds the way?** The world. Engines do it well, and it says little about minds.
+   The cost: the creature cannot get lost unless the adapter allows it.
+3. **What is known from birth?** Which kind of act serves which need. Dropping `serves`
+   gives a creature that must learn even that food helps hunger, probably dying often.
+4. **Does the world explain failures?** Only what the creature could tell by itself.
+5. **Are weights on needs the world's or the mind's?** The mind's. Two creatures in one
+   world can then care differently, which is a start on personality.

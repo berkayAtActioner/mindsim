@@ -1,0 +1,107 @@
+"""Slow thinking: turns a moment that deserves thought into a plan.
+
+The gut (reflexes, learned value, habit) chooses every action, also while the
+actor is thinking. When the router says so, this module files a thought for
+the tier the router chose. Some simulated minutes later the answer comes back
+as a plan: leanings such as "when food is low, avoid orrin". Each leaning adds
+to the gut's bids in proportion to the need it names, until the plan runs out.
+
+The module never calls a model itself. It returns the request as plain data,
+and whoever runs the simulation gets it answered.
+"""
+from describe import ALWAYS, describe, shown
+from memory import EpisodicMemory, Mood
+from mind import WANDER, Module, options
+from models import claude_request
+from router import Router
+
+SYSTEM = """You are the slow, deliberate thinking of a small creature. Its gut chooses every \
+action by itself: each need draws it towards the kinds of thing known to serve that need, more \
+strongly the lower the need is. You do not choose actions. You set leanings that push the gut \
+towards or away from places.
+
+A leaning has: when_low (the need that brings it up, or "always"), place, and lean from -1 \
+(avoid) to 1 (seek). Its push grows as that need gets lower. About 1 doubles the gut's own pull \
+towards a place; about -1 cancels it. "wander" means going somewhere at random, which is how \
+unknown places are found. Your new plan replaces the old one entirely, so repeat any old leaning \
+worth keeping. No leanings is a valid plan if the gut is doing well.
+
+Needs run from 0 to 100, and 100 is best. The body keeps moving while you think, so your plan \
+starts a little later than now. You know only what is written in the message. Names of places \
+carry no meaning. Judge places by what happened there."""
+
+class Deliberator(Module):
+    name = "deliberation"
+
+    TICKS = {"sonnet": 15, "opus": 30}      # a stronger mind takes longer
+
+    def __init__(self):
+        self.clock = 0
+        self.routed = 0             # the last route acted on
+        self.waiting = None         # the thought under way
+        self.count = 0
+        self.plan, self.until = None, 0
+        self.history = []           # {minute, reason, tier, plan (None if dropped)}
+
+    def step(self, state, percept, rng):
+        self.clock += 1
+        thoughts, route = [], state.get("route")
+        for a in percept["answers"]:
+            if self.waiting and a["id"] == self.waiting["id"]:
+                asked, fits = self.waiting, self.still_fits(percept)
+                self.waiting = None
+                self.history.append({k: asked[k] for k in ("minute", "reason", "tier")}
+                                    | {"plan": a["answer"] if fits else None})
+                if fits:
+                    self.plan = a["answer"]
+                    self.until = self.clock + int(60 * min(max(self.plan["hours"], 1), 48))
+                elif not asked["again"]:        # ask once more, about how things are now
+                    thoughts = [self.think(asked["reason"], asked["tier"], state, percept, True)]
+        if route and route["n"] != self.routed and not self.waiting:
+            self.routed = route["n"]
+            thoughts = [self.think(route["reason"], route["tier"], state, percept)]
+        if self.plan and self.clock >= self.until:
+            self.plan = None
+        return {"thoughts": thoughts, "plan": self.plan, "plan_bids": self.bids(state),
+                "routed": self.routed or None,
+                "thinking_about": self.waiting and self.waiting["reason"]}
+
+    def still_fits(self, percept):
+        """An answer is stale if the body has changed a lot since the question."""
+        now = percept["deficit"]
+        return all(abs(now[k] - d) <= 0.3 for k, d in self.waiting["deficit"].items())
+
+    def think(self, reason, tier, state, percept, again=False):
+        whens = list(percept["nature"].body) + [ALWAYS]
+        schema = {
+            "type": "object", "additionalProperties": False,
+            "required": ["thought", "leanings", "hours"],
+            "properties": {
+                "thought": {"type": "string", "description": "one or two sentences"},
+                "leanings": {"type": "array", "items": {
+                    "type": "object", "additionalProperties": False,
+                    "required": ["when_low", "place", "lean"],
+                    "properties": {
+                        "when_low": {"type": "string", "enum": whens},
+                        "place": {"type": "string", "enum": [shown(o) for o in options(state)]},
+                        "lean": {"type": "number", "description": "-1 to 1"}}}},
+                "hours": {"type": "number", "description": "how long to keep this plan, 1 to 48"}}}
+        self.count += 1
+        self.waiting = {"id": f"t{self.count}", "reason": reason, "tier": tier, "again": again,
+                        "minute": self.clock, "deficit": percept["deficit"]}
+        prompt = f"Why you stopped to think: {reason}.\n\n{describe(state, percept)}"
+        return {"id": self.waiting["id"], "cost_ticks": self.TICKS[tier], "model": tier,
+                "request": claude_request(tier, SYSTEM, prompt, schema)}
+
+    def bids(self, state):
+        out = {}
+        for x in self.plan["leanings"] if self.plan else ():
+            strength = 0.5 if x["when_low"] == ALWAYS else state["deficit"][x["when_low"]]
+            place = WANDER if x["place"] == "wander" else x["place"]
+            out[place] = out.get(place, 0.0) + min(max(x["lean"], -1), 1) * strength
+        return {k: min(max(v, -1.0), 1.0) for k, v in out.items()}
+
+
+def slow_modules(ask="code"):
+    """`ask`: who judges what deserves thought, "jev" or hand-set rules in "code"."""
+    return [Mood(), EpisodicMemory(), Router(ask), Deliberator()]

@@ -1,0 +1,117 @@
+# mindsim: handoff
+
+## Goal
+Design a mind for a simulated creature that is not tied to any one world, and that uses the right
+level of intelligence at the right moment: plain code, Jev or Laya, Sonnet, Opus. It should be
+*capable* of living somewhere as rich as Minecraft; getting into Minecraft is not itself the goal.
+
+The creature has a body, needs, habits and a schedule that run whether or not a model is called.
+Models do what they are good at: interpretation, talk, planning, reflection.
+
+The owner also wants to learn how the concepts map to the human mind and where they diverge.
+Believability is not a goal. Experiments are for testing ideas when needed, not the point.
+
+Background: `docs/design/` has the owner's three diagrams (one agent, layers by speed, platform).
+`docs/handoff-2026-12-25.md` is the previous version of this file.
+
+## Working with the owner
+Be a thought partner: weigh alternatives, disagree when warranted, skip praise and disclaimers.
+Say plainly what a piece does before building it, especially whether a model is involved.
+
+## Architecture
+Three parts. `CONTRACT.md` defines the line between the first two.
+- **World**: owns physical truth. Swappable; each one ships an adapter.
+- **Mind**: owns meaning (drives, mood, memory, goals, skills). Built once.
+- **Run controller**: owns the clock, snapshots, restore and branching.
+
+### Tiers
+| Tier | Good for | Rough cadence |
+|---|---|---|
+| Code | body, drives, mood, learned value, habit, carrying out skills | every tick |
+| Jev, later Laya | ignore, react or replan? which option or skill next? | each notable event or decision |
+| Sonnet | interpreting, talking, revising a plan, setting a goal | when routed there |
+| Opus | reflection, life planning, rare choices that are costly or cannot be undone | nightly, or when routed there |
+
+- **The kind of thinking and the strength of the model are separate choices.** Planning, reacting
+  and reflecting are roles. Stakes, novelty and time available decide which model fills one.
+- **Work moves down as well as up.** What a higher tier solves should become a skill, a habit or
+  Laya training data, so it is cheaper next time. Success = less expensive thinking over a life
+  without a worse life.
+- Slow tiers set goals, plans and beliefs, which bias the gut. They do not pick actions directly.
+- Extreme drives can interrupt or override in code.
+- One intention at a time.
+
+## What exists
+README.md explains the code. Built: a toy world, body, drives, mood, reflexes, value learning,
+habit, episodic memory and recall, a router, deliberation with Sonnet or Opus, model-call log and
+replay. The mind
+knows its world only through the contract. The run controller can pause, step, run until something
+happens, look inside a mind, snapshot to disk and branch, with several actors at once.
+
+Against the architecture:
+- Actors share a world but cannot perceive or affect each other yet.
+- Interviewing a copy of a mind is not built.
+- The router (`router.py`) has two judges: hand-set rules (default) and Jev. Compared 2026-12-26
+  (table in README): Jev kept more lives alive than the rules as set, but rules allowed to think
+  more often did better still, with fewer thoughts. So Jev has not earned its place as router
+  yet. This world may be too simple to need it: the lowest need alone tells crisis from calm.
+- Opus is used when a mistake would be grave. Nightly reflection is not built.
+- Jev does not choose actions yet.
+- No goals, skills, beliefs, sleep, sense of self, other minds or speech.
+
+Known failure: when the orchard goes empty, every actor starves (10 of 10, in 1.1 to 1.7 days),
+although a hand-written policy lives 60 days on the other food by resting more. Keep this as a
+regression test. Two single lives with thinking (rules, Sonnet and Opus), so a hint and no more:
+one died after 1.6 days, against 1.2 for the same life on gut alone; the other was alive and
+healing after 3.2 days when it reached the Opus limit, having worked out "eat at vesk only when
+hungry, then rest". Both first took the thornbush for nearly empty: pain cuts meals there to about
+4 minutes, and memory does not record that the actor left because it hurt.
+
+## Build order (proposed)
+1. Done: the toy world and the mind are behind the contract; old lives came out identical.
+2. Done: run controller, several actors, model calls side by side.
+3. Done: router and all four tiers, and Jev compared with the rules. Jev choosing actions is not
+   built.
+4. Goals and skills, including the path down.
+5. A second, very different world, early. It is the real test of the contract.
+6. Beliefs and sleep, then self, others and speech.
+
+## Decided
+- The five choices at the end of `CONTRACT.md`.
+- Tick-based worlds first, where we control the clock. The world can wait for a model, and the
+  owner can pause it to watch, above all with many actors. Real-time worlds come later, if ever.
+- Use the full range of models, not one model for every slow role.
+- Reasoning models run through Claude Code on the owner's subscription, no API key.
+- Jev before Laya, because it is stronger untrained. Laya is later trained on the actor's life.
+- Body, drives, mood, learned value and the clock stay in plain code.
+
+## Open
+- First larger experiment: the platform diagram says trade and prices among about 20 agents;
+  the work so far studies one mind. Proposed: one mind first, with a contract that allows many.
+- The first agent diagram includes human actors; earlier notes said all actors are AI.
+- Which world comes second.
+
+## Calling Sonnet or Opus
+`models.py` does this; use it rather than calling directly. It runs `claude -p --safe-mode` from
+an empty directory with an allowlisted environment, so no API key or session setting leaks in.
+- Do NOT use --bare: it ignores the subscription login.
+- Tested with `claude-sonnet-5-6` and `claude-opus-5-6`. Both answer in about 2 to 8 seconds.
+- Claude Code still shows the model the account's email. Date, folder and machine are hidden by
+  environment variables found by inspecting version 2.1.358; recheck after upgrades.
+- Subscription limits are shared with the owner's normal Claude use. Start with one actor for 2
+  simulated days and report calls per day before running batches.
+
+## Calling Jev
+Also in `models.py`. Works; about 0.3 seconds a call. The key is in env `TYPESAFE_API_KEY`, never
+in code. `python models.py jev` checks access.
+- Pinned to `jev-1.14.0`, not an alias. `jev-1.16.0` also exists.
+- Yes/no questions use the `noul` type, whose answer is a probability. Ask several at once.
+- Up to 255 options per choice. Sample from the probabilities with the actor's seeded RNG.
+
+## Replay
+Hosted models are not reproducible. Every call is logged with its full request and reply, keyed by
+actor, request hash and occurrence number. Same seed + same log = same life. One log per life.
+
+## Names
+Models must not lean on what they know about thorns or orchards. Give them invented names
+("vesk", "orrin"). In a world a model knows well, such as Minecraft, this protection is weaker.
