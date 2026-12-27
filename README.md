@@ -17,6 +17,8 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python test_mindsim.py                        # checks
     python test_contract.py                       # checks for the line between world and mind
     python test_concerns.py                       # checks for concerns beyond the body
+    python test_beliefs.py                        # checks for beliefs about places
+    python situations.py                          # lives in four situations; about 1.5 minutes
     python test_controller.py                     # checks for pausing, snapshots and branches
     python test_recorder.py                       # checks for recordings of a mind
     python test_router.py                         # checks for routing; no network
@@ -97,6 +99,33 @@ on the gut alone, the same 20 seeds per cell, 2026-12-27:
 The brake ended the deaths in ordinary times. It does not help in a famine, where actors keep going
 back to the empty orchard: that is a failure to notice that something stopped working, not a lack
 of restraint. The famine columns count only actors still alive when the orchard emptied.
+
+## Beliefs
+`Beliefs` in `mind.py` (`beliefs=True` in `Sim`, `--beliefs` in `run.py`; off by default) learns
+whether each place really helps each concern. Plain code. One failure after a good history lowers
+trust to about 0.75, three in a row to below half, and old evidence fades by half each day, so the
+actor checks again. Trust scales the gut's whole pull towards a place, habit included, but not a
+plan's. When no known place is trusted for a need, the pull to explore grows. Models are told which
+places the actor doubts.
+
+`situations.py` compares lives with and without it. 20 lives per row, gut only, brake on, trouble
+from day 8, watched until day 18 (2026-12-27). "Provider" also cares about stored food.
+
+| Situation | Actor | Alive at day 18: without | with | Discomfort: without | with |
+|---|---|---|---|---|---|
+| Ordinary life | plain | 20 | 20 | .031 | .031 |
+| | provider | 20 | 20 | .030 | .030 |
+| Orchard empty for good | plain | 0 | 0 | 1.18 | 1.08 |
+| | provider | 0 | 16 | .49 | .51 |
+| Orchard empty half a day in every two | plain | 20 | 20 | .087 | .074 |
+| | provider | 20 | 20 | .040 | .050 |
+| Another grove starts bearing, then the orchard stops | plain | 18 | 20 | .101 | .041 |
+| | provider | 17 | 20 | .034 | .035 |
+
+In the famine, life after the orchard empties lasts about 7 days instead of 1.2 (plain) and 10.7
+instead of 4.2 (provider), but **every actor still dies within 15 days**. They do switch to the
+thornbush, which costs more health than it leaves time to regain. The hand-written policy lives on
+the same food by resting more, and nothing in the gut would think of that.
 
 ## Seeing a mind at every tick
 

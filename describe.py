@@ -29,6 +29,10 @@ def describe(state, percept):
         line += f", {round(minutes_to(thing, percept), 1):g} minutes away"
         if tried is not None:
             line += f", visited {tried.get(name, 0)} times"
+        for k, sure in state.get("beliefs", {}).get(name, {}).items():
+            if sure < 0.7:
+                line += f"; lately it often did not help {k}" if sure >= 0.5 else \
+                    f"; you believe it no longer helps {k}"
         lines.append(line)
     if not state["known"]:
         lines.append("- none yet")

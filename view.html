@@ -140,9 +140,11 @@ function show() {
   $("now").replaceChildren(table(["need", ...life.names], [["0 to 100", ...life.needs[at].map(v => (100 * v).toFixed(0))]]),
     table(["", ""], facts), el("div", seen.events.map(e => e.text).join("; ") || "nothing happened", "quiet"));
   const gain = about.gain[life.who], kinds = Object.keys(gain).filter(k => s[k]), all = new Set(kinds.flatMap(k => Object.keys(s[k])));
-  const rows = [...all].map(o => [o, ...kinds.map(k => gain[k] * (s[k][o] || 0))]).map(r => [r[0], r.slice(1).reduce((a, b) => a + b, 0), ...r.slice(1)])
+  const gut = o => ["reflex_bids", "value_bids", "habit_bids"].reduce((a, k) => a + (gain[k] || 0) * ((s[k] || {})[o] || 0), 0);
+  const unsure = o => (1 - ((s.trust || {})[o] ?? 1)) * Math.max(0, gut(o));       // see Executive.totals
+  const rows = [...all].map(o => [o, ...kinds.map(k => gain[k] * (s[k][o] || 0))]).map(r => [r[0], r.slice(1).reduce((a, b) => a + b, 0) - unsure(r[0]), ...r.slice(1), ...(s.trust ? [s.trust[r[0]] ?? 1] : [])])
     .sort((a, b) => b[1] - a[1]);
-  $("pulls").replaceChildren(table(["place", "total", ...kinds.map(k => k.replace("_bids", ""))], rows.map(r => [name(r[0]), ...r.slice(1).map(v => num(v))]),
+  $("pulls").replaceChildren(table(["place", "total", ...kinds.map(k => k.replace("_bids", "")), ...(s.trust ? ["trust"] : [])], rows.map(r => [name(r[0]), ...r.slice(1).map(v => num(v))]),
     rows.findIndex(r => r[0] === s.intention)), el("div", "Bold: what it is doing. It chose earlier, so another pull may lead by now.", "quiet"));
   $("plan").replaceChildren(...(s.plan ? [el("p", s.plan.thought), table(["when low", "place", "push"], s.plan.leanings.map(l => [l.when_low, l.place, num(l.lean)]))]
     : [el("span", "none", "quiet")]));

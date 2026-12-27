@@ -14,7 +14,7 @@ from collections import defaultdict
 from concurrent.futures import TimeoutError as NotYet
 
 from contract import VERSION
-from mind import Mind, Module, Nature, options
+from mind import Mind, Module, Nature
 
 
 class Paused(Exception):
@@ -275,8 +275,7 @@ class Controller:
         now = self.world.observe().get(who)
         bids = {f[:-5]: s[f] for f in s if f.endswith("_bids")}
         gain = mind.module("executive").GAIN
-        total = {o: sum(gain[f"{k}_bids"] * b.get(o, 0.0) for k, b in bids.items())
-                 for o in options(s)}
+        total = mind.module("executive").totals(s)
         return copy.deepcopy({
             "who": who, "tick": self.tick, "alive": now is not None,
             "body": now and now["body"], "here": next(
@@ -286,7 +285,7 @@ class Controller:
             "urges": {o: {"total": total[o], **{k: gain[f"{k}_bids"] * b.get(o, 0.0)
                                                 for k, b in bids.items()}}
                       for o in sorted(total, key=total.get, reverse=True)},
-            "plan": s.get("plan"), "route": s.get("route"), "thinking_about": s.get("thinking_about"),
+            "beliefs": s.get("beliefs", {}), "plan": s.get("plan"), "route": s.get("route"), "thinking_about": s.get("thinking_about"),
             "recent": s.get("recent", []), "recalled": s.get("recalled", [])})
 
 

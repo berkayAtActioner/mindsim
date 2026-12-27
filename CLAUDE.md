@@ -58,6 +58,11 @@ Against the architecture:
 - The brake (`Caution`, 2026-12-27, off by default): learns which places hurt and pushes away as
   health falls. No deaths in ordinary times with it. It does not fix the famine below: there actors
   keep returning to the empty orchard, so they need to notice that it stopped working. See README.
+- Beliefs (`Beliefs`, 2026-12-27, off by default): learns whether each place really helps, and trust
+  scales the gut's pull, habit included. In the famine actors now live about 7 to 11 days instead of
+  1 to 4, but all still die: they do not think of resting more to need less food. So far beliefs are
+  only about places, and models cannot add or change them. Judge new modules with `situations.py`,
+  not by the famine alone. Use `brake=True, beliefs=True` in new work.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.
@@ -97,8 +102,8 @@ hungry, then rest". Both first took the thornbush for nearly empty: pain cuts me
 - Social meaning (promises, insults, debts, friendship) lives only in minds. The world carries what
   was done and said; each mind keeps its own reading. `docs/design/broken-promise.md` traces one
   example event through a draft design for human-like minds; `four-events.md` tests that design on
-  four more and revises it. Of these, only concerns and a
-  first form of restraint are built.
+  four more and revises it. Of these, only concerns and
+  first forms of restraint and belief are built.
 
 ## Open
 - First larger experiment: the platform diagram says trade and prices among about 20 agents;

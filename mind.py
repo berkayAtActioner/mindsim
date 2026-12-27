@@ -291,6 +291,76 @@ class Caution(Module):
         return {"caution_bids": {p: -h * worst for p, h in self.harm.items()}}
 
 
+class Beliefs(Module):
+    """What the actor has come to expect: does this place help this concern?
+
+    Each belief is two counts, times it helped and times it did not. Older
+    evidence counts for less with every new visit and with time, so a run of
+    failures overturns a long good history, and an old disappointment is
+    checked again some day. Without evidence the actor trusts what it knows of
+    that kind of place (`trust` is how much evidence that is worth).
+
+    Not in MODULES: pass it as an extra.
+    """
+    name = "beliefs"
+
+    def __init__(self, trust=0.5, keep=0.7, half_life=1440, least=0.001, matters=0.1):
+        self.trust, self.keep, self.half_life = trust, keep, half_life
+        self.least = least          # smallest improvement that counts as help
+        self.matters = matters      # a need that is nearly met proves nothing
+        self.clock = 0
+        self.evidence = {}          # (place, concern) -> [helped, did not, when]
+        self.before = None          # (deficit, senses) last tick
+        self.use = None             # what is being done where: verb, place, deficit, senses
+
+    def expect(self, place, concern):
+        """How surely this place helps, from 0 to 1."""
+        good, bad, when = self.evidence.get((place, concern), (0.0, 0.0, self.clock))
+        fade = 0.5 ** ((self.clock - when) / self.half_life)
+        return (good * fade + self.trust) / ((good + bad) * fade + self.trust)
+
+    def learn(self, place, concern, helped):
+        good, bad, when = self.evidence.get((place, concern), (0.0, 0.0, self.clock))
+        keep = self.keep * 0.5 ** ((self.clock - when) / self.half_life)
+        self.evidence[place, concern] = [good * keep + helped, bad * keep + (not helped), self.clock]
+
+    def judge(self, nature):
+        """The errand is over: what does it say about the place?"""
+        verb, place, was, senses = self.use
+        now, then = self.before
+        for k in nature.helped_by(verb, senses):
+            if was[k] >= self.matters:
+                # One step of several has done its part when the next one can begin.
+                moved_on = k not in nature.helped_by(verb, then)
+                self.learn(place, k, was[k] - now[k] > self.least or moved_on)
+
+    def step(self, state, percept, rng):
+        nature, d = percept["nature"], percept["deficit"]
+        self.clock += nature.tick_minutes
+        if self.before is not None:
+            if state.get("episode") is not None:
+                if self.use:
+                    self.judge(nature)
+                self.use = None
+            for c in state.get("commands", ()):
+                if c["do"] != "go_to" and c.get("target") is not None:
+                    self.use = (c["do"], c["target"], *self.before)
+        self.before = (d, percept["senses"])
+
+        urges, found, trust, best = nature.urges(d), {}, {}, {}
+        for place, thing in state.get("known", {}).items():
+            needs = nature.serves(thing["kind"], percept["senses"])
+            if needs:
+                found[place] = {k: round(self.expect(place, k), 3) for k in needs}
+                full = max(urges[k] for k in needs)
+                trust[place] = max(urges[k] * found[place][k] for k in needs) / full if full else 1.0
+                for k in needs:
+                    best[k] = max(best.get(k, 0.0), found[place][k])
+        # No place it trusts for a need? Then look for another.
+        search = max((urges[k] * (1 - b) for k, b in best.items()), default=0.0)
+        return {"beliefs": found, "trust": trust, "belief_bids": {WANDER: search}}
+
+
 class Executive(Module):
     """Holds one intention at a time and turns it into actions.
 
@@ -299,7 +369,8 @@ class Executive(Module):
     """
     name = "executive"
     GAIN = {"reflex_bids": 1.0, "value_bids": 4.0, "habit_bids": 0.5,
-            "plan_bids": 1.0, "caution_bids": 1.0}
+            "plan_bids": 1.0, "caution_bids": 1.0, "belief_bids": 1.0}
+    GUT = ("reflex_bids", "value_bids", "habit_bids")   # what a lack of trust weakens
 
     def __init__(self, temperature=0.08):
         self.temperature = temperature
@@ -312,10 +383,19 @@ class Executive(Module):
         self.decisions = 0
         self.doubt = 0.0         # 1 when the two best options are equally likely
 
+    def totals(self, state):
+        """How strongly each option pulls, all things together."""
+        out = {}
+        for o in options(state):
+            pull = {f: g * state.get(f, {}).get(o, 0.0) for f, g in self.GAIN.items()}
+            out[o] = sum(pull.values())
+            trust = state.get("trust", {}).get(o, 1.0)
+            if trust < 1:
+                out[o] -= (1 - trust) * max(0.0, sum(pull[f] for f in self.GUT))
+        return out
+
     def choose(self, state, rng):
-        opts = options(state)
-        total = {o: sum(g * state.get(f, {}).get(o, 0.0)
-                        for f, g in self.GAIN.items()) for o in opts}
+        opts, total = options(state), self.totals(state)
         top = max(total.values())
         w = [math.exp((total[o] - top) / self.temperature) for o in opts]
         best = sorted(w, reverse=True)

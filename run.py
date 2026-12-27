@@ -33,6 +33,8 @@ if __name__ == "__main__":
                    "look at it with view.html")
     p.add_argument("--brake", action="store_true",
                    help="falling health holds the actor back from what hurts it")
+    p.add_argument("--beliefs", action="store_true",
+                   help="the actor learns which places can be relied on")
     a = p.parse_args()
     if not a.think and (a.replay or set(a.off) & set(SLOW)):
         p.error("--replay and switching off %s need --think" % ", ".join(SLOW))
@@ -40,7 +42,8 @@ if __name__ == "__main__":
     if a.think:
         os.makedirs(os.path.dirname(a.think) or ".", exist_ok=True)
         models = Models(a.think, live=not a.replay, cap=a.cap, opus_cap=a.opus_cap)
-    sim = Sim(a.seed, tuple(a.off), models=models, router=a.router, brake=a.brake)
+    sim = Sim(a.seed, tuple(a.off), models=models, router=a.router, brake=a.brake,
+              beliefs=a.beliefs)
     if a.record:
         sim.recorder = Recorder(a.record, sim)
     slow = sim.minds["ada"].module("deliberation")
