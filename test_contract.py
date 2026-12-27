@@ -4,7 +4,7 @@ import random
 from contract import ENDINGS, VERSION, check_manifest, check_observation
 from controller import Controller
 from deliberation import slow_modules
-from mind import Mind
+from mind import Mind, ValueLearner
 from models import FakeClaude, Models
 from sim import Sim
 from toy import ToyWorld
@@ -18,12 +18,13 @@ class Station:
              "charge": {"text": "plug in", "on": ["dock"], "serves": ["power"], "minutes": 8},
              "drink": {"text": "drink", "on": ["tap"], "serves": ["thirst"], "minutes": 4}}
 
-    def __init__(self):
+    def __init__(self, tick_seconds=60):
+        self.per = 60 // tick_seconds        # ticks in a minute
         self.tick, self.at, self.met = 0, None, []
         self.power, self.thirst, self.job, self.events = 80.0, 5.0, None, []
 
     def manifest(self):
-        return {"contract": VERSION, "tick_seconds": 60, "verbs": self.VERBS,
+        return {"contract": VERSION, "tick_seconds": 60 // self.per, "verbs": self.VERBS,
                 "supports": {"step": True, "snapshot": True, "realtime": False},
                 "body": {"power": {"range": [0, 100], "best": 100, "vital": True, "text": "charge"},
                          "thirst": {"range": [0, 20], "best": 0, "text": "dryness"}}}
@@ -47,15 +48,15 @@ class Station:
             if self.job:
                 self.events.append({"type": "action_interrupted", "action": self.job[0], "text": "x"})
             minutes = 6 if c["do"] == "go_to" else self.VERBS[c["do"]]["minutes"]
-            self.job = [c["id"], c["do"], c.get("target"), minutes]
+            self.job = [c["id"], c["do"], c.get("target"), minutes * self.per]
             self.events.append({"type": "action_started", "action": c["id"], "text": "x"})
-        self.power, self.thirst = self.power - .05, self.thirst + .02
+        self.power, self.thirst = self.power - .05 / self.per, self.thirst + .02 / self.per
         if self.job:
             self.job[3] -= 1
             if self.job[1] == "charge":
-                self.power = min(100.0, self.power + 3)
+                self.power = min(100.0, self.power + 3 / self.per)
             if self.job[1] == "drink" and self.at == "p2":
-                self.thirst = max(0.0, self.thirst - 1)
+                self.thirst = max(0.0, self.thirst - 1 / self.per)
             if self.job[3] == 0:
                 if self.job[1] == "go_to":
                     self.at = self.job[2]
@@ -141,6 +142,49 @@ def test_same_mind_lives_in_a_very_different_world():
     assert seen and "thirst" in seen[-1] and "food" not in seen[-1]
     twin = c.branch()
     assert twin.step(500).world.save() == c.step(500).world.save()
+
+
+def test_a_mind_keeps_real_time_whatever_the_tick():
+    learned = {}
+    for seconds in (60, 10):
+        per, w = 60 // seconds, Station(seconds)
+        plan = {"thought": "", "hours": 1, "leanings": []}
+        models = Models(cap=999, claude=FakeClaude(lambda r: plan))
+        c = StationRun(w, {"eve": Mind(w.manifest(), extra=slow_modules())},
+                       {"eve": random.Random(1)}, models)
+        costs, days = set(), 3
+        for _ in range(days * 1440 * per):
+            c.step()
+            costs |= {(x["model"], (x["due"] - w.tick + 1) / per) for x in c.news["thoughts"]}
+        eve = c.minds["eve"]
+        slow, memory = eve.module("deliberation"), eve.module("memory")
+        assert ("sonnet", 15) in costs and costs <= {("sonnet", 15), ("opus", 30)}, costs
+        assert abs(slow.clock - days * 1440) < .01 > abs(memory.clock - days * 1440)
+        starts = [h["minute"] for h in slow.history]
+        assert len(starts) > 1 and all(b - a >= 59.9 for a, b in zip(starts, starts[1:])), starts
+        lengths = [e["ended"] - e["began"] for e in memory.episodes if e["place"] == "p1"]
+        assert lengths and all(7 < x < 18 for x in lengths), lengths    # walk 6, charge 8, lag
+        # The same errand, 30 minutes of steady relief, is worth the same.
+        v, n = ValueLearner(), 30 * per
+        v.step({"can_wander": True, "situation": 0, "episode": (0, "explore", [1 / n] * n, 0)},
+               {"nature": eve.nature}, None)
+        learned[seconds] = v.q[0, "explore"]
+    assert abs(learned[60] - learned[10]) < .002 < .1 < learned[60], learned
+
+
+def test_heard_and_saw():
+    w = ToyWorld()
+    m, o = w.manifest(), next(iter(w.observe().values()))
+    heard = {"type": "heard", "by": "tomas", "to": ["you"], "words": "hello", "text": "x"}
+    saw = {"type": "saw", "by": None, "did": "carry", "target": "wood", "text": "x"}
+    check_observation(m, {**o, "events": [heard, {**heard, "by": None, "to": None}, saw]})
+    for bad in ({**heard, "words": ""}, {**heard, "to": "you"}, {**heard, "by": ""},
+                {**saw, "did": ""}):
+        try:
+            check_observation(m, {**o, "events": [bad]})
+        except AssertionError:
+            continue
+        raise RuntimeError(f"accepted {bad}")
 
 
 if __name__ == "__main__":

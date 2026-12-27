@@ -50,7 +50,10 @@ happens, look inside a mind, snapshot to disk and branch, with several actors at
 down a whole mind at every tick, and `view.html` shows it.
 
 Against the architecture:
-- Actors share a world but cannot perceive or affect each other yet.
+- Actors share a world but cannot perceive or affect each other yet. The contract has `heard` and
+  `saw` events for it, but no world sends them and there is no way to speak.
+- The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
+  positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.
 - The router (`router.py`) has two judges: hand-set rules (default) and Jev. Compared 2026-12-26
   (table in README): Jev kept more lives alive than the rules as set, but rules allowed to think
@@ -85,6 +88,9 @@ hungry, then rest". Both first took the thornbush for nearly empty: pain cuts me
 - Reasoning models run through Claude Code on the owner's subscription, no API key.
 - Jev before Laya, because it is stronger untrained. Laya is later trained on the actor's life.
 - Body, drives, mood, learned value and the clock stay in plain code.
+- Social meaning (promises, insults, debts, friendship) lives only in minds. The world carries what
+  was done and said; each mind keeps its own reading. `docs/design/broken-promise.md` traces one
+  example event through a draft design for human-like minds. Nothing in it is built.
 
 ## Open
 - First larger experiment: the platform diagram says trade and prices among about 20 agents;

@@ -29,9 +29,16 @@ class Nature:
                        for k in self.body}
         self.coarse = {k: t.get("coarse", {}).get(k, (.25, .6))
                        for k in self.body if k not in self.vital}
+        # Minutes that pass in one tick. A whole number stays one, to keep records tidy.
+        minutes = manifest["tick_seconds"] / 60
+        self.tick_minutes = int(minutes) if minutes == int(minutes) else minutes
         self.area = manifest.get("area")
         self.can_wander = bool(self.area) or "wander" in self.verbs
         self.served = {n for v in self.verbs.values() for n in v.get("serves", ())}
+
+    def ticks(self, minutes):
+        """How many ticks something of this length takes; at least one."""
+        return max(1, math.ceil(minutes / self.tick_minutes - 1e-9))
 
     def deficits(self, body):
         """How far each signal is from its best, as a share of the worst case."""
@@ -61,7 +68,7 @@ def minutes_to(thing, percept):
 
 class Module:
     name = "module"
-    every = 1
+    every = 1           # step on every nth tick
 
     def step(self, state, percept, rng):
         return {}
@@ -138,6 +145,7 @@ class ValueLearner(Module):
     """STAGE 2. Learns from prediction error what each choice is worth.
 
     Reward is the reduction in discomfort, so value comes from the body.
+    `gamma` is how much a reward keeps of its worth per minute of waiting.
     """
     name = "value"
 
@@ -151,11 +159,11 @@ class ValueLearner(Module):
         done = state.get("episode")
         if done is not None:
             s, a, rewards, s2 = done
-            g = 0.0
+            g, gamma = 0.0, self.gamma ** percept["nature"].tick_minutes
             for r in reversed(rewards):
-                g = r + self.gamma * g
+                g = r + gamma * g
             future = max((self.q[s2, o] for o in opts), default=0.0)
-            self.last_error = (g + self.gamma ** len(rewards) * future
+            self.last_error = (g + gamma ** len(rewards) * future
                                - self.q[s, a])
             self.q[s, a] += self.rate * self.last_error
         s = state.get("situation")

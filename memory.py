@@ -44,7 +44,7 @@ class EpisodicMemory(Module):
         self.start = None           # (minute, needs, setting) when the errand began
 
     def step(self, state, percept, rng):
-        self.clock += 1
+        self.clock += percept["nature"].tick_minutes
         done, new = state.get("episode"), state.get("decision", 0) != self.decision
         needs = {k: 1 - d for k, d in percept["deficit"].items()}
         nature = percept["nature"]

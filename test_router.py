@@ -87,6 +87,8 @@ def test_noticing():
     assert "food has fallen to 30" in notices({"deficit": {**FINE, "food": .7}})
     assert "hurt you at thornbush" in notices({}, {"type": "hurt", "text": "x"})
     assert "price of bread rose" in notices({}, {"type": "price", "text": "price of bread rose"})
+    for kind in ("heard", "saw"):
+        assert "Ilse did x" in notices({}, {"type": kind, "text": "Ilse did x"})
     assert "worse than expected" in notices({"prediction_error": -.04})
     failed = errand("orchard", "food", "food", .4, -.02)
     assert "orchard should have helped food but did not" in notices({"recent": [failed]})

@@ -2,7 +2,8 @@
 
 A tick-based agent with a body, innate reflexes, value learning and habit. Optionally
 it also has mood, memory of events, and deliberation; only deliberation uses a language model.
-One tick is one simulated minute. Everything is seeded, so any life can be replayed or forked.
+One tick is one simulated minute in the toy world; the mind works in minutes, so other worlds may
+use shorter ticks. Everything is seeded, so any life can be replayed or forked.
 
 ## Run it
 

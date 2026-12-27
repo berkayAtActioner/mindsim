@@ -113,7 +113,7 @@ function table(head, rows, on) {
 }
 function errands(list) {
   return table(["place", "ago", ...Object.keys(about.body)], list.map(e => [name(e.place),
-    `${(e.ago * about.tick_seconds / 3600).toFixed(1)} h`, ...Object.keys(about.body).map(n => num(100 * e.change[n], 0))]));
+    `${(e.ago / 60).toFixed(1)} h`, ...Object.keys(about.body).map(n => num(100 * e.change[n], 0))]));
 }
 function tree(value, key, path, hits) {
   const id = path.join("\u0000"), hit = hits.has(id), inner = value && typeof value === "object";

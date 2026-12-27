@@ -37,6 +37,7 @@ QUESTIONS = {
 
 class Router(Module):
     name = "router"
+    JEV_MINUTES = 1 / 60        # a snap judgement: about a second
 
     def __init__(self, ask="code", repeat=120, bar=0.5, weariness=0.4, grave=0.6,
                  danger=0.75, vital_danger=0.4, gap=240, urgent_gap=60):
@@ -61,7 +62,7 @@ class Router(Module):
         self.history = []                   # every judgement, for looking at later
 
     def step(self, state, percept, rng):
-        self.clock += 1
+        self.clock += percept["nature"].tick_minutes
         thoughts = []
         for a in percept["answers"]:
             if self.asking and a["id"] == self.asking["id"]:
@@ -98,7 +99,7 @@ class Router(Module):
                 self.seen[key] = self.clock
                 self.noticed.append(text)
         for e in percept["events"]:
-            if e["type"] not in CORE_EVENTS or e["type"] == "spoken_to":
+            if e["type"] not in CORE_EVENTS or e["type"] in ("heard", "saw"):
                 see(f"event {e['text']}", e["text"])
             elif e["type"] in ("action_failed", "action_rejected"):
                 see(e["type"], f"an action did not work: {e['text']}")
@@ -134,7 +135,8 @@ class Router(Module):
         about = {"just_noticed": self.noticed, "hours_since_it_last_stopped_to_think": since,
                  "what_the_creature_knows": describe(state, percept)}
         self.noticed = []
-        return {"id": self.asking["id"], "cost_ticks": 1, "model": "jev",
+        return {"id": self.asking["id"], "cost_ticks": percept["nature"].ticks(self.JEV_MINUTES),
+                "model": "jev",
                 "request": jev_request(about, QUESTIONS)}
 
     def judge(self, answers):

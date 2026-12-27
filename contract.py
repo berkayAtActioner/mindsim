@@ -6,7 +6,7 @@ import json
 
 VERSION = "0.1"
 ENDINGS = ("action_rejected", "action_done", "action_failed", "action_interrupted")
-CORE_EVENTS = ENDINGS + ("action_started", "appeared", "vanished", "hurt", "spoken_to")
+CORE_EVENTS = ENDINGS + ("action_started", "appeared", "vanished", "hurt", "heard", "saw")
 
 
 def _plain(x, what):
@@ -34,3 +34,9 @@ def check_observation(m, o):
     for e in o["events"]:
         assert e["text"], "every event needs a plain description"
         assert not e["type"].startswith("action_") or e["action"]
+        if e["type"] in ("heard", "saw"):
+            assert e["by"] is None or e["by"], "who did it, or None if the actor cannot tell"
+        if e["type"] == "heard":
+            assert e["words"] and (e["to"] is None or isinstance(e["to"], list))
+        if e["type"] == "saw":
+            assert e["did"]

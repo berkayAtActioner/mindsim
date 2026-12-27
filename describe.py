@@ -22,7 +22,7 @@ def describe(state, percept):
         serves = nature.serves(thing["kind"])
         line = f"- {name} ({thing['kind']}, "
         line += f"should help {' and '.join(serves)})" if serves else "helps no need)"
-        line += f", {minutes_to(thing, percept)} minutes away"
+        line += f", {round(minutes_to(thing, percept), 1):g} minutes away"
         if tried is not None:
             line += f", visited {tried.get(name, 0)} times"
         lines.append(line)
@@ -47,7 +47,7 @@ def tell(e):
     change = ", ".join(f"{k} {100 * v:+.0f}" for k, v in e["change"].items())
     before = ", ".join(f"{k} {100 * v:.0f}" for k, v in e["before"].items())
     return (f"- {e['ago'] / 60:.1f} hours ago, with {before}: {shown(e['place'])} "
-            f"({e['kind']}), {e['ended'] - e['began']} minutes. Change: {change}")
+            f"({e['kind']}), {round(e['ended'] - e['began'], 1):g} minutes. Change: {change}")
 
 
 def tell_plan(plan):

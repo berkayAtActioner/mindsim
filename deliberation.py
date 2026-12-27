@@ -34,7 +34,7 @@ happened."""
 class Deliberator(Module):
     name = "deliberation"
 
-    TICKS = {"sonnet": 15, "opus": 30}      # a stronger mind takes longer
+    MINUTES = {"sonnet": 15, "opus": 30}      # a stronger mind takes longer
 
     def __init__(self):
         self.clock = 0
@@ -45,7 +45,7 @@ class Deliberator(Module):
         self.history = []           # {minute, reason, tier, plan (None if dropped)}
 
     def step(self, state, percept, rng):
-        self.clock += 1
+        self.clock += percept["nature"].tick_minutes
         thoughts, route = [], state.get("route")
         for a in percept["answers"]:
             if self.waiting and a["id"] == self.waiting["id"]:
@@ -91,7 +91,8 @@ class Deliberator(Module):
         self.waiting = {"id": f"t{self.count}", "reason": reason, "tier": tier, "again": again,
                         "minute": self.clock, "deficit": percept["deficit"]}
         prompt = f"Why you stopped to think: {reason}.\n\n{describe(state, percept)}"
-        return {"id": self.waiting["id"], "cost_ticks": self.TICKS[tier], "model": tier,
+        return {"id": self.waiting["id"], "cost_ticks": percept["nature"].ticks(self.MINUTES[tier]),
+                "model": tier,
                 "request": claude_request(tier, SYSTEM, prompt, schema)}
 
     def bids(self, state):

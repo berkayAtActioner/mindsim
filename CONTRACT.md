@@ -30,6 +30,9 @@ came from code or from Opus.
    "sleep": {"text": "sleep in a bed", "on": ["bed"], "serves": ["rest", "warmth"], "minutes": 30}},
  "area": [20, 20]}
 ```
+`tick_seconds` is how much simulated time one tick covers. The mind keeps its own time in minutes
+from it, so memory, learning and thinking last equally long whatever the tick.
+
 The mind builds one drive per `body` entry instead of having four written in. `serves` is what the
 creature knows from birth: which kind of act helps which need, never which place is better. `on` lists the kinds of thing a
 verb works on, so the mind can plan for a place it remembers but cannot see.
@@ -56,10 +59,24 @@ offers a `wander` verb instead.
   the adapter.
 
 ## 3. Events
-Core types: `appeared`, `vanished`, `hurt`, `spoken_to`, and the action events below. `hurt`
+Core types: `appeared`, `vanished`, `hurt`, `heard`, `saw`, and the action events below. `hurt`
 means damage, not a need running down by itself; it is the mind's only source of pain. Anything
 else is an extra and needs `text`. Events say what happened, never how important it is. Judging
 importance belongs to the mind; it is the first question the router answers.
+
+`heard` and `saw` are how actors perceive each other (no world sends them yet):
+```json
+{"type": "heard", "by": "tomas", "to": ["you"], "words": "Is everything all right?",
+ "text": "Tomas said to you: Is everything all right?"}
+{"type": "saw", "by": "ilse", "did": "carry", "target": "wood",
+ "text": "Ilse carried wood to Mara's house"}
+```
+- `heard` covers being spoken to and overhearing. `to` lists whom the words were addressed to;
+  "you" is the actor receiving the event. `to` is null if the actor could not tell.
+- `by` is null if the actor could not tell who it was. `target` is optional.
+- The world decides who could hear or see it, from physical facts such as distance and walls.
+- Both report only what was perceptible: the words, a raised voice, an act. Never what was
+  meant: "Tomas apologized" is a reading, and belongs to the mind.
 
 ## 4. Actions
 The mind sends `{"do": "eat", "target": "orchard", "id": "a42"}` or `{"cancel": "a42"}`.
