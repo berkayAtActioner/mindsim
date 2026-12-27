@@ -1,5 +1,6 @@
 """Puts a creature's situation into words for a language model."""
 from mind import WANDER, minutes_to
+from rules import tell_record, tell_rule
 
 ALWAYS = "always"
 
@@ -48,6 +49,12 @@ def describe(state, percept):
             lines += ["", title] + told
     lines += ["", "Your plan until now: " + (
         tell_plan(state["plan"]) if state.get("plan") else "none")]
+    if "rules" in state:
+        lines += ["", "Your rules of thumb:"] + ([
+            f"- {i}: {tell_rule(r)}. Why: {r['why']} "
+            f"({'applies now; ' if i in state['rules_now'] else ''}"
+            f"{tell_record(r, state['rules_clock'], percept['deficit'])})"
+            for i, r in state["rules"].items()] or ["- none yet"])
     return "\n".join(lines)
 
 

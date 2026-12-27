@@ -13,17 +13,18 @@ class Sim(Controller):
 
     def __init__(self, seed=0, off=(), world=None, agents=("ada",), models=None,
                  router="code", temperament=TEMPERAMENT, brake=False,
-                 beliefs=False):
+                 beliefs=False, rules=False):
         """With `models`, actors also have mood, memory, a router and deliberation.
 
         `brake`: whether falling health holds actors back from what hurts them.
         `beliefs`: whether they learn which places can be relied on.
+        `rules`: whether thinking can leave lasting rules of thumb (needs models).
         `router`: who judges what deserves thought, "jev" or rules in "code".
         """
         toy = ToyWorld(agents, world)
         manifest = toy.manifest()
         super().__init__(
-            toy, {a: Mind(manifest, temperament, off, (slow_modules(router) if models else [])
+            toy, {a: Mind(manifest, temperament, off, (slow_modules(router, rules) if models else [])
                           + ([Caution()] if brake else [])
                           + ([Beliefs()] if beliefs else []))
                   for a in agents},

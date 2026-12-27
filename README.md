@@ -18,6 +18,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python test_contract.py                       # checks for the line between world and mind
     python test_concerns.py                       # checks for concerns beyond the body
     python test_beliefs.py                        # checks for beliefs about places
+    python test_rules.py                          # checks for rules of thumb; no network
     python situations.py                          # lives in four situations; about 1.5 minutes
     python test_controller.py                     # checks for pausing, snapshots and branches
     python test_recorder.py                       # checks for recordings of a mind
@@ -126,6 +127,26 @@ In the famine, life after the orchard empties lasts about 7 days instead of 1.2 
 instead of 4.2 (provider), but **every actor still dies within 15 days**. They do switch to the
 thornbush, which costs more health than it leaves time to regain. The hand-written policy lives on
 the same food by resting more, and nothing in the gut would think of that.
+
+## Rules of thumb
+`rules.py` (`rules=True` in `Sim`, `--rules` in `run.py`; off by default, needs `--think`) lets
+thinking leave something that lasts. While Sonnet or Opus is thinking anyway, it may add up to two
+rules, such as "when food is above 15, avoid the thornbush", or take rules back. Plain code then
+applies them at every choice. While a rule fits and health has not fallen since it was made, the
+hand-set router thinks a third as often.
+
+- **The form can carry a life.** Four hand-written rules (avoid the orchard; go to the thornbush
+  below 15 food and keep away above it; otherwise rest) kept 12 of 12 actors alive for 25 days of
+  famine, on the gut with brake and beliefs. Without them all died in 5 to 9 days.
+- **Rules can also kill.** Two of those rules without the other two killed 12 of 12 in 1.7 days.
+- **Code does not judge rules.** A first version did, by how the actor felt three hours after each
+  choice. It dropped the good set (deaths after 10 to 14 days) and never dropped the deadly one.
+  Now code only keeps the record, and the model judges it when it next thinks.
+- **One real life so far** (`lives/rules-1.jsonl`, seed 2, two days, orchard empty from midday on
+  day 1; 8 Sonnet calls, 1 Opus). The model made three rules and took two back when the orchard
+  failed. It never thought of resting to need less food, and spent its effort looking for new
+  places. It ended with food 54 and health 71; the same life on the gut alone ended with 60 and 74.
+  One life proves nothing either way, but thinking has not yet paid for itself here.
 
 ## Seeing a mind at every tick
 

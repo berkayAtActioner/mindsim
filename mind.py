@@ -369,7 +369,7 @@ class Executive(Module):
     """
     name = "executive"
     GAIN = {"reflex_bids": 1.0, "value_bids": 4.0, "habit_bids": 0.5,
-            "plan_bids": 1.0, "caution_bids": 1.0, "belief_bids": 1.0}
+            "plan_bids": 1.0, "caution_bids": 1.0, "belief_bids": 1.0, "rule_bids": 1.0}
     GUT = ("reflex_bids", "value_bids", "habit_bids")   # what a lack of trust weakens
 
     def __init__(self, temperature=0.08):

@@ -12,6 +12,7 @@ from mind import ESSENTIAL, MODULES
 from models import CapReached, ModelError, Models, NotInLog
 from recorder import Recorder
 from sim import Sim
+from rules import tell_rule
 from world import DAY
 
 SLOW = ["mood", "memory", "router", "deliberation"]
@@ -35,7 +36,13 @@ if __name__ == "__main__":
                    help="falling health holds the actor back from what hurts it")
     p.add_argument("--beliefs", action="store_true",
                    help="the actor learns which places can be relied on")
+    p.add_argument("--rules", action="store_true",
+                   help="thinking can leave rules of thumb that last (needs --think)")
+    p.add_argument("--famine", type=float, metavar="DAY", help="the orchard goes empty after this "
+                   "many days")
     a = p.parse_args()
+    if a.rules and not a.think:
+        p.error("--rules needs --think")
     if not a.think and (a.replay or set(a.off) & set(SLOW)):
         p.error("--replay and switching off %s need --think" % ", ".join(SLOW))
     models = None
@@ -43,7 +50,7 @@ if __name__ == "__main__":
         os.makedirs(os.path.dirname(a.think) or ".", exist_ok=True)
         models = Models(a.think, live=not a.replay, cap=a.cap, opus_cap=a.opus_cap)
     sim = Sim(a.seed, tuple(a.off), models=models, router=a.router, brake=a.brake,
-              beliefs=a.beliefs)
+              beliefs=a.beliefs, rules=a.rules)
     if a.record:
         sim.recorder = Recorder(a.record, sim)
     slow = sim.minds["ada"].module("deliberation")
@@ -51,7 +58,12 @@ if __name__ == "__main__":
     print("day  food  rest  warm  health  asleep  orchard  thornbush   (last three in minutes)")
     for d in range(a.days):
         try:
-            sim.run(1)
+            if a.famine is not None and d <= a.famine < d + 1:
+                sim.run(a.famine - d)
+                sim.world.place("orchard").food = 0.0
+                sim.run(d + 1 - a.famine)
+            else:
+                sim.run(1)
         except (CapReached, ModelError, NotInLog) as e:
             print(f"stopped on day {d + 1}: {type(e).__name__}: {e}")
             break
@@ -69,6 +81,10 @@ if __name__ == "__main__":
         if not sim.bodies["ada"].alive:
             print(f"died after {len(sim.log['ada']) / DAY:.1f} days")
             break
+    if a.rules:
+        for x in sim.minds["ada"].module("rules").log:
+            print(f"rule {x['id']} {x['what']} on day {x['minute'] // DAY + 1}: {tell_rule(x)}  "
+                  f"(followed {x['followed']} of {x['chances']} times; {x['why']})")
     if models:
         print(f"times it thought: {len(slow.history) if slow else 0}; "
               f"real calls this run: {models.spent}")

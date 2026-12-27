@@ -37,6 +37,7 @@ QUESTIONS = {
 
 class Router(Module):
     name = "router"
+    COVERED = 3                 # how much rarer thinking is while a rule of thumb covers it
     JEV_MINUTES = 1 / 60        # a snap judgement: about a second
 
     def __init__(self, ask="code", repeat=120, bar=0.5, weariness=0.4, grave=0.6,
@@ -168,11 +169,12 @@ class Router(Module):
         d = nature.urges(state["deficit"])
         self.alarmed = {k for k in self.alarmed if d[k] > self.limit(k, nature) - 0.15}
         since = self.clock - self.last if self.last is not None else float("inf")
+        slower = self.COVERED if state.get("covered") else 1
         danger = {k for k in d if d[k] >= self.limit(k, nature)} - self.alarmed
-        if danger and since >= self.urgent_gap:
+        if danger and since >= self.urgent_gap * slower:
             self.alarmed |= danger
             return "danger: %s very low" % " and ".join(sorted(danger))
-        if since < self.gap:
+        if since < self.gap * slower:
             return None
         worst = max(d, key=d.get)
         recent = state.get("recent", [])[-3:]

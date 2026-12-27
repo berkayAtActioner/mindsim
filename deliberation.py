@@ -14,6 +14,7 @@ from memory import EpisodicMemory, Mood
 from mind import WANDER, Module, options
 from models import claude_request
 from router import Router
+from rules import Rules
 
 SYSTEM = """You are the slow, deliberate thinking of a small creature. Its gut chooses every \
 action by itself: each need draws it towards the kinds of thing known to serve that need, more \
@@ -31,6 +32,18 @@ starts a little later than now. You see only what is written in the message. Use
 about what a place is likely to be, but where its name and what happened there disagree, trust what \
 happened."""
 
+RULES = """
+
+Your plan runs out, but you can also leave rules of thumb, which last. The creature will go by them \
+at every choice from then on without thinking, so give one only for something that will come up \
+again and that experience supports; often none is best. A rule has: when (up to two conditions on \
+needs, each below or above a level; empty means always), place, lean (as above, but not growing \
+with the need), and why. A rule can save strength as well as seek help, for example by keeping the \
+creature from a place until a need is low enough, or by sending it to rest while it waits. Nobody \
+else checks your rules: look at what happened since each was made, and take back any that does harm \
+or no longer fits, by its id. Rules can pull against each other and against your plan."""
+
+
 class Deliberator(Module):
     name = "deliberation"
 
@@ -47,6 +60,7 @@ class Deliberator(Module):
     def step(self, state, percept, rng):
         self.clock += percept["nature"].tick_minutes
         thoughts, route = [], state.get("route")
+        lasting = {"new_rules": [], "dropped_rules": []} if "rules" in state else {}
         for a in percept["answers"]:
             if self.waiting and a["id"] == self.waiting["id"]:
                 asked, fits = self.waiting, self.still_fits(percept)
@@ -55,6 +69,9 @@ class Deliberator(Module):
                                     | {"plan": a["answer"] if fits else None})
                 if fits:
                     self.plan = a["answer"]
+                    if lasting:
+                        lasting = {"new_rules": self.plan.get("rules", [])[:2],
+                                   "dropped_rules": self.plan.get("take_back", [])}
                     self.until = self.clock + int(60 * min(max(self.plan["hours"], 1), 48))
                 elif not asked["again"]:        # ask once more, about how things are now
                     thoughts = [self.think(asked["reason"], asked["tier"], state, percept, True)]
@@ -63,7 +80,7 @@ class Deliberator(Module):
             thoughts = [self.think(route["reason"], route["tier"], state, percept)]
         if self.plan and self.clock >= self.until:
             self.plan = None
-        return {"thoughts": thoughts, "plan": self.plan, "plan_bids": self.bids(state, percept["nature"]),
+        return {**lasting, "thoughts": thoughts, "plan": self.plan, "plan_bids": self.bids(state, percept["nature"]),
                 "routed": self.routed or None,
                 "thinking_about": self.waiting and self.waiting["reason"]}
 
@@ -88,13 +105,34 @@ class Deliberator(Module):
                         "place": {"type": "string", "enum": [shown(o) for o in options(state)]},
                         "lean": {"type": "number", "description": "-1 to 1"}}}},
                 "hours": {"type": "number", "description": "how long to keep this plan, 1 to 48"}}}
+        system = SYSTEM
+        if "rules" in state:
+            system += RULES
+            schema["required"] = schema["required"] + ["rules", "take_back"]
+            schema["properties"].update(
+                rules={"type": "array", "description": "new rules, at most 2", "items": {
+                    "type": "object", "additionalProperties": False,
+                    "required": ["when", "place", "lean", "why"],
+                    "properties": {
+                        "when": {"type": "array", "items": {
+                            "type": "object", "additionalProperties": False,
+                            "required": ["need", "is", "level"],
+                            "properties": {
+                                "need": {"type": "string", "enum": whens[:-1]},
+                                "is": {"type": "string", "enum": ["below", "above"]},
+                                "level": {"type": "number", "description": "0 to 100"}}}},
+                        "place": {"type": "string", "enum": [shown(o) for o in options(state)]},
+                        "lean": {"type": "number", "description": "-1 to 1"},
+                        "why": {"type": "string", "description": "one short sentence"}}}},
+                take_back={"type": "array", "items": {"type": "string"},
+                           "description": "ids of rules to take back"})
         self.count += 1
         self.waiting = {"id": f"t{self.count}", "reason": reason, "tier": tier, "again": again,
                         "minute": self.clock, "deficit": percept["deficit"]}
         prompt = f"Why you stopped to think: {reason}.\n\n{describe(state, percept)}"
         return {"id": self.waiting["id"], "cost_ticks": percept["nature"].ticks(self.MINUTES[tier]),
                 "model": tier,
-                "request": claude_request(tier, SYSTEM, prompt, schema)}
+                "request": claude_request(tier, system, prompt, schema)}
 
     def bids(self, state, nature):
         out, urges = {}, nature.urges(state["deficit"]) if self.plan else {}
@@ -105,6 +143,7 @@ class Deliberator(Module):
         return {k: min(max(v, -1.0), 1.0) for k, v in out.items()}
 
 
-def slow_modules(ask="code"):
-    """`ask`: who judges what deserves thought, "jev" or hand-set rules in "code"."""
-    return [Mood(), EpisodicMemory(), Router(ask), Deliberator()]
+def slow_modules(ask="code", rules=False):
+    """`ask`: who judges what deserves thought, "jev" or hand-set rules in "code".
+    `rules`: whether thinking can leave lasting rules of thumb."""
+    return [Mood(), EpisodicMemory(), Router(ask), Deliberator()] + [Rules()] * rules

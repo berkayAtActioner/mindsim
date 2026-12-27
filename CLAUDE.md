@@ -63,6 +63,10 @@ Against the architecture:
   1 to 4, but all still die: they do not think of resting more to need less food. So far beliefs are
   only about places, and models cannot add or change them. Judge new modules with `situations.py`,
   not by the famine alone. Use `brake=True, beliefs=True` in new work.
+- Rules of thumb (`rules.py`, 2026-12-27, off by default): thinking can leave lasting rules that code
+  applies for free. Good hand-written ones beat the famine (12 of 12 alive after 25 days), so the
+  form is enough. In the one real life the model did not find them and did no better than the gut.
+  Do not let code judge rules by short-term outcomes: that dropped good ones and kept deadly ones.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.
