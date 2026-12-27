@@ -3,7 +3,7 @@ import random
 
 from controller import Controller
 from deliberation import slow_modules
-from mind import Mind
+from mind import Caution, Mind
 from toy import TEMPERAMENT, ToyWorld
 from world import DAY
 
@@ -12,15 +12,17 @@ class Sim(Controller):
     World = ToyWorld
 
     def __init__(self, seed=0, off=(), world=None, agents=("ada",), models=None,
-                 router="code"):
+                 router="code", temperament=TEMPERAMENT, brake=False):
         """With `models`, actors also have mood, memory, a router and deliberation.
 
+        `brake`: whether falling health holds actors back from what hurts them.
         `router`: who judges what deserves thought, "jev" or rules in "code".
         """
         toy = ToyWorld(agents, world)
         manifest = toy.manifest()
         super().__init__(
-            toy, {a: Mind(manifest, TEMPERAMENT, off, slow_modules(router) if models else ())
+            toy, {a: Mind(manifest, temperament, off, (slow_modules(router) if models else [])
+                          + ([Caution()] if brake else []))
                   for a in agents},
             {a: random.Random(f"{seed}-{a}") for a in agents}, models)
         self.log = {a: [] for a in agents}

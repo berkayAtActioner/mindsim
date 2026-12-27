@@ -52,6 +52,8 @@ offers a `wander` verb instead.
  "events": [{"type": "action_done", "action": "a41", "text": "you arrived"}]}
 ```
 - `things` lists only what is sensed now. Remembering the rest is the mind's job.
+- A thing may carry `state`, plain facts visible from where the actor stands, such as
+  `{"stock": 0.4}` for a larder.
 - `position` is optional, since a text world may have none. `minutes_away` is what choices use.
 - `affordances` lists what can be done now with what is in reach. In a rich world the adapter
   sends the nearby or relevant ones, not thousands.

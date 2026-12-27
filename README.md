@@ -16,6 +16,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python watch.py --seed 2 --agents ada bob     # drive it by hand: pause, step, look, branch
     python test_mindsim.py                        # checks
     python test_contract.py                       # checks for the line between world and mind
+    python test_concerns.py                       # checks for concerns beyond the body
     python test_controller.py                     # checks for pausing, snapshots and branches
     python test_recorder.py                       # checks for recordings of a mind
     python test_router.py                         # checks for routing; no network
@@ -67,6 +68,35 @@ decides|dies`, `look`, `why`, `routes`, `branch`, `use`, `save`. Ctrl-C pauses. 
 - A branch shares the call log, so both lives get equal answers to equal questions. With
   `afresh=True` it asks the models anew.
 - Saving waits for thoughts under way and stores their answers.
+
+## Concerns
+A concern is something that matters: how it should be, how it is, and what helps. The bodily needs
+are concerns built from the world's manifest. Others come from the actor's profile, in
+`temperament["concerns"]`. The only one so far is `PROVIDER` in `toy.py`, which cares about food put
+by at home. All of it is plain code. It needs a world with a larder:
+
+    Sim(2, world=World(places=places_with_larder()), temperament=PROVIDER)
+
+The actor goes by the stock it last saw, and `weight` caps how hard the concern pulls.
+
+**Caring about more than the body can kill.** Without a brake, some actors died in ordinary times
+although well fed. They went back to the thornbush for food to store until their health ran out:
+falling health pulls towards nothing, so it held nothing back, and habit never sees harm.
+
+**The brake** (`Caution` in `mind.py`; `brake=True` in `Sim`, `--brake` in `run.py`; off by default)
+learns which places cost health, and pushes away from them as hard as health has fallen. Compared
+on the gut alone, the same 20 seeds per cell, 2026-12-27:
+
+| Weight of stored food | Alive after 20 ordinary days: no brake | with brake | Days lived once the orchard then empties (median): no brake | with brake |
+|---|---|---|---|---|
+| no such concern | 20 | 20 | 1.3 | 1.2 |
+| 0.25 | 19 | 20 | 3.1 | 3.1 |
+| 0.5 (`PROVIDER`) | 17 | 20 | 5.7 | 4.2 |
+| 1.0 | 15 | 20 | 6.8 | 8.3 |
+
+The brake ended the deaths in ordinary times. It does not help in a famine, where actors keep going
+back to the empty orchard: that is a failure to notice that something stopped working, not a lack
+of restraint. The famine columns count only actors still alive when the orchard emptied.
 
 ## Seeing a mind at every tick
 

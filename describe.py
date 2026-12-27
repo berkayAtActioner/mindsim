@@ -15,11 +15,15 @@ def describe(state, percept):
               for k, v in sorted(percept["senses"].items()) if k != "position"]
     lines = ["Your needs:"]
     lines += [f"- {k}: {100 * (1 - d):.0f}{' (you die at 0)' if k in nature.vital else ''}"
-              for k, d in percept["deficit"].items()]
+              for k, d in percept["deficit"].items() if k in nature.body]
+    if nature.beyond:
+        lines += ["", "What else matters to you, as far as you know:"]
+        lines += [f"- {k} ({c.text}): {100 * (1 - percept['deficit'][k]):.0f}"
+                  for k, c in nature.beyond.items()]
     lines += ["", "Around you: " + "; ".join(senses + [f"you are at {here}"] * bool(here)),
               "", "Places you know:"]
     for name, thing in sorted(state["known"].items()):
-        serves = nature.serves(thing["kind"])
+        serves = nature.serves(thing["kind"], percept["senses"])
         line = f"- {name} ({thing['kind']}, "
         line += f"should help {' and '.join(serves)})" if serves else "helps no need)"
         line += f", {round(minutes_to(thing, percept), 1):g} minutes away"
@@ -29,7 +33,7 @@ def describe(state, percept):
     if not state["known"]:
         lines.append("- none yet")
     missing = [k for k in percept["deficit"] if k in nature.served and not any(
-        k in nature.serves(t["kind"]) for t in state["known"].values())]
+        k in nature.serves(t["kind"], percept["senses"]) for t in state["known"].values())]
     if missing:
         lines.append(f"You know no place that should help {' or '.join(missing)}.")
     for title, field in (("Your last errands, oldest first:", "recent"),

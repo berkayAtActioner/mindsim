@@ -30,6 +30,7 @@ def check_observation(m, o):
     assert set(o) == {"tick", "body", "senses", "things", "affordances", "events"}
     assert set(o["body"]) == set(m["body"])
     assert all(t["id"] and t["kind"] and t["minutes_away"] >= 0 for t in o["things"])
+    assert all(isinstance(t.get("state", {}), dict) for t in o["things"])
     assert all(a["verb"] in m["verbs"] for a in o["affordances"])
     for e in o["events"]:
         assert e["text"], "every event needs a plain description"

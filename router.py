@@ -93,7 +93,8 @@ class Router(Module):
 
     def notice(self, state, percept):
         """Collect whatever might matter. Better too much than too little."""
-        nature, d = percept["nature"], state["deficit"]
+        nature = percept["nature"]
+        d = nature.urges(state["deficit"])
         def see(key, text):
             if self.clock - self.seen.get(key, -self.repeat) >= self.repeat:
                 self.seen[key] = self.clock
@@ -109,7 +110,7 @@ class Router(Module):
         for k, v in d.items():
             level = sum(v >= x for x in ((.2, .4, .6) if k in nature.vital else (.4, .6, .8)))
             if level > self.levels.get(k, 0):
-                see(f"low {k} {level}", f"{k} has fallen to {100 * (1 - v):.0f}")
+                see(f"low {k} {level}", f"{k} has fallen to {100 * (1 - state['deficit'][k]):.0f}")
             self.levels[k] = level
         if not self.due:
             return
@@ -164,7 +165,7 @@ class Router(Module):
             self.send(reason, "opus" if vital or again else "sonnet")
 
     def reason_to_think(self, state, nature):
-        d = state["deficit"]
+        d = nature.urges(state["deficit"])
         self.alarmed = {k for k in self.alarmed if d[k] > self.limit(k, nature) - 0.15}
         since = self.clock - self.last if self.last is not None else float("inf")
         danger = {k for k in d if d[k] >= self.limit(k, nature)} - self.alarmed

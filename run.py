@@ -31,6 +31,8 @@ if __name__ == "__main__":
     p.add_argument("--opus-cap", type=int, default=5, help="most real Opus calls")
     p.add_argument("--record", metavar="FILE", help="write down the whole mind at every tick; "
                    "look at it with view.html")
+    p.add_argument("--brake", action="store_true",
+                   help="falling health holds the actor back from what hurts it")
     a = p.parse_args()
     if not a.think and (a.replay or set(a.off) & set(SLOW)):
         p.error("--replay and switching off %s need --think" % ", ".join(SLOW))
@@ -38,7 +40,7 @@ if __name__ == "__main__":
     if a.think:
         os.makedirs(os.path.dirname(a.think) or ".", exist_ok=True)
         models = Models(a.think, live=not a.replay, cap=a.cap, opus_cap=a.opus_cap)
-    sim = Sim(a.seed, tuple(a.off), models=models, router=a.router)
+    sim = Sim(a.seed, tuple(a.off), models=models, router=a.router, brake=a.brake)
     if a.record:
         sim.recorder = Recorder(a.record, sim)
     slow = sim.minds["ada"].module("deliberation")

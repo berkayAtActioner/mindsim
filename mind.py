@@ -13,11 +13,42 @@ from types import MappingProxyType
 WANDER = "explore"      # the one option that is not a known thing
 
 
-class Nature:
-    """What this creature is born with: the world's manifest plus its temperament.
+class Concern:
+    """Something that matters to the actor: how it should be and what helps.
 
-    Temperament (all optional): "weights" says how much each need matters, and
-    "coarse" where the lines between fine, low and very low are drawn.
+    A bodily need is a concern whose state the body reports. Any other concern
+    comes from the actor's profile and is about a `state` of some `thing` in the
+    world. The actor goes by what it last saw there, or at first by what it
+    `believed`, so it can be wrong.
+
+    `helps` lists the acts known to help, each with an optional condition on the
+    senses: {"verb": "store", "if": {"carrying": True}}. For bodily needs the
+    world's manifest says which acts help.
+    """
+
+    def __init__(self, name, range, best, weight, text="", vital=False, lines=(.25, .6),
+                 thing=None, state=None, believed=None, helps=()):
+        self.name, self.text, self.vital = name, text, vital
+        self.best, self.worst = best, max(best - range[0], range[1] - best)
+        self.weight, self.lines, self.helps = weight, lines, helps
+        self.thing, self.state = thing, state
+        self.believed = best if believed is None else believed
+
+    def deficit(self, value):
+        """How far from its best, as a share of the worst case."""
+        return abs(self.best - value) / self.worst
+
+    def urge(self, deficit):
+        """How strongly it draws. What matters little never pulls like hunger."""
+        return min(1, self.weight) * deficit
+
+
+class Nature:
+    """What this actor is like: the world's manifest plus its temperament.
+
+    Temperament (all optional): "weights" says how much each need matters,
+    "coarse" where the lines between fine, low and very low are drawn, and
+    "concerns" what matters to it beyond its body (see Concern).
     """
 
     def __init__(self, manifest, temperament=None):
@@ -25,28 +56,42 @@ class Nature:
         self.manifest, self.temperament = manifest, t
         self.body, self.verbs = manifest["body"], manifest["verbs"]
         self.vital = [k for k, b in self.body.items() if b.get("vital")]
-        self.weight = {k: t.get("weights", {}).get(k, 2.0 if k in self.vital else 1.0)
-                       for k in self.body}
-        self.coarse = {k: t.get("coarse", {}).get(k, (.25, .6))
-                       for k in self.body if k not in self.vital}
+        self.concerns = {k: Concern(
+            k, b["range"], b["best"], text=b.get("text", ""), vital=k in self.vital,
+            weight=t.get("weights", {}).get(k, 2.0 if k in self.vital else 1.0),
+            lines=t.get("coarse", {}).get(k, (.25, .6))) for k, b in self.body.items()}
+        self.beyond = {k: Concern(k, **c) for k, c in t.get("concerns", {}).items()}
+        if set(self.beyond) & set(self.body):
+            raise ValueError("a concern has the name of a bodily need")
+        self.concerns.update(self.beyond)
+        self.weight = {k: c.weight for k, c in self.concerns.items()}
+        self.coarse = {k: c.lines for k, c in self.concerns.items() if not c.vital}
         # Minutes that pass in one tick. A whole number stays one, to keep records tidy.
         minutes = manifest["tick_seconds"] / 60
         self.tick_minutes = int(minutes) if minutes == int(minutes) else minutes
         self.area = manifest.get("area")
         self.can_wander = bool(self.area) or "wander" in self.verbs
-        self.served = {n for v in self.verbs.values() for n in v.get("serves", ())}
+        self.served = {n for v in self.verbs.values() for n in v.get("serves", ())} | {
+            k for k, c in self.beyond.items() if any(h["verb"] in self.verbs for h in c.helps)}
 
     def ticks(self, minutes):
         """How many ticks something of this length takes; at least one."""
         return max(1, math.ceil(minutes / self.tick_minutes - 1e-9))
 
     def deficits(self, body):
-        """How far each signal is from its best, as a share of the worst case."""
+        """How far each bodily need is from its best, as a share of the worst case."""
+        return {k: self.concerns[k].deficit(body[k]) for k in self.body}
+
+    def other_deficits(self, seen, known):
+        """The same for concerns beyond the body, from what is seen or remembered."""
         out = {}
-        for k, b in self.body.items():
-            low, high = b["range"]
-            out[k] = abs(b["best"] - body[k]) / max(b["best"] - low, high - b["best"])
+        for k, c in self.beyond.items():
+            thing = seen.get(c.thing) or known.get(c.thing) or {}
+            out[k] = c.deficit(thing.get("state", {}).get(c.state, c.believed))
         return out
+
+    def urges(self, deficit):
+        return {k: self.concerns[k].urge(d) for k, d in deficit.items()}
 
     def discomfort(self, deficit):
         """Squared distance from the set points: big deficits hurt far more."""
@@ -55,8 +100,17 @@ class Nature:
     def uses(self, kind):
         return [v for v, d in self.verbs.items() if kind in d.get("on", ())]
 
-    def serves(self, kind):
-        return [n for v in self.uses(kind) for n in self.verbs[v].get("serves", ())]
+    def helped_by(self, verb, senses=None):
+        """Concerns this act helps right now. Without `senses`, only bodily needs."""
+        body = list(self.verbs[verb].get("serves", ()))
+        if senses is None:
+            return body
+        return body + [k for k, c in self.beyond.items() if any(
+            h["verb"] == verb and all(senses.get(s) == x for s, x in h.get("if", {}).items())
+            for h in c.helps)]
+
+    def serves(self, kind, senses=None):
+        return [n for v in self.uses(kind) for n in self.helped_by(v, senses)]
 
 
 def minutes_to(thing, percept):
@@ -75,7 +129,7 @@ class Module:
 
 
 class Interoception(Module):
-    """Feels the body. Publishes deficits, discomfort and reward."""
+    """Feels how each concern is going. Publishes deficits, discomfort and reward."""
     name = "interoception"
 
     def step(self, state, percept, rng):
@@ -116,7 +170,7 @@ def options(state):
 
 
 class Reflex(Module):
-    """STAGE 1. Innate pulls: each need draws towards the kinds of thing that serve it.
+    """STAGE 1. The gut's pulls: each concern draws towards the kinds of thing that help it.
 
     It knows what KIND of thing helps, never which particular one is better.
     """
@@ -126,13 +180,14 @@ class Reflex(Module):
         d = state.get("deficit")
         if d is None:
             return {}
-        nature = percept["nature"]
+        nature, senses = percept["nature"], percept["senses"]
+        d = nature.urges(d)
         bids = {WANDER: 0.25}
         known = state.get("known", {})
         for name, thing in known.items():
-            pull = max([d[n] for n in nature.serves(thing["kind"])], default=0.0)
+            pull = max([d[n] for n in nature.serves(thing["kind"], senses)], default=0.0)
             bids[name] = pull - 0.01 * minutes_to(thing, percept)
-        served = {n for thing in known.values() for n in nature.serves(thing["kind"])}
+        served = {n for thing in known.values() for n in nature.serves(thing["kind"], senses)}
         for need in d:
             if need in nature.served and need not in served:    # go and find something
                 bids[WANDER] = max(bids[WANDER], d[need])
@@ -197,6 +252,45 @@ class Habit(Module):
         return {"habit_bids": {o: self.h[s, o] for o in opts}}
 
 
+class Caution(Module):
+    """The brake. Learns which places cost health, and holds back from them.
+
+    Other bids pull; this one only pushes away. It pushes as hard as health has
+    fallen, so a healthy actor will still risk a little pain. Not in MODULES:
+    pass it as an extra.
+    """
+    name = "caution"
+
+    def __init__(self, learn=0.5, forget=0.1, least=0.001):
+        self.learn, self.forget = learn, forget     # pain teaches fast and fades slowly
+        self.least = least                          # smallest loss per minute that counts
+        self.harm = {}                              # place -> how surely it hurts, 0 to 1
+        self.before = None                          # (worst vital deficit, where) last tick
+        self.usual = 0.0                            # loss per minute before getting there
+        self.hurt = False                           # during this errand
+
+    def step(self, state, percept, rng):
+        nature = percept["nature"]
+        worst = max((percept["deficit"][k] for k in nature.vital), default=0.0)
+        if self.before is not None:
+            loss = (worst - self.before[0]) / nature.tick_minutes
+            place = state.get("intention")
+            if place is not None and place == self.before[1] == percept["here"]:
+                # Only loss beyond the usual is blamed on the place: a starving
+                # actor loses health everywhere, also in bed.
+                self.hurt |= loss - self.usual > self.least
+            else:
+                self.usual = loss
+        self.before = (worst, percept["here"])
+        done = state.get("episode")
+        if done is not None and done[1] != WANDER:
+            old = self.harm.get(done[1], 0.0)
+            self.harm[done[1]] = old + (self.learn * (1 - old) if self.hurt else -self.forget * old)
+        if done is not None:
+            self.hurt = False
+        return {"caution_bids": {p: -h * worst for p, h in self.harm.items()}}
+
+
 class Executive(Module):
     """Holds one intention at a time and turns it into actions.
 
@@ -205,7 +299,7 @@ class Executive(Module):
     """
     name = "executive"
     GAIN = {"reflex_bids": 1.0, "value_bids": 4.0, "habit_bids": 0.5,
-            "plan_bids": 1.0}
+            "plan_bids": 1.0, "caution_bids": 1.0}
 
     def __init__(self, temperature=0.08):
         self.temperature = temperature
@@ -257,9 +351,9 @@ class Executive(Module):
         nature = percept["nature"]
         self.current, self.rewards, self.using = (choice, state["situation"]), [], False
         if choice != WANDER:
-            thing, d = state["known"][choice], state["deficit"]
+            thing, d = state["known"][choice], nature.urges(state["deficit"])
             self.verb = max(nature.uses(thing["kind"]), key=lambda v: max(
-                [d[n] for n in nature.verbs[v].get("serves", ())], default=0.0))
+                [d[n] for n in nature.helped_by(v, percept["senses"])], default=0.0))
             if minutes_to(thing, percept) > 0:
                 return self.command("go_to", target=choice)
         elif nature.area:
@@ -311,11 +405,13 @@ class Mind:
         senses = observation["senses"]
         spot = senses.get("position")
         seen = {t["id"]: {"kind": t["kind"], "minutes": t["minutes_away"],
-                          "pos": tuple(t["position"]) if "position" in t else None}
+                          "pos": tuple(t["position"]) if "position" in t else None,
+                          **({"state": t["state"]} if "state" in t else {})}
                 for t in observation["things"]}
         return {
             "nature": self.nature, "body": observation["body"],
-            "deficit": self.nature.deficits(observation["body"]),
+            "deficit": {**self.nature.deficits(observation["body"]),
+                        **self.nature.other_deficits(seen, self.state.get("known", {}))},
             "senses": senses, "pos": tuple(spot) if spot is not None else None,
             # Yes/no and named senses describe a situation; numbers do not.
             "setting": tuple(v for _, v in sorted(senses.items()) if isinstance(v, (bool, str))),

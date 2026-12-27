@@ -63,17 +63,18 @@ class Deliberator(Module):
             thoughts = [self.think(route["reason"], route["tier"], state, percept)]
         if self.plan and self.clock >= self.until:
             self.plan = None
-        return {"thoughts": thoughts, "plan": self.plan, "plan_bids": self.bids(state),
+        return {"thoughts": thoughts, "plan": self.plan, "plan_bids": self.bids(state, percept["nature"]),
                 "routed": self.routed or None,
                 "thinking_about": self.waiting and self.waiting["reason"]}
 
     def still_fits(self, percept):
-        """An answer is stale if the body has changed a lot since the question."""
-        now = percept["deficit"]
-        return all(abs(now[k] - d) <= 0.3 for k, d in self.waiting["deficit"].items())
+        """An answer is stale if things have changed a lot since the question."""
+        now, concerns = percept["deficit"], percept["nature"].concerns
+        return all(concerns[k].urge(abs(now[k] - d)) <= 0.3
+                   for k, d in self.waiting["deficit"].items())
 
     def think(self, reason, tier, state, percept, again=False):
-        whens = list(percept["nature"].body) + [ALWAYS]
+        whens = list(percept["nature"].concerns) + [ALWAYS]
         schema = {
             "type": "object", "additionalProperties": False,
             "required": ["thought", "leanings", "hours"],
@@ -95,10 +96,10 @@ class Deliberator(Module):
                 "model": tier,
                 "request": claude_request(tier, SYSTEM, prompt, schema)}
 
-    def bids(self, state):
-        out = {}
+    def bids(self, state, nature):
+        out, urges = {}, nature.urges(state["deficit"]) if self.plan else {}
         for x in self.plan["leanings"] if self.plan else ():
-            strength = 0.5 if x["when_low"] == ALWAYS else state["deficit"][x["when_low"]]
+            strength = 0.5 if x["when_low"] == ALWAYS else urges[x["when_low"]]
             place = WANDER if x["place"] == "wander" else x["place"]
             out[place] = out.get(place, 0.0) + min(max(x["lean"], -1), 1) * strength
         return {k: min(max(v, -1.0), 1.0) for k, v in out.items()}

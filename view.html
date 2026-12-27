@@ -70,12 +70,13 @@ function load(text) {
   const rows = text.split("\n").slice(0, -1).map(x => JSON.parse(x));
   if (!rows.length || rows[0].recording !== 1) throw new Error("this is not a recording made by recorder.py");
   about = rows[0]; lives = {}; cache = {};
-  for (const w of about.who) lives[w] = {who: w, lines: [], needs: [], thoughts: [], died: null};
+  for (const w of about.who) lives[w] = {who: w, names: Object.keys(about.body), lines: [], needs: [], thoughts: [], died: null};
   for (const r of rows.slice(1)) r.died ? lives[r.who].died = r.tick : lives[r.who].lines.push(r);
   for (const w of about.who) {                 // one pass, for the chart
     life = lives[w]; let whole, last = null;
     for (const r of life.lines) {
       if (r.full) whole = copy(r.full); else apply(whole, r.change);
+      if (whole.state.deficit) life.names = Object.keys(whole.state.deficit);   // body and beyond
       life.needs.push(Object.values(whole.state.deficit || {}).map(d => 1 - d));
       const asked = whole.modules.deliberation && whole.modules.deliberation.waiting;
       if (asked && asked.id !== last) { life.thoughts.push([life.needs.length - 1, asked.tier]); last = asked.id; }
@@ -86,7 +87,7 @@ function load(text) {
 }
 function pick(w) {
   life = lives[w]; at = 0; $("slide").max = life.lines.length - 1;
-  $("legend").replaceChildren(...Object.keys(about.body).map((n, i) => {
+  $("legend").replaceChildren(...life.names.map((n, i) => {
     const s = el("span", "● "); s.style.color = COLORS[i % 6]; s.append(el("b", n)); return s; }),
     el("span", life.thoughts.length ? "▲ asked Sonnet   ▲ (red) asked Opus" : "no thoughts in this life", "quiet"));
   show();
@@ -100,7 +101,7 @@ function chart() {
   for (const v of [0, .5, 1]) { g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(W, Y(v)); g.stroke(); }
   for (let t = Math.ceil(t0 / per_day()) * per_day(); t < t0 + n; t += per_day()) { g.beginPath(); g.moveTo(X(t - t0), 0); g.lineTo(X(t - t0), H); g.stroke(); }
   g.globalAlpha = 1; const skip = Math.max(1, Math.floor(n / W / 2));
-  Object.keys(about.body).forEach((_, k) => { g.strokeStyle = COLORS[k % 6]; g.lineWidth = 1.5; g.beginPath();
+  life.names.forEach((_, k) => { g.strokeStyle = COLORS[k % 6]; g.lineWidth = 1.5; g.beginPath();
     for (let i = 0; i < n; i += skip) g.lineTo(X(i), Y(life.needs[i][k])); g.stroke(); });
   for (const [i, tier] of life.thoughts) { g.fillStyle = tier === "opus" ? "#d22" : "#888"; g.beginPath();
     g.moveTo(X(i), H - 14); g.lineTo(X(i) - 5, H - 4); g.lineTo(X(i) + 5, H - 4); g.fill(); }
@@ -112,8 +113,8 @@ function table(head, rows, on) {
   return t;
 }
 function errands(list) {
-  return table(["place", "ago", ...Object.keys(about.body)], list.map(e => [name(e.place),
-    `${(e.ago / 60).toFixed(1)} h`, ...Object.keys(about.body).map(n => num(100 * e.change[n], 0))]));
+  return table(["place", "ago", ...life.names], list.map(e => [name(e.place),
+    `${(e.ago / 60).toFixed(1)} h`, ...life.names.map(n => num(100 * e.change[n], 0))]));
 }
 function tree(value, key, path, hits) {
   const id = path.join("\u0000"), hit = hits.has(id), inner = value && typeof value === "object";
@@ -136,7 +137,7 @@ function show() {
   facts.push(["surprise at last errand", num(s.prediction_error || 0, 3)]);
   if (s.thinking_about) facts.push(["thinking about", s.thinking_about]);
   if (life.died === line.tick) facts.push(["", "died this minute"]);
-  $("now").replaceChildren(table(["need", ...Object.keys(about.body)], [["0 to 100", ...life.needs[at].map(v => (100 * v).toFixed(0))]]),
+  $("now").replaceChildren(table(["need", ...life.names], [["0 to 100", ...life.needs[at].map(v => (100 * v).toFixed(0))]]),
     table(["", ""], facts), el("div", seen.events.map(e => e.text).join("; ") || "nothing happened", "quiet"));
   const gain = about.gain[life.who], kinds = Object.keys(gain).filter(k => s[k]), all = new Set(kinds.flatMap(k => Object.keys(s[k])));
   const rows = [...all].map(o => [o, ...kinds.map(k => gain[k] * (s[k][o] || 0))]).map(r => [r[0], r.slice(1).reduce((a, b) => a + b, 0), ...r.slice(1)])

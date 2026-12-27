@@ -75,7 +75,7 @@ def test_leanings_scale_with_need_and_are_clamped():
     d.plan = {"leanings": [{"when_low": "food", "place": "x", "lean": 5},
                            {"when_low": "always", "place": "wander", "lean": -1}]}
     for deficit in (.1, .8):
-        assert d.bids({"deficit": {"food": deficit}}) == {"x": deficit, "explore": -.5}
+        assert d.bids({"deficit": {"food": deficit}}, NATURE) == {"x": deficit, "explore": -.5}
 
 
 def test_plan_steers_the_gut_until_it_expires():

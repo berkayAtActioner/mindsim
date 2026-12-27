@@ -6,7 +6,7 @@ It limits the senses and carries out whole actions
 from dataclasses import asdict
 
 from contract import VERSION
-from world import DAY, Body, Place, World
+from world import DAY, LARDER, Body, Place, World
 
 VERBS = {
     "go_to": {"text": "walk to a thing or a position"},
@@ -16,8 +16,21 @@ VERBS = {
     "look": {"text": "look at an object", "on": ["object"], "serves": [], "minutes": 5},
     "wait": {"text": "stand still", "minutes": 1},
 }
+# Only where there is a larder. It is open to view, so its kind tells if there is food in it.
+LARDER_VERBS = {
+    **VERBS, "eat": {**VERBS["eat"], "on": ["food", "stocked larder"]},
+    "gather": {"text": "gather food to carry", "on": ["food"], "minutes": 20},
+    "store": {"text": "put what you carry in the larder", "on": ["larder", "stocked larder"],
+              "minutes": 5},
+}
 # This creature's own settings. They belong to the mind; the world never reads them.
 TEMPERAMENT = {"coarse": {"warmth": [0.3]}}
+# The same creature, except that it also cares about having food put by.
+PROVIDER = {**TEMPERAMENT, "concerns": {"stored food": {
+    "text": "food put by at home", "thing": "larder", "state": "stock", "range": [0, 1], "best": 1,
+    "believed": 0, "weight": 0.5, "lines": [0.5],
+    "helps": [{"verb": "store", "if": {"carrying": True}},
+              {"verb": "gather", "if": {"carrying": False}}]}}}
 
 
 class ToyWorld:
@@ -37,6 +50,19 @@ class ToyWorld:
         """For experiments."""
         return self.physics.place(name)
 
+    @property
+    def has_larder(self):
+        return any(p.kind == "larder" for p in self.physics.places)
+
+    @property
+    def verbs(self):
+        return LARDER_VERBS if self.has_larder else VERBS
+
+    @staticmethod
+    def looks(place):
+        """The kind of thing a place appears to be."""
+        return "stocked larder" if place.stock > 0.05 else place.kind
+
     # ---- the contract
 
     def manifest(self):
@@ -46,7 +72,7 @@ class ToyWorld:
             "supports": {"step": True, "snapshot": True, "realtime": False},
             "body": {"food": need("how well fed"), "rest": need("how rested"),
                      "warmth": need("how warm"), "health": need("death at 0", vital=True)},
-            "verbs": VERBS,
+            "verbs": self.verbs,
             "area": [self.physics.size, self.physics.size]}
 
     def observe(self):
@@ -57,15 +83,23 @@ class ToyWorld:
         body = self.bodies[a]
         x, y = body.pos
         things, can = [], [{"verb": "go_to", "target": "any"}, {"verb": "wait", "target": None}]
-        for name, (kind, pos) in self.physics.percept(body)["seen"].items():
+        senses = {"dark": self.physics.is_night(), "position": [x, y]}
+        if self.has_larder:
+            senses["carrying"] = body.load > 0
+        for name, (_, pos) in self.physics.percept(body)["seen"].items():
+            place = self.physics.place(name)
+            kind = self.looks(place)
             away = max(abs(pos[0] - x), abs(pos[1] - y))
             things.append({"id": name, "kind": kind, "minutes_away": away,
                            "position": list(pos)})
+            if place.kind == "larder":
+                things[-1]["state"] = {"stock": place.stock / LARDER}
             if away == 0:
-                can += [{"verb": v, "target": name, "minutes": VERBS[v]["minutes"]}
-                        for v in VERBS if kind in VERBS[v].get("on", ())]
+                can += [{"verb": v, "target": name, "minutes": self.verbs[v]["minutes"]}
+                        for v in self.verbs if kind in self.verbs[v].get("on", ())
+                        and (v != "store" or body.load > 0)]
         return {"tick": self.physics.t, "body": body.needs(),
-                "senses": {"dark": self.physics.is_night(), "position": [x, y]},
+                "senses": senses,
                 "things": things, "affordances": can, "events": list(self.events[a])}
 
     def step(self, commands):
@@ -97,7 +131,7 @@ class ToyWorld:
                 self._stop(a, "action_interrupted", "you stopped")
             return
         body, verb, job = self.bodies[a], c.get("do"), {"id": c["id"], "do": c.get("do")}
-        ok = verb in VERBS
+        ok = verb in self.verbs
         if ok and verb == "go_to":
             if c.get("position") is not None:
                 goal = tuple(c["position"])
@@ -109,9 +143,10 @@ class ToyWorld:
             job["goal"] = goal
         elif ok:
             here = self.physics.place_at(body.pos)
-            ok = verb == "wait" or (here is not None and here.kind in VERBS[verb]["on"]
-                                    and c.get("target") == here.name)
-            job["left"] = VERBS[verb]["minutes"]
+            ok = verb == "wait" or (here is not None and self.looks(here) in self.verbs[verb]["on"]
+                                    and c.get("target") == here.name
+                                    and (verb != "store" or body.load > 0))
+            job["left"] = self.verbs[verb]["minutes"]
         if not ok:
             self._tell(a, "action_rejected", "you cannot do that here", action=c["id"])
             return

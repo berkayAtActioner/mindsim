@@ -2,16 +2,18 @@
 from dataclasses import dataclass, field
 
 DAY = 1440
+LARDER, LOAD = 3.0, 0.6      # what a larder and two arms can hold; a day takes about 1.5
 NEEDS = ("food", "rest", "warmth", "health")
 
 
 @dataclass
 class Place:
     name: str
-    kind: str            # "food", "bed" or "object": all the agent can see
+    kind: str            # "food", "bed", "object" or "larder"
     pos: tuple
     food: float = 0.0    # food gained per tick of eating
     harm: float = 0.0    # health lost per tick of eating
+    stock: float = 0.0   # food kept in a larder, from 0 to LARDER
 
 
 def default_places():
@@ -28,6 +30,11 @@ def default_places():
     ]
 
 
+def places_with_larder():
+    """The usual places, and an empty larder next to the bed."""
+    return default_places() + [Place("larder", "larder", (3, 2))]
+
+
 @dataclass
 class Body:
     pos: tuple = (9, 8)
@@ -38,6 +45,7 @@ class Body:
     alive: bool = True
     asleep: bool = False
     died_at: int = -1
+    load: float = 0.0        # food carried
 
     def needs(self):
         return {k: getattr(self, k) for k in NEEDS}
@@ -73,6 +81,8 @@ class World:
 
     def step(self, bodies, actions):
         """Resolve all actions, which were chosen from the same snapshot."""
+        for p in self.places:
+            p.stock *= 1 - 0.1 / DAY            # a tenth spoils each day
         for name, body in bodies.items():
             if body.alive:
                 self._live(body, actions.get(name, ("wait",)))
@@ -91,6 +101,15 @@ class World:
         elif kind == "eat" and here is not None and here.kind == "food":
             b.food += here.food
             b.health -= here.harm
+        elif kind == "eat" and here is not None and here.kind == "larder":
+            bite = min(0.012, here.stock)
+            b.food, here.stock = b.food + bite, here.stock - bite
+        elif kind == "gather" and here is not None and here.kind == "food":
+            b.load = min(b.load + 2.5 * here.food, LOAD)       # quicker than eating,
+            b.health -= 2.5 * here.harm                        # at the same harm per bite
+        elif kind == "store" and here is not None and here.kind == "larder":
+            moved = min(b.load, 0.12, LARDER - here.stock)
+            b.load, here.stock = b.load - moved, here.stock + moved
 
         b.food -= 1.5 / DAY * (0.5 if b.asleep else 1.0)
         if kind == "move":

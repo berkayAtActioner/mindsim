@@ -52,6 +52,12 @@ down a whole mind at every tick, and `view.html` shows it.
 Against the architecture:
 - Actors share a world but cannot perceive or affect each other yet. The contract has `heard` and
   `saw` events for it, but no world sends them and there is no way to speak.
+- Concerns (2026-12-27): bodily needs are now one kind of concern (`Concern` in `mind.py`), and a
+  profile can add others. One exists, food stored at home, with an optional larder in the toy world.
+  Alone it kills some actors in ordinary times (3 of 20), who work at the thornbush until they die.
+- The brake (`Caution`, 2026-12-27, off by default): learns which places hurt and pushes away as
+  health falls. No deaths in ordinary times with it. It does not fix the famine below: there actors
+  keep returning to the empty orchard, so they need to notice that it stopped working. See README.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.
@@ -90,7 +96,9 @@ hungry, then rest". Both first took the thornbush for nearly empty: pain cuts me
 - Body, drives, mood, learned value and the clock stay in plain code.
 - Social meaning (promises, insults, debts, friendship) lives only in minds. The world carries what
   was done and said; each mind keeps its own reading. `docs/design/broken-promise.md` traces one
-  example event through a draft design for human-like minds. Nothing in it is built.
+  example event through a draft design for human-like minds; `four-events.md` tests that design on
+  four more and revises it. Of these, only concerns and a
+  first form of restraint are built.
 
 ## Open
 - First larger experiment: the platform diagram says trade and prices among about 20 agents;
