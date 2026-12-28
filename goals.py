@@ -19,31 +19,43 @@ All tests in a list must hold. Things are judged by what the actor last saw:
     {"at": "fallen wood"}                               it is within reach
     {"last": ["tend", "field"], "days": 2}              not done for so long, or ever
     {"heard": "leaves", "days": 4}                      an event of this type, so recently
+    {"after": ["fish", "river"]}                        this act has just been completed
 """
 from mind import Module, cost_of_dropping, minutes_to
 
 
-class Goals(Module):
-    """Works out the next step of each goal and pulls towards it."""
-    name = "goals"
+class Conditions:
+    """Judges the tests above, and keeps the times that some of them need."""
 
-    def __init__(self):
+    def take_nothing_yet(self):
         self.clock = 0
-        self.goals = None           # a list; from the profile at first
-        self.version = 0            # of the list, when a model sets it (see planning.py)
-        self.since = {}             # (aim, skill) -> when that goal was taken up
-        self.done = {}              # "verb thing" -> how often it was done
-        self.lack = {}              # (aim, skill) -> since when it is short of something
-        self.rose = {}              # "thing state" -> (value last seen, when it last went up)
         self.doing = {}             # action id -> "verb thing", until it ends
         self.last = {}              # "verb thing" -> when it was last done
+        self.just = []              # "verb thing" done this very tick
         self.heard = {}             # event type -> when
+
+    def take_note(self, state, percept):
+        self.clock += percept["nature"].tick_minutes
+        self.just = []
+        for c in state.get("commands", ()):
+            if c.get("target") is not None:
+                self.doing[c["id"]] = f"{c['do']} {c['target']}"
+        for e in percept["events"]:
+            if not e["type"].startswith("action_"):
+                self.heard[e["type"]] = self.clock
+            elif e["type"] != "action_started":
+                what = self.doing.pop(e["action"], None)
+                if what and e["type"] == "action_done":
+                    self.last[what] = self.clock
+                    self.just.append(what)
 
     def holds(self, test, known, percept):
         if "sense" in test:
             return percept["senses"].get(test["sense"]) in test["is"]
         if "at" in test:
             return percept["seen"].get(test["at"], {}).get("minutes") == 0
+        if "after" in test:
+            return " ".join(test["after"]) in self.just
         if "last" in test:
             when = self.last.get(" ".join(test["last"]))
             return when is None or self.clock - when >= test["days"] * 1440
@@ -63,6 +75,20 @@ class Goals(Module):
             "above" not in test or value > test["above"]) and (
             "is" not in test or value in test["is"])
 
+
+class Goals(Conditions, Module):
+    """Works out the next step of each goal and pulls towards it."""
+    name = "goals"
+
+    def __init__(self):
+        self.take_nothing_yet()
+        self.goals = None           # a list; from the profile at first
+        self.version = 0            # of the list, when a model sets it (see planning.py)
+        self.since = {}             # (aim, skill) -> when that goal was taken up
+        self.done = {}              # "verb thing" -> how often it was done
+        self.lack = {}              # (aim, skill) -> since when it is short of something
+        self.rose = {}              # "thing state" -> (value last seen, when it last went up)
+
     def next_step(self, skill, known, percept):
         """[verb, thing], or None if there is nothing to do."""
         return next((r["do"] for r in skill if r["do"][1] in known and all(
@@ -70,7 +96,9 @@ class Goals(Module):
 
     def step(self, state, percept, rng):
         profile = percept["nature"].temperament
-        self.clock += percept["nature"].tick_minutes
+        self.take_note(state, percept)
+        for what in self.just:
+            self.done = {**self.done, what: self.done.get(what, 0) + 1}
         if self.goals is None:
             self.goals = [dict(g) for g in profile.get("goals", ())]
         new = state.get("new_goals")
@@ -78,17 +106,6 @@ class Goals(Module):
             self.version, self.goals = new["n"], new["goals"]
         self.since = {(g["aim"], g["skill"]): self.since.get((g["aim"], g["skill"]), self.clock)
                       for g in self.goals}
-        for c in state.get("commands", ()):
-            if c.get("target") is not None:
-                self.doing[c["id"]] = f"{c['do']} {c['target']}"
-        for e in percept["events"]:
-            if not e["type"].startswith("action_"):
-                self.heard[e["type"]] = self.clock
-            elif e["type"] != "action_started":
-                what = self.doing.pop(e["action"], None)
-                if what and e["type"] == "action_done":
-                    self.last[what] = self.clock
-                    self.done = {**self.done, what: self.done.get(what, 0) + 1}
 
         # What is within reach is known as it is now, the rest as last seen.
         known, now, bids, acts = {**state.get("known", {}), **percept["seen"]}, [], {}, {}

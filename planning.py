@@ -15,6 +15,7 @@ This module never calls a model itself; it files the request, like deliberation.
 from contract import CORE_EVENTS
 from costs import since, tell_change, tell_hours, tell_low
 from describe import describe, tell_skill, tell_test
+from lessons import tell_lesson
 from mind import Module
 from models import claude_request
 
@@ -43,6 +44,12 @@ several goals with different conditions. Your list replaces the old one entirely
 worth keeping. Trust what happened over what should have happened. You know only what is written \
 in the message."""
 
+# Added when the actor reflects at night (reflection.py), which looks at what was misjudged.
+EXPECT = """
+
+Also give `expect`: up to three amounts that should be reached if your plan works, each with the number of \
+days from now, 1 to 12. Pick those that would show you soonest that you misjudged something."""
+
 # What the words mean to the gut. Models gave numbers at first, and gave them too high (README).
 # Chosen on years 32 to 39, and on year 17 where weaker ones cost lives.
 STRENGTHS = {"when there is time": 0.25, "steady": 0.35, "important": 0.45, "urgent": 1.0}
@@ -55,7 +62,10 @@ class Planner(Module):
     MOST = 12                       # goals at a time
     DAY = 1440
 
-    def __init__(self, gap=1440, again=4 * 1440, stuck=2 * 1440, danger=0.4):
+    def __init__(self, gap=1440, again=4 * 1440, stuck=2 * 1440, danger=0.4, expecting=False):
+        self.expecting = expecting      # say what a plan should bring, and wait for reflection
+        self.expected = []              # {what, is, level, day}
+        self.noticed = None             # when the reasons now waiting first came up
         self.gap, self.again = gap, again       # minutes between thoughts, and for the same reason
         self.stuck, self.danger = stuck, danger
         self.clock, self.last = 0, None
@@ -84,7 +94,8 @@ class Planner(Module):
                 thoughts = self.answered(a["answer"], state, percept)
         if state.get("known"):
             self.notice(state, percept)
-            if self.reasons and not self.waiting and (
+            self.noticed = (self.noticed or self.clock) if self.reasons else None
+            if self.reasons and not self.waiting and not self.held_up(state, percept) and (
                     self.last is None or self.clock - self.last >= self.gap
                     or "danger" in self.reasons):
                 grave = "danger" in self.reasons or any(k.startswith("again") for k in self.reasons)
@@ -95,8 +106,13 @@ class Planner(Module):
                     if k.startswith(("stuck ", "again ")):
                         self.told[k[6:]] = (self.told.get(k[6:], (0, 0))[0] + 1, self.clock)
                 self.reasons = {}
-        return {"thoughts": thoughts, "new_goals": {"n": self.version, "goals": self.goals},
+        return {"thoughts": thoughts, **({"expected": self.expected} if self.expecting else {}), "new_goals": {"n": self.version, "goals": self.goals},
                 "choosing_goals": self.waiting and self.waiting["reason"]}
+
+    def held_up(self, state, percept):
+        """What the night taught comes first, unless life is in danger."""
+        return self.expecting and "danger" not in self.reasons and (
+            state.get("reflecting") or self.clock - self.noticed < 2 * percept["nature"].tick_minutes)
 
     # ---- when to think
 
@@ -180,7 +196,11 @@ class Planner(Module):
                     "may be empty"),
                 strength={"type": "string", "enum": list(STRENGTHS)},
                 spare=many(thing(thing={"type": "string", "enum": sorted(known)}, firmly=number),
-                           "may be empty")), f"at most {self.MOST}"))
+                           "may be empty")), f"at most {self.MOST}"),
+            **({"expect": many(thing(
+                what={"type": "string", "enum": sorted(amounts)},
+                **{"is": {"type": "string", "enum": ["below", "above"]}}, level=number, in_days=number),
+                "at most three")} if self.expecting else {}))
 
     def think(self, reason, tier, state, percept, proposal=None):
         nature, amounts = percept["nature"], self.amounts(state, percept)
@@ -201,6 +221,12 @@ class Planner(Module):
         if nature.temperament.get("lore"):
             lines += ["", "What you know about life here:"] + [
                 f"- {x}" for x in nature.temperament["lore"]]
+        if nature.temperament.get("learned"):
+            lines += ["", "What you have learned yourself, in earlier years here:"] + [
+                f"- {x}" for x in nature.temperament["learned"]]
+        if state.get("lessons"):
+            lines += ["", "What the days here have taught you, and how often it held since:"] + [
+                f"- {tell_lesson(x)}" for x in state["lessons"].values()]
         lines += ["", describe(state, percept, goals=False), "", "Amounts, as last seen:"]
         before = then["amounts"] if then else {}
         lines += [f"- {k}: {v:g}" + (f" (was {before[k]:g}{tell_change(k, cost) if cost else ''})"
@@ -243,7 +269,7 @@ class Planner(Module):
                          "costs": state.get("costs")}
         return {"id": self.waiting["id"], "cost_ticks": nature.ticks(self.MINUTES[tier]),
                 "model": tier, "request": claude_request(
-                    tier, SYSTEM, "\n".join(lines), self.schema(amounts, state["known"], skills))}
+                    tier, SYSTEM + EXPECT * self.expecting, "\n".join(lines), self.schema(amounts, state["known"], skills))}
 
     def standing(self, g):
         """How a goal is doing, in a few words."""
@@ -302,6 +328,7 @@ class Planner(Module):
         if not held:
             self.goals = good
             self.version += 1
+            self.expect(answer.get("expect", ()), state, percept)
         self.history.append({"minute": asked["minute"], "reason": asked["reason"],
                              "tier": asked["tier"], "thought": answer["thought"],
                              "goals": good, "held": bool(held), "refused": self.refused})
@@ -309,6 +336,15 @@ class Planner(Module):
             return []
         return [self.think(asked["reason"], "opus", state, percept,
                            {"thought": answer["thought"], "goals": good})]
+
+
+    def expect(self, raw, state, percept):
+        """Keep what a plan should bring. A newer word on the same amount replaces the older."""
+        amounts, today = self.amounts(state, percept), int(self.clock // self.DAY)
+        new = [{"what": x["what"], "is": x["is"], "level": x["level"],
+                "day": today + max(1, min(12, round(x["in_days"])))} for x in raw[:3] if x["what"] in amounts]
+        self.expected = new + [x for x in self.expected if x["day"] > today
+                               and x["what"] not in [n["what"] for n in new]]
 
 
 def tell_goal_whole(g):

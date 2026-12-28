@@ -30,6 +30,9 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python villager.py plan LOG                   # a real year: USES THE SUBSCRIPTION
     python test_rules.py                          # checks for rules of thumb; no network
     python situations.py                          # lives in four situations; about 1.5 minutes
+    python test_reflection.py                     # checks for nightly reflection; no network
+    python test_lessons.py                        # checks for lessons
+    python lessons_check.py                       # can code tell true lessons from false? 1 minute
     python test_controller.py                     # checks for pausing, snapshots and branches
     python test_recorder.py                       # checks for recordings of a mind
     python test_router.py                         # checks for routing; no network
@@ -50,6 +53,9 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
 - `mind.py`: the modules; knows no particular world
 - `goals.py`: goals and skills; plain code
 - `costs.py`: where the hours went, goal by goal, and what came of them; plain code
+- `diary.py`: closes each day with an account of it; plain code
+- `reflection.py`: which nights deserve a thought, what the model is asked, and checks on its lessons
+- `lessons.py`, `lessons_check.py`: counts whether what an actor thinks it learned keeps holding; plain code
 - `planning.py`: when a model is asked for goals, what it is told, and checks on its answer
 - `review.py`: a detailed report on a whole life, and what Opus would change
 - `controller.py`: the clock, conditions, slow thoughts, snapshots, branches, looking inside
@@ -375,6 +381,64 @@ with two sets and 6 seeds.
   goals which no longer fail take more time from eating and rest.
 - In year 40 itself, with the models' goals, the roof ends at .77 instead of .11, and discomfort falls from .120 to .105.
 - Lives in the toy world are unchanged: nothing there says `takes`, and there are no goals.
+
+### Lessons that can be counted
+`lessons.py`, 2026-12-28, plain code. The first piece of nightly reflection (`docs/design/nightly-reflection.md`). A
+lesson says "when this holds, that holds too, always or mostly", in the terms goals already use, plus what the actor
+makes of it. Code counts only the first part, and only when the actor can see for itself. It never asks how the actor
+felt: rules of thumb failed that way. The counts change nothing by
+themselves; since reflection was built (below), plans are told them.
+
+Ten true and ten false lessons, written from the rules of the world before any was tried, with hand-written goals
+(`python lessons_check.py`):
+
+| | Years 64 to 79, one rule for all | Years 80 to 95, "always" and "mostly" apart |
+|---|---|---|
+| True lessons dropped | 2 of 151 | 0 of 145 |
+| False lessons dropped, if tested often enough | 91 of 105 | 111 of 111 |
+| False lessons not settled in a year | 55 | 49 |
+
+- **Most of these were easy**: always true or never true. The hard ones decided the rule: "storms come only in
+  winter" holds on most days, and "fishing mostly works" can start with three bad tries.
+- **Once a year is too rarely.** That a crop is ripe in 10 days failed every time, but only once a year. Nor did she
+  ever go back to the empty ruins to see whether boards had turned up.
+
+**Do good lessons help?** (2026-12-28) Four were written by hand (`LEARNED` in `villager.py`): 8 food is enough all
+year, 130 wood is enough for winter, the ruins hold about twelve boards, leave the seed sack alone. The advice was checked
+first by changing goals from earlier years to follow it. Then year 96 (poor fishing, many storms) was lived twice for
+real, planning with and without them (`lives/plan-96-learned.jsonl`, replay with `--learned`, and `lives/plan-96.jsonl`).
+Each set of goals was then lived again without calls:
+
+| | Real calls | Year 96, 8 seeds: discomfort | roof at the end | Years 80 to 87: discomfort |
+|---|---|---|---|---|
+| Hand-written goals | 0 | .131 | .75 | |
+| Models, without lessons | 11 Sonnet, 4 Opus | .141 | .83 | .140 |
+| Models, with lessons | 7 Sonnet | **.112** | .68 | **.107** |
+
+- All lives survived, and all kept seed in year 96. Discomfort was lower with lessons for all 8 seeds (-.029 ± .005) and in
+  all 8 other years (-.033 ± .006). The limit set beforehand was .02.
+- **Fewer calls**, because modest goals get stuck less often.
+- **The lessons were followed to the letter**: 8 food and 130 wood, against up to 30 and 400 without. A wrong lesson
+  would probably be followed as faithfully, so checking them matters.
+- One pair of answers from the models: the ranges cover chance in the lives, not in what models answer.
+- These are the best lessons we could write, knowing the world. Whether a model finds such lessons is not tested.
+
+### Nightly reflection
+`Life(plans=True, reflect=True)`, or `villager.py plan LOG --reflect`; 2026-12-28. **Built and tested with stand-ins only: no real
+model has reflected yet.** Off by default; lives without it are unchanged. Four steps:
+1. **The diary** (code) closes each day: needs, what rose, was used or lost, what was done, loads dropped.
+2. **Is the night worth a thought?** (code) Yes when a season turned, a plan's expectation failed, half of some load came to
+   nothing, or a need fell lower than ever. To allow this, plans now also say what they expect.
+3. **One question** to Sonnet, or to Opus after a close call and at the year's end. Up to two lessons, or none.
+4. **Checks** (code). Refused: what cannot be counted, names no days, is true by definition, is contradicted by the
+   days so far, or was disproved before. From then on `lessons.py` counts, and plans read each lesson with its record.
+
+Plans wait until the night's thought is done, except in danger. Lessons can now speak of whole days ("the day's larder food
+lost is above 1"), since "8 food is enough" could not be counted before.
+
+With stand-ins, years 16 to 23: 7 to 9 nights with a thought a year, one of them Opus, besides 5 to 6 calls for planning.
+A stand-in that offers true and false lessons whatever happened showed that a disproved lesson came straight back, so
+the mind now remembers those. Weak spot: a false lesson offered late in the year is not tested before it ends.
 
 ### Looking back on a life
 `review.py`, 2026-12-27. Code follows a life minute by minute and writes a report: where the hours went,

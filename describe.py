@@ -75,6 +75,11 @@ def tell_test(x):
         return f"{x['sense'].replace('_', ' ')} is {one(x['is'])}"
     if "at" in x:
         return f"you are at {x['at']}"
+    if "day" in x:
+        return f"the day's {x['day']} is " + " and ".join(
+            f"{k} {x[k]:g}" for k in ("below", "above") if k in x)
+    if "after" in x:
+        return f"you have just finished: {x['after'][0].replace('_', ' ')}, {x['after'][1]}"
     if "last" in x:
         return f"you did not {x['last'][0].replace('_', ' ')} {x['last'][1]} for {x['days']} days"
     if "heard" in x:

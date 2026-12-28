@@ -96,8 +96,12 @@ Against the architecture:
   was chosen, and because a load had no worth. Now an act that changes the senses is taken in first, and the world says what an
   act puts in the hands (`takes`), so gut and goals weigh what dropping costs. 36 fresh lives: roof .55 to .80, boards dropped
   3.9 to 1.1, comfort about the same. Lesson: try fixes on many years; four calm ones hid goals undoing each other.
-- Next for the mind: nightly reflection,
-  new skills learned from what a higher tier worked out.
+- Nightly reflection (`diary.py`, `reflection.py`, `lessons.py`, 2026-12-28; design in `docs/design/nightly-reflection.md`): code picks
+  the nights, a model writes at most two lessons, code refuses bad ones and counts whether they hold, plans read them.
+  On with `reflect=True`. Tested with stand-ins only. Hand-written lessons helped plans in one real pair of lives (year 96:
+  discomfort .141 to .112, calls 15 to 7), and were followed to the letter, so wrong ones would do harm.
+- Next for the mind: one real year with reflection (test 3 in the design, about 25 calls, so ask first), then new
+  skills learned from what a higher tier worked out.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.
@@ -105,7 +109,7 @@ Against the architecture:
   (table in README): Jev kept more lives alive than the rules as set, but rules allowed to think
   more often did better still, with fewer thoughts. So Jev has not earned its place as router
   yet. This world may be too simple to need it: the lowest need alone tells crisis from calm.
-- Opus is used when a mistake would be grave. Nightly reflection is not built.
+- Opus is used when a mistake would be grave.
 - Jev does not choose actions yet.
 - No sleep, sense of self, other minds or speech. No model writes skills.
 

@@ -13,11 +13,14 @@ from multiprocessing import Pool
 from controller import Controller
 from costs import Costs
 from deliberation import slow_modules
+from diary import Diary
 from hamlet import DAY, FORAGE, HEARTH, LARDER, THINGS, YEAR, Hamlet
 from goals import Goals
+from lessons import Lessons, tell_lesson
 from mind import Beliefs, Caution, Curiosity, Mind
 from models import ModelError, Models
 from planning import Planner, tell_goal_whole
+from reflection import Reflection
 
 _LOADED = {"carrying": ["food", "grain", "wood"]}       # do not put these down for something else
 
@@ -108,6 +111,19 @@ LORE = [
     "Storms wear the roof down. A bad roof lets in the cold, and wet that spoils stored grain.",
     "Felling the old fruit tree gives about 40 pieces of wood at once, and no more fruit ever.",
 ]
+# What good lessons from earlier years could be, written by hand to see whether any would help. Each was
+# checked first: goals set by models in other years were changed to follow it (README).
+LEARNED = [
+    "Fish bite all winter, even in years when fishing is poor. A larder of about 8 food was enough in "
+    "every season. In years when you laid in 14 or 20, much of it rotted, and the hours it took left you hungrier "
+    "and more tired than it ever saved.",
+    "A winter day burns about 18 wood. With 130 stacked when winter came, and more fetched on fair days, "
+    "there was always some left at the end. More than that was work for nothing.",
+    "The cottage ruins hold about twelve boards, and once they are gone no more turn up. One board mends a "
+    "fifth of the roof. A roof can be mended only when it is below 80% sound.",
+    "The seed for next spring was sometimes eaten or forgotten. It was kept more often in years when you "
+    "decided early to leave the seed sack alone.",
+]
 # A sensible year, written by hand. Later a model may choose and revise these.
 GOALS = [
     {"aim": "sleep when it is dark, by a fire in winter", "skill": "keep the night", "pull": 0.4},
@@ -166,17 +182,20 @@ class Life(Controller):
     World = Hamlet
 
     def __init__(self, year=0, people=None, seed=0, models=None, router="code", rules=False,
-                 goals=True, curiosity=True, plans=False):
+                 goals=True, curiosity=True, plans=False, reflect=False):
         """`curiosity`: whether the pull to wander fades. `goals`: whether they act on theirs.
         `plans`: they start with no goals, and a model chooses them (see planning.py). That
-        replaces the slow thinking of deliberation.py, to keep the two apart."""
+        replaces the slow thinking of deliberation.py, to keep the two apart. `reflect`: with
+        plans, they also look back at night (see reflection.py)."""
         people = people or {"ada": ADA}
         if plans:
             people = {a: {**p, "goals": []} for a, p in people.items()}
         world = Hamlet(tuple(people), year)
         super().__init__(world, {
             a: Mind(world.manifest(), profile, extra=(
-                [Costs(), Planner()] if plans else slow_modules(router, rules) if models else [])
+                [Costs(), Planner(expecting=reflect)] if plans
+                else slow_modules(router, rules) if models else [])
+                 + ([Diary(), Lessons(profile.get("lessons", ())), Reflection()] if plans and reflect else [])
                  + [Caution(), Beliefs()]
                  + [Curiosity()] * curiosity + [Goals()] * goals)
             for a, profile in people.items()},
@@ -195,6 +214,16 @@ class Life(Controller):
     def snapshot(self):
         return {**super().snapshot(), "log": {a: [list(r) for r in rows]
                                               for a, rows in self.log.items()}}
+
+    def last_night(self):
+        """Let the thought about the year's end finish. The record of how they fared stays as it is."""
+        log = {a: list(rows) for a, rows in self.log.items()}
+        self.step(2)
+        while any(m.module("reflection").waiting for m in self.minds.values()):
+            self.step(1)
+        self.step(2)
+        self.log = log
+        return self
 
     @classmethod
     def restore(cls, bundle, models=None):
@@ -240,6 +269,23 @@ def main(years):
     return lives
 
 
+def tell_nights(mind):
+    for h in mind.module("reflection").history:
+        print(f"\nnight after day {h['minute'] // DAY}, {h['tier']}: {'; '.join(h['why'])}\n  {h['thought']}")
+        for x in h["lessons"]:
+            print(f"  + {tell_lesson({'held': 0, 'failed': 0, **x})}, from days {x['days']}")
+        for x in h["refused"]:
+            print(f"  refused: {x}")
+        if h["drop"]:
+            print(f"  taken back: {', '.join(h['drop'])}")
+        if h["beyond"]:
+            print(f"  beyond a plan: {h['beyond']}")
+    kept = mind.module("lessons")
+    print("\nlessons at the end:")
+    for i, x in [*kept.lessons.items(), *kept.gone.items()]:
+        print(f"  {i} {tell_lesson(x)}" + (f"  GONE: {x['why']}" if i in kept.gone else ""))
+
+
 def plan(args):
     """One life with goals chosen by models, told thought by thought."""
     p = argparse.ArgumentParser(prog="villager.py plan")
@@ -247,12 +293,17 @@ def plan(args):
     for name, usual in (("year", 0), ("days", YEAR), ("cap", 20), ("opus-cap", 5)):
         p.add_argument(f"--{name}", type=int, default=usual)
     p.add_argument("--replay", action="store_true", help="only from the log; call nobody")
+    p.add_argument("--learned", action="store_true", help="she remembers lessons from earlier years")
+    p.add_argument("--reflect", action="store_true", help="look back at night and keep lessons")
     a = p.parse_args(args)
-    life = Life(a.year, seed=a.year, plans=True, models=Models(
+    ada = {**ADA, "learned": LEARNED} if a.learned else ADA
+    life = Life(a.year, {"ada": ada}, seed=a.year, plans=True, reflect=a.reflect, models=Models(
         a.log, live=not a.replay, cap=a.cap, opus_cap=a.opus_cap))
     stopped = None
     try:
         life.run(a.days)
+        if a.reflect and life.living():
+            life.last_night()
     except (ModelError, RuntimeError) as e:
         stopped = e
     for h in life.minds["ada"].module("planning").history:
@@ -263,6 +314,8 @@ def plan(args):
             print("  (held back: this cannot be undone, so Opus was asked)")
         for x in h["refused"]:
             print(f"  not used: {x}")
+    if a.reflect:
+        tell_nights(life.minds["ada"])
     log, w = life.log["ada"], life.world
     print(f"\nyear {a.year}: {'alive' if life.living() else 'dead'} after {len(log) / DAY:.1f} days, "
           f"discomfort {discomfort(log) if log else 0:.3f}, larder {sum(w.larder.values()):.1f}, "

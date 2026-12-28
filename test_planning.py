@@ -180,6 +180,17 @@ def test_a_lack_that_stays_is_raised_ever_more_rarely_whatever_it_is_called():
     assert 3 <= len(about) <= 4 and sum("opus" in r["model"] for r in about) == 1
 
 
+def test_lessons_are_told_only_if_there_are_any():
+    asked = []
+    for ada in (ADA, {**ADA, "learned": ["Fish bite all winter."]}):
+        x = Life(0, {"ada": ada}, plans=True, models=Models(cap=99, opus_cap=99, claude=FakeClaude(
+            lambda r: asked.append(r["prompt"]) or {"thought": "", "goals": []})))
+        x.step(20)                                   # past the time the answer falls due
+    without, told = asked
+    assert "earlier years" not in without and "- Fish bite all winter." in told
+    assert told.replace("\n\nWhat you have learned yourself, in earlier years here:\n- Fish bite all winter.", "") == without
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
