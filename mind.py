@@ -133,6 +133,40 @@ class Nature:
         return self.known_serves[key]
 
 
+    def drops(self, verb, kind, senses):
+        """Would this act fill the hands with something else than what they hold?"""
+        takes = self.verbs[verb].get("takes", {}).get(kind)
+        return takes is not None and senses.get("carrying", takes) not in (takes, "nothing")
+
+    def pulls(self, kind, urges, senses, lost=0.0):
+        """How strongly each act on this kind of thing draws. `lost` is what dropping the load costs."""
+        return {v: max([urges[n] for n in self.helped_by(v, senses, kind)], default=0.0)
+                - (lost if self.drops(v, kind, senses) else 0.0) for v in self.uses(kind)}
+
+
+def cost_of_dropping(known, urges, percept, wanted=0.0):
+    """What the load is worth: the use it has now, and the minutes to fetch it again.
+
+    Its use is the need it can serve, or how much a goal wants it (`wanted`).
+    Minutes count as they do for walking. A load without a use for now, like a
+    spare board under a sound roof, is worth nothing.
+    """
+    nature, load = percept["nature"], percept["senses"].get("carrying")
+    if not isinstance(load, str) or load == "nothing":
+        return 0.0
+    kinds = {t["kind"] for t in known.values()}
+    use = max([wanted] + [urges[k] for k, c in nature.beyond.items() for h in c.helps
+                          if h.get("if", {}).get("carrying") == load and any(
+                              kind in h.get("on", [kind]) for kind in kinds.intersection(
+                                  nature.verbs[h["verb"]].get("on", ())))])
+    if use <= 0:
+        return 0.0
+    again = [minutes_to(t, percept, name) + v.get("minutes", 0)
+             for name, t in known.items() for v in nature.verbs.values()
+             if v.get("takes", {}).get(t["kind"]) == load]
+    return use + (0.01 * min(again) if again else 1.0)          # 1.0: there is no more to be had
+
+
 def minutes_to(thing, percept, name=None):
     """Distance to a remembered thing: from paths or positions if the world has them."""
     if name in percept.get("paths", ()):
@@ -210,8 +244,9 @@ class Reflex(Module):
         d = nature.urges(d)
         bids = {WANDER: 0.25}
         known = state.get("known", {})
+        lost = cost_of_dropping(known, d, percept, state.get("load_wanted", 0.0))
         for name, thing in known.items():
-            pull = max([d[n] for n in nature.serves(thing["kind"], senses)], default=0.0)
+            pull = max(0.0, *nature.pulls(thing["kind"], d, senses, lost).values())
             bids[name] = pull - 0.01 * minutes_to(thing, percept, name)
         served = {n for thing in known.values() for n in nature.serves(thing["kind"], senses)}
         for need in d:
@@ -477,6 +512,7 @@ class Executive(Module):
         self.action = None       # id of the action the world is carrying out
         self.actions = 0
         self.decisions = 0
+        self.sensed = None       # the senses a tick ago
         self.doubt = 0.0         # 1 when the two best options are equally likely
 
     def totals(self, state):
@@ -501,6 +537,7 @@ class Executive(Module):
 
     def step(self, state, percept, rng):
         episode, commands = None, []
+        changed, self.sensed = percept["senses"] != self.sensed, percept["senses"]
         if self.current is not None:
             self.rewards.append(state.get("reward", 0.0))
             ended = next((e["type"] for e in percept["events"]
@@ -516,6 +553,10 @@ class Executive(Module):
                 episode = (self.current[1], self.current[0],
                            self.rewards, state["situation"])
                 self.current = None
+                if "goals" in state and changed:
+                    # Goals were worked out a tick ago. If the act changed what it senses, such as
+                    # what it holds, take that in first, or it drops what it has just fetched.
+                    return {"commands": [], "intention": None, "episode": episode}
         if self.current is None and not commands:
             if state.get("situation") is None or not options(state):
                 return {"commands": [], "intention": None, "episode": episode}
@@ -551,8 +592,8 @@ class Executive(Module):
             self.verb = "wait"
         elif choice != WANDER:
             thing, d = state["known"][choice], nature.urges(state["deficit"])
-            pull = {v: max([d[n] for n in nature.helped_by(v, percept["senses"], thing["kind"])],
-                           default=0.0) for v in nature.uses(thing["kind"])}
+            pull = nature.pulls(thing["kind"], d, percept["senses"], cost_of_dropping(
+                state["known"], d, percept, state.get("load_wanted", 0.0)))
             if minutes_to(thing, percept, choice) == 0:     # within reach: only what can be done now
                 can = {a["verb"] for a in percept["affordances"] if a["target"] == choice}
                 pull = {v: p for v, p in pull.items() if v in can and p > 0} or pull

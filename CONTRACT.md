@@ -41,6 +41,10 @@ To wander, a mind picks a random spot in `area`. A world without positions leave
 offers a `wander` verb instead. Two more names mean something to a mind: `wait` (stay put, no target)
 and `look` (a harmless act on a thing). A world may leave them out.
 
+Where hands hold one kind of thing at a time, a verb says what it puts in them, by kind of thing:
+`"takes": {"firewood": "wood", "well": "water"}`. The sense `carrying` then names what they hold, or `"nothing"`, and
+`arms_full` whether more fits. Taking something else drops the load, and the mind weighs that. All optional.
+
 A verb marked `"forever": true` does something that cannot be undone. A mind should think harder first.
 
 ## 2. Observation: every tick

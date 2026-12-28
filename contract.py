@@ -23,6 +23,7 @@ def check_manifest(m):
     for name, v in m["verbs"].items():
         assert v["text"], name
         assert set(v.get("serves", ())) <= set(m["body"]), name
+        assert set(v.get("takes", ())) <= set(v.get("on", ())), name
 
 
 def check_observation(m, o):

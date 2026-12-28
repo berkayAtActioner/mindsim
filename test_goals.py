@@ -4,7 +4,7 @@ import random
 from describe import describe
 from goals import Goals
 from hamlet import DAY, THINGS, VERBS
-from mind import IDLE, WANDER, Curiosity
+from mind import IDLE, WANDER, Curiosity, cost_of_dropping
 from villager import ADA, GOALS, SKILLS, Life
 
 
@@ -158,6 +158,7 @@ def test_only_a_rising_amount_counts_as_progress():
     g = life.minds["ada"].module("goals")
     g.goals = [{"aim": "roof", "skill": "mend the roof", "pull": 0,
                 "while": [{"thing": "roof", "state": "sound", "below": 0.95}]}]
+    life.world.stock["cottage ruins"] = 0                       # no boards, so no mending
     life.step(DAY)
     g.last["store larder"] = g.clock                            # a step of the skill, but no mending
     life.step(1)
@@ -168,6 +169,43 @@ def test_only_a_rising_amount_counts_as_progress():
     life.world.roof += 0.1
     life.step(2)
     assert life.minds["ada"].state["goals"][0]["idle"] <= 2
+
+
+def test_dropping_a_load_costs_what_it_is_worth():
+    life = Life(0).step(2)
+    m, b = life.minds["ada"], life.world.bodies["ada"]
+    known, urges = m.state["known"], {k: 0.0 for k in m.nature.concerns}
+    assert cost_of_dropping(known, urges, percept(life)) == 0       # empty hands
+    b.carrying, b.amount = "water", 1
+    assert cost_of_dropping(known, urges, percept(life)) == 0       # no use for it now
+    assert cost_of_dropping(known, urges, percept(life), 0.4) > 0.6     # a goal wants it: 0.4 and a walk
+    see = percept(life)["senses"]
+    assert m.nature.drops("gather", "boards", see) and not m.nature.drops("gather", "well", see)
+    assert m.nature.pulls("berries", {**urges, "food": 0.5}, see, 9.0)["eat"] == 0.5    # drops nothing
+
+
+def test_goals_do_not_undo_each_other():
+    """Once the roof goal fetched boards and the farm goal dropped them for water, until none were left."""
+    life = Life(48, seed=48)
+    w, b, lost, held = life.world, life.world.bodies["ada"], 0, "nothing"
+    while life.tick < 10 * DAY:
+        life.step(1)
+        lost += held == "boards" and b.carrying not in ("boards", "nothing")
+        held = b.carrying
+    assert lost <= 1 and w.stock["cottage ruins"] >= 8
+
+
+def test_it_takes_in_what_an_act_changed_before_it_chooses():
+    life = Life(0, seed=1)
+    b, m, held, paused = life.world.bodies["ada"], life.minds["ada"], "nothing", 0
+    for _ in range(3 * DAY):
+        life.step(1)
+        if held == "nothing" != b.carrying:         # just filled its hands
+            life.step(1)
+            assert b.doing is None and m.state["intention"] is None
+            paused += 1
+        held = b.carrying
+    assert paused > 3
 
 
 if __name__ == "__main__":

@@ -350,7 +350,31 @@ the first frost came on day 37. The goals were then lived with 8 seeds, without 
 - **They leave less for next year**: hardly any roof, and seed in half the lives.
 - **Half the boards are still thrown away** (6 of 12 in the real life, 2 of 11 with the hand-written goals). In three
   cases the gut picked berries, nuts or wood with boards in hand, once farming fetched water, and twice a spare board
-  was left after mending. The skills know that taking something new drops the old load; the gut does not.
+  was left after mending. Fixed below. The log replays only at commit `e10a434`, from before that fix.
+
+### Hands that are full
+2026-12-27, plain code. Ada threw away much of what she fetched. The gut was first blamed, but caused only about 2 of
+some 25 dropped boards. There were two faults, and both needed fixing:
+- **Goals were a minute old.** When an act ends, the next is chosen from goals worked out before it ended, so she
+  had "empty hands" just after filling them. Now, if an act changed what she senses, she first takes that in.
+- **A load had no worth.** The world now says what an act puts in the hands (`takes` in `CONTRACT.md`), and both gut
+  and goals count what dropping the load costs: the use it has now, for a need or a goal, plus the minutes to
+  fetch it again. Without this, two goals undid each other in year 48: boards dropped for water, water for
+  boards, until all ten boards were gone and the roof fell in.
+
+Old against new code, on lives not used to choose the fix: years 56 to 63 with three sets of goals, and year 17
+with two sets and 6 seeds.
+
+| 36 lives | Alive | Discomfort | Roof at the end | Seed kept | Dropped per life: boards | wood | food |
+|---|---|---|---|---|---|---|---|
+| Before | 35 | .146 | .55 | 18 | 3.9 | 32 | 5.8 |
+| After | 36 | .138 | .80 | 25 | 1.1 | 2 | 0 |
+
+- **The gain is in what lasts**, not in comfort: discomfort changed by -.007 ± .005. It fell in year 17 (-.020 and -.028) but
+  rose by .014 ± .005 with the goals from year 40, better in 1 of 8 years. Why is not known; one guess is that
+  goals which no longer fail take more time from eating and rest.
+- In year 40 itself, with the models' goals, the roof ends at .77 instead of .11, and discomfort falls from .120 to .105.
+- Lives in the toy world are unchanged: nothing there says `takes`, and there are no goals.
 
 ### Looking back on a life
 `review.py`, 2026-12-27. Code follows a life minute by minute and writes a report: where the hours went,

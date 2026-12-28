@@ -20,7 +20,7 @@ All tests in a list must hold. Things are judged by what the actor last saw:
     {"last": ["tend", "field"], "days": 2}              not done for so long, or ever
     {"heard": "leaves", "days": 4}                      an event of this type, so recently
 """
-from mind import Module, minutes_to
+from mind import Module, cost_of_dropping, minutes_to
 
 
 class Goals(Module):
@@ -97,23 +97,32 @@ class Goals(Module):
                 if isinstance(v, (int, float)) and not isinstance(v, bool):
                     was, when = self.rose.get(f"{name} {k}", (v, 0))
                     self.rose[f"{name} {k}"] = (v, self.clock if v > was else when)
-        spare = {}
+        spare, steps, wanted, nature = {}, [], 0.0, percept["nature"]
+        empty = {**percept, "senses": {**percept["senses"], "carrying": "nothing", "arms_full": False}}
         for g in self.goals:
-            step = None
+            step, skill = None, profile["skills"][g["skill"]]
             if all(self.holds(x, known, percept) for x in g.get("while", ())):
                 for thing, firmly in g.get("spare", {}).items():
                     spare[thing] = max(firmly, spare.get(thing, 0.0))
-                step = self.next_step(profile["skills"][g["skill"]], known, percept)
+                step = self.next_step(skill, known, percept)
+                if step and step != self.next_step(skill, known, empty):
+                    wanted = max(wanted, g["pull"])     # it has a use for what the hands hold
+            steps.append(step)
+        lost = cost_of_dropping(known, nature.urges(percept["deficit"]), percept, wanted)
+        for g, step in zip(self.goals, steps):
             now.append({"aim": g["aim"], "step": step, "pull": g["pull"], **self.progress(g, profile, known, percept)})
             if step:
                 verb, thing = step
                 # An aim makes the walk worth it: make up for the gut's dislike of distance.
                 pull = g["pull"] + 0.01 * minutes_to(known[thing], percept, thing)
+                if nature.drops(verb, known[thing]["kind"], percept["senses"]):
+                    pull -= lost
                 if pull > bids.get(thing, 0.0):
                     bids[thing], acts[thing] = pull, verb
         for thing, firmly in spare.items():             # unless a goal needs it right now
             bids.setdefault(thing, -firmly)
-        return {"goals": now, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done}
+        return {"goals": now, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done,
+                "load_wanted": wanted}
 
     def progress(self, g, profile, known, percept):
         """Is something still short that this goal is for, and how long since that amount rose?

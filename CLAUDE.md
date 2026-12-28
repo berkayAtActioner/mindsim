@@ -90,7 +90,12 @@ Against the architecture:
   goals at 60% of the pull give .192, against .202 for the hand-written ones. Models now choose
   strength in words that code turns into pulls (.229 to .148 on 8 other years with those goals); a real year 40
   with words (10 Sonnet, 2 Opus) was as comfortable as with hand-written goals (.120 against .134, 8 seeds) but left
-  the roof and seed worse. Known fault: the gut drops what it carries to pick up something else. `plan-17-costs` replays only at commit `7e747d9`. Sonnet can still change the conditions of an act Opus allowed.
+  the roof and seed worse. `plan-40` replays only at commit
+  `e10a434` and `plan-17-costs` only at `7e747d9`. Sonnet can still change the conditions of an act Opus allowed.
+- Full hands (2026-12-27): she threw away much of what she fetched, because goals were a minute old when the next act
+  was chosen, and because a load had no worth. Now an act that changes the senses is taken in first, and the world says what an
+  act puts in the hands (`takes`), so gut and goals weigh what dropping costs. 36 fresh lives: roof .55 to .80, boards dropped
+  3.9 to 1.1, comfort about the same. Lesson: try fixes on many years; four calm ones hid goals undoing each other.
 - Next for the mind: nightly reflection,
   new skills learned from what a higher tier worked out.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
