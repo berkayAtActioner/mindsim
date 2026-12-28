@@ -1,7 +1,7 @@
 """python test_costs.py     (no network, no subscription use)"""
 from types import SimpleNamespace
 
-from costs import Costs, since, tell_change, tell_hours
+from costs import Costs, since, tell_change, tell_hours, tell_low
 from fake_planner import as_answer, life
 from hamlet import DAY
 from models import FakeClaude, Models
@@ -12,7 +12,7 @@ def tick(costs, goals=(), intention=None, errand=None, decision=0, commands=(), 
     """One minute as the module gets it."""
     return costs.step(
         {"goals": goals, "intention": intention, "errand": errand, "decision": decision, "commands": commands},
-        {"nature": SimpleNamespace(tick_minutes=1), "body": {"food": 0.5}, "events": events,
+        {"nature": SimpleNamespace(tick_minutes=1), "body": {"food": 0.6}, "events": events,
          "seen": {k: {"state": v} for k, v in (seen or {}).items()}}, None)
 
 
@@ -52,6 +52,19 @@ def test_what_is_used_and_what_is_lost_are_told_apart():
     assert out["fell"] == {"larder food": 5.0} and out["used"] == {"larder food": 1.0}
     assert tell_change("larder food", out) == "; rose 0 and fell 5 in all, 1 of it by your own use"
     assert tell_change("hearth wood", out) == ""
+
+
+def test_it_notices_a_need_that_was_low_for_nothing():
+    c = Costs()
+    knows = {"larder": {"kind": "larder", "state": {"food": 3.0}}}
+    percept = {"nature": SimpleNamespace(tick_minutes=1, serves=lambda kind: ["food"]),
+               "body": {"food": 0.3, "rest": 0.9}, "events": [], "seen": {}}
+    c.step({"known": knows}, percept, None)
+    knows["larder"]["state"]["food"] = 0
+    out = c.step({"known": knows}, percept, None)["costs"]
+    assert out["low"] == {"food": 2} and out["needless"] == {"food": 1}
+    assert tell_low(out, 4) == ["Below 50 since then: food for 50% of the time "
+                                "(25% with something known that would have helped)"]
 
 
 def test_a_stretch_of_life_in_words():

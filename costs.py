@@ -21,6 +21,7 @@ class Costs(Module):
         self.wanted = {}            # aim -> minutes in which it had something to do
         self.acts = {}              # purpose -> {"verb thing": times completed}
         self.body = {}              # need -> its level summed over minutes
+        self.low, self.needless = {}, {}    # need -> minutes below half; and of those, with help known
         self.rose, self.fell, self.used = {}, {}, {}    # "thing state" -> how much in all
         self.seen = {}              # "thing state" -> value last seen
         self.purpose, self.decision = None, None
@@ -38,6 +39,16 @@ class Costs(Module):
         return {WANDER: "gut: wandering", IDLE: "gut: staying put", None: "gut: nothing"}.get(
             thing, f"gut: {(verb or 'nothing').replace('_', ' ')}, {thing}")
 
+    @staticmethod
+    def at_hand(need, state, percept):
+        """Whether it knows of something that would help, and that is not used up."""
+        for name, thing in {**state.get("known", {}), **percept["seen"]}.items():
+            amounts = [v for v in thing.get("state", {}).values()
+                       if isinstance(v, (int, float)) and not isinstance(v, bool)]
+            if need in percept["nature"].serves(thing["kind"]) and (not amounts or max(amounts) > 0):
+                return True
+        return False
+
     def step(self, state, percept, rng):
         minutes = percept["nature"].tick_minutes
         add = lambda d, k, x: d.__setitem__(k, d.get(k, 0) + x)
@@ -50,6 +61,10 @@ class Costs(Module):
             add(self.minutes, self.purpose, minutes)
         for k, v in percept["body"].items():
             add(self.body, k, v * minutes)
+            if v < 0.5:
+                add(self.low, k, minutes)
+                if self.at_hand(k, state, percept):
+                    add(self.needless, k, minutes)
 
         for c in state.get("commands", ()):
             self.doing[c["id"]] = (self.purpose, c["do"], c.get("target"))
@@ -70,6 +85,7 @@ class Costs(Module):
                     add(self.acts.setdefault(whose, {}), f"{verb.replace('_', ' ')} {thing}", 1)
         return {"purpose": self.purpose, "costs": {
             "minutes": dict(self.minutes), "wanted": dict(self.wanted), "body": dict(self.body),
+            "low": dict(self.low), "needless": dict(self.needless),
             "rose": dict(self.rose), "fell": dict(self.fell), "used": dict(self.used),
             "acts": {k: dict(v) for k, v in self.acts.items()}}}
 
@@ -101,6 +117,14 @@ def tell_hours(cost, aims):
             "; " + ", ".join(f"{a} {n} times" for n, a in did) if did and k in goals else ""))
     rest = [a for a in dict.fromkeys(aims) if a not in active]
     return lines + (["- never had anything to do: " + "; ".join(rest)] if rest else [])
+
+
+def tell_low(cost, minutes):
+    """Which needs were often low, and whether that could have been helped."""
+    share = lambda m: f"{100 * m / minutes:.0f}%"
+    said = [f"{k} for {share(m)} of the time ({share(cost['needless'].get(k, 0))} with something "
+            "known that would have helped)" for k, m in cost["low"].items() if m >= 0.01 * minutes]
+    return ["Below 50 since then: " + ", ".join(said)] if said else []
 
 
 def tell_change(what, cost):

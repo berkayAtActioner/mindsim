@@ -13,7 +13,7 @@ old goals stay in force.
 This module never calls a model itself; it files the request, like deliberation.py.
 """
 from contract import CORE_EVENTS
-from costs import since, tell_change, tell_hours
+from costs import since, tell_change, tell_hours, tell_low
 from describe import describe, tell_skill, tell_test
 from mind import Module
 from models import claude_request
@@ -29,16 +29,23 @@ A goal has:
 - skill: one of the skills listed. A skill is a list of steps; the first whose conditions hold is done.
 - while_senses and while_amounts: when the goal applies. All must hold; none means always. Use an \
 amount to say how much is enough, as in "larder food below 5". Amounts go by what was last seen.
-- pull: how strongly it draws. Staying put when nothing is needed has about 0.25, so less than that \
-does little. Around 0.4 to 0.6 is steady work that gives way to real hunger or tiredness. Above 1 \
-comes before almost everything.
+- strength: how firmly it draws, in one of four words. "when there is time": only if nothing else \
+calls. "steady": ordinary work that gives way to hunger and tiredness. "important": gives way only \
+when they are strong. "urgent": comes before almost everything, eating and sleeping too, so keep it \
+for real emergencies and make its conditions narrow. Most goals should be one of the first two.
 - spare: things to leave alone while the goal applies, and how firmly, 0 to 1. This is how to keep \
 the gut from using something up. Real need can still break through.
 
-Only one thing gets done at a time, so many strong goals hinder each other: a day has 24 hours, sleep included. You are told where the hours went and what came of them. A goal that often had something to do but got few hours was crowded out by others. If many hours barely raise an amount, asking for more of it will not help; look at what is lost on the other side, and at what those hours could have done elsewhere. How the person feels along the way matters too. The same skill may serve \
+Only one thing gets done at a time, so many strong goals hinder each other: a day has 24 hours, sleep included. You are told where the hours went and what came of them. A goal that often had something to do but got few hours was crowded out by others. If many hours barely raise an amount, asking for more of it will not help; look at what is lost on the other side, and at what those hours could have done elsewhere. How the person feels along the way matters too: a need that is often \
+low while what would help is at hand means that work is crowding it out, so use weaker words or fewer \
+goals. The same skill may serve \
 several goals with different conditions. Your list replaces the old one entirely: repeat what is \
 worth keeping. Trust what happened over what should have happened. You know only what is written \
 in the message."""
+
+# What the words mean to the gut. Models gave numbers at first, and gave them too high (README).
+# Chosen on years 32 to 39, and on year 17 where weaker ones cost lives.
+STRENGTHS = {"when there is time": 0.25, "steady": 0.35, "important": 0.45, "urgent": 1.0}
 
 
 class Planner(Module):
@@ -171,7 +178,7 @@ class Planner(Module):
                     what={"type": "string", "enum": sorted(amounts)},
                     **{"is": {"type": "string", "enum": ["below", "above"]}}, level=number),
                     "may be empty"),
-                pull={"type": "number", "description": "0 to 1.5"},
+                strength={"type": "string", "enum": list(STRENGTHS)},
                 spare=many(thing(thing={"type": "string", "enum": sorted(known)}, firmly=number),
                            "may be empty")), f"at most {self.MOST}"))
 
@@ -209,7 +216,9 @@ class Planner(Module):
                     f"{k} {100 * v:.0f}" for k, v in lowest.items())]
         if cost:
             lines += ["Average since then: " + ", ".join(
-                f"{k} {100 * v / minutes:.0f}" for k, v in cost["body"].items()),
+                f"{k} {100 * v / minutes:.0f}" for k, v in cost["body"].items())]
+            lines += tell_low(cost, minutes)
+            lines += [
                 "", "Where the 24 hours of a day went since then, walking included, and what was done:"]
             lines += tell_hours(cost, [g["aim"] for g in self.goals])
         lines += ["", "Your goals until now, as you set them:"]
@@ -267,8 +276,10 @@ class Planner(Module):
                 raise ValueError(f"\"{x['what']}\" cannot be measured")
             thing, what = x["what"].rsplit(" ", 1)
             tests.append({"thing": thing, "state": what, x["is"]: x["level"]})
+        if raw["strength"] not in STRENGTHS:
+            raise ValueError(f"there is no strength \"{raw['strength']}\"")
         goal = {"aim": raw["aim"], "skill": raw["skill"], "while": tests,
-                "pull": min(max(raw["pull"], 0.0), 1.5)}
+                "strength": raw["strength"], "pull": STRENGTHS[raw["strength"]]}
         spare = {x["thing"]: min(max(x["firmly"], 0.0), 1.0) for x in raw["spare"]}
         if set(spare) - set(state["known"]):
             raise ValueError("it spares something unknown")
@@ -304,4 +315,4 @@ def tell_goal_whole(g):
     when = " and ".join(tell_test(x) for x in g["while"]) or "always"
     spare = ", ".join(f"{k} ({v:g})" for k, v in g.get("spare", {}).items())
     return (f"{g['aim']}: {g['skill']}, {'' if when == 'always' else 'while '}{when}, "
-            f"pull {g['pull']:g}" + (f", sparing {spare}" if spare else ""))
+            + (g.get("strength") or f"pull {g['pull']:g}") + (f", sparing {spare}" if spare else ""))

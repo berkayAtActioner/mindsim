@@ -8,10 +8,10 @@ from contextlib import redirect_stdout
 
 import villager
 from describe import tell_test
-from fake_planner import FELL, as_answer
+from fake_planner import FELL, as_answer, in_words
 from hamlet import DAY, Hamlet
 from models import FakeClaude, Models
-from planning import Planner
+from planning import STRENGTHS, Planner
 from villager import ADA, GOALS, SKILLS, Life
 
 
@@ -37,15 +37,17 @@ def planner(x):
 
 
 def same(goals):
-    return [{**g, "while": g.get("while", [])} for g in goals]
+    """Hand-written goals as they come back from a model: with a word for the strength."""
+    return [{**g, "while": g.get("while", []), "strength": in_words(g["pull"]),
+             "pull": STRENGTHS[in_words(g["pull"])]} for g in goals]
 
 
 def test_goals_survive_the_trip_through_a_model():
     x, asked = life(lambda r, n: as_answer(GOALS))
     x.step(60)
     settle(x)
-    assert len(asked) == 1 and same(planner(x).goals) == same(GOALS)
-    assert same(x.minds["ada"].module("goals").goals) == same(GOALS)
+    assert len(asked) == 1 and planner(x).goals == same(GOALS)
+    assert x.minds["ada"].module("goals").goals == same(GOALS)
 
 
 def test_a_mind_without_goals_waits_for_the_answer():
@@ -86,13 +88,11 @@ def test_nonsense_is_refused_and_told():
     bad = as_answer(GOALS[:1])
     for change in ({"skill": "fly"}, {"while_amounts": [{"what": "luck", "is": "below", "level": 1}]},
                    {"while_senses": [{"sense": "season", "one_of": ["storm season"]}]},
-                   {"spare": [{"thing": "moon", "firmly": 1}]}):
+                   {"spare": [{"thing": "moon", "firmly": 1}]}, {"strength": "very"}):
         bad["goals"].append({**copy.deepcopy(bad["goals"][0]), "aim": f"bad {len(bad['goals'])}", **change})
-    bad["goals"][0]["pull"] = 99
     x, asked = life(lambda r, n: bad)
     x.step(60)
-    assert len(planner(x).goals) == 1 and planner(x).goals[0]["pull"] == 1.5
-    assert len(planner(x).refused) == 4
+    assert len(planner(x).goals) == 1 and len(planner(x).refused) == 5
     x.run(12.1)
     settle(x)
     assert "could not be used" in asked[1]["prompt"] and "there is no skill \"fly\"" in asked[1]["prompt"]

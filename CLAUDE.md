@@ -87,8 +87,9 @@ Against the architecture:
 - What things cost (`costs.py`, 2026-12-27): code accounts for every hour and store, and models are told when
   they set goals. Second real year 17 (13 Sonnet, 4 Opus): they used it, but comfort rose only a little (.319 to
   .297, 8 seeds). Main finding: their pulls are too strong, so Ada goes hungry with food at home; the same
-  goals at 60% of the pull give .192, against .202 for the hand-written ones. Next: let models choose
-  strength in words that code turns into pulls. Sonnet can still change the conditions of an act Opus allowed.
+  goals at 60% of the pull give .192, against .202 for the hand-written ones. Models now choose
+  strength in words that code turns into pulls (.229 to .148 on 8 other years with those goals); no real year
+  with words yet. `plan-17-costs` replays only at commit `7e747d9`. Sonnet can still change the conditions of an act Opus allowed.
 - Next for the mind: nightly reflection,
   new skills learned from what a higher tier worked out.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives

@@ -7,13 +7,20 @@ from multiprocessing import Pool
 
 from hamlet import DAY, YEAR
 from models import FakeClaude, Models
+from planning import STRENGTHS
 from villager import GOALS, Life, discomfort
+
+
+def in_words(pull):
+    """The word for a pull set by hand, as the words were tried out."""
+    return list(STRENGTHS)[(pull >= 0.45) + (pull >= 0.65) + (pull >= 0.9)]
 
 
 def as_answer(goals, thought="as planned"):
     """Goals as goals.py has them, in the form a model must answer in."""
     return {"thought": thought, "goals": [{
-        "aim": g["aim"], "skill": g["skill"], "pull": g["pull"],
+        "aim": g["aim"], "skill": g["skill"],
+        "strength": g.get("strength") or in_words(g["pull"]),
         "while_senses": [{"sense": x["sense"], "one_of": x["is"]}
                          for x in g.get("while", ()) if "sense" in x],
         "while_amounts": [{"what": f"{x['thing']} {x['state']}", "is": k, "level": x[k]}

@@ -256,8 +256,8 @@ With stand-ins, years 16 to 23 (`python fake_planner.py`):
 
 | Stand-in | Alive | Sonnet calls a year | Opus calls a year |
 |---|---|---|---|
-| Always answers with the hand-written goals | 8 of 8 | 5 to 10 | 0 to 2 |
-| The same, and fells the tree when out of wood | 8 of 8 | 5 to 10 | 0 to 2 |
+| Always answers with the hand-written goals | 8 of 8 | 5 to 8 | 0 to 2 |
+| The same, and fells the tree when out of wood | 8 of 8 | 5 to 9 | 0 to 3 |
 | Never sets a goal | 0 of 8 | 1 to 9 | 1 or 2 |
 
 **One real life**, year 17, in which the forest runs out of wood (`lives/plan-17.jsonl`; 13 Sonnet calls
@@ -290,7 +290,8 @@ for wood. The table was made after the fix, but the models' goals in it were cho
 
 ### A second real year
 Year 17 again, 2026-12-27, with the accounts and the warning about the failing roof
-(`lives/plan-17-costs.jsonl`; 13 Sonnet and 4 Opus calls). Ada survived without felling the tree, and kept
+(`lives/plan-17-costs.jsonl`; 13 Sonnet and 4 Opus calls). It replays only with the code of commit
+`7e747d9`, from before strength in words, below. Ada survived without felling the tree, and kept
 seed for spring. Both sets of goals were then lived with 8 seeds on the same code:
 
 | Year 17, 8 seeds, same code | Alive | Discomfort | with pulls at 60% | Seed kept | Tree felled |
@@ -312,6 +313,25 @@ seed for spring. Both sets of goals were then lived with 8 seeds on the same cod
   and every minute of it there was food at home. Work outbid eating. The same goals at 60% of their
   pull are as comfortable as the hand-written ones. So the models choose *what* to do well and *how strongly*
   badly: a number between 0 and 1.5 means little to them. Tried on this one year only.
+
+### Strength in words
+`planning.py`, 2026-12-27. Models no longer give a number for how hard a goal pulls. They pick a word, and code
+turns it into a pull: "when there is time" .25, "steady" .35, "important" .45, "urgent" 1.0. They are also told
+how often each need was below 50, and how often they knew of something that would have helped then.
+
+The values were chosen by sorting the numbers in three sets of goals into the four words and living them
+again (no model called). Discomfort, one life a year:
+
+| Goals | Years 40 to 47, not used for choosing: numbers | words | Year 17, 6 seeds: numbers | words |
+|---|---|---|---|---|
+| Hand-written | .170 (7 of 8 alive) | .137 | .205 | .157 |
+| Models', first real year | .274 | .175 | .326 | .222 |
+| Models', second real year | .229 | .148 | .291 | .215 |
+
+All other lives survived. The models' goals did better in all 8 of the unused years. They were made for year 17,
+so in other years they stand for "goals of this kind", not good goals. Weaker words (.2, .3, .4) looked
+best in the easier years 32 to 39, but in year 17 they killed 1 or 2 of 6 lives with the hand-written goals.
+**No model has answered in words yet**, so it is not known whether they choose the right ones.
 
 ### Looking back on a life
 `review.py`, 2026-12-27. Code follows a life minute by minute and writes a report: where the hours went,
