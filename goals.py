@@ -30,6 +30,10 @@ class Goals(Module):
     def __init__(self):
         self.clock = 0
         self.goals = None           # a list; from the profile at first
+        self.version = 0            # of the list, when a model sets it (see planning.py)
+        self.since = {}             # (aim, skill) -> when that goal was taken up
+        self.done = {}              # "verb thing" -> how often it was done
+        self.lack = {}              # (aim, skill) -> since when it is short of something
         self.doing = {}             # action id -> "verb thing", until it ends
         self.last = {}              # "verb thing" -> when it was last done
         self.heard = {}             # event type -> when
@@ -68,6 +72,11 @@ class Goals(Module):
         self.clock += percept["nature"].tick_minutes
         if self.goals is None:
             self.goals = [dict(g) for g in profile.get("goals", ())]
+        new = state.get("new_goals")
+        if new and new["n"] != self.version:
+            self.version, self.goals = new["n"], new["goals"]
+        self.since = {(g["aim"], g["skill"]): self.since.get((g["aim"], g["skill"]), self.clock)
+                      for g in self.goals}
         for c in state.get("commands", ()):
             if c.get("target") is not None:
                 self.doing[c["id"]] = f"{c['do']} {c['target']}"
@@ -78,6 +87,7 @@ class Goals(Module):
                 what = self.doing.pop(e["action"], None)
                 if what and e["type"] == "action_done":
                     self.last[what] = self.clock
+                    self.done = {**self.done, what: self.done.get(what, 0) + 1}
 
         # What is within reach is known as it is now, the rest as last seen.
         known, now, bids, acts = {**state.get("known", {}), **percept["seen"]}, [], {}, {}
@@ -88,7 +98,7 @@ class Goals(Module):
                 for thing, firmly in g.get("spare", {}).items():
                     spare[thing] = max(firmly, spare.get(thing, 0.0))
                 step = self.next_step(profile["skills"][g["skill"]], known, percept)
-            now.append({"aim": g["aim"], "step": step})
+            now.append({"aim": g["aim"], "step": step, **self.progress(g, profile, known, percept)})
             if step:
                 verb, thing = step
                 # An aim makes the walk worth it: make up for the gut's dislike of distance.
@@ -97,4 +107,14 @@ class Goals(Module):
                     bids[thing], acts[thing] = pull, verb
         for thing, firmly in spare.items():             # unless a goal needs it right now
             bids.setdefault(thing, -firmly)
-        return {"goals": now, "goal_bids": bids, "goal_acts": acts}
+        return {"goals": now, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done}
+
+    def progress(self, g, profile, known, percept):
+        """Is something still short that this goal is for, and how long since any step of it?"""
+        tests, key = g.get("while", ()), (g["aim"], g["skill"])
+        short = any("below" in x for x in tests) and all(self.holds(x, known, percept) for x in tests)
+        # Counts from when the lack began, not from work done before it.
+        self.lack[key] = self.lack.get(key, self.clock) if short else self.clock
+        steps = {" ".join(r["do"]) for r in profile["skills"][g["skill"]]}
+        return {"short": short, "idle": self.clock - max(
+            [self.since[key], self.lack[key]] + [self.last[s] for s in steps if s in self.last])}

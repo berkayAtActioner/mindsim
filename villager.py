@@ -1,7 +1,11 @@
 """Who lives in the hamlet: a grown person with a profile, and a life to run.
 
     python villager.py [YEARS]      her life with and without goals; no model is called
+    python villager.py plan LOG [--year N] [--days N] [--cap N] [--opus-cap N] [--replay]
+        One life in which Sonnet and Opus choose her goals. USES THE SUBSCRIPTION, unless
+        --replay. Stopped by a cap or an error, it goes on from LOG when run again.
 """
+import argparse
 import random
 import sys
 from multiprocessing import Pool
@@ -11,6 +15,8 @@ from deliberation import slow_modules
 from hamlet import DAY, FORAGE, HEARTH, LARDER, THINGS, YEAR, Hamlet
 from goals import Goals
 from mind import Beliefs, Caution, Curiosity, Mind
+from models import ModelError, Models
+from planning import Planner, tell_goal_whole
 
 _LOADED = {"carrying": ["food", "grain", "wood"]}       # do not put these down for something else
 
@@ -71,7 +77,29 @@ SKILLS = {
         _rule("light", "hearth", _DARK, _season("winter"), _looks("hearth", "cold hearth"),
               _state("hearth", "wood", above=0)),
         _rule("sleep", "bed", _DARK)],
+    "fell the old fruit tree": [
+        _rule("store", "larder", _carry("food", "grain")),
+        _rule("cut_down", "old fruit tree", _LIGHT, _looks("old fruit tree", "fruit", "fruit tree"))],
 }
+# What a grown villager knows about a year here. All of it is true; what to make of it is not said.
+LORE = [
+    "The story begins on the first morning of spring. Spring, summer, autumn and winter last 12 days "
+    "each. The aim is to be well through all of it, and to be able to go on after.",
+    "You eat a bit more than 1 food a day. Fish, berries, nuts and fruit lose a tenth of their worth each "
+    "day in the larder. Grain keeps.",
+    "Berries grow in summer, nuts in autumn, and the old tree bears fruit early in autumn. There is "
+    "fish all year, less in winter and in some years.",
+    "Grain can be sown only in spring. It is ripe 26 days later, but not before day 28. Cut unripe it gives "
+    "half. A good crop is about 26 food. It suffers if not weeded every 3 days, and from drought unless "
+    "watered.",
+    "The first frost ruins grain still standing. It mostly comes at the start of winter, in some years "
+    "soon after autumn begins. The leaves turn a few days before.",
+    "Wood burns for an hour apiece, and an armful is 12. Autumn nights are cold; winter is cold day "
+    "and night. A burning hearth keeps the house warm.",
+    "A few pieces of wood fall in the forest each day, more in storms. What lies there can run out.",
+    "Storms wear the roof down. A bad roof lets in the cold, and wet that spoils stored grain.",
+    "Felling the old fruit tree gives about 40 pieces of wood at once, and no more fruit ever.",
+]
 # A sensible year, written by hand. Later a model may choose and revise these.
 GOALS = [
     {"aim": "sleep when it is dark, by a fire in winter", "skill": "keep the night", "pull": 0.4},
@@ -121,7 +149,7 @@ ADA = {
             "helps": [{"verb": "mend", "if": {"carrying": "boards"}},
                       {"verb": "gather", "on": ["boards"],
                        "unless": {"carrying": ["food", "grain", "wood", "boards"]}}]}},
-    "skills": SKILLS, "goals": GOALS,
+    "skills": SKILLS, "goals": GOALS, "lore": LORE, "turning_points": ["season"],
 }
 
 
@@ -130,13 +158,17 @@ class Life(Controller):
     World = Hamlet
 
     def __init__(self, year=0, people=None, seed=0, models=None, router="code", rules=False,
-                 goals=True, curiosity=True):
-        """`curiosity`: whether the pull to wander fades. `goals`: whether they act on theirs."""
+                 goals=True, curiosity=True, plans=False):
+        """`curiosity`: whether the pull to wander fades. `goals`: whether they act on theirs.
+        `plans`: they start with no goals, and a model chooses them (see planning.py). That
+        replaces the slow thinking of deliberation.py, to keep the two apart."""
         people = people or {"ada": ADA}
+        if plans:
+            people = {a: {**p, "goals": []} for a, p in people.items()}
         world = Hamlet(tuple(people), year)
         super().__init__(world, {
             a: Mind(world.manifest(), profile, extra=(
-                slow_modules(router, rules) if models else []) + [Caution(), Beliefs()]
+                [Planner()] if plans else slow_modules(router, rules) if models else []) + [Caution(), Beliefs()]
                  + [Curiosity()] * curiosity + [Goals()] * goals)
             for a, profile in people.items()},
             {a: random.Random(f"{seed}-{a}") for a in people}, models)
@@ -199,5 +231,40 @@ def main(years):
     return lives
 
 
+def plan(args):
+    """One life with goals chosen by models, told thought by thought."""
+    p = argparse.ArgumentParser(prog="villager.py plan")
+    p.add_argument("log")
+    for name, usual in (("year", 0), ("days", YEAR), ("cap", 20), ("opus-cap", 5)):
+        p.add_argument(f"--{name}", type=int, default=usual)
+    p.add_argument("--replay", action="store_true", help="only from the log; call nobody")
+    a = p.parse_args(args)
+    life = Life(a.year, seed=a.year, plans=True, models=Models(
+        a.log, live=not a.replay, cap=a.cap, opus_cap=a.opus_cap))
+    stopped = None
+    try:
+        life.run(a.days)
+    except (ModelError, RuntimeError) as e:
+        stopped = e
+    for h in life.minds["ada"].module("planning").history:
+        print(f"\nday {h['minute'] / DAY:.1f}, {h['tier']}: {h['reason']}\n  {h['thought']}")
+        for g in h["goals"]:
+            print(f"  - {tell_goal_whole(g)}")
+        if h["held"]:
+            print("  (held back: this cannot be undone, so Opus was asked)")
+        for x in h["refused"]:
+            print(f"  not used: {x}")
+    log, w = life.log["ada"], life.world
+    print(f"\nyear {a.year}: {'alive' if life.living() else 'dead'} after {len(log) / DAY:.1f} days, "
+          f"discomfort {discomfort(log) if log else 0:.3f}, larder {sum(w.larder.values()):.1f}, "
+          f"wood {w.pile:.0f}, seed {w.seed:.1f}, tree felled: {w.felled}")
+    print(f"real calls this run: {life.models.spent}")
+    if stopped:
+        print(f"stopped early: {stopped}")
+
+
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 12)
+    if sys.argv[1:2] == ["plan"]:
+        plan(sys.argv[2:])
+    else:
+        main(int(sys.argv[1]) if len(sys.argv) > 1 else 12)

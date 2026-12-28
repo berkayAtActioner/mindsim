@@ -53,7 +53,8 @@ VERBS = {
     "harvest": {"text": "cut grain to carry; unripe grain gives half",
                 "on": ["unripe field", "ripe field"], "minutes": 60},
     "mend": {"text": "mend the roof with boards you carry", "on": ["worn roof"], "minutes": 60},
-    "cut_down": {"text": "fell the tree for firewood, for good", "on": list(TREE), "minutes": 40},
+    "cut_down": {"text": "fell the tree for firewood, for good", "on": list(TREE), "minutes": 40,
+                 "forever": True},
 }
 ARMFUL = {"wood": 12, "food": 2.0, "grain": 3.0, "boards": 3, "water": 1}   # the most one can carry
 

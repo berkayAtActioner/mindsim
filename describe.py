@@ -9,7 +9,7 @@ def shown(place):
     return "wander" if place == WANDER else place
 
 
-def describe(state, percept):
+def describe(state, percept, goals=True):
     """The situation in words, from the creature's side. For any model."""
     nature, tried, here = percept["nature"], state.get("tried"), percept["here"]
     senses = [f"{k}: {'yes' if v is True else 'no' if v is False else v}"
@@ -47,10 +47,11 @@ def describe(state, percept):
         told = [tell(e) for e in state.get(field, []) if e["ended"] not in seen]
         if told:
             lines += ["", title] + told
-    if state.get("goals"):
+    if goals and state.get("goals"):
         lines += ["", "What you are out to do:"] + [f"- {tell_goal(g)}" for g in state["goals"]]
-    lines += ["", "Your plan until now: " + (
-        tell_plan(state["plan"]) if state.get("plan") else "none")]
+    if "plan" in state or "goals" not in state:     # a mind may have goals and no such plans
+        lines += ["", "Your plan until now: " + (
+            tell_plan(state["plan"]) if state.get("plan") else "none")]
     if "rules" in state:
         lines += ["", "Your rules of thumb:"] + ([
             f"- {i}: {tell_rule(r)}. Why: {r['why']} "
@@ -65,6 +66,28 @@ def tell_goal(g):
         return f"{g['aim']} (nothing to do for it now)"
     verb, thing = g["step"]
     return f"{g['aim']} (next: {verb.replace('_', ' ')}, {shown(thing)})"
+
+
+def tell_test(x):
+    """One condition of a skill or goal in words."""
+    one = lambda values: " or ".join({True: "yes", False: "no"}.get(v, str(v)) for v in values)
+    if "sense" in x:
+        return f"{x['sense'].replace('_', ' ')} is {one(x['is'])}"
+    if "at" in x:
+        return f"you are at {x['at']}"
+    if "last" in x:
+        return f"you did not {x['last'][0].replace('_', ' ')} {x['last'][1]} for {x['days']} days"
+    if "heard" in x:
+        return f"there was a sign of \"{x['heard']}\" in the last {x['days']} days"
+    if "looks" in x:
+        return f"{x['thing']} looks like {one(x['looks'])}"
+    return f"{x['thing']} {x['state']} is " + (one(x["is"]) if "is" in x else " and ".join(
+        f"{k} {x[k]:g}" for k in ("below", "above") if k in x))
+
+
+def tell_skill(rules):
+    return [f"{r['do'][0].replace('_', ' ')}, {r['do'][1]}" + (
+        ": if " + " and ".join(tell_test(x) for x in r["if"]) if r["if"] else "") for r in rules]
 
 
 def tell(e):

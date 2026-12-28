@@ -1,0 +1,177 @@
+"""python test_planning.py     (no network, no subscription use)"""
+import copy
+import io
+import json
+import os
+import tempfile
+from contextlib import redirect_stdout
+
+import villager
+from describe import tell_test
+from fake_planner import FELL, as_answer
+from hamlet import DAY, Hamlet
+from models import FakeClaude, Models
+from planning import Planner
+from villager import ADA, GOALS, SKILLS, Life
+
+
+def life(answer, year=0, **more):
+    """A life whose model answers with answer(request, number of the request)."""
+    asked = []
+    def reply(request):
+        asked.append(request)
+        return answer(request, len(asked))
+    x = Life(year, seed=1, plans=True, models=Models(
+        cap=99, opus_cap=99, claude=FakeClaude(reply), side_by_side=1), **more)
+    return x, asked
+
+
+def settle(x):
+    """Wait for answers under way: the stand-in works on a thread of its own."""
+    for call in list(x.calls.values()):
+        call.result()
+
+
+def planner(x):
+    return x.minds["ada"].module("planning")
+
+
+def same(goals):
+    return [{**g, "while": g.get("while", [])} for g in goals]
+
+
+def test_goals_survive_the_trip_through_a_model():
+    x, asked = life(lambda r, n: as_answer(GOALS))
+    x.step(60)
+    settle(x)
+    assert len(asked) == 1 and same(planner(x).goals) == same(GOALS)
+    assert same(x.minds["ada"].module("goals").goals) == same(GOALS)
+
+
+def test_a_mind_without_goals_waits_for_the_answer():
+    x, _ = life(lambda r, n: as_answer(GOALS))
+    x.step(10)
+    assert x.minds["ada"].module("goals").goals == []       # still thinking, gut in charge
+    assert ADA["goals"] == GOALS                            # and the profile is not touched
+
+
+def test_ordinary_days_pass_without_thought():
+    x, asked = life(lambda r, n: as_answer(GOALS))
+    x.run(6)
+    settle(x)
+    assert len(asked) == 1
+
+
+def test_a_new_season_brings_a_new_look():
+    x, asked = life(lambda r, n: as_answer(GOALS))
+    x.run(12.1)
+    settle(x)
+    assert "the season is now summer" in asked[-1]["prompt"].split("\n")[0]
+    assert "What you did since you last set goals:" in asked[-1]["prompt"]
+    assert "sow field 1 times" in asked[-1]["prompt"]
+
+
+def test_the_message_says_what_there_is_to_know():
+    x, asked = life(lambda r, n: as_answer(GOALS))
+    x.step(60)
+    settle(x)
+    text = asked[0]["prompt"]
+    assert all(f"* {name}" in text for name in SKILLS) and all(l in text for l in villager.LORE)
+    assert "hearth wood: 20" in text and "fell the old fruit tree (CANNOT BE UNDONE)" in text
+    assert "Your plan until now" not in text
+    json.dumps(asked[0]["schema"])
+
+
+def test_nonsense_is_refused_and_told():
+    bad = as_answer(GOALS[:1])
+    for change in ({"skill": "fly"}, {"while_amounts": [{"what": "luck", "is": "below", "level": 1}]},
+                   {"while_senses": [{"sense": "season", "one_of": ["storm season"]}]},
+                   {"spare": [{"thing": "moon", "firmly": 1}]}):
+        bad["goals"].append({**copy.deepcopy(bad["goals"][0]), "aim": f"bad {len(bad['goals'])}", **change})
+    bad["goals"][0]["pull"] = 99
+    x, asked = life(lambda r, n: bad)
+    x.step(60)
+    assert len(planner(x).goals) == 1 and planner(x).goals[0]["pull"] == 1.5
+    assert len(planner(x).refused) == 4
+    x.run(12.1)
+    settle(x)
+    assert "could not be used" in asked[1]["prompt"] and "there is no skill \"fly\"" in asked[1]["prompt"]
+
+
+def test_what_cannot_be_undone_goes_to_opus():
+    for agrees in (True, False):
+        x, asked = life(lambda r, n: as_answer(
+            GOALS + [FELL] * ("sonnet" in r["model"] or agrees), f"answer {n}"))
+        x.step(18)
+        assert planner(x).waiting["tier"] == "opus" and planner(x).goals == []  # held back, all of it
+        x.step(40)
+        settle(x)
+        assert "opus" in asked[1]["model"]
+        assert "This is what you had in mind: answer 1" in asked[1]["prompt"]
+        x.run(1)
+        settle(x)
+        assert x.world.felled == agrees and len(asked) == 2
+
+
+def test_the_second_look_hears_the_same_story():
+    x, asked = life(lambda r, n: as_answer(GOALS + [FELL] * (n == 2)))
+    x.run(12.1)
+    settle(x)
+    a, b = (r["prompt"].split("\n") for r in asked[1:3])
+    pick = lambda lines: [l for l in lines if l.startswith("What you did since")]
+    assert pick(a) and pick(a)[0].split(", sleep")[0] == pick(b)[0].split(", sleep")[0]
+    assert "- wood at once:" in asked[2]["prompt"].split("You were about to")[1]
+    assert "- wood at once:" not in asked[2]["prompt"].split("You were about to")[0]
+
+
+def test_a_goal_that_gets_nowhere_is_noticed_and_then_goes_to_opus():
+    x, asked = life(lambda r, n: as_answer([g for g in GOALS if g["skill"] == "fetch wood"][:1]))
+    x.step(60)
+    x.world.stock["fallen wood"], x.world.pile = -1000.0, 0.0
+    x.run(4)
+    settle(x)
+    assert 'nothing came of the goal "have a few days of wood at home"' in asked[1]["prompt"]
+    assert "Still short, and nothing done for it" in asked[1]["prompt"]
+    x.run(6)
+    settle(x)
+    assert "again" in asked[2]["prompt"].split("\n")[0] and "opus" in asked[2]["model"]
+
+
+def test_danger_goes_to_opus_at_once():
+    x, asked = life(lambda r, n: as_answer(GOALS))
+    x.step(120)
+    x.world.bodies["ada"].health = 0.5
+    x.step(5)
+    settle(x)
+    assert len(asked) == 2 and "opus" in asked[1]["model"] and "danger" in asked[1]["prompt"]
+
+
+def test_every_condition_can_be_put_into_words():
+    for rules in SKILLS.values():
+        for r in rules:
+            assert all(tell_test(x) for x in r["if"])
+    assert [v for v, d in Hamlet().manifest()["verbs"].items() if d.get("forever")] == ["cut_down"]
+
+
+def test_snapshots_and_replay_give_the_same_life():
+    x, _ = life(lambda r, n: as_answer(GOALS))
+    x.step(8)                                               # in the middle of the first thought
+    twin = x.branch()
+    assert twin.run(1).log == x.run(1).log and planner(twin).goals == planner(x).goals != []
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "log.jsonl")
+        first = Life(2, seed=2, plans=True, models=Models(
+            path, claude=FakeClaude(lambda r: as_answer(GOALS)))).run(1)
+        again = Life(2, seed=2, plans=True, models=Models(path, live=False)).run(1)
+        assert again.log == first.log and again.models.spent["sonnet"] == 0
+        out = io.StringIO()
+        with redirect_stdout(out):
+            villager.plan([path, "--year", "2", "--days", "1", "--replay"])
+        assert "taking stock" in out.getvalue() and "'sonnet': 0" in out.getvalue()
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok ", name)

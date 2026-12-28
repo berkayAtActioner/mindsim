@@ -1,0 +1,283 @@
+"""Choosing goals: the one place where a model decides what an actor is out to do.
+
+Code notices when goals deserve a new look (see `notice`), says who should look,
+and checks the answer. The model sees the situation, the skills in words and how
+its goals are doing, and answers with a whole new list of goals. From then on
+goals.py carries them out for free.
+
+Sonnet answers unless life is in danger, or the same goal got stuck again. If it
+picks a skill with an act that the world says is for good, its whole answer is
+held back and the question goes to Opus, whose answer stands. Until then the
+old goals stay in force.
+
+This module never calls a model itself; it files the request, like deliberation.py.
+"""
+from contract import CORE_EVENTS
+from describe import describe, tell_skill, tell_test
+from mind import Module
+from models import claude_request
+
+SYSTEM = """You decide what a person is out to do in the coming days and weeks. You do not choose \
+their single acts. Their gut does that by itself: each need pulls them towards what serves it, with \
+0 to 1, more the lower the need is. Goals pull alongside the gut, and code carries them out step by \
+step until you are asked again, which may be many days from now. So set goals that will still be \
+right then, using conditions for what should start or stop later.
+
+A goal has:
+- aim: what it is for, in a few words.
+- skill: one of the skills listed. A skill is a list of steps; the first whose conditions hold is done.
+- while_senses and while_amounts: when the goal applies. All must hold; none means always. Use an \
+amount to say how much is enough, as in "larder food below 5". Amounts go by what was last seen.
+- pull: how strongly it draws. Staying put when nothing is needed has about 0.25, so less than that \
+does little. Around 0.4 to 0.6 is steady work that gives way to real hunger or tiredness. Above 1 \
+comes before almost everything.
+- spare: things to leave alone while the goal applies, and how firmly, 0 to 1. This is how to keep \
+the gut from using something up. Real need can still break through.
+
+Only one thing gets done at a time, so many strong goals hinder each other. The same skill may serve \
+several goals with different conditions. Your list replaces the old one entirely: repeat what is \
+worth keeping. Trust what happened over what should have happened. You know only what is written \
+in the message."""
+
+
+class Planner(Module):
+    """Asks for goals when there is reason to, and hands them to the Goals module."""
+    name = "planning"
+    MINUTES = {"sonnet": 15, "opus": 30}
+    MOST = 12                       # goals at a time
+    DAY = 1440
+
+    def __init__(self, gap=1440, again=4 * 1440, stuck=2 * 1440, danger=0.4):
+        self.gap, self.again = gap, again       # minutes between thoughts, and for the same reason
+        self.stuck, self.danger = stuck, danger
+        self.clock, self.last = 0, None
+        self.asked = {}             # reason key -> when it last led to a thought
+        self.reasons = {}           # key -> text, waiting to be thought about
+        self.turning = None         # senses whose change is a turning point, as last seen
+        self.alarmed = False
+        self.waiting = None         # the thought under way
+        self.count, self.version = 0, 0
+        self.goals = []
+        self.refused = []           # what was wrong with the last answer
+        self.words = {}             # sense -> values it is known to take
+        self.then = None            # how things stood when goals were last asked for
+        self.lowest = {}            # each need since then
+        self.story = None           # (then, lowest) as told in the question under way
+        self.history = []           # {minute, reason, tier, thought, goals, refused}
+
+    def step(self, state, percept, rng):
+        self.clock += percept["nature"].tick_minutes
+        for k, v in percept["body"].items():
+            self.lowest[k] = min(v, self.lowest.get(k, v))
+        thoughts = []
+        for a in percept["answers"]:
+            if self.waiting and a["id"] == self.waiting["id"]:
+                thoughts = self.answered(a["answer"], state, percept)
+        if state.get("known"):
+            self.notice(state, percept)
+            if self.reasons and not self.waiting and (
+                    self.last is None or self.clock - self.last >= self.gap
+                    or "danger" in self.reasons):
+                grave = "danger" in self.reasons or any(k.startswith("again") for k in self.reasons)
+                thoughts = [self.think("; ".join(self.reasons.values()),
+                                       "opus" if grave else "sonnet", state, percept)]
+                self.asked.update(dict.fromkeys(self.reasons, self.clock))
+                self.reasons = {}
+        return {"thoughts": thoughts, "new_goals": {"n": self.version, "goals": self.goals},
+                "choosing_goals": self.waiting and self.waiting["reason"]}
+
+    # ---- when to think
+
+    def notice(self, state, percept):
+        """Reasons to look at the goals again. Everything else passes without thought."""
+        nature, senses = percept["nature"], percept["senses"]
+        def see(key, text):
+            if self.clock - self.asked.get(key, -self.again) >= self.again:
+                self.reasons.setdefault(key, text)
+        if self.last is None and not self.waiting:
+            see("start", "you are taking stock of the time ahead")
+        now = {s: senses.get(s) for s in nature.temperament.get("turning_points", ())}
+        for s, v in now.items():
+            if self.turning and self.turning[s] != v:
+                see(f"{s} {v}", f"the {s} is now {v}")
+        self.turning = now
+        for e in percept["events"]:
+            if e["type"] not in CORE_EVENTS or e["type"] in ("heard", "saw"):
+                see(f"event {e['type']}", e["text"])
+        for g in state.get("goals", ()):
+            if g.get("short") and g["idle"] >= self.stuck:
+                key = f"stuck {g['aim']}"
+                # A second time for the same goal: the last answer did not solve it.
+                before = self.clock - self.asked.get(key, -1e9) <= 2 * self.again
+                see(f"again {g['aim']}" if before and self.clock - self.asked[key] >= self.stuck
+                    else key, f"for {g['idle'] / self.DAY:.0f} days nothing came of the goal "
+                              f"\"{g['aim']}\"" + (", again" if before else ""))
+        worst = max((percept["deficit"][k] for k in nature.vital), default=0.0)
+        if worst >= self.danger and not self.alarmed:
+            self.alarmed = True
+            self.reasons["danger"] = "your life is in danger"
+        elif worst < self.danger - 0.15:
+            self.alarmed = False
+
+    # ---- asking
+
+    def amounts(self, state, percept):
+        """What can be measured, as last seen: "larder food" -> 6."""
+        nature = percept["nature"]
+        out = {f"{c.thing} {c.state}": c.believed for c in nature.beyond.values()}
+        for name, thing in sorted({**state["known"], **percept["seen"]}.items()):
+            for k, v in thing.get("state", {}).items():
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    out[f"{name} {k}"] = v
+        return out
+
+    def learn_words(self, percept):
+        tests = [x for rules in percept["nature"].temperament["skills"].values()
+                 for r in rules for x in r["if"] if "sense" in x]
+        for sense, values in [(x["sense"], x["is"]) for x in tests] + [
+                (s, [v]) for s, v in percept["senses"].items()]:
+            new = [v for v in values if isinstance(v, str)]
+            if new:
+                self.words[sense] = sorted({*self.words.get(sense, ()), *new})
+
+    def schema(self, amounts, known, skills):
+        def thing(**fields):
+            return {"type": "object", "additionalProperties": False,
+                    "required": list(fields), "properties": fields}
+        def many(x, text):
+            return {"type": "array", "items": x, "description": text}
+        text, number = {"type": "string"}, {"type": "number"}
+        return thing(
+            thought={"type": "string", "description": "two or three sentences: what matters now"},
+            goals=many(thing(
+                aim=text, skill={"type": "string", "enum": list(skills)},
+                while_senses=many(thing(
+                    sense={"type": "string", "enum": sorted(self.words)},
+                    one_of=many({"type": "string", "enum": sorted(
+                        {v for vs in self.words.values() for v in vs})}, "any of these")), "may be empty"),
+                while_amounts=many(thing(
+                    what={"type": "string", "enum": sorted(amounts)},
+                    **{"is": {"type": "string", "enum": ["below", "above"]}}, level=number),
+                    "may be empty"),
+                pull={"type": "number", "description": "0 to 1.5"},
+                spare=many(thing(thing={"type": "string", "enum": sorted(known)}, firmly=number),
+                           "may be empty")), f"at most {self.MOST}"))
+
+    def think(self, reason, tier, state, percept, proposal=None):
+        nature, amounts = percept["nature"], self.amounts(state, percept)
+        skills = nature.temperament["skills"]
+        self.learn_words(percept)
+        if proposal is None:        # the second look hears the same story as the first
+            self.story = self.then, self.lowest
+        then, lowest = self.story
+        done = state.get("done_so_far", {})
+        lines = [f"Why you are asked: {reason}.",
+                 f"Days since the story began: {self.clock / self.DAY:.1f}."]
+        if then:
+            lines[-1] += f" Days since you last set goals: {(self.clock - then['at']) / self.DAY:.1f}."
+        if nature.temperament.get("lore"):
+            lines += ["", "What you know about life here:"] + [
+                f"- {x}" for x in nature.temperament["lore"]]
+        lines += ["", describe(state, percept, goals=False), "", "Amounts, as last seen:"]
+        before = then["amounts"] if then else {}
+        lines += [f"- {k}: {v:g}" + (f" (was {before[k]:g})" if before.get(k, v) != v else "")
+                  for k, v in amounts.items()]
+        if then:
+            did = {k: n - then["done"].get(k, 0) for k, n in done.items()
+                   if not k.startswith("go_to ")}
+            lines += ["", "What you did since you last set goals: " + (", ".join(
+                f"{k.replace('_', ' ')} {n} times" for k, n in did.items() if n) or "nothing"),
+                "Lowest since then: " + ", ".join(
+                    f"{k} {100 * v:.0f}" for k, v in lowest.items())]
+        lines += ["", "Your goals until now, as you set them:"]
+        now = {g["aim"]: self.standing(g) for g in state.get("goals", ())}
+        lines += [f"- {tell_goal_whole(g)}. {now.get(g['aim'], '')}" for g in self.goals] or ["- none"]
+        if self.refused:
+            lines += ["", "Of your last answer this could not be used: " + "; ".join(self.refused)]
+        lines += ["", "Your skills:"]
+        for name, rules in skills.items():
+            lines += [f"* {name}" + (" (CANNOT BE UNDONE)" if self.forever(name, nature) else "")]
+            lines += [f"  {i}. {x}" for i, x in enumerate(tell_skill(rules), 1)]
+        if proposal:
+            lines += ["", "You were about to do something that cannot be undone. Weigh it once more; "
+                          "it is fine to decide against it. Then give your whole list of goals. This "
+                          "is what you had in mind: " + proposal["thought"]]
+            lines += [f"- {tell_goal_whole(g)}" for g in proposal["goals"]]
+        self.count += 1
+        self.waiting = {"id": f"g{self.count}", "reason": reason, "tier": tier, "minute": self.clock}
+        if proposal is None:
+            self.last, self.lowest = self.clock, {}
+            self.then = {"at": self.clock, "amounts": amounts, "done": dict(done)}
+        return {"id": self.waiting["id"], "cost_ticks": nature.ticks(self.MINUTES[tier]),
+                "model": tier, "request": claude_request(
+                    tier, SYSTEM, "\n".join(lines), self.schema(amounts, state["known"], skills))}
+
+    def standing(self, g):
+        """How a goal is doing, in a few words."""
+        if g["short"] and g["idle"] >= self.DAY:
+            return f"Still short, and nothing done for it in {g['idle'] / self.DAY:.0f} days"
+        return f"Next: {g['step'][0].replace('_', ' ')}, {g['step'][1]}" if g["step"] else \
+            "Nothing to do for it now"
+
+    # ---- checking what comes back
+
+    @staticmethod
+    def forever(skill, nature):
+        """Whether this skill holds an act that the world says cannot be undone."""
+        return any(nature.verbs[r["do"][0]].get("forever")
+                   for r in nature.temperament["skills"][skill])
+
+    def check(self, raw, state, percept):
+        """One goal from a model as goals.py wants it, or a ValueError that says why not."""
+        skills, amounts = percept["nature"].temperament["skills"], self.amounts(state, percept)
+        if raw["skill"] not in skills:
+            raise ValueError(f"there is no skill \"{raw['skill']}\"")
+        tests = []
+        for x in raw["while_senses"]:
+            wrong = [v for v in x["one_of"] if v not in self.words.get(x["sense"], ())]
+            if wrong or not x["one_of"]:
+                raise ValueError(f"{x['sense']} cannot be {' or '.join(wrong) or 'nothing'}")
+            tests.append({"sense": x["sense"], "is": list(x["one_of"])})
+        for x in raw["while_amounts"]:
+            if x["what"] not in amounts:
+                raise ValueError(f"\"{x['what']}\" cannot be measured")
+            thing, what = x["what"].rsplit(" ", 1)
+            tests.append({"thing": thing, "state": what, x["is"]: x["level"]})
+        goal = {"aim": raw["aim"], "skill": raw["skill"], "while": tests,
+                "pull": min(max(raw["pull"], 0.0), 1.5)}
+        spare = {x["thing"]: min(max(x["firmly"], 0.0), 1.0) for x in raw["spare"]}
+        if set(spare) - set(state["known"]):
+            raise ValueError("it spares something unknown")
+        return {**goal, "spare": spare} if spare else goal
+
+    def answered(self, answer, state, percept):
+        asked, self.waiting = self.waiting, None
+        good, self.refused = [], []
+        for raw in answer["goals"][:self.MOST]:
+            try:
+                good.append(self.check(raw, state, percept))
+            except ValueError as e:
+                self.refused.append(f"\"{raw['aim']}\": {e}")
+        if len(answer["goals"]) > self.MOST:
+            self.refused.append(f"more than {self.MOST} goals")
+        nature, held = percept["nature"], []
+        if asked["tier"] != "opus":
+            old = [g["skill"] for g in self.goals]      # already weighed by the stronger mind
+            held = [g for g in good if self.forever(g["skill"], nature) and g["skill"] not in old]
+        if not held:
+            self.goals = good
+            self.version += 1
+        self.history.append({"minute": asked["minute"], "reason": asked["reason"],
+                             "tier": asked["tier"], "thought": answer["thought"],
+                             "goals": good, "held": bool(held), "refused": self.refused})
+        if not held:
+            return []
+        return [self.think(asked["reason"], "opus", state, percept,
+                           {"thought": answer["thought"], "goals": good})]
+
+
+def tell_goal_whole(g):
+    when = " and ".join(tell_test(x) for x in g["while"]) or "always"
+    spare = ", ".join(f"{k} ({v:g})" for k, v in g.get("spare", {}).items())
+    return (f"{g['aim']}: {g['skill']}, {'' if when == 'always' else 'while '}{when}, "
+            f"pull {g['pull']:g}" + (f", sparing {spare}" if spare else ""))

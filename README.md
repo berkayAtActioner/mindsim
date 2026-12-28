@@ -22,6 +22,9 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python hamlet_check.py                        # is the hamlet worth living in? under a minute
     python villager.py                            # Ada's life with and without goals; about a minute
     python test_goals.py                          # checks for curiosity, goals and skills
+    python test_planning.py                       # checks for goals chosen by a model (faked)
+    python fake_planner.py                        # years with stand-ins for the model; counts calls
+    python villager.py plan LOG                   # a real year: USES THE SUBSCRIPTION
     python test_rules.py                          # checks for rules of thumb; no network
     python situations.py                          # lives in four situations; about 1.5 minutes
     python test_controller.py                     # checks for pausing, snapshots and branches
@@ -43,6 +46,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
 - `contract.py`: checks for what may cross between a world and a mind; see `CONTRACT.md`
 - `mind.py`: the modules; knows no particular world
 - `goals.py`: goals and skills; plain code
+- `planning.py`: when a model is asked for goals, what it is told, and checks on its answer
 - `controller.py`: the clock, conditions, slow thoughts, snapshots, branches, looking inside
 - `sim.py`: the controller for the toy world, with seeding and a log
 - `watch.py`: a console for the controller
@@ -190,7 +194,8 @@ back for a look. A need that is nearly met is no longer a reason to act.
 step, worked out afresh each time, so an interruption needs no special care. **Goals** name a skill,
 when it applies and how strongly it pulls, and may name things to leave alone. They compete with the
 gut and do not replace it: hunger can break into long work, and real hunger still eats the seed grain.
-Ada's six skills and eight goals are written by hand in `villager.py`. No model chooses goals yet.
+Ada's skills and eight goals are written by hand in `villager.py`. A model can choose the goals
+instead; see below.
 
 `python villager.py`, years 0 to 11, no model called:
 
@@ -213,6 +218,47 @@ good; whether a model finds good goals is untested. What still goes wrong:
 On the way, two faults of the mind itself came to light. It could not learn that an act was impossible, so
 it tried to light an empty hearth until it froze; now it tries once or twice and beliefs take note. And
 with nothing to do it did something at random, which burned the winter's wood.
+
+### Goals chosen by a model
+`planning.py`, 2026-12-27; `Life(plans=True)`. Ada starts with her skills and no goals. Code decides when to ask: at the start, when the
+season changes, at a sign such as turning leaves, when a goal has got nowhere for 2 days, and when her
+life is in danger. At most once a day unless in danger. The model sees what a villager knows about a
+year (`LORE`), how things stand, what she did since, how each goal is doing, and her skills in words.
+It answers with a whole new list of goals. Code refuses what does not fit and says so next time.
+
+Sonnet answers, or Opus when life is in danger or the same goal is stuck again. If Sonnet picks a skill
+with an act the world marks `forever` (felling the tree), nothing changes until Opus has judged it.
+Not covered: eating all the seed is also final, but the gut does that a bite at a time.
+
+With stand-ins, years 16 to 23 (`python fake_planner.py`):
+
+| Stand-in | Alive | Sonnet calls a year | Opus calls a year |
+|---|---|---|---|
+| Always answers with the hand-written goals | 8 of 8 | 5 to 12 | 0 or 1 |
+| The same, and fells the tree when out of wood | 8 of 8 | 5 to 11 | 0 to 3 |
+| Never sets a goal | 0 of 8 | 1 to 9 | 1 or 2 |
+
+**One real life**, year 17, in which the forest runs out of wood (`lives/plan-17.jsonl`; 13 Sonnet calls
+and 1 Opus call; see it with `python villager.py plan lives/plan-17.jsonl --year 17 --replay`). Ada
+survived. To see how much was luck, the same year was lived with 8 seeds, without new calls. The
+models' goals were given on the days they came in the real life, so in 7 of the 8 they were not
+fitted to what was happening:
+
+| Year 17, 8 seeds | Alive | Discomfort |
+|---|---|---|
+| No goals | 0 | .427 (short lives) |
+| Hand-written goals | 4 | .303 |
+| The models' goals | 8 | .482 |
+
+- They were better at staying alive: far more wood was stacked for winter, and Opus added felling the
+  tree as a last resort, which was used near the end of the real life.
+- They were worse at living well. Ada was hungry and tired for most of the year, with more goals than hours.
+- They made her cold in autumn: to save wood they told her to leave the hearth alone. They eased that on
+  day 25 when she was cold, but she stayed cold until about day 34.
+- They noticed in autumn that the seed was gone, too late to matter. They kept hoping for boards from
+  ruins that were empty for good, which nobody had told them.
+- Once Opus has allowed an act that cannot be undone, Sonnet may change its conditions without asking.
+This is one year, picked because it is hard, and one set of answers.
 
 Years 0 to 99 are for developing. **Years from 1000 on are for judging a finished mind; do not look
 at them before.**
