@@ -1,9 +1,15 @@
 """python test_reflection.py     (no network, no subscription use)"""
+import re
+
 from fake_planner import POOL, as_answer, claim, lesson, nightly
+from diary import never_needed, tell_seasons
 from hamlet import DAY
 from lessons import Lessons
 from models import FakeClaude, Models
 from villager import GOALS, Life
+
+PLENTY = [g if g["skill"] != "gather food" else {**g, "while": [{"thing": "larder", "state": "food", "below": 25}]}
+          for g in GOALS]
 
 
 def life(lessons=(), year=33, answer=None):
@@ -60,6 +66,39 @@ def test_plans_wait_for_the_night_and_read_its_lessons():
     assert "Food keeps me fed. (counted: when" in about_summer
     kept = x.minds["ada"].state["lessons"]
     assert len(kept) == 1 and kept["L1"]["held"] >= 3
+
+
+def test_a_season_turn_brings_an_account_of_each_store():
+    summer = OLD_NIGHTS[-1]
+    assert "- spring, days 1 to 12:" in summer and "larder food: 6 at first" in summer
+    assert "seed sack grain: 2 at first, 0 at the end, never below 0; nothing came in" in summer
+    assert not any("The stores, season by season" in p for p in OLD_NIGHTS if "just turned" not in p.split("\n")[0])
+
+
+def test_what_was_never_needed_counts_from_the_highest_point():
+    def day(n, least, most, used=1.0):
+        return {"day": n, "senses": {"season": {"summer" if n < 5 else "winter": DAY}}, "amounts": {"larder food": least},
+                "first": {"larder food": most}, "least": {"larder food": least}, "most": {"larder food": most},
+                "rose": {}, "used": {"larder food": used}, "lost": {}, "filling": {}}
+    rising = [day(n, n, n + 1) for n in range(1, 6)]
+    assert never_needed(rising, "larder food") is None              # still being built up
+    falling = rising + [day(6, 5, 6), day(7, 4, 5), day(8, 3.5, 4)]
+    assert never_needed(falling, "larder food") == (6, 5, 3.5)
+    assert never_needed(falling, "gold") is None
+    assert "never fell below 3.5" in tell_seasons(falling, ["season"])[-1]
+    unused = [{**d, "used": {}} for d in falling]                   # kept, not drawn on, like seed
+    assert not any("not needed" in line for line in tell_seasons(unused, ["season"]))
+
+
+def test_work_is_counted_as_the_world_saw_it():
+    x, _, _ = life()
+    fishing = 0
+    for _ in range(6 * DAY):
+        now = x.world.bodies["ada"].doing or {}
+        fishing += (now.get("do") == "fish") / 60
+        x.step(1)
+    told = sum(d["filling"].get("larder food", 0) for d in x.minds["ada"].state["diary"])
+    assert fishing > 2 and 0.8 * fishing < told < 2 * fishing + 3   # with walks and putting away
 
 
 def test_what_is_refused():
@@ -122,12 +161,22 @@ def test_a_full_list_loses_the_least_tested():
 
 
 def test_the_year_ends_with_opus_and_the_record_stands():
-    x, nights, _ = life()
+    def frugal(r):                                  # sets high goals; at the year's end aims a step lower
+        if "lessons" not in r["schema"]["properties"]:
+            return {**as_answer(PLENTY), "expect": []}
+        spare = re.search(r"larder food was highest .* never fell below ([\d.]+)", r["prompt"])
+        end = "turned to spring" in r["prompt"].split("\n")[0]
+        return {"thought": "", "drop": [], "beyond": "", "lessons": [{**lesson(
+            f"Lay in {float(spare[1]) / 2:.0f} food less.", [claim("amount", "larder food", "above 3")],
+            claim("day", "food lowest", "above 10"), "mostly"), "days": [46, 47, 48]}] if end and spare else []}
+    x, nights, _ = life(answer=frugal)
     x.run(48)
     before = len(x.log["ada"])
     x.last_night()
     last = reflection(x).history[-1]
     assert last["tier"] == "opus" and last["minute"] // DAY == 48 and len(x.log["ada"]) == before
+    assert all(f"- {s}, days" in nights[-1] for s in ("spring", "summer", "autumn", "winter"))
+    assert last["lessons"] and not last["refused"] and "food less" in last["lessons"][0]["so"]
 
 
 def test_without_reflection_nothing_changes_and_a_snapshot_keeps_everything():

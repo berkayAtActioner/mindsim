@@ -1,0 +1,164 @@
+[
+ {
+  "held": 12,
+  "failed": 0,
+  "so": "In spring and summer a larder of about 7 to 8 food is enough. In spring it held 9 to 12, about 0.6 spoiled a day, and fishing took 67 hours, so spare hours can go to other work (summer is not yet tried).",
+  "when": [
+   {
+    "sense": "season",
+    "is": [
+     "spring",
+     "summer"
+    ]
+   },
+   {
+    "thing": "larder",
+    "state": "food",
+    "above": 6.0
+   }
+  ],
+  "then": {
+   "day": "food lowest",
+   "above": 25.0
+  },
+  "within": 0,
+  "claims": "mostly",
+  "days": [
+   1,
+   2,
+   7,
+   8,
+   9,
+   12
+  ],
+  "since": 17297
+ },
+ {
+  "held": 8,
+  "failed": 0,
+  "so": "A storm takes less than 0.2 of roof soundness, and one mending gives back 0.2. A roof near 0.8 can stand a storm, so there is no need to mend it again before one.",
+  "when": [
+   {
+    "sense": "sky",
+    "is": [
+     "storm"
+    ]
+   }
+  ],
+  "then": {
+   "day": "roof sound lost",
+   "below": 0.22
+  },
+  "within": 0,
+  "claims": "mostly",
+  "days": [
+   6,
+   10,
+   11,
+   12
+  ],
+  "since": 17297
+ },
+ {
+  "held": 0,
+  "failed": 0,
+  "so": "In autumn, light the hearth when a storm comes: with no fire, warmth fell to 52 and 16 on two storm days, but stayed at 93 on a calm one. An 8-hour storm needs about 8 wood; keep that on top of the winter pile, and don't burn wood on mild, calm days.",
+  "when": [
+   {
+    "sense": "season",
+    "is": [
+     "autumn"
+    ]
+   },
+   {
+    "sense": "sky",
+    "is": [
+     "storm"
+    ]
+   },
+   {
+    "day": "hearth wood used",
+    "below": 1.0
+   }
+  ],
+  "then": {
+   "day": "warmth lowest",
+   "below": 65.0
+  },
+  "within": 0,
+  "claims": "mostly",
+  "days": [
+   25,
+   26,
+   27
+  ],
+  "since": 38897
+ },
+ {
+  "held": 0,
+  "failed": 0,
+  "so": "Winter burns about 16 to 20 wood a day, up to 25 in a long storm: 210 in all this winter, with three long storms. Starting with 208 and gathering 37 more left 34.6, so about 200 at the start of winter plus some 3 a day gathered in calm weather is enough. It rests on one winter, so do not go much lower.",
+  "when": [
+   {
+    "sense": "season",
+    "is": [
+     "winter"
+    ]
+   }
+  ],
+  "then": {
+   "day": "hearth wood used",
+   "below": 22.0
+  },
+  "within": 0,
+  "claims": "mostly",
+  "days": [
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48
+  ],
+  "since": 69152
+ },
+ {
+  "held": 0,
+  "failed": 0,
+  "so": "The winter larder lost only about 0.17 food a day, and 13.5 was eaten in 12 days. Starting with 21 and adding 4.4 left 10, so about 19 at the start, mostly food that keeps, is enough. With that in store, winter fishing can mostly be left out: 18 hours of work brought only 4.4 food. It rests on one winter.",
+  "when": [
+   {
+    "sense": "season",
+    "is": [
+     "winter"
+    ]
+   }
+  ],
+  "then": {
+   "day": "larder food lost",
+   "below": 0.3
+  },
+  "within": 0,
+  "claims": "mostly",
+  "days": [
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48
+  ],
+  "since": 69152
+ }
+]

@@ -9,7 +9,7 @@ lessons.py counts, and plans are told (planning.py).
 This never picks acts, sets goals or touches the gut. It files requests and calls no model
 itself. The design is in docs/design/nightly-reflection.md.
 """
-from diary import figures, tell_day
+from diary import figures, tell_day, tell_seasons
 from lessons import judge_day, tell_lesson
 from mind import Module
 from models import claude_request
@@ -38,6 +38,8 @@ from 0 to 100. A lesson with a "day" test can otherwise use only "sense" and "am
 `within`: 0 if it holds at once, or the number of days in which it comes true. \
 `claims`: "always" falls at the second failure; "mostly" allows exceptions.
 `days`: the days that show it.
+
+When a season has turned you also see an account of each store. Look there for two things. What was never needed: a store that stayed far from empty, while more was still being fetched for it, shows that less would have done, and the hours could have gone elsewhere. And what is missing: a store that ran out, or that nothing came into. But it shows only the days that were. A store still being built up for a later season is not too much, and an easy year does not show what a hard one takes. So advise a step lower, not the lowest that would just have done, and say what it rests on.
 
 You may drop lessons the person has, by id, if these days speak against them; to reword one, drop it and \
 give the new one. In `beyond` put what went wrong that no plan could help, such as the person \
@@ -76,7 +78,7 @@ class Reflection(Module):
             why, turned, grave = self.reasons(days, state, percept)
             if why and not self.waiting and (turned or self.extra < self.surprises):
                 self.extra += not turned
-                thoughts = [self.think(why, "opus" if grave else "sonnet", days, state, percept)]
+                thoughts = [self.think(why, "opus" if grave else "sonnet", days, state, percept, turned)]
         # Plans wait until the lessons have arrived where plans can read them.
         busy = bool(self.waiting) or self.clock < self.quiet
         return {"thoughts": thoughts, "new_lessons": self.new, "reflecting": busy}
@@ -115,7 +117,7 @@ class Reflection(Module):
 
     # ---- asking
 
-    def think(self, why, tier, days, state, percept):
+    def think(self, why, tier, days, state, percept, turned=False):
         nature = percept["nature"]
         shown = [d for d in days if d["day"] > self.told][-self.shown:]
         shown = days[-self.waste:] if len(shown) < self.waste else shown    # some of it a second time
@@ -134,6 +136,9 @@ class Reflection(Module):
             f"- {g['aim']}" for g in state.get("goals", ())] or ["- nothing in particular"])
         lines += ["", "The days. Amounts are as you saw them; \"lost\" is what went without your using it. "
                       "Needs go from 0 to 100, higher is better:"] + [f"- {tell_day(d, turning)}" for d in shown]
+        if turned:
+            lines += ["", "The stores, season by season. What \"went otherwise\" spoiled, wore away or was used "
+                          "elsewhere, such as seed that was sown. Work counts the walks:"] + tell_seasons(days, turning)
         words = self.words(days, state, percept)
         lines += ["", "What a claim can be about:"] + [
             f"- {about}: " + ("; ".join(f"{k} ({', '.join(v)})" if v and about != "after" else k for k, v in what.items()))
