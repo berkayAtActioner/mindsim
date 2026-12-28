@@ -30,6 +30,10 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python villager.py plan LOG                   # a real year: USES THE SUBSCRIPTION
     python test_rules.py                          # checks for rules of thumb; no network
     python situations.py                          # lives in four situations; about 1.5 minutes
+    python test_skills.py                         # checks for judging new skills, in three worlds; no network
+    python skills_check.py                        # the same on hundreds of skills broken at random
+    python skill_trial.py ask lives/skills-62.jsonl --replay     # six skills Opus wrote, measured; no calls
+    python tools_trial.py ask lives/skills-tools.jsonl --replay  # three more, in a world with tools; no calls
     python test_reflection.py                     # checks for nightly reflection; no network
     python test_lessons.py                        # checks for lessons
     python lessons_check.py                       # can code tell true lessons from false? 1 minute
@@ -53,6 +57,9 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
 - `mind.py`: the modules; knows no particular world
 - `goals.py`: goals and skills; plain code
 - `costs.py`: where the hours went, goal by goal, and what came of them; plain code
+- `skill_writer.py`, `skill_trial.py`: the question that asks the strongest model for a missing skill, and a trial of its answers
+- `tools_trial.py`: the same in a small world with tools and crafting, without examples
+- `skills.py`, `skills_check.py`: whether a newly written skill can work, in any world; plain code, not used by a life yet
 - `diary.py`: closes each day with an account of it; plain code
 - `reflection.py`: which nights deserve a thought, what the model is asked, and checks on its lessons
 - `lessons.py`, `lessons_check.py`: counts whether what an actor thinks it learned keeps holding; plain code
@@ -526,7 +533,44 @@ more holds even against strong need: the older text said "real need can still br
 
 Loosening is not always right. With no sparing of the hearth, over 8 other years: goals of year 99, which had plenty of wood,
 -.013 ± .004; of year 98, where wood ran out, +.017 ± .009; of year 97, which rarely spared it, no change. So the
-message says how much was there. Whether models use it is not tested. `plan-99-nights` replays only at commit `a4d2db0`.
+message says how much was there. `plan-99-nights` replays only at commit `a4d2db0`.
+
+**Handing on year 99's lessons: no gain** (2026-12-28). Year 62 (poor fishing, drought, storms) was lived twice for real, both with
+reflection: with her five lessons (`lives/plan-62-nights-learned.jsonl`, 16 Sonnet and 3 Opus calls, replay with `--reflect
+--learned lives/lessons-99.json`) and without (`lives/plan-62-nights.jsonl`, 17 and 2). The mark was -.02 again.
+
+| Discomfort | Year 62, 8 seeds | Years 80 to 87 |
+|---|---|---|
+| Hand-written goals | .143 | .127 |
+| Models, reflecting, no lessons | .123 | .098 |
+| Models, reflecting, her five lessons | .124 | .102 |
+
+- **Not passed**: +.001 ± .004 in year 62, +.004 ± .006 in other years, and as many calls.
+- **Why, as far as the plans show:** the life without lessons found out for itself by day 12 that a small larder will do, and went lower
+  (about 4 to 5 food) than the 7 to 8 handed on. An amount that was enough once became the amount to aim for. The lesson not to burn
+  wood on calm days also led the first plan to spare the hearth, and a 15-hour spring storm took warmth to 0.
+- **The message about sparing works**, in the one case that came up: "13 times you would have turned to it otherwise, and warmth went
+  down to 10, while there was 124 wood there". That plan cut the sparing from 0.6 to 0.15, "without holding myself back from the
+  hearth when cold".
+- **Both beat the hand-written goals** in the same 8 other years, -.029 ± .005 and -.025 ± .008. The goals of years 97, 98 and 99 did
+  not (+.004, +.012, -.004). The minds of year 62 are the first with both the season account and the message about sparing, but
+  each set comes from one year, so what made the difference is not known.
+
+### New skills
+Design: `docs/design/new-skills.md`. Built (2026-12-28): `skills.py` says whether a new skill can work, from the contract and the
+actor's own past, and conditions may now speak of needs ("your warmth is below 40"). Of 423 working skills made at random 2 were
+refused, rightly; of 550 failing ones 533 were refused or doubted. About half of the working ones are doubted too. No life uses this yet.
+
+A model can write a missing skill (`skill_writer.py`; `skill_trial.py` measures it). Two skills were taken away and Opus wrote each three
+times, 6 calls. The checker accepted all six. "Gather food" came back as good as the hand-written one (99 to 103% of the loss, in three
+comparisons); "keep the night" was mixed (78 to 219%). But a crude skill of one or two steps wins back 72 to 92%, so the test was easy.
+
+A harder one (`tools_trial.py`, 3 calls): a small world with tools, no example skills, a chain of five acts of which three had never been
+done. Over 200 starts Opus's skills managed it in 97, 99 and 79%, a careful hand-written one in all, a crude one in 16%. Every
+failure had one cause: the last oak felled is remembered as a sapling, and the skill never goes back to look.
+
+Code now doubts such steps, and `tools_trial.py again` sent each skill back to Opus once (3 calls). All three were mended and then succeed in all 200
+starts within three days (before: 99, 98 and 77%). Within one day, the mark set beforehand, nothing changed: they look again after a day.
 
 ### Looking back on a life
 `review.py`, 2026-12-27. Code follows a life minute by minute and writes a report: where the hours went,

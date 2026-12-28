@@ -20,6 +20,7 @@ All tests in a list must hold. Things are judged by what the actor last saw:
     {"last": ["tend", "field"], "days": 2}              not done for so long, or ever
     {"heard": "leaves", "days": 4}                      an event of this type, so recently
     {"after": ["fish", "river"]}                        this act has just been completed
+    {"need": "warmth", "below": 40}                     or "above"; from 0 to 100, higher is better
 """
 from mind import Module, cost_of_dropping, minutes_to
 
@@ -62,6 +63,9 @@ class Conditions:
         if "heard" in test:
             when = self.heard.get(test["heard"])
             return when is not None and self.clock - when <= test["days"] * 1440
+        if "need" in test:
+            level = 100 * (1 - percept["deficit"][test["need"]])
+            return level < test.get("below", 101) and level > test.get("above", -1)
         thing = known.get(test["thing"])
         if thing is None:
             return False

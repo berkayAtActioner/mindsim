@@ -17,6 +17,8 @@ Background: `docs/design/` has the owner's three diagrams (one agent, layers by 
 ## Working with the owner
 Be a thought partner: weigh alternatives, disagree when warranted, skip praise and disclaimers.
 Say plainly what a piece does before building it, especially whether a model is involved.
+Do not optimize only for the test world (2026-12-28). A capability can be widely useful and show nothing in one test. Use judgement as
+well as tests: imagine it in other worlds such as Minecraft, and make different tests.
 
 ## Architecture
 Three parts. `CONTRACT.md` defines the line between the first two.
@@ -109,9 +111,22 @@ Against the architecture:
   enough, though still generously. Discomfort .092 against .120 for hand-written goals, one kind year. She also learned to
   light the hearth in autumn storms, but later plans went on sparing it. `plan-99-nights` replays only at commit `a4d2db0`.
 - Plans are told what sparing a thing led to (`note_sparing` in `planning.py`, 2026-12-28, with `reflect=True`): how often it changed a
-  choice and how low the need fell. Not tried with a real model. Sparing at 0.5 or more holds even against strong need.
-- Next for the mind: hand the lessons of year 99 to a new life (about 20 calls, so ask first; all development years have
-  been seen, so reuse one). Then new skills learned from what a higher tier worked out.
+  choice and how low the need fell. A real plan acted on it at once (year 62). Sparing at 0.5 or more holds even against strong need.
+- Handing on year 99's lessons (year 62 lived twice, 38 calls) did not pass: +.001 where -.02 was asked. The life without them learned
+  the same by day 12 and aimed lower. But both beat the hand-written goals in 8 other years (-.029, -.025), which no earlier set did;
+  why is not known. Do not spend more calls on handing lessons on in this form.
+- New skills (`skills.py`, 2026-12-28; design in `docs/design/new-skills.md`): code checks whether a written skill can work, from the
+  contract and the actor's past, tested in three worlds, one with tools and crafting. Not used by a life yet.
+  The hamlet has little room for new skills (a hand-written fire for storms did harm), so test by taking a skill away first.
+- Opus writes missing skills (`skill_writer.py`, `skill_trial.py`, 2026-12-28, 6 calls): all six accepted by code. "Gather food" as good
+  as by hand, also in other years and with other goals; "keep the night" mixed. But crude skills of one
+  or two steps win back 72 to 92%, so the test was easy. Always measure a crude answer beside the model's. All six look again at places seen bare.
+- The same in a small world with tools (`tools_trial.py`, 3 calls), without examples, a chain of five acts: passed narrowly (97, 99 and 79%
+  of 200 starts; crude 16%). All failures: a step waits for how a thing looks, and it is remembered as it was last seen. Watch for that trap everywhere.
+- The checker now doubts such steps in any world, and a skill can go back to its writer once (3 calls): all three were mended and succeed
+  always, given three days. Not passed as set (one day): the question had not said how soon. It also names "fetch wood" and "gather food" by hand, rightly.
+- Next for the mind: let skills be written during a life: noticing the trouble, one try and one more, a goal that uses it, a record. Rehearse with
+  stand-ins first; then one real year with a skill missing (about 20 calls, so ask first).
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.
@@ -121,7 +136,7 @@ Against the architecture:
   yet. This world may be too simple to need it: the lowest need alone tells crisis from calm.
 - Opus is used when a mistake would be grave.
 - Jev does not choose actions yet.
-- No sleep, sense of self, other minds or speech. No model writes skills.
+- No sleep, sense of self, other minds or speech. No model writes skills during a life.
 
 Known failure: when the orchard goes empty, every actor starves (10 of 10, in 1.1 to 1.7 days),
 although a hand-written policy lives 60 days on the other food by resting more. Keep this as a
@@ -145,6 +160,8 @@ hungry, then rest". Both first took the thornbush for nearly empty: pain cuts me
 - Tick-based worlds first, where we control the clock. The world can wait for a model, and the
   owner can pause it to watch, above all with many actors. Real-time worlds come later, if ever.
 - Use the full range of models, not one model for every slow role.
+- Use the strongest model more, even where it does not pay yet: it will keep getting better (2026-12-28). "opus" in the code is that
+  role; `MINDSIM_STRONGEST` puts another model in it. Later, compare Fable there.
 - Reasoning models run through Claude Code on the owner's subscription, no API key.
 - Jev before Laya, because it is stronger untrained. Laya is later trained on the actor's life.
 - Body, drives, mood, learned value and the clock stay in plain code.

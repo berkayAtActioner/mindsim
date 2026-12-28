@@ -22,7 +22,9 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 SONNET = "claude-sonnet-5-6"
-OPUS = "claude-opus-5-6"
+# "opus" is a role throughout: the strongest model there is. Set this to try another in it, in a life of
+# its own: a log replays only with the model that wrote it.
+OPUS = os.environ.get("MINDSIM_STRONGEST", "claude-opus-5-6")
 JEV = "jev-1.14.0"          # pinned: an alias could change under a running study
 
 
