@@ -20,7 +20,8 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python test_beliefs.py                        # checks for beliefs about places
     python test_hamlet.py                         # checks for the hamlet and its villager
     python hamlet_check.py                        # is the hamlet worth living in? under a minute
-    python villager.py                            # today's gut living there; no model is called
+    python villager.py                            # Ada's life with and without goals; about a minute
+    python test_goals.py                          # checks for curiosity, goals and skills
     python test_rules.py                          # checks for rules of thumb; no network
     python situations.py                          # lives in four situations; about 1.5 minutes
     python test_controller.py                     # checks for pausing, snapshots and branches
@@ -41,6 +42,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
 - `toy.py`: puts that world behind the contract
 - `contract.py`: checks for what may cross between a world and a mind; see `CONTRACT.md`
 - `mind.py`: the modules; knows no particular world
+- `goals.py`: goals and skills; plain code
 - `controller.py`: the clock, conditions, slow thoughts, snapshots, branches, looking inside
 - `sim.py`: the controller for the toy world, with seeding and a log
 - `watch.py`: a console for the controller
@@ -174,10 +176,43 @@ one and 5 to the forager. Those counts are from just before the order of acts wa
 affected only Chance.
 
 `villager.py` holds Ada's profile (what she knows, believes, cares about; one belief is wrong) and
-`Life`, which runs people in the hamlet. **Today's gut survives no year there** (0 of 16). Half die of
-hunger within 11 days in spring, the rest in their first winter. It walks 10 to 16 hours a day, mostly
-wandering: its curiosity is a fixed pull that does not fade in a place it knows. And it never sows,
-because nothing in it reaches for a payoff months away.
+`Life`, which runs people in the hamlet.
+
+### Curiosity, goals and skills
+All plain code, 2026-12-27. `Life(goals=..., curiosity=...)` switches them; both are on there. The toy
+world does not use them.
+
+**Curiosity** (`Curiosity` in `mind.py`): wandering that finds nothing new appeals less each time. What
+it loses, staying put gains, so there is a way to do nothing. Things not seen for days draw the actor
+back for a look. A need that is nearly met is no longer a reason to act.
+
+**Skills** (`goals.py`) are ordered lists of "if this holds, do that". The first line that fits is the next
+step, worked out afresh each time, so an interruption needs no special care. **Goals** name a skill,
+when it applies and how strongly it pulls, and may name things to leave alone. They compete with the
+gut and do not replace it: hunger can break into long work, and real hunger still eats the seed grain.
+Ada's six skills and eight goals are written by hand in `villager.py`. No model chooses goals yet.
+
+`python villager.py`, years 0 to 11, no model called:
+
+| Mind | Alive after a year | Median days | Discomfort |
+|---|---|---|---|
+| Gut | 0 of 12 | 38 | .500 |
+| Gut, curiosity fades | 1 | 44 | .251 |
+| Goals | 11 | 48 | .294 |
+| Goals, curiosity fades | 12 | 48 | .188 |
+
+In years 12 to 23, 11 of 12 lives with both survived. So the machinery is enough when the goals are
+good; whether a model finds good goals is untested. What still goes wrong:
+- The forest ran out of wood in year 17 and Ada died a day before spring. Felling the old tree
+  would have given plenty; no goal of hers mentions it.
+- In 4 of 16 years she kept no seed for the next spring, though a goal says to.
+- Goals do not change. The profile's pulls and limits were set by hand while watching years 0 to 7.
+- Stocking up for winter did not pay: without those two goals 8 of 8 lives survived in more comfort
+  (.130, years 8 to 15, before the last fixes).
+
+On the way, two faults of the mind itself came to light. It could not learn that an act was impossible, so
+it tried to light an empty hearth until it froze; now it tries once or twice and beliefs take note. And
+with nothing to do it did something at random, which burned the winter's wood.
 
 Years 0 to 99 are for developing. **Years from 1000 on are for judging a finished mind; do not look
 at them before.**

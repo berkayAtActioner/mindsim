@@ -231,7 +231,8 @@ class Hamlet:
                 things[-1]["state"] = self.state(t)
         return {"tick": self.t, "body": b.needs(),
                 "senses": {"dark": self.dark(), "season": self.season(), "sky": sky,
-                           "carrying": b.carrying},
+                           "carrying": b.carrying, "arms_full": b.carrying != "nothing"
+                           and b.amount > ARMFUL[b.carrying] - 0.1},
                 "things": things,
                 "paths": {t: self.minutes(b, p) for t, p in THINGS.items()},
                 "affordances": [{"verb": "go_to", "target": "any"}, {"verb": "wait", "target": None},
@@ -316,7 +317,7 @@ class Hamlet:
             self._stop(b, "action_done", "you arrived")
 
     def _eat(self, b, thing):
-        want = 0.015
+        want = min(0.015, 1.0 - b.food)         # nobody eats beyond full
         if thing == "larder":
             for part in ("fresh", "grain"):
                 bite = min(want, self.larder[part])

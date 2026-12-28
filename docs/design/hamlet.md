@@ -2,7 +2,7 @@
 
 Approved and step 1 built 2026-12-27. The world is plain code; no model runs it. Built differently
 from this plan: things such as the hearth and roof are targets of their own, so acts needed no extra
-field; the profile has no skills yet; and winter is milder, or habit would not survive. Results are in
+field; the profile got its skills later the same day; and winter is milder, or habit would not survive. Results are in
 README.
 
 ## Why

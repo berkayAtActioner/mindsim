@@ -47,6 +47,8 @@ def describe(state, percept):
         told = [tell(e) for e in state.get(field, []) if e["ended"] not in seen]
         if told:
             lines += ["", title] + told
+    if state.get("goals"):
+        lines += ["", "What you are out to do:"] + [f"- {tell_goal(g)}" for g in state["goals"]]
     lines += ["", "Your plan until now: " + (
         tell_plan(state["plan"]) if state.get("plan") else "none")]
     if "rules" in state:
@@ -56,6 +58,13 @@ def describe(state, percept):
             f"{tell_record(r, state['rules_clock'], percept['deficit'])})"
             for i, r in state["rules"].items()] or ["- none yet"])
     return "\n".join(lines)
+
+
+def tell_goal(g):
+    if not g["step"]:
+        return f"{g['aim']} (nothing to do for it now)"
+    verb, thing = g["step"]
+    return f"{g['aim']} (next: {verb.replace('_', ' ')}, {shown(thing)})"
 
 
 def tell(e):

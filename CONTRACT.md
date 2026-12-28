@@ -38,7 +38,8 @@ creature knows from birth: which kind of act helps which need, never which place
 verb works on, so the mind can plan for a place it remembers but cannot see.
 
 To wander, a mind picks a random spot in `area`. A world without positions leaves `area` out and
-offers a `wander` verb instead.
+offers a `wander` verb instead. Two more names mean something to a mind: `wait` (stay put, no target)
+and `look` (a harmless act on a thing). A world may leave them out.
 
 ## 2. Observation: every tick
 ```json

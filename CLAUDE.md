@@ -68,11 +68,13 @@ Against the architecture:
   form is enough. In the one real life the model did not find them and did no better than the gut.
   Do not let code judge rules by short-term outcomes: that dropped good ones and kept deadly ones.
 - The hamlet (`hamlet.py`, 2026-12-27): a second world where planning pays, with one villager
-  (`villager.py`). Hand-written policies survive the year in 14 to 24 of 24 years; today's gut in 0 of 16.
-  Draw conclusions about thinking here, not in the toy world. Never look at years from 1000 on before
-  judging a finished mind. `run.py` and `watch.py` still drive only the toy world.
-- Next for the mind: curiosity that fades in a known place, then goals and skills (hold an aim for
-  weeks, code does the steps), a sense of what things cost, nightly reflection.
+  (`villager.py`). Draw conclusions about thinking here, not in the toy world. Never look at years
+  from 1000 on before judging a finished mind. `run.py` and `watch.py` still drive only the toy world.
+- Curiosity that fades, goals and skills (`goals.py`, 2026-12-27): plain code, on in the hamlet, not used
+  in the toy world. With goals written by hand Ada survives 23 of 24 years; the gut alone 0 of 12. So the
+  machinery is enough and the open question is whether a model chooses and revises goals well.
+- Next for the mind: Sonnet or Opus choosing goals (ask before spending calls), a sense of what things
+  cost, nightly reflection, new skills learned from what a higher tier worked out.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.
@@ -82,7 +84,7 @@ Against the architecture:
   yet. This world may be too simple to need it: the lowest need alone tells crisis from calm.
 - Opus is used when a mistake would be grave. Nightly reflection is not built.
 - Jev does not choose actions yet.
-- No goals, skills, beliefs, sleep, sense of self, other minds or speech.
+- No sleep, sense of self, other minds or speech. No model sets goals or writes skills.
 
 Known failure: when the orchard goes empty, every actor starves (10 of 10, in 1.1 to 1.7 days),
 although a hand-written policy lives 60 days on the other food by resting more. Keep this as a

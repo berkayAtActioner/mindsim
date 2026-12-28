@@ -1,0 +1,100 @@
+"""Goals and skills: holding an aim for weeks, and knowing the steps. Plain code.
+
+A skill is an ordered list of rules, each "if this holds, do that to this thing".
+The first rule that holds is the next step, worked out afresh each time from how
+things stand. So an interruption needs no special care, and a step that is no
+longer needed is simply passed over. A skill with no rule that holds rests.
+
+A goal names a skill, when it applies, and how strongly it pulls. It competes
+with the gut and does not replace it: a hungry actor still goes to eat.
+
+    skill: [{"if": [test, ...], "do": [verb, thing]}, ...]
+    goal:  {"aim": text, "skill": name, "while": [test, ...], "pull": 0 to 1,
+            "spare": {thing: 0 to 1}}       what to leave alone, and how firmly (optional)
+
+All tests in a list must hold. Things are judged by what the actor last saw:
+    {"sense": "carrying", "is": ["wood"]}               a sense has one of these values
+    {"thing": "field", "looks": ["ripe field"]}         it is one of these kinds
+    {"thing": "hearth", "state": "wood", "below": 60}   or "above", or "is"
+    {"at": "fallen wood"}                               it is within reach
+    {"last": ["tend", "field"], "days": 2}              not done for so long, or ever
+    {"heard": "leaves", "days": 4}                      an event of this type, so recently
+"""
+from mind import Module, minutes_to
+
+
+class Goals(Module):
+    """Works out the next step of each goal and pulls towards it."""
+    name = "goals"
+
+    def __init__(self):
+        self.clock = 0
+        self.goals = None           # a list; from the profile at first
+        self.doing = {}             # action id -> "verb thing", until it ends
+        self.last = {}              # "verb thing" -> when it was last done
+        self.heard = {}             # event type -> when
+
+    def holds(self, test, known, percept):
+        if "sense" in test:
+            return percept["senses"].get(test["sense"]) in test["is"]
+        if "at" in test:
+            return percept["seen"].get(test["at"], {}).get("minutes") == 0
+        if "last" in test:
+            when = self.last.get(" ".join(test["last"]))
+            return when is None or self.clock - when >= test["days"] * 1440
+        if "heard" in test:
+            when = self.heard.get(test["heard"])
+            return when is not None and self.clock - when <= test["days"] * 1440
+        thing = known.get(test["thing"])
+        if thing is None:
+            return False
+        if "looks" in test:
+            return thing["kind"] in test["looks"]
+        value = thing.get("state", {}).get(test["state"])
+        if value is None:                               # never seen up close: go by the profile
+            value = next((c.believed for c in percept["nature"].beyond.values()
+                          if (c.thing, c.state) == (test["thing"], test["state"])), None)
+        return value is not None and ("below" not in test or value < test["below"]) and (
+            "above" not in test or value > test["above"]) and (
+            "is" not in test or value in test["is"])
+
+    def next_step(self, skill, known, percept):
+        """[verb, thing], or None if there is nothing to do."""
+        return next((r["do"] for r in skill if r["do"][1] in known and all(
+            self.holds(x, known, percept) for x in r["if"])), None)
+
+    def step(self, state, percept, rng):
+        profile = percept["nature"].temperament
+        self.clock += percept["nature"].tick_minutes
+        if self.goals is None:
+            self.goals = [dict(g) for g in profile.get("goals", ())]
+        for c in state.get("commands", ()):
+            if c.get("target") is not None:
+                self.doing[c["id"]] = f"{c['do']} {c['target']}"
+        for e in percept["events"]:
+            if not e["type"].startswith("action_"):
+                self.heard[e["type"]] = self.clock
+            elif e["type"] != "action_started":
+                what = self.doing.pop(e["action"], None)
+                if what and e["type"] == "action_done":
+                    self.last[what] = self.clock
+
+        # What is within reach is known as it is now, the rest as last seen.
+        known, now, bids, acts = {**state.get("known", {}), **percept["seen"]}, [], {}, {}
+        spare = {}
+        for g in self.goals:
+            step = None
+            if all(self.holds(x, known, percept) for x in g.get("while", ())):
+                for thing, firmly in g.get("spare", {}).items():
+                    spare[thing] = max(firmly, spare.get(thing, 0.0))
+                step = self.next_step(profile["skills"][g["skill"]], known, percept)
+            now.append({"aim": g["aim"], "step": step})
+            if step:
+                verb, thing = step
+                # An aim makes the walk worth it: make up for the gut's dislike of distance.
+                pull = g["pull"] + 0.01 * minutes_to(known[thing], percept, thing)
+                if pull > bids.get(thing, 0.0):
+                    bids[thing], acts[thing] = pull, verb
+        for thing, firmly in spare.items():             # unless a goal needs it right now
+            bids.setdefault(thing, -firmly)
+        return {"goals": now, "goal_bids": bids, "goal_acts": acts}

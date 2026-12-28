@@ -10,7 +10,8 @@ import math
 from collections import defaultdict
 from types import MappingProxyType
 
-WANDER = "explore"      # the one option that is not a known thing
+WANDER = "explore"      # options that are not a known thing
+IDLE = "stay"           # only for a mind with Curiosity, in a world where one can wait
 
 
 class Concern:
@@ -49,7 +50,8 @@ class Nature:
 
     Temperament (all optional): "weights" says how much each need matters,
     "coarse" where the lines between fine, low and very low are drawn, and
-    "concerns" what matters to it beyond its body (see Concern), "knows" the
+    "concerns" what matters to it beyond its body (see Concern), "skills" and
+    "goals" what it can do and is out to do (see goals.py), "knows" the
     things it knew before its life here starts (name -> kind), and "believes" what
     it had come to expect of them ([place, concern, times it helped, times not]).
     """
@@ -76,6 +78,11 @@ class Nature:
         self.can_wander = bool(self.area) or "wander" in self.verbs
         self.served = {n for v in self.verbs.values() for n in v.get("serves", ())} | {
             k for k, c in self.beyond.items() if any(h["verb"] in self.verbs for h in c.helps)}
+
+        # What a kind of thing serves depends only on these senses, so it is worked out once.
+        self.matter = sorted({s for c in self.beyond.values() for h in c.helps
+                              for part in ("if", "unless") for s in h.get(part, ())})
+        self.known_serves = {}
 
     def ticks(self, minutes):
         """How many ticks something of this length takes; at least one."""
@@ -109,12 +116,17 @@ class Nature:
         if senses is None:
             return body
         return body + [k for k, c in self.beyond.items() if any(
-            h["verb"] == verb and (kind is None or kind in h.get("on", [kind])) and all(senses.get(s) == x for s, x in h.get("if", {}).items())
+            h["verb"] == verb and (kind is None or kind in h.get("on", [kind])) and all(
+            senses.get(s) == x for s, x in h.get("if", {}).items())
             and all(senses.get(s) not in x for s, x in h.get("unless", {}).items())
             for h in c.helps)]
 
     def serves(self, kind, senses=None):
-        return [n for v in self.uses(kind) for n in self.helped_by(v, senses, kind)]
+        key = kind, senses is None or tuple(senses.get(s) for s in self.matter)
+        if key not in self.known_serves:
+            self.known_serves[key] = [n for v in self.uses(kind)
+                                      for n in self.helped_by(v, senses, kind)]
+        return self.known_serves[key]
 
 
 def minutes_to(thing, percept, name=None):
@@ -175,7 +187,8 @@ class PlaceMap(Module):
 
 
 def options(state):
-    return [WANDER] * state.get("can_wander", True) + sorted(state.get("known", {}))
+    return ([WANDER] * state.get("can_wander", True) + [IDLE] * state.get("can_idle", False)
+            + sorted(state.get("known", {})))
 
 
 class Reflex(Module):
@@ -253,12 +266,52 @@ class Habit(Module):
         done = state.get("episode")
         if done is not None:
             s, a, _, _ = done
-            for o in opts if a != WANDER else ():
+            for o in opts if a not in (WANDER, IDLE) else ():
                 self.h[s, o] += self.rate * ((o == a) - self.h[s, o])
         s = state.get("situation")
         if s is None:
             return {}
         return {"habit_bids": {o: self.h[s, o] for o in opts}}
+
+
+class Curiosity(Module):
+    """Makes the pull to explore depend on whether exploring turns anything up.
+
+    Reflex has a fixed pull to wander. This takes away what is not earned:
+    each stroll that finds nothing new makes the next less appealing, and what
+    wandering loses, staying put gains. Things not seen for days draw the actor
+    back for a look. Someone who starts out knowing the place starts out with
+    little urge to wander. Not in MODULES: pass it as an extra.
+    """
+    name = "curiosity"
+
+    def __init__(self, pull=0.25, rate=0.2, half_life=5 * 1440):
+        self.pull, self.rate, self.half_life = pull, rate, half_life
+        self.clock = 0
+        self.finds = None           # how often wandering turned up something new, 0 to 1
+        self.last = {}              # thing -> when it was last seen
+        self.fresh = False          # found something on this stroll
+
+    def step(self, state, percept, rng):
+        nature = percept["nature"]
+        self.clock += nature.tick_minutes
+        if self.finds is None:
+            knows = nature.temperament.get("knows", {})
+            self.finds = 0.1 if knows else 1.0
+            self.last = dict.fromkeys(knows, self.clock)
+        self.fresh |= any(n not in self.last for n in percept["seen"])
+        for n in percept["seen"]:
+            self.last[n] = self.clock
+        done = state.get("episode")
+        if done is not None:
+            if done[1] == WANDER:
+                self.finds += self.rate * (self.fresh - self.finds)
+            self.fresh = False
+        bids = {n: self.pull * (1 - 0.5 ** ((self.clock - self.last.get(n, self.clock))
+                                            / self.half_life)) for n in state.get("known", {})}
+        lost = self.pull * (1 - self.finds)
+        return {"curiosity_bids": {**bids, WANDER: -lost, IDLE: lost},
+                "can_idle": "wait" in nature.verbs}
 
 
 class Caution(Module):
@@ -292,7 +345,7 @@ class Caution(Module):
                 self.usual = loss
         self.before = (worst, percept["here"])
         done = state.get("episode")
-        if done is not None and done[1] != WANDER:
+        if done is not None and done[1] not in (WANDER, IDLE):
             old = self.harm.get(done[1], 0.0)
             self.harm[done[1]] = old + (self.learn * (1 - old) if self.hurt else -self.forget * old)
         if done is not None:
@@ -382,7 +435,10 @@ class Executive(Module):
     """
     name = "executive"
     GAIN = {"reflex_bids": 1.0, "value_bids": 4.0, "habit_bids": 0.5,
-            "plan_bids": 1.0, "caution_bids": 1.0, "belief_bids": 1.0, "rule_bids": 1.0}
+            "plan_bids": 1.0, "caution_bids": 1.0, "belief_bids": 1.0, "rule_bids": 1.0,
+            "curiosity_bids": 1.0, "goal_bids": 1.0}
+    WORTH = 0.1             # a need this nearly met is no reason to act (if it can stay put)
+    URGENT = 0.8            # a bodily need this far gone breaks into an errand (with goals only)
     GUT = ("reflex_bids", "value_bids", "habit_bids")   # what a lack of trust weakens
 
     def __init__(self, temperature=0.08):
@@ -427,7 +483,8 @@ class Executive(Module):
                 commands = self.use(percept)
                 over = not commands                 # nothing to do here after all
             else:
-                over = ended or self.using and state.get("pain", 0) > 0
+                over = ended or self.using and state.get("pain", 0) > 0 or self.urgent(
+                    state, percept)
             if over:
                 episode = (self.current[1], self.current[0],
                            self.rewards, state["situation"])
@@ -440,13 +497,33 @@ class Executive(Module):
                 "intention": self.current[0], "decision": self.decisions,
                 "doubt": self.doubt}
 
+    def urgent(self, state, percept):
+        """Goals can mean long work, so a need that turns urgent meanwhile breaks in."""
+        if "goals" not in state:
+            return False
+        return any(state["deficit"][k] >= self.URGENT > self.at_start.get(k, 0)
+                   for k in percept["nature"].body)
+
     def begin(self, choice, state, percept, rng):
         nature = percept["nature"]
+        if "goals" in state:
+            self.at_start = dict(state["deficit"])
         self.current, self.rewards, self.using = (choice, state["situation"]), [], False
-        if choice != WANDER:
+        if choice == IDLE:
+            self.verb = "wait"
+        elif choice != WANDER:
             thing, d = state["known"][choice], nature.urges(state["deficit"])
-            self.verb = max(nature.uses(thing["kind"]), key=lambda v: max(
-                [d[n] for n in nature.helped_by(v, percept["senses"], thing["kind"])], default=0.0))
+            pull = {v: max([d[n] for n in nature.helped_by(v, percept["senses"], thing["kind"])],
+                           default=0.0) for v in nature.uses(thing["kind"])}
+            if minutes_to(thing, percept, choice) == 0:     # within reach: only what can be done now
+                can = {a["verb"] for a in percept["affordances"] if a["target"] == choice}
+                pull = {v: p for v, p in pull.items() if v in can and p > 0} or pull
+            self.verb = max(pull, key=pull.get)
+            if state.get("can_idle") and pull[self.verb] < self.WORTH:
+                pull = {**pull, "look": 0.0, "wait": 0.0}
+                self.verb = "look" if "look" in nature.uses(thing["kind"]) else "wait"
+            if state.get("goal_bids", {}).get(choice, 0.0) >= pull[self.verb]:
+                self.verb = state.get("goal_acts", {}).get(choice, self.verb)
             if minutes_to(thing, percept, choice) > 0:
                 return self.command("go_to", target=choice)
         elif nature.area:
@@ -456,11 +533,18 @@ class Executive(Module):
                 return self.command("go_to", position=spot)
         else:                                       # the world knows how to wander
             self.verb = "wander"
-        return self.use(percept) or self.command(self.verb)
+        return self.use(percept) or self.attempt(percept)
+
+    def attempt(self, percept):
+        """It wants what cannot be done here now. Trying shows that, and beliefs learn from it."""
+        target = self.current[0]
+        if target in (WANDER, IDLE) or self.verb == "wait":
+            return self.command(self.verb)
+        return self.command(self.verb, target=target)
 
     def use(self, percept):
         """Do what the errand was for, if the world allows it here."""
-        target = None if self.current[0] == WANDER else self.current[0]
+        target = None if self.current[0] in (WANDER, IDLE) else self.current[0]
         if not any(a["verb"] == self.verb and a["target"] == target
                    for a in percept["affordances"]):
             return []

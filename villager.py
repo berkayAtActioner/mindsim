@@ -1,6 +1,6 @@
 """Who lives in the hamlet: a grown person with a profile, and a life to run.
 
-    python villager.py [YEARS]      today's gut in the hamlet; no model is called
+    python villager.py [YEARS]      her life with and without goals; no model is called
 """
 import random
 import sys
@@ -9,9 +9,87 @@ from multiprocessing import Pool
 from controller import Controller
 from deliberation import slow_modules
 from hamlet import DAY, FORAGE, HEARTH, LARDER, THINGS, YEAR, Hamlet
-from mind import Beliefs, Caution, Mind
+from goals import Goals
+from mind import Beliefs, Caution, Curiosity, Mind
 
-_FOOD = {"carrying": ["food", "grain"]}
+_LOADED = {"carrying": ["food", "grain", "wood"]}       # do not put these down for something else
+
+# ---- tests for skills and goals, written short (see goals.py)
+_carry = lambda *what: {"sense": "carrying", "is": list(what)}
+_season = lambda *which: {"sense": "season", "is": list(which)}
+_looks = lambda thing, *kinds: {"thing": thing, "looks": list(kinds)}
+_state = lambda thing, what, **more: {"thing": thing, "state": what, **more}
+_rule = lambda verb, thing, *tests: {"if": list(tests), "do": [verb, thing]}
+_ROOM = {"sense": "arms_full", "is": [False]}
+_LIGHT, _DARK = {"sense": "dark", "is": [False]}, {"sense": "dark", "is": [True]}
+_DRY = {"sense": "sky", "is": ["clear", "clouds gathering"]}
+_FREE = _carry("nothing", "water", "boards")
+
+
+def _haul(source, verb, what, home, *when, anytime=False):
+    """Go there, fill your arms, bring it home. By day and in dry weather, unless `anytime`."""
+    fit = () if anytime else (_LIGHT, _DRY)
+    return [_rule(verb, source, _carry(what), _ROOM, {"at": source}, *when),
+            _rule("store", home, _carry(what)),
+            _rule(verb, source, _FREE, *fit, *when)]
+
+
+_FOOD_FROM = [("berry bushes", "gather", [_season("summer"), _looks("berry bushes", "berries", "bare bushes"),
+                                          {"last": ["gather", "berry bushes"], "days": 2}]),
+              ("old fruit tree", "gather", [_looks("old fruit tree", "fruit")]),
+              ("nut trees", "gather", [_season("autumn"), _looks("nut trees", "nuts")]),
+              ("river", "fish", [])]
+SKILLS = {
+    "fetch wood": _haul("fallen wood", "gather", "wood", "hearth",
+                        _looks("fallen wood", "firewood")),
+    "fetch wood at any hour": _haul("fallen wood", "gather", "wood", "hearth",
+                                    _looks("fallen wood", "firewood"), anytime=True),
+    "gather food": [_rule(v, t, _carry("food"), _ROOM, {"at": t}, *w) for t, v, w in _FOOD_FROM]
+    + [_rule("store", "larder", _carry("food", "grain"))]
+    + [_rule(v, t, _FREE, _LIGHT, _DRY, *w) for t, v, w in _FOOD_FROM],
+    "farm": [
+        _rule("store", "seed sack", _carry("grain"), _state("seed sack", "grain", below=1.9)),
+        _rule("store", "larder", _carry("grain", "food")),
+        _rule("sow", "field", _season("spring"), _LIGHT, _looks("field", "bare field"),
+              _looks("seed sack", "seed grain")),
+        _rule("harvest", "field", _LIGHT, _DRY, _looks("field", "ripe field")),
+        _rule("harvest", "field", _LIGHT, _looks("field", "unripe field"),
+              {"heard": "leaves", "days": 4}),
+        _rule("tend", "field", _carry("water"), _LIGHT, _looks("field", "growing field", "unripe field"),
+              _state("field", "dry", **{"is": [True]}), {"last": ["tend", "field"], "days": 1}),
+        _rule("gather", "well", _LIGHT, _looks("field", "growing field", "unripe field"),
+              _state("field", "dry", **{"is": [True]}), {"last": ["tend", "field"], "days": 1}),
+        _rule("tend", "field", _LIGHT, _looks("field", "growing field", "unripe field"),
+              {"last": ["tend", "field"], "days": 2})],
+    "mend the roof": [
+        _rule("gather", "cottage ruins", _carry("boards"), _ROOM, {"at": "cottage ruins"}),
+        _rule("store", "larder", _carry("food", "grain")),
+        _rule("store", "hearth", _carry("wood")),
+        _rule("mend", "roof", _carry("boards")),
+        _rule("gather", "cottage ruins", _LIGHT, _DRY, _looks("cottage ruins", "boards"))],
+    "keep the night": [
+        _rule("light", "hearth", _DARK, _season("winter"), _looks("hearth", "cold hearth"),
+              _state("hearth", "wood", above=0)),
+        _rule("sleep", "bed", _DARK)],
+}
+# A sensible year, written by hand. Later a model may choose and revise these.
+GOALS = [
+    {"aim": "sleep when it is dark, by a fire in winter", "skill": "keep the night", "pull": 0.4},
+    {"aim": "never be without wood in winter", "skill": "fetch wood at any hour", "pull": 1.2,
+     "while": [_season("winter"), _state("hearth", "wood", below=4)]},
+    {"aim": "have a few days of food at home", "skill": "gather food", "pull": 0.5,
+     "while": [_state("larder", "food", below=5)]},
+    {"aim": "have a few days of wood at home", "skill": "fetch wood", "pull": 0.5,
+     "while": [_state("hearth", "wood", below=16)]},
+    {"aim": "bring in a crop and keep seed for next year", "skill": "farm", "pull": 0.55,
+     "spare": {"seed sack": 0.7}},
+    {"aim": "keep the roof sound", "skill": "mend the roof", "pull": 0.45,
+     "while": [_state("roof", "sound", below=0.6)]},
+    {"aim": "fill the larder for winter", "skill": "gather food", "pull": 0.35,
+     "while": [_season("summer", "autumn"), _state("larder", "food", below=20)]},
+    {"aim": "stack wood for winter", "skill": "fetch wood", "pull": 0.35,
+     "while": [_season("summer", "autumn"), _state("hearth", "wood", below=125)]},
+]
 # Ada, 34, has lived here alone since her aunt died two winters ago. Every field
 # below changes what she does; a trait that changed nothing would not belong here.
 ADA = {
@@ -29,20 +107,21 @@ ADA = {
             "range": [0, 20], "best": 20, "believed": 6, "weight": 0.5, "lines": [0.5],
             "helps": [{"verb": "store", "on": list(LARDER), "if": {"carrying": "food"}},
                       {"verb": "store", "on": list(LARDER), "if": {"carrying": "grain"}},
-                      {"verb": "gather", "on": list(FORAGE), "unless": _FOOD},
-                      {"verb": "fish", "unless": _FOOD},
-                      {"verb": "harvest", "on": ["ripe field"], "unless": _FOOD}]},
+                      {"verb": "gather", "on": list(FORAGE), "unless": _LOADED},
+                      {"verb": "fish", "unless": _LOADED},
+                      {"verb": "harvest", "on": ["ripe field"], "unless": _LOADED}]},
         "firewood": {
             "text": "wood stacked by the hearth", "thing": "hearth", "state": "wood",
             "range": [0, 60], "best": 60, "believed": 20, "weight": 0.35, "lines": [0.6],
             "helps": [{"verb": "store", "on": list(HEARTH), "if": {"carrying": "wood"}},
-                      {"verb": "gather", "on": ["firewood"], "unless": {"carrying": ["wood"]}}]},
+                      {"verb": "gather", "on": ["firewood"], "unless": _LOADED}]},
         "sound roof": {
             "text": "a roof that keeps the weather out", "thing": "roof", "state": "sound",
             "range": [0, 1], "best": 1, "believed": 0.8, "weight": 0.5, "lines": [0.4],
             "helps": [{"verb": "mend", "if": {"carrying": "boards"}},
                       {"verb": "gather", "on": ["boards"],
-                       "unless": {"carrying": ["boards"]}}]}},
+                       "unless": {"carrying": ["food", "grain", "wood", "boards"]}}]}},
+    "skills": SKILLS, "goals": GOALS,
 }
 
 
@@ -50,12 +129,15 @@ class Life(Controller):
     """People living in the hamlet, with a short record of how they fare."""
     World = Hamlet
 
-    def __init__(self, year=0, people=None, seed=0, models=None, router="code", rules=False):
+    def __init__(self, year=0, people=None, seed=0, models=None, router="code", rules=False,
+                 goals=True, curiosity=True):
+        """`curiosity`: whether the pull to wander fades. `goals`: whether they act on theirs."""
         people = people or {"ada": ADA}
         world = Hamlet(tuple(people), year)
         super().__init__(world, {
             a: Mind(world.manifest(), profile, extra=(
-                slow_modules(router, rules) if models else []) + [Caution(), Beliefs()])
+                slow_modules(router, rules) if models else []) + [Caution(), Beliefs()]
+                 + [Curiosity()] * curiosity + [Goals()] * goals)
             for a, profile in people.items()},
             {a: random.Random(f"{seed}-{a}") for a in people}, models)
         self.log = {a: [] for a in people}
@@ -86,24 +168,36 @@ def discomfort(log):
                for _, f, r, w, h, _ in log) / len(log)
 
 
-def _year(number):
-    life = Life(number, seed=number)
+MINDS = {"gut": (False, False), "gut, curiosity fades": (False, True),
+         "goals": (True, False), "goals, curiosity fades": (True, True)}
+
+
+def _year(job):
+    kind, number = job
+    goals, curiosity = MINDS[kind]
+    life = Life(number, seed=number, goals=goals, curiosity=curiosity)
     life.run(YEAR)
-    w, log = life.world, life.log["ada"]
-    did = {}
+    w, log, did = life.world, life.log["ada"], {}
     for r in log:
-        did[r[5]] = did.get(r[5], 0) + 1
-    return (number, len(log) / DAY, discomfort(log), round(sum(w.larder.values()), 1),
-            round(w.pile), round(w.roof, 1), w.felled,
-            {k: round(v / len(log) * 24, 1) for k, v in sorted(did.items(), key=lambda x: -x[1])
-             if v / len(log) > .005})
+        did[r[5] or "nothing"] = did.get(r[5] or "nothing", 0) + 24 / len(log)
+    return {"kind": kind, "year": number, "days": len(log) / DAY, "discomfort": discomfort(log),
+            "low": min(r[4] for r in log), "larder": sum(w.larder.values()), "wood": w.pile,
+            "roof": w.roof, "seed": w.seed, "did": did}
+
+
+def main(years):
+    with Pool(8) as pool:
+        lives = pool.map(_year, [(k, y) for k in MINDS for y in range(years)], chunksize=1)
+    print("mind                    alive   days (worst, median)   discomfort   hours a day spent on")
+    for k in MINDS:
+        r = [x for x in lives if x["kind"] == k]
+        days = sorted(x["days"] for x in r)
+        did = {v: sum(x["did"].get(v, 0) for x in r) / len(r) for x in r for v in x["did"]}
+        print(f"{k:23} {sum(d >= YEAR for d in days):2}/{len(r)}   {days[0]:5.1f} "
+              f"{days[len(r) // 2]:5.1f}   {sum(x['discomfort'] for x in r) / len(r):18.3f}   "
+              + ", ".join(f"{v} {h:.1f}" for v, h in sorted(did.items(), key=lambda x: -x[1])[:9]))
+    return lives
 
 
 if __name__ == "__main__":
-    with Pool(8) as pool:
-        lives = pool.map(_year, range(int(sys.argv[1]) if len(sys.argv) > 1 else 16), chunksize=1)
-    print(f"alive after a year: {sum(x[1] >= YEAR for x in lives)} of {len(lives)}")
-    print("year  days  discomfort  larder  wood  roof  tree felled  hours a day spent on")
-    for n, days, feel, larder, wood, roof, felled, did in lives:
-        print(f"{n:4} {days:5.1f} {feel:11.3f} {larder:7} {wood:5} {roof:5}  {str(felled):11}  "
-              + ", ".join(f"{k or 'nothing'} {v}" for k, v in did.items()))
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 12)

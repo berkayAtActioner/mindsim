@@ -1,0 +1,139 @@
+"""python test_goals.py     (no network, no subscription use)"""
+import random
+
+from describe import describe
+from goals import Goals
+from hamlet import DAY, THINGS, VERBS
+from mind import IDLE, WANDER, Curiosity
+from villager import ADA, GOALS, SKILLS, Life
+
+
+def percept(life):
+    return life.minds["ada"].sense(life.world.observe()["ada"], [])
+
+
+def step(life, skill):
+    m = life.minds["ada"]
+    return m.module("goals").next_step(SKILLS[skill], m.state["known"], percept(life))
+
+
+def test_skills_name_real_things_and_acts():
+    for g in GOALS:
+        assert g["skill"] in SKILLS
+    for rules in SKILLS.values():
+        for r in rules:
+            verb, thing = r["do"]
+            assert thing in THINGS and "on" in VERBS[verb]
+
+
+def test_a_skill_carries_on_from_how_things_stand():
+    life = Life(0).step(2)
+    b = life.world.bodies["ada"]
+    life.world.t = 12 * 60                                      # noon
+    assert step(life, "fetch wood") == ["gather", "fallen wood"]
+    b.place, b.to, b.carrying, b.amount = "wood", None, "wood", 4
+    assert step(life, "fetch wood") == ["gather", "fallen wood"]    # room for more
+    b.amount = 12
+    assert step(life, "fetch wood") == ["store", "hearth"]
+    b.place = "house"                                           # wherever it was interrupted
+    assert step(life, "fetch wood") == ["store", "hearth"]
+
+
+def test_tests_about_time_and_events():
+    g = Goals()
+    g.clock = 5 * DAY
+    late, news = {"last": ["tend", "field"], "days": 2}, {"heard": "leaves", "days": 4}
+    assert g.holds(late, {}, {}) and not g.holds(news, {}, {})
+    g.last["tend field"], g.heard["leaves"] = 4 * DAY, 4 * DAY
+    assert not g.holds(late, {}, {}) and g.holds(news, {}, {})
+    g.clock = 9 * DAY
+    assert g.holds(late, {}, {}) and not g.holds(news, {}, {})
+
+
+def test_a_goal_pulls_but_does_not_rule():
+    life = Life(0, seed=1).step(12 * 60)
+    m = life.minds["ada"]
+    assert max(m.state["goal_bids"].values()) > 0
+    b = life.world.bodies["ada"]
+    assert b.doing["do"] == "tend"                              # long work, not yet done
+    b.food = 0.2015                                             # hunger grows from here
+    life.step(60)
+    assert b.food > 0.3
+
+
+def test_a_goal_can_spare_something_but_not_to_the_death():
+    life = Life(0, seed=1).step(60)
+    w, b = life.world, life.world.bodies["ada"]
+    w.larder = dict.fromkeys(w.larder, 0.0)
+    totals = lambda: life.minds["ada"].module("executive").totals(life.minds["ada"].state)
+    b.food = 0.7
+    life.step(2)
+    mild = totals()["seed sack"]
+    b.food = 0.05
+    life.step(2)
+    assert mild < 0 < totals()["seed sack"]
+
+
+def test_the_crop_gets_sown_and_the_seed_is_not_eaten():
+    life = Life(0, seed=1).run(6)
+    assert life.world.crop and life.minds["ada"].module("goals").last["sow field"] < 6 * DAY
+
+
+def test_wandering_fades_when_it_finds_nothing():
+    c, life = Curiosity(), Life(0).step(1)
+    p, known = percept(life), life.minds["ada"].state["known"]
+    pull = []
+    for _ in range(10):
+        pull.append(c.step({"known": known, "episode": (None, WANDER, [], None)}, p, None)
+                    ["curiosity_bids"][WANDER])
+    assert pull[-1] < pull[0] <= 0
+    away = c.step({"known": known}, p, None)["curiosity_bids"]
+    c.clock += 10 * DAY
+    later = c.step({"known": known}, p, None)["curiosity_bids"]
+    assert later["cottage ruins"] > away["cottage ruins"] + .1      # long unseen: go and look
+    assert later["bed"] < .01                                       # in view
+
+
+def test_a_stranger_starts_out_curious():
+    c, life = Curiosity(), Life(0, people={"ada": {k: v for k, v in ADA.items() if k != "knows"}})
+    assert c.step({}, percept(life), None)["curiosity_bids"][WANDER] == 0
+
+
+def test_with_nothing_to_do_it_stays_put():
+    life = Life(0, seed=1, goals=False)
+    picks = []
+    for _ in range(3 * 60):
+        life.step(1)
+        b = life.world.bodies["ada"]
+        b.food = b.rest = b.warmth = b.health = 1.0
+        picks.append(life.minds["ada"].state["intention"])
+    assert IDLE in picks and life.world.pile >= 16              # no fire lit for want of a better idea
+
+
+def test_it_learns_that_an_act_cannot_be_done():
+    life = Life(0, seed=1, goals=False).step(2)
+    w, b = life.world, life.world.bodies["ada"]
+    w.pile, w.fire = 0, 0
+    for _ in range(60):
+        b.warmth, b.food, b.rest = 0.1, 1.0, 1.0
+        life.step(1)
+    assert life.minds["ada"].module("beliefs").expect("hearth", "warmth") < .3
+
+
+def test_goals_are_told_to_a_model():
+    life = Life(0, seed=1).step(12 * 60)
+    text = describe(life.minds["ada"].state, percept(life))
+    assert "What you are out to do:" in text and "bring in a crop" in text and "(next: " in text
+
+
+def test_a_life_with_goals_survives_a_snapshot():
+    a = Life(3, seed=2).run(3)
+    twin = a.branch()
+    assert twin.run(1).log == a.run(1).log and twin.world.save() == a.world.save()
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok ", name)
