@@ -13,6 +13,7 @@ old goals stay in force.
 This module never calls a model itself; it files the request, like deliberation.py.
 """
 from contract import CORE_EVENTS
+from costs import since, tell_change, tell_hours
 from describe import describe, tell_skill, tell_test
 from mind import Module
 from models import claude_request
@@ -34,7 +35,7 @@ comes before almost everything.
 - spare: things to leave alone while the goal applies, and how firmly, 0 to 1. This is how to keep \
 the gut from using something up. Real need can still break through.
 
-Only one thing gets done at a time, so many strong goals hinder each other. The same skill may serve \
+Only one thing gets done at a time, so many strong goals hinder each other: a day has 24 hours, sleep included. You are told where the hours went and what came of them. A goal that often had something to do but got few hours was crowded out by others. If many hours barely raise an amount, asking for more of it will not help; look at what is lost on the other side, and at what those hours could have done elsewhere. How the person feels along the way matters too. The same skill may serve \
 several goals with different conditions. Your list replaces the old one entirely: repeat what is \
 worth keeping. Trust what happened over what should have happened. You know only what is written \
 in the message."""
@@ -181,6 +182,10 @@ class Planner(Module):
         if proposal is None:        # the second look hears the same story as the first
             self.story = self.then, self.lowest
         then, lowest = self.story
+        cost = since(state["costs"], then["costs"]) if then and "costs" in state else None
+        minutes = cost and sum(cost["minutes"].values())
+        if not minutes or minutes < self.DAY / 4:
+            cost = None             # too soon to say
         done = state.get("done_so_far", {})
         lines = [f"Why you are asked: {reason}.",
                  f"Days since the story began: {self.clock / self.DAY:.1f}."]
@@ -191,7 +196,9 @@ class Planner(Module):
                 f"- {x}" for x in nature.temperament["lore"]]
         lines += ["", describe(state, percept, goals=False), "", "Amounts, as last seen:"]
         before = then["amounts"] if then else {}
-        lines += [f"- {k}: {v:g}" + (f" (was {before[k]:g})" if before.get(k, v) != v else "")
+        lines += [f"- {k}: {v:g}" + (f" (was {before[k]:g}{tell_change(k, cost) if cost else ''})"
+                                          if k in before and (before[k] != v or cost and
+                                                              tell_change(k, cost)) else "")
                   for k, v in amounts.items()]
         if then:
             did = {k: n - then["done"].get(k, 0) for k, n in done.items()
@@ -200,6 +207,11 @@ class Planner(Module):
                 f"{k.replace('_', ' ')} {n} times" for k, n in did.items() if n) or "nothing"),
                 "Lowest since then: " + ", ".join(
                     f"{k} {100 * v:.0f}" for k, v in lowest.items())]
+        if cost:
+            lines += ["Average since then: " + ", ".join(
+                f"{k} {100 * v / minutes:.0f}" for k, v in cost["body"].items()),
+                "", "Where the 24 hours of a day went since then, walking included, and what was done:"]
+            lines += tell_hours(cost, [g["aim"] for g in self.goals])
         lines += ["", "Your goals until now, as you set them:"]
         now = {g["aim"]: self.standing(g) for g in state.get("goals", ())}
         lines += [f"- {tell_goal_whole(g)}. {now.get(g['aim'], '')}" for g in self.goals] or ["- none"]
@@ -218,7 +230,8 @@ class Planner(Module):
         self.waiting = {"id": f"g{self.count}", "reason": reason, "tier": tier, "minute": self.clock}
         if proposal is None:
             self.last, self.lowest = self.clock, {}
-            self.then = {"at": self.clock, "amounts": amounts, "done": dict(done)}
+            self.then = {"at": self.clock, "amounts": amounts, "done": dict(done),
+                         "costs": state.get("costs")}
         return {"id": self.waiting["id"], "cost_ticks": nature.ticks(self.MINUTES[tier]),
                 "model": tier, "request": claude_request(
                     tier, SYSTEM, "\n".join(lines), self.schema(amounts, state["known"], skills))}

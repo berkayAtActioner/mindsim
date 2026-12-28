@@ -23,6 +23,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python villager.py                            # Ada's life with and without goals; about a minute
     python test_goals.py                          # checks for curiosity, goals and skills
     python test_planning.py                       # checks for goals chosen by a model (faked)
+    python test_costs.py                          # checks for the accounts of hours and stores
     python test_review.py                         # checks for the report on a whole life
     python review.py LOG --year N                 # write that report; with --ask OUT, USES OPUS TWICE
     python fake_planner.py                        # years with stand-ins for the model; counts calls
@@ -48,6 +49,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
 - `contract.py`: checks for what may cross between a world and a mind; see `CONTRACT.md`
 - `mind.py`: the modules; knows no particular world
 - `goals.py`: goals and skills; plain code
+- `costs.py`: where the hours went, goal by goal, and what came of them; plain code
 - `planning.py`: when a model is asked for goals, what it is told, and checks on its answer
 - `review.py`: a detailed report on a whole life, and what Opus would change
 - `controller.py`: the clock, conditions, slow thoughts, snapshots, branches, looking inside
@@ -236,6 +238,20 @@ Sonnet answers, or Opus when life is in danger or the same goal is stuck again. 
 with an act the world marks `forever` (felling the tree), nothing changes until Opus has judged it.
 Not covered: eating all the seed is also final, but the gut does that a bite at a time.
 
+**What things cost** (`costs.py`, 2026-12-27, after the real life below). Code keeps accounts, and each
+question now says how the 24 hours of a day were spent since the last one:
+
+    - larder food: 15.2 (was 12.04; rose 8.15 and fell 5.01 in all, 4.1 of it by your own use)
+    - 5.2 h: lay up nuts, fruit and fish for winter; had something to do in 11.0 h; fish river 10 times, ...
+    - 2.5 h: build the winter woodpile; had something to do in 10.2 h; gather fallen wood 10 times, ...
+
+So a model can see a store that rots as fast as it is filled, and tell a goal that was crowded out from one
+with nothing to do. It also gets the average level of each need, and a line on how to read all this.
+The accounts change nothing in a life by themselves (4 lives came out identical). What models did with
+them is under "A second real year". Known limit: when several goals want the same
+act, it is credited to the one served last, or else the strongest, which can be the wrong one. Farming is
+credited with putting fish away because its own skill has that step and pulls harder.
+
 With stand-ins, years 16 to 23 (`python fake_planner.py`):
 
 | Stand-in | Alive | Sonnet calls a year | Opus calls a year |
@@ -271,6 +287,31 @@ This is one year, picked because it is hard, and one set of answers.
 The fault: having more than the target counted as a lack. With 139 wood against a target of 60 the models read
 "firewood: -32" out of 100, from day 20 to 36, and the gut felt a shortage too. This may have fed their hunger
 for wood. The table was made after the fix, but the models' goals in it were chosen before.
+
+### A second real year
+Year 17 again, 2026-12-27, with the accounts and the warning about the failing roof
+(`lives/plan-17-costs.jsonl`; 13 Sonnet and 4 Opus calls). Ada survived without felling the tree, and kept
+seed for spring. Both sets of goals were then lived with 8 seeds on the same code:
+
+| Year 17, 8 seeds, same code | Alive | Discomfort | with pulls at 60% | Seed kept | Tree felled |
+|---|---|---|---|---|---|
+| Hand-written goals | 8 | .202 | .174 | 1 | 0 |
+| Models' goals, first real year | 8 | .319 | .221 | 3 | 5 |
+| Models' goals, second real year | 8 | .297 | .192 | 5 | 0 |
+
+- **They used the accounts.** Opus on day 18: "Fishing took over 10 hours a day for little gain, while the
+  quick work of stacking wood was crowded out". They aimed for at most 26 food at home instead of 42, and
+  noticed that food spoils. On day 34 Opus saw that the roof goal only cut fishing trips short.
+- **The gain in comfort is small**: .022 with a standard error of about .012, better with 5 of 8 seeds. It is one set
+  of answers against another, so chance in the answers is not covered.
+- **The warning about the roof did not save it.** It came on day 14, with 5 boards left in the ruins. She mended
+  three times more, until the boards ran out for good on day 25, and the roof still wore away in winter.
+  Over the 8 seeds it was no better on average than with the first goals (.69 against .71).
+- **They still set 9 to 12 goals.**
+- **They pull too hard, and that is most of the remaining discomfort.** Ada was below 50 food for 28% of the year,
+  and every minute of it there was food at home. Work outbid eating. The same goals at 60% of their
+  pull are as comfortable as the hand-written ones. So the models choose *what* to do well and *how strongly*
+  badly: a number between 0 and 1.5 means little to them. Tried on this one year only.
 
 ### Looking back on a life
 `review.py`, 2026-12-27. Code follows a life minute by minute and writes a report: where the hours went,

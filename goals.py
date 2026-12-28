@@ -104,7 +104,7 @@ class Goals(Module):
                 for thing, firmly in g.get("spare", {}).items():
                     spare[thing] = max(firmly, spare.get(thing, 0.0))
                 step = self.next_step(profile["skills"][g["skill"]], known, percept)
-            now.append({"aim": g["aim"], "step": step, **self.progress(g, profile, known, percept)})
+            now.append({"aim": g["aim"], "step": step, "pull": g["pull"], **self.progress(g, profile, known, percept)})
             if step:
                 verb, thing = step
                 # An aim makes the walk worth it: make up for the gut's dislike of distance.

@@ -523,7 +523,7 @@ class Executive(Module):
             commands = self.begin(self.choose(state, rng), state, percept, rng)
         return {"commands": commands, "episode": episode,
                 "intention": self.current[0], "decision": self.decisions,
-                "doubt": self.doubt}
+                "doubt": self.doubt, **({"errand": self.verb} if "goals" in state else {})}
 
     def up_to_date(self, state, percept):
         """Goals speak of a tick ago. Drop steps within reach that are over or cannot be done now."""

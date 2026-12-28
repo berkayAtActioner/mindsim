@@ -17,7 +17,6 @@ from concurrent.futures import ThreadPoolExecutor
 
 from describe import tell_skill
 from hamlet import DAY, SEASON, SEASONS, YEAR
-from mind import IDLE, WANDER
 from models import Claude, Models
 from planning import tell_goal_whole
 from villager import Life
@@ -60,23 +59,13 @@ class Diary:
                 x["end"] = end
         return self
 
-    def purpose(self, state):
-        """Whom this minute belongs to: the strongest goal that wants it, else the gut."""
-        aim, verb = state.get("intention"), self.mind.module("executive").verb
-        steps = {g["aim"]: g["step"] for g in state.get("goals", ())}
-        fits = [g for g in self.mind.module("goals").goals if steps.get(g["aim"]) == [verb, aim]]
-        if fits:
-            return max(fits, key=lambda g: g["pull"])["aim"]
-        return {WANDER: "no goal: wandering", IDLE: "no goal: staying put"}.get(
-            aim, f"no goal: {(verb or 'nothing').replace('_', ' ')}, {aim}")
-
     def minute(self):
         old = self.mind.state
         self.life.step(1)
         state, seen = self.mind.state, self.life.news["seen"][self.who]
         act = self.life.log[self.who][-1][5]
         act = {None: "nothing", "go_to": "walk"}.get(act, act.replace("_", " ") if act else act)
-        why, here = self.purpose(state), (self.days[-1], self.spans[-1])
+        why, here = state.get("purpose") or "gut: nothing", (self.days[-1], self.spans[-1])
         for c in state.get("commands", ()):
             self.asked[c.get("id")] = (why, f"{c['do'].replace('_', ' ')} {c.get('target') or ''}".strip())
         won = None
@@ -158,7 +147,7 @@ class Diary:
             lines += [f"  not used: {x}" for x in h["refused"]]
         lines += ["", "# Where the time went between those moments",
                   "An hour belongs to the strongest goal that wanted that very act, walking included; "
-                  "otherwise to no goal."]
+                  "otherwise to the gut."]
         for x in self.spans:
             if x["minutes"] >= 60:
                 lines += self.tell_span(x)

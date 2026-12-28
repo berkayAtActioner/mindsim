@@ -11,6 +11,7 @@ import sys
 from multiprocessing import Pool
 
 from controller import Controller
+from costs import Costs
 from deliberation import slow_modules
 from hamlet import DAY, FORAGE, HEARTH, LARDER, THINGS, YEAR, Hamlet
 from goals import Goals
@@ -175,7 +176,8 @@ class Life(Controller):
         world = Hamlet(tuple(people), year)
         super().__init__(world, {
             a: Mind(world.manifest(), profile, extra=(
-                [Planner()] if plans else slow_modules(router, rules) if models else []) + [Caution(), Beliefs()]
+                [Costs(), Planner()] if plans else slow_modules(router, rules) if models else [])
+                 + [Caution(), Beliefs()]
                  + [Curiosity()] * curiosity + [Goals()] * goals)
             for a, profile in people.items()},
             {a: random.Random(f"{seed}-{a}") for a in people}, models)

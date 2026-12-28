@@ -83,8 +83,13 @@ Against the architecture:
   Four proposals were tested one at a time over other years and are in the code: discomfort .165 to .131
   over 64 years, .457 to .319 with the models' goals in year 17 (README). Three needed changes first, and
   one did harm in the toy world, so always test proposals in both worlds. Not yet tried: fire in
-  autumn, looking again at places, seed before larder, asking Opus again before felling, costs of goals.
-- Next for the mind: a sense of what things cost, nightly reflection,
+  autumn, looking again at places, seed before larder, asking Opus again before felling.
+- What things cost (`costs.py`, 2026-12-27): code accounts for every hour and store, and models are told when
+  they set goals. Second real year 17 (13 Sonnet, 4 Opus): they used it, but comfort rose only a little (.319 to
+  .297, 8 seeds). Main finding: their pulls are too strong, so Ada goes hungry with food at home; the same
+  goals at 60% of the pull give .192, against .202 for the hand-written ones. Next: let models choose
+  strength in words that code turns into pulls. Sonnet can still change the conditions of an act Opus allowed.
+- Next for the mind: nightly reflection,
   new skills learned from what a higher tier worked out.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
