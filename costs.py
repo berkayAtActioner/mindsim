@@ -66,7 +66,7 @@ class Costs(Module):
                 if self.at_hand(k, state, percept):
                     add(self.needless, k, minutes)
 
-        for c in state.get("commands", ()):
+        for c in (c for c in state.get("commands", ()) if "do" in c):       # and not a "stop that"
             self.doing[c["id"]] = (self.purpose, c["do"], c.get("target"))
         touched = {thing for _, verb, thing in self.doing.values() if verb != "go_to"}
         for name, thing in percept["seen"].items():

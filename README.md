@@ -36,6 +36,9 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python tools_trial.py ask lives/skills-tools.jsonl --replay  # three more, in a world with tools; no calls
     python test_learning.py                       # checks for learning skills during a life; no network
     python day_view.py lives/plan-62-learns.jsonl --year 62 --reflect --learn --without "keep the night" --out lives/day-62-learns.html   # no calls; at commit 98c96a6
+    python yardstick.py rehearse                  # Ada beside a stand-in for a strong agent, about 3 minutes; no calls
+    python yardstick.py ask LOG --moment storm    # the real one, 6 calls so far: USES THE SUBSCRIPTION
+    python test_yardstick.py                      # checks for that; no network
     python test_day_view.py                       # checks for that page; no network
     python learning_check.py 4                    # whole years of it with stand-ins, about 2 minutes
     python test_reflection.py                     # checks for nightly reflection; no network
@@ -73,6 +76,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
 - `controller.py`: the clock, conditions, slow thoughts, snapshots, branches, looking inside
 - `sim.py`: the controller for the toy world, with seeding and a log
 - `watch.py`: a console for the controller
+- `yardstick.py`: the same day lived by the gut, by Ada and by a strong model that decides every act; design in `docs/design/yardstick.md`
 - `day_view.py`, `day.html`: any day of a planned life in the hamlet as one page: map, needs, every act and why, every thought
 - `recorder.py`, `view.html`: write down a whole mind at every tick; look at it in a browser
 - `memory.py`: mood, episodic memory and recall; plain code

@@ -467,7 +467,7 @@ class Beliefs(Module):
                     self.judge(nature, self.ended == "action_done")
                 self.use = None
             for c in state.get("commands", ()):
-                if c["do"] != "go_to" and c.get("target") is not None:
+                if c.get("do", "go_to") != "go_to" and c.get("target") is not None:
                     self.use = (c["do"], c["target"],
                                 state["known"][c["target"]]["kind"], *self.before)
         self.before = (d, percept["senses"])

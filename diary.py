@@ -70,7 +70,7 @@ class Diary(Module):
         if state.get("errand") and any(thing == state.get("intention") for _, thing in self.doing.values()):
             key = f"{state['errand']} {state['intention']}"
             self.toil[key] = self.toil.get(key, 0) + minutes
-        for c in state.get("commands", ()):
+        for c in (c for c in state.get("commands", ()) if "do" in c):       # and not a "stop that"
             self.doing[c["id"]] = [c["do"], c.get("target")]
         holds = percept["senses"].get("carrying")
         for e in percept["events"]:

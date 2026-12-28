@@ -1,0 +1,1752 @@
+[
+ {
+  "minute": 19,
+  "n": 1,
+  "goals": [
+   {
+    "aim": "sow, tend and harvest the grain",
+    "skill": "farm",
+    "while": [],
+    "strength": "important",
+    "pull": 0.45,
+    "spare": {
+     "seed sack": 0.4
+    }
+   },
+   {
+    "aim": "never run short of food",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 4
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep a modest food store",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 10
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "build a larger store before winter",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 18
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "sleep at night, light the fire in winter",
+    "skill": "keep the night",
+    "while": [],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "stack wood ahead of the cold",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "spring",
+       "summer"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 150
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "stock much wood for winter",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn",
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 250
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "emergency wood in the cold",
+    "skill": "fetch wood at any hour",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 8
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "repair a bad roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.65
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep the roof sound",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.85
+     }
+    ],
+    "strength": "when there is time",
+    "pull": 0.25
+   }
+  ]
+ },
+ {
+  "minute": 7742,
+  "n": 2,
+  "goals": [
+   {
+    "aim": "sow, tend and harvest the grain",
+    "skill": "farm",
+    "while": [],
+    "strength": "important",
+    "pull": 0.45,
+    "spare": {
+     "seed sack": 0.4
+    }
+   },
+   {
+    "aim": "never run short of food",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 3
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep a small food store",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 6
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "build a larger store before winter",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 18
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "sleep at night, light the fire in winter",
+    "skill": "keep the night",
+    "while": [],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "stack wood ahead of the cold",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "spring",
+       "summer"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 180
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "stock much wood for winter",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn",
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 300
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "emergency wood in the cold",
+    "skill": "fetch wood at any hour",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 8
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "repair a bad roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.65
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep the roof sound",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.85
+     }
+    ],
+    "strength": "when there is time",
+    "pull": 0.25
+   }
+  ]
+ },
+ {
+  "minute": 14419,
+  "n": 3,
+  "goals": [
+   {
+    "aim": "sow, tend and harvest the grain",
+    "skill": "farm",
+    "while": [],
+    "strength": "important",
+    "pull": 0.45,
+    "spare": {
+     "seed sack": 0.4
+    }
+   },
+   {
+    "aim": "never run short of food",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 3
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep a small food store",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 6
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "build a larger store before winter",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 18
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "sleep at night, light the fire in winter",
+    "skill": "keep the night",
+    "while": [],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "stack wood ahead of the cold",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "spring",
+       "summer"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 200
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35,
+    "spare": {
+     "hearth": 0.25
+    }
+   },
+   {
+    "aim": "stock much wood for winter",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn",
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 300
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "emergency wood in the cold",
+    "skill": "fetch wood at any hour",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 8
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "repair a bad roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.65
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep the roof sound",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.8
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   }
+  ]
+ },
+ {
+  "minute": 15874,
+  "n": 4,
+  "goals": [
+   {
+    "aim": "sow, tend and harvest the grain",
+    "skill": "farm",
+    "while": [],
+    "strength": "important",
+    "pull": 0.45,
+    "spare": {
+     "seed sack": 0.4
+    }
+   },
+   {
+    "aim": "never run short of food",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 3
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep a small food store",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 5
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "build a larger store before winter",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 25
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "sleep at night, light the fire in winter",
+    "skill": "keep the night",
+    "while": [],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "pick up fallen wood when some is seen",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "spring",
+       "summer"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 200
+     }
+    ],
+    "strength": "when there is time",
+    "pull": 0.25
+   },
+   {
+    "aim": "stock much wood for winter",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn",
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 300
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "emergency wood in the cold",
+    "skill": "fetch wood at any hour",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 8
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "repair a bad roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.65
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep the roof sound",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.8
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   }
+  ]
+ },
+ {
+  "minute": 17315,
+  "n": 5,
+  "goals": [
+   {
+    "aim": "sow, tend and harvest the grain",
+    "skill": "farm",
+    "while": [],
+    "strength": "important",
+    "pull": 0.45,
+    "spare": {
+     "seed sack": 0.4
+    }
+   },
+   {
+    "aim": "never run short of food",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 3
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep a small food store",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 5
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "build a larger store before winter",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 20
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "sleep at night, light the fire in winter",
+    "skill": "keep the night",
+    "while": [],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "lay up wood in the mild days",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "spring",
+       "summer"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 300
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "stock much wood for winter",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn",
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 350
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "emergency wood in the cold",
+    "skill": "fetch wood at any hour",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 8
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "repair a bad roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.65
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep the roof sound",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.8
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   }
+  ]
+ },
+ {
+  "minute": 27381,
+  "n": 6,
+  "goals": [
+   {
+    "aim": "sow, tend and harvest the grain",
+    "skill": "farm",
+    "while": [],
+    "strength": "important",
+    "pull": 0.45,
+    "spare": {
+     "seed sack": 0.4
+    }
+   },
+   {
+    "aim": "never run short of food",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 3
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep a small food store",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 5
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "build a larger store before winter",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 18
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "sleep at night, light the fire in winter",
+    "skill": "keep the night",
+    "while": [],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "lay up wood in the mild days",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "spring",
+       "summer"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 350
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "leave the river while food is enough",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "summer"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "above": 6
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 350
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35,
+    "spare": {
+     "river": 0.35
+    }
+   },
+   {
+    "aim": "stock much wood for winter",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn",
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 380
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "emergency wood in the cold",
+    "skill": "fetch wood at any hour",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 8
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "repair a bad roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.65
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep the roof sound",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.8
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   }
+  ]
+ },
+ {
+  "minute": 34595,
+  "n": 7,
+  "goals": [
+   {
+    "aim": "tend and harvest the grain",
+    "skill": "farm",
+    "while": [],
+    "strength": "important",
+    "pull": 0.45,
+    "spare": {
+     "seed sack": 0.4
+    }
+   },
+   {
+    "aim": "never run short of food",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 3
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep a small food store",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 5
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "put a little by in autumn",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 8
+     }
+    ],
+    "strength": "when there is time",
+    "pull": 0.25
+   },
+   {
+    "aim": "food store for winter",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 10
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "sleep at night, light the fire in winter",
+    "skill": "keep the night",
+    "while": [],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "stock wood for winter",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn",
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 340
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "emergency wood in the cold",
+    "skill": "fetch wood at any hour",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 12
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "repair a bad roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.65
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep the roof sound",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.85
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "top up the roof before winter",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn"
+      ]
+     },
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.95
+     }
+    ],
+    "strength": "when there is time",
+    "pull": 0.25
+   }
+  ]
+ },
+ {
+  "minute": 39432,
+  "n": 8,
+  "goals": [
+   {
+    "aim": "tend and harvest the grain",
+    "skill": "farm",
+    "while": [],
+    "strength": "important",
+    "pull": 0.45,
+    "spare": {
+     "seed sack": 0.4
+    }
+   },
+   {
+    "aim": "never run short of food",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 3
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep a small food store",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 5
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "put a little by in autumn",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 11
+     }
+    ],
+    "strength": "when there is time",
+    "pull": 0.25
+   },
+   {
+    "aim": "food store for winter",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 10
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "sleep at night, light the fire in winter",
+    "skill": "keep the night",
+    "while": [],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "stock wood for winter",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn",
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 360
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "emergency wood in the cold",
+    "skill": "fetch wood at any hour",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 12
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "repair a bad roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.65
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep the roof sound",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.78
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   }
+  ]
+ },
+ {
+  "minute": 48979,
+  "n": 9,
+  "goals": [
+   {
+    "aim": "last push for winter food",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 22
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "sleep at night, light the fire in winter",
+    "skill": "keep the night",
+    "while": [],
+    "strength": "steady",
+    "pull": 0.35,
+    "spare": {
+     "seed sack": 0.6
+    }
+   },
+   {
+    "aim": "stock wood for winter",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn",
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 300
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "patch the roof before and during winter",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.85
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "repair a bad roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.6
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep food up in winter",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 9
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "never run short of food",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 3
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "emergency wood in the cold",
+    "skill": "fetch wood at any hour",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 18
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "sow and tend the field in spring",
+    "skill": "farm",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "spring"
+      ]
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "small food store in spring and summer",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "spring",
+       "summer"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 4
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   }
+  ]
+ },
+ {
+  "minute": 51875,
+  "n": 10,
+  "goals": [
+   {
+    "aim": "sleep at night, light the fire in winter",
+    "skill": "keep the night",
+    "while": [],
+    "strength": "steady",
+    "pull": 0.35,
+    "spare": {
+     "seed sack": 0.7
+    }
+   },
+   {
+    "aim": "keep wood ahead of the winter fire",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 150
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "emergency wood in the cold",
+    "skill": "fetch wood at any hour",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 18
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep food up in winter",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 9
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "never run short of food",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 3
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "patch the roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.82
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "repair a bad roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.6
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "sow and tend the field in spring",
+    "skill": "farm",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "spring"
+      ]
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "small food store in spring and summer",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "spring",
+       "summer"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 4
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   }
+  ]
+ },
+ {
+  "minute": 62426,
+  "n": 11,
+  "goals": [
+   {
+    "aim": "sleep at night, light the fire in winter",
+    "skill": "keep the night",
+    "while": [],
+    "strength": "steady",
+    "pull": 0.35,
+    "spare": {
+     "seed sack": 0.7
+    }
+   },
+   {
+    "aim": "top up wood if the stack runs low",
+    "skill": "fetch wood",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 45
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "emergency wood in the cold",
+    "skill": "fetch wood at any hour",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "hearth",
+      "state": "wood",
+      "below": 12
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "keep food up till spring",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "winter"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 6
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "never run short of food",
+    "skill": "gather food",
+    "while": [
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 2.5
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "sow and tend the field",
+    "skill": "farm",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "spring",
+       "summer",
+       "autumn"
+      ]
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   },
+   {
+    "aim": "small food store in mild seasons",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "spring",
+       "summer"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 4.5
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "autumn food store",
+    "skill": "gather food",
+    "while": [
+     {
+      "sense": "season",
+      "is": [
+       "autumn"
+      ]
+     },
+     {
+      "thing": "larder",
+      "state": "food",
+      "below": 11
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "patch the roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.8
+     }
+    ],
+    "strength": "steady",
+    "pull": 0.35
+   },
+   {
+    "aim": "repair a bad roof",
+    "skill": "mend the roof",
+    "while": [
+     {
+      "thing": "roof",
+      "state": "sound",
+      "below": 0.6
+     }
+    ],
+    "strength": "important",
+    "pull": 0.45
+   }
+  ]
+ }
+]
