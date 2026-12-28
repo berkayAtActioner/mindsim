@@ -331,7 +331,26 @@ again (no model called). Discomfort, one life a year:
 All other lives survived. The models' goals did better in all 8 of the unused years. They were made for year 17,
 so in other years they stand for "goals of this kind", not good goals. Weaker words (.2, .3, .4) looked
 best in the easier years 32 to 39, but in year 17 they killed 1 or 2 of 6 lives with the hand-written goals.
-**No model has answered in words yet**, so it is not known whether they choose the right ones.
+
+**A real year with words**: year 40 (`lives/plan-40.jsonl`, 2026-12-27; 10 Sonnet and 2 Opus calls). A mild year:
+the first frost came on day 37. The goals were then lived with 8 seeds, without new calls:
+
+| Year 40, 8 seeds | Alive | Discomfort | Below 50 food | Roof at the end | Seed kept |
+|---|---|---|---|---|---|
+| No goals | 0 | .229 (short lives) | 6% | .03 | 0 |
+| Hand-written goals | 8 | .134 | 4% | .74 | 8 |
+| The same, in words | 8 | .106 | 2% | .64 | 8 |
+| The models' goals | 8 | .120 | 3% | .11 | 4 |
+| The same, with pulls as strong as models used to set | 8 | .191 | 16% | .09 | 3 |
+
+- **They use the words sensibly.** Of 136 goals over the year, 73 were "steady", 54 "important", 6 "urgent" (a
+  nearly dead fire, a badly worn roof) and 3 "when there is time".
+- **Life is about as comfortable as with hand-written goals**, for the first time. The last row is our guess at the
+  numbers they would have given, so it is an illustration. One year and one set of answers.
+- **They leave less for next year**: hardly any roof, and seed in half the lives.
+- **Half the boards are still thrown away** (6 of 12 in the real life, 2 of 11 with the hand-written goals). In three
+  cases the gut picked berries, nuts or wood with boards in hand, once farming fetched water, and twice a spare board
+  was left after mending. The skills know that taking something new drops the old load; the gut does not.
 
 ### Looking back on a life
 `review.py`, 2026-12-27. Code follows a life minute by minute and writes a report: where the hours went,
