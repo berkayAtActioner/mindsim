@@ -102,7 +102,9 @@ stands in for that. If step 3 works, the world should get a second year.
 - When a season turns, code also shows what each store went through and what was never needed (added after test 3 failed).
 
 ## Test 3 again, with the season account
-**First half passed 2026-12-28** (year 99, 15 calls): three of five lessons say how much is enough. Handing them on is still to do.
+**First half passed 2026-12-28** (year 99, 15 calls): three of five lessons say how much is enough.
+**Second half not passed** (year 62, 38 calls): +.001 where -.02 was asked. The life without lessons learned as much by day 12, and
+aimed lower than the amounts handed on. Within a year reflection may help; across years, lessons in this form do not. See README.
 
 ## Next to the human mind
 - **Alike:** memory is reworked during sleep, surprising events are kept better than ordinary ones, and routine days blur
