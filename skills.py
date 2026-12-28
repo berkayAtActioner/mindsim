@@ -111,14 +111,16 @@ def vocabulary(moments, nature):
 # ---- the check
 
 MOST_RULES, MOST_TESTS = 12, 8
+MILD = ("it is not known whether", "not tried so far", "each time it was due")
 FEW = 5             # moments needed before experience can speak against a skill
 
 
 def check(skill, nature, past):
     """Raises ValueError with the reason if the skill cannot work. `past` is a Moments.
 
-    Otherwise returns {"doubts", "notes"}, lists of sentences. Doubts are for whoever wrote the
-    skill, to look at once more; notes are for whoever plans with it.
+    Otherwise returns {"doubts", "worth", "notes"}, lists of sentences. Doubts are for whoever wrote
+    the skill; `worth` are those worth asking again for, and the rest only say that something is new.
+    Notes are for whoever plans with it.
     """
     moments = past.kept
     rules, words = skill["rules"], vocabulary(moments, nature)
@@ -145,7 +147,9 @@ def check(skill, nature, past):
     check_promise(skill["for"], words, nature)
     if all(any(implies(t, skill["for"]["then"]) for t in r["if"]) for r in rules):
         raise ValueError("what it promises is what it waits for, so it promises nothing")
-    return {"notes": check_past(skill, moments, nature), "doubts": doubts(skill, past, nature)}
+    found = doubts(skill, past, nature)
+    return {"notes": check_past(skill, moments, nature), "doubts": found, "worth": [
+        x for x in found if not x.startswith(MILD)]}
 
 
 def check_test(t, words, nature):

@@ -15,6 +15,8 @@ This module never calls a model itself; it files the request, like deliberation.
 from contract import CORE_EVENTS
 from costs import since, tell_change, tell_hours, tell_low
 from describe import describe, tell_skill, tell_test
+from goals import skills_of
+from learning import tell_record
 from lessons import tell_lesson
 from mind import Module
 from models import claude_request
@@ -52,6 +54,14 @@ days from now, 1 to 12. Pick those that would show you soonest that you misjudge
 
 Sparing holds more firmly than it sounds: at 0.5 or above, even against a need that is nearly at its worst. If you are told that it left a need low while plenty was there, or a lesson says when the thing is needed, use a lower number, or give the goal that spares it conditions that leave those times out. Any goal that applies and spares it is enough to hold the person back. If little was there, sparing it may have been right."""
 
+# Added when the actor can learn skills (learning.py).
+WISH = """
+
+Also give `wish`. If something matters and none of the skills can see to it, however the goals are set, say in one or two \
+sentences what is missing and what the person would do if they knew how. Someone may then work out a new skill for it. That \
+is rare and costly, so mostly leave it empty. A skill marked NEW was worked out this way: give it a goal if it is of use, and \
+judge it by its record, by the hours it takes and by what it uses up."""
+
 # What the words mean to the gut. Models gave numbers at first, and gave them too high (README).
 # Chosen on years 32 to 39, and on year 17 where weaker ones cost lives.
 STRENGTHS = {"when there is time": 0.25, "steady": 0.35, "important": 0.45, "urgent": 1.0}
@@ -64,8 +74,11 @@ class Planner(Module):
     MOST = 12                       # goals at a time
     DAY = 1440
 
-    def __init__(self, gap=1440, again=4 * 1440, stuck=2 * 1440, danger=0.4, expecting=False):
+    def __init__(self, gap=1440, again=4 * 1440, stuck=2 * 1440, danger=0.4, expecting=False, learning=False):
         self.expecting = expecting      # say what a plan should bring, and wait for reflection
+        self.learning = learning        # say which skill is missing, and hear of new ones
+        self.wish = {"n": 0, "text": ""}
+        self.heard_of = set()           # learned skills already looked at, and "gone ..." for those given up
         self.expected = []              # {what, is, level, day}
         self.noticed = None             # when the reasons now waiting first came up
         self.gap, self.again = gap, again       # minutes between thoughts, and for the same reason
@@ -103,7 +116,8 @@ class Planner(Module):
             self.noticed = (self.noticed or self.clock) if self.reasons else None
             if self.reasons and not self.waiting and not self.held_up(state, percept) and (
                     self.last is None or self.clock - self.last >= self.gap
-                    or "danger" in self.reasons):
+                    or "danger" in self.reasons
+                    or any(k.startswith("skill ") for k in self.reasons)):
                 grave = "danger" in self.reasons or any(k.startswith("again") for k in self.reasons)
                 thoughts = [self.think("; ".join(self.reasons.values()),
                                        "opus" if grave else "sonnet", state, percept)]
@@ -112,7 +126,7 @@ class Planner(Module):
                     if k.startswith(("stuck ", "again ")):
                         self.told[k[6:]] = (self.told.get(k[6:], (0, 0))[0] + 1, self.clock)
                 self.reasons = {}
-        return {"thoughts": thoughts, **({"expected": self.expected} if self.expecting else {}), "new_goals": {"n": self.version, "goals": self.goals},
+        return {"thoughts": thoughts, **({"wish": self.wish} if self.learning else {}), **({"expected": self.expected} if self.expecting else {}), "new_goals": {"n": self.version, "goals": self.goals},
                 "choosing_goals": self.waiting and self.waiting["reason"]}
 
     def note_sparing(self, state, percept):
@@ -135,7 +149,7 @@ class Planner(Module):
     def held_up(self, state, percept):
         """What the night taught comes first, unless life is in danger."""
         return self.expecting and "danger" not in self.reasons and (
-            state.get("reflecting") or self.clock - self.noticed < 2 * percept["nature"].tick_minutes)
+            state.get("reflecting") or state.get("learning") or self.clock - self.noticed < 2 * percept["nature"].tick_minutes)
 
     # ---- when to think
 
@@ -155,6 +169,12 @@ class Planner(Module):
         for e in percept["events"]:
             if e["type"] not in CORE_EVENTS or e["type"] in ("heard", "saw"):
                 see(f"event {e['type']}", e["text"])
+        for name in [k for k in state.get("learned", {}) if k not in self.heard_of]:
+            self.heard_of.add(name)
+            self.reasons[f"skill {name}"] = f"you have worked out a new skill, \"{name}\""
+        for name in [k for k in state.get("given_up", ()) if f"gone {k}" not in self.heard_of]:
+            self.heard_of.add(f"gone {name}")
+            self.reasons[f"skill {name}"] = f"\"{name}\" mostly did not bring what it was for, and you gave it up"
         goals = state.get("goals", ())
         for lack in [k for k in self.told if not any(g.get("short") and g["lacks"] == k for g in goals)]:
             if self.clock - self.told[lack][1] >= 2 * self.again:
@@ -189,8 +209,8 @@ class Planner(Module):
                     out[f"{name} {k}"] = v
         return out
 
-    def learn_words(self, percept):
-        tests = [x for rules in percept["nature"].temperament["skills"].values()
+    def learn_words(self, percept, skills):
+        tests = [x for rules in skills.values()
                  for r in rules for x in r["if"] if "sense" in x]
         for sense, values in [(x["sense"], x["is"]) for x in tests] + [
                 (s, [v]) for s, v in percept["senses"].items()]:
@@ -223,12 +243,13 @@ class Planner(Module):
             **({"expect": many(thing(
                 what={"type": "string", "enum": sorted(amounts)},
                 **{"is": {"type": "string", "enum": ["below", "above"]}}, level=number, in_days=number),
-                "at most three")} if self.expecting else {}))
+                "at most three")} if self.expecting else {}),
+            **({"wish": {"type": "string", "description": "mostly empty"}} if self.learning else {}))
 
     def think(self, reason, tier, state, percept, proposal=None):
         nature, amounts = percept["nature"], self.amounts(state, percept)
-        skills = nature.temperament["skills"]
-        self.learn_words(percept)
+        skills = skills_of(state, nature)
+        self.learn_words(percept, skills)
         if proposal is None:        # the second look hears the same story as the first
             self.story = self.then, self.lowest, self.kept
         then, lowest, kept = self.story
@@ -278,7 +299,10 @@ class Planner(Module):
             lines += ["", "Of your last answer this could not be used: " + "; ".join(self.refused)]
         lines += ["", "Your skills:"]
         for name, rules in skills.items():
-            lines += [f"* {name}" + (" (CANNOT BE UNDONE)" if self.forever(name, nature) else "")]
+            lines += [f"* {name}" + (" (CANNOT BE UNDONE)" if self.forever(name, nature, skills) else "")]
+            if name in state.get("learned", {}):
+                x = state["learned"][name]
+                lines[-1] += f" (NEW: {tell_record(x)})"
             lines += [f"  {i}. {x}" for i, x in enumerate(tell_skill(rules), 1)]
         if proposal:
             lines += ["", "You were about to do something that cannot be undone. Weigh it once more; "
@@ -293,7 +317,7 @@ class Planner(Module):
                          "costs": state.get("costs")}
         return {"id": self.waiting["id"], "cost_ticks": nature.ticks(self.MINUTES[tier]),
                 "model": tier, "request": claude_request(
-                    tier, SYSTEM + EXPECT * self.expecting, "\n".join(lines), self.schema(amounts, state["known"], skills))}
+                    tier, SYSTEM + EXPECT * self.expecting + WISH * self.learning, "\n".join(lines), self.schema(amounts, state["known"], skills))}
 
     def standing(self, g):
         """How a goal is doing, in a few words."""
@@ -305,14 +329,14 @@ class Planner(Module):
     # ---- checking what comes back
 
     @staticmethod
-    def forever(skill, nature):
+    def forever(skill, nature, skills=None):
         """Whether this skill holds an act that the world says cannot be undone."""
         return any(nature.verbs[r["do"][0]].get("forever")
-                   for r in nature.temperament["skills"][skill])
+                   for r in (skills or nature.temperament["skills"]).get(skill, ()))
 
     def check(self, raw, state, percept):
         """One goal from a model as goals.py wants it, or a ValueError that says why not."""
-        skills, amounts = percept["nature"].temperament["skills"], self.amounts(state, percept)
+        skills, amounts = skills_of(state, percept["nature"]), self.amounts(state, percept)
         if raw["skill"] not in skills:
             raise ValueError(f"there is no skill \"{raw['skill']}\"")
         tests = []
@@ -353,6 +377,8 @@ class Planner(Module):
             self.goals = good
             self.version += 1
             self.expect(answer.get("expect", ()), state, percept)
+            if self.learning:
+                self.wish = {"n": self.version, "text": answer["wish"]}
         self.history.append({"minute": asked["minute"], "reason": asked["reason"],
                              "tier": asked["tier"], "thought": answer["thought"],
                              "goals": good, "held": bool(held), "refused": self.refused})

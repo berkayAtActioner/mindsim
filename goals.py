@@ -22,7 +22,21 @@ All tests in a list must hold. Things are judged by what the actor last saw:
     {"after": ["fish", "river"]}                        this act has just been completed
     {"need": "warmth", "below": 40}                     or "above"; from 0 to 100, higher is better
 """
+import copy
+
 from mind import Module, cost_of_dropping, minutes_to
+
+
+def skills_of(state, nature):
+    """Every skill the actor has: those of its profile, and those it learned (learning.py)."""
+    return state.get("skills") or nature.temperament.get("skills", {})
+
+
+def with_skills(nature, skills):
+    """The same nature as if these were the skills of the profile."""
+    twin = copy.copy(nature)
+    twin.temperament = {**nature.temperament, "skills": skills}
+    return twin
 
 
 class Conditions:
@@ -100,6 +114,7 @@ class Goals(Conditions, Module):
 
     def step(self, state, percept, rng):
         profile = percept["nature"].temperament
+        skills = skills_of(state, percept["nature"])
         self.take_note(state, percept)
         for what in self.just:
             self.done = {**self.done, what: self.done.get(what, 0) + 1}
@@ -121,7 +136,7 @@ class Goals(Conditions, Module):
         spare, steps, wanted, nature = {}, [], 0.0, percept["nature"]
         empty = {**percept, "senses": {**percept["senses"], "carrying": "nothing", "arms_full": False}}
         for g in self.goals:
-            step, skill = None, profile["skills"][g["skill"]]
+            step, skill = None, skills.get(g["skill"], ())      # it may have been given up
             if all(self.holds(x, known, percept) for x in g.get("while", ())):
                 for thing, firmly in g.get("spare", {}).items():
                     spare[thing] = max(firmly, spare.get(thing, 0.0))
@@ -142,7 +157,7 @@ class Goals(Conditions, Module):
                     bids[thing], acts[thing] = pull, verb
         for thing, firmly in spare.items():             # unless a goal needs it right now
             bids.setdefault(thing, -firmly)
-        return {"goals": now, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done,
+        return {"goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done,
                 "load_wanted": wanted}
 
     def progress(self, g, profile, known, percept):

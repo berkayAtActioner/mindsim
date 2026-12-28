@@ -209,7 +209,7 @@ def verdict(world, s):
     try:
         return None, check(s, nature, moments)
     except ValueError as e:
-        return str(e), {"doubts": [], "notes": []}
+        return str(e), {"doubts": [], "worth": [], "notes": []}
 
 
 def test_the_small_world_keeps_the_contract():
@@ -239,7 +239,7 @@ def test_the_skills_written_by_hand_would_pass():
     for name, aim in aims.items():
         less = Mind(nature.manifest, {**ADA, "skills": {k: v for k, v in SKILLS.items() if k != name}}).nature
         assert set(check({"name": name, "rules": SKILLS[name], "for": {"then": aim, "within": 3}}, less, past)) == {
-            "notes", "doubts"}, name
+            "notes", "doubts", "worth"}, name
         if name == "farm":              # in summer the leaves have not turned yet
             assert "step 5 waits for something not met yet" in " ".join(check({"name": name, "rules": SKILLS[name], "for": {
                 "then": aim, "within": 3}}, less, past)["notes"])

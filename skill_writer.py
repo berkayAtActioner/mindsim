@@ -50,8 +50,17 @@ Something may already be in the hands when the skill begins.
 ABOUT = ("sense", "looks", "amount", "need", "at", "not done for", "sign")
 
 
-def question(trouble, uses, state, percept, past, nature, days, turning, tier="opus", shown=12):
-    """The request. `nature` is the actor's without the skill that is missing; `past` is a Moments."""
+# Only when asked in the middle of a life (learning.py), where the trouble was noticed by code or by a plan.
+IN_LIFE = """
+
+It may be that no new skill is needed: one they have would do and only the goals are wrong, or nothing would have \
+helped. Then set `needed` to false, say why in `thought`, and leave the steps empty. Do not repeat a skill they \
+have; a better version of one is fine, under a new name. A skill is new to them until it has been tried, and is given up if \
+what it promises mostly does not come true in time, so promise what it does directly, and as soon as it is needed."""
+
+
+def question(trouble, uses, state, percept, past, nature, days, turning, tier="opus", shown=12, in_life=False):
+    """The request. `nature` holds the skills the actor has; `past` is a Moments."""
     words, skills = vocabulary(past.kept, nature), nature.temperament.get("skills", {})
     lines = ["The trouble:"] + [f"- {x}" for x in trouble]
     if uses:
@@ -74,7 +83,8 @@ def question(trouble, uses, state, percept, past, nature, days, turning, tier="o
     for name, rules in skills.items():
         lines += [f"* {name}"] + [f"  {i}. {x}" for i, x in enumerate(tell_skill(rules), 1)]
     hands = HANDS if any(v.get("takes") for v in nature.verbs.values()) else ""
-    return claude_request(tier, SYSTEM.replace("{hands}", hands), "\n".join(lines), schema(words, nature))
+    return claude_request(tier, SYSTEM.replace("{hands}", hands) + IN_LIFE * in_life, "\n".join(lines),
+                          schema(words, nature, in_life))
 
 
 def again(request, answer, problems):
@@ -134,13 +144,14 @@ def tell_words(words, past, nature):
                                               for r in rules for t in r["if"] if "heard" in t})) or "none yet")]
 
 
-def schema(words, nature):
+def schema(words, nature, in_life=False):
     def thing(**fields):
         return {"type": "object", "additionalProperties": False, "required": list(fields), "properties": fields}
     text = {"type": "string"}
     condition = thing(about={"type": "string", "enum": list(ABOUT)}, what=text, values={"type": "array", "items": text})
     return thing(
         thought={"type": "string", "description": "a few sentences: what goes wrong, and what the skill must see to"},
+        **({"needed": {"type": "boolean"}} if in_life else {}),
         name={"type": "string", "description": "a few words"},
         steps={"type": "array", "description": f"at most {MOST_RULES}, the first that holds is done", "items": thing(
             act={"type": "string", "enum": list(acts(nature))},

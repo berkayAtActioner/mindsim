@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>A day in the life</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14181a);--ink:light-dark(#1d2422,#e8ece8);--soft:light-dark(#5d6763,#9eaaa5);
+--line:light-dark(#dcdcd2,#303a3b);--panel:light-dark(#fff,#1c2224);--hit:light-dark(#ffe9ad,#57450f);--think:light-dark(#e9e3fa,#2f2947);
+--food:light-dark(#b4561b,#f0955a);--rest:light-dark(#4055b5,#93a6ff);--warmth:light-dark(#c02b45,#ff8193);--health:light-dark(#22804a,#66cc8c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:20px max(16px,2vw) 60px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px}h2{font-size:19px;margin:30px 0 8px}h3{font-size:15px;margin:16px 0 4px}
+p{margin:0 0 8px;max-width:75ch}.soft{color:var(--soft)}small{font-size:13px}
+button{font:inherit;min-height:40px;padding:4px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,.row:focus-visible,input:focus-visible{outline:3px solid var(--rest);outline-offset:1px}
+#days{display:flex;height:74px;align-items:end;gap:2px;margin-top:14px}
+#days button{flex:1;min-height:0;height:100%;padding:0;border:0;border-radius:3px;position:relative;background:none}
+#days i{position:absolute;inset:auto 0 0 0;border-radius:3px 3px 0 0;min-height:4px;background:var(--c)}
+#days b{position:absolute;left:0;right:0;top:0;font-size:11px;line-height:1}
+#days [aria-pressed=true]{background:var(--hit)}
+.keys{display:flex;flex-wrap:wrap;gap:4px 18px}.keys span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:6px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 8px}#clock{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-right:auto}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;display:block;border-radius:12px}#map text{font:600 13px system-ui;fill:#1d2422}#map .n{font-weight:400;font-size:11px;fill:#445}
+#map .night text{fill:#fff}#line{width:100%;height:230px;display:block;cursor:crosshair;touch-action:none}
+#line text{font-size:12px;fill:var(--soft)}input[type=range]{width:100%;height:32px;margin:0}
+.m{display:grid;grid-template-columns:9.5em 1fr 2.6em;gap:8px;align-items:center;font-size:14px}.m div{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.m i{display:block;height:100%;background:var(--c,var(--soft))}.m b{text-align:right;font-variant-numeric:tabular-nums}
+.pull{font-size:14px;margin:2px 0}.pull b{font-weight:600}
+.row{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px;padding:7px 8px;border-top:1px solid var(--line);cursor:pointer}
+.row.on{background:var(--hit)}.row time{font-variant-numeric:tabular-nums;color:var(--soft)}.row.think{background:var(--think);cursor:default}
+.row.think.on{outline:2px solid var(--rest)}ul{margin:4px 0;padding-left:1.2em}li{margin:2px 0;overflow-wrap:anywhere}
+details{margin-top:6px}summary{cursor:pointer;padding:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;background:var(--panel);padding:12px;border-radius:8px;max-height:420px;overflow:auto}
+</style>
+<main>
+<h1 id="title"></h1><p class="soft" id="about"></p>
+<div id="days" role="group" aria-label="Choose a day"></div>
+<small class="soft">One bar a day: the taller, the worse the day (hunger, tiredness, cold, injury). A number counts that day's calls to a model.</small>
+<div class="bar"><span id="clock"></span><button id="yday">Previous day</button><button id="tday">Next day</button><button id="play">Play</button>
+<button id="prev">Previous act</button><button id="next">Next act</button></div>
+<div class="two"><svg id="map" viewBox="0 0 640 400" role="img" aria-label="Map of the hamlet"></svg><div id="now"></div></div>
+<input type="range" id="slide" min="0" max="1439" aria-label="Time of day"><svg id="line" role="img" aria-label="Needs over the day"></svg>
+<div class="keys" id="keys"></div>
+<div class="two"><section><h2>What happened</h2><p class="soft"><small>Each act, and why. Repeated acts are put together. Choose one to go there.</small></p><div id="story"></div></section>
+<section><h2>Where the day went</h2><div id="hours"></div><h2>What she is out to do</h2><ul id="goals"></ul><h2>What she has learned</h2><ul id="learned"></ul></section></div>
+</main>
+<script>
+{
+const D=/*DATA*/null, $=id=>document.getElementById(id), DAY=D.day;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const pad=n=>String(Math.floor(n)).padStart(2,'0'), hm=t=>pad(t%DAY/60)+':'+pad(t%60);
+const last=(rows,t,k=0)=>{let a=0,b=rows.length;while(a<b){const m=a+b>>1;(k?rows[m][k]:rows[m][0]??rows[m].at)<=t?a=m+1:b=m}return a-1};
+const at=(rows,t)=>rows[Math.max(0,last(rows,t))];
+const TINT={spring:'#a9cf8a',summer:'#8fbf6a',autumn:'#d9b26a',winter:'#dfe7ea'}, BAR={spring:'#7fae5c',summer:'#4f8f45',autumn:'#c98a2e',winter:'#7f98a8'};
+const NEEDS=['food','rest','warmth','health'], SPOT={house:[130,250],well:[182,205],field:[215,320],wood:[400,275],river:[285,120],hill:[505,75],cottage:[565,200]};
+const NAME={go_to:'walks to',eat:'eats from',sleep:'sleeps in',light:'lights',gather:'gathers from',fish:'fishes in',store:'puts away at',sow:'sows',tend:'tends',harvest:'harvests',mend:'mends',cut_down:'fells',look:'looks at',wait:'stays where she is',wander:'strolls'};
+const say=(v,o)=>v==='wait'||v==='wander'?NAME[v]:`${NAME[v]||v} the ${o}`;
+const season=d=>D.seasons[Math.floor(d/D.season)%4], end=Math.ceil(D.minutes/DAY);
+let t=0,timer=0,shown=-1;
+
+$('title').textContent=`A day in ${D.who}'s life`;
+$('about').textContent=`Year ${D.year}: ${D.alive?'alive':'dead'} after ${(D.minutes/DAY).toFixed(1).replace('.0','')} days. Mean discomfort ${D.discomfort} (0 is perfect), ${D.thoughts.length} calls to a model during it.`+(D.stopped?` The log ends here: ${D.stopped}`:'');
+const worst=Math.max(...D.days);
+$('days').innerHTML=D.days.map((v,d)=>{const n=D.thoughts.filter(x=>Math.floor(x.at/DAY)===d).length;
+ return `<button data-d="${d}" style="--c:${BAR[season(d)]}" aria-label="Day ${d+1}, ${season(d)}, discomfort ${v}, ${n} calls" title="Day ${d+1}, ${season(d)}: discomfort ${v}, ${n} calls"><i style="height:${Math.round(v/worst*78)}%"></i>${n?`<b>${n}</b>`:''}</button>`}).join('');
+$('keys').innerHTML=NEEDS.map(k=>`<span style="--c:var(--${k})">${k}</span>`).join('')+'<span style="--c:#7d6bc4">a model is thinking</span><span style="--c:#8a97a8">dark</span><span style="--c:#5b6b86">storm</span>';
+
+// Acts of one kind in a row become one entry.
+function entries(d){
+ const a=d*DAY,b=a+DAY,out=[];
+ D.errands.forEach((e,i)=>{const to=D.errands[i+1]?.at??D.minutes;if(to<=a||e.at>=b)return;
+  const p=out[out.length-1];
+  if(p&&p.e.to===e.to&&p.e.verb===e.verb&&p.why===why(e)){p.n++;p.to=to;p.end.push(...e.end)}
+  else out.push({e,at:e.at,to,n:1,why:why(e),end:[...e.end]})});
+ return out}
+function why(e){
+ if(e.goal&&e.aims.length)return `for her goal: ${e.aims[0]}`;
+ const p=Object.entries(e.pulls[0][2]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1])[0];
+ if(!p)return 'nothing pulled much';
+ return p[0]==='need'?`gut: ${e.for.length?e.for.join(', '):'restless'}`:`gut: ${p[0]}`}
+function ends(list){const n={};for(const [,x] of list)n[x]=(n[x]||0)+1;
+ return Object.entries(n).filter(x=>x[0]!=='you finished').map(([x,k])=>k>1?`${x} (${k} times)`:x).join('; ')}
+
+function place(m){const w=at(D.way,m),[t0,from,to,walked]=w,a=SPOT[from];if(!to)return a;
+ const direct=D.paths.find(p=>p.includes(from)&&p.includes(to)),len=direct?direct[2]:route(from,to)[1];
+ const via=direct?[from,to]:route(from,to)[0];let left=Math.min(len,walked+m-t0);
+ for(let i=0;i+1<via.length;i++){const n=leg(via[i],via[i+1]);if(left<=n){const p=SPOT[via[i]],q=SPOT[via[i+1]],f=left/n;return[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]}left-=n}
+ return SPOT[to]}
+const mid=(a,b,i)=>{const f=b==='hill'&&a==='field'?.72:.5;return SPOT[a][i]+(SPOT[b][i]-SPOT[a][i])*f};      // two paths cross at the middle
+const leg=(a,b)=>D.paths.find(p=>p.includes(a)&&p.includes(b)&&a!==b)[2];
+function route(a,b){const best={[a]:[[a],0]},open=[a];while(open.length){const x=open.shift();
+ for(const [p,q,n] of D.paths)for(const [u,v] of [[p,q],[q,p]])if(u===x&&(!best[v]||best[x][1]+n<best[v][1])){best[v]=[[...best[x][0],v],best[x][1]+n];open.push(v)}}return best[b]}
+
+function map(){
+ const s=season(Math.floor(t/DAY)),[,sky,dark]=at(D.sky,t),storm=sky==='storm',r=D.rows[Math.min(D.rows.length-1,Math.floor(t/10))],[x,y]=place(t);
+ const tree=(a,b,k)=>`<path d="M${a} ${b}v14" stroke="#6b4b2c" stroke-width="5"/><circle cx="${a}" cy="${b-8}" r="${k}" fill="${s==='winter'?'#8c9a92':s==='autumn'?'#b8692a':'#3f7d45'}"/>`;
+ const label=(k,dx,dy)=>`<text x="${SPOT[k][0]+dx}" y="${SPOT[k][1]+dy}" text-anchor="middle">${k==='cottage'?'ruined cottage':k}</text>`;
+ $('map').innerHTML=`<rect width="640" height="400" fill="${TINT[s]}"/>
+ <path d="M400 0Q500 20 640 110V0Z" fill="#8a9a6c" opacity=".55"/><path d="M430 100Q505 20 590 100Z" fill="#7d8f62"/>
+ <path d="M190 0C230 60 330 90 285 130S150 130 0 95" fill="none" stroke="#6fa9cf" stroke-width="26" stroke-linecap="round"/>
+ ${D.paths.map(([a,b])=>`<path d="M${SPOT[a]}L${SPOT[b]}" stroke="#f3e6c4" stroke-width="5" stroke-linecap="round" opacity=".8"/>`).join('')}
+ ${D.paths.map(([a,b,n])=>n<8?'':`<text class="n" x="${mid(a,b,0)}" y="${mid(a,b,1)-6}" text-anchor="middle">${n} min</text>`).join('')}
+ <path d="M175 300h84v44h-84z" fill="#c79a4b"/><path d="M175 311h84M175 322h84M175 333h84" stroke="#9c7431" stroke-width="3"/>
+ ${tree(372,255,18)}${tree(400,240,22)}${tree(430,260,19)}${tree(392,285,17)}${tree(425,293,18)}
+ <rect x="172" y="196" width="20" height="16" rx="3" fill="#8b8f94"/><path d="M168 194h28l-14-12z" fill="#7b4a32"/>
+ <rect x="100" y="228" width="62" height="42" fill="#f0e2c6"/><path d="M92 230L131 196L170 230Z" fill="#8a4b34"/><rect x="124" y="246" width="15" height="24" fill="#5d3a28"/>${r[10]?'<circle cx="150" cy="190" r="7" fill="#eee" opacity=".8"/><circle cx="156" cy="177" r="9" fill="#eee" opacity=".6"/><rect x="145" y="240" width="11" height="11" fill="#ffb13d"/>':'<rect x="145" y="240" width="11" height="11" fill="#7d8f96"/>'}
+ <path d="M545 215V185l12-8v12l14-10v36Z" fill="#9b948a"/>
+ ${dark||storm?`<rect width="640" height="400" fill="${dark?'#0c1734':'#3c4a5e'}" opacity="${dark?.55:.4}"/>`:''}
+ ${storm?Array.from({length:40},(_,i)=>`<path d="M${i*83%640} ${i*47%400}l-6 16" stroke="#dbe7f5" stroke-width="2" opacity=".6"/>`).join(''):''}
+ <g class="${dark||storm?'night':''}">${label('house',0,40)}${label('well',26,-2)}${label('field',0,42)}${label('wood',0,56)}${label('river',-50,4)}${label('hill',0,-22)}${label('cottage',0,36)}</g>
+ <circle cx="${x}" cy="${y}" r="13" fill="#fff"/><circle cx="${x}" cy="${y}" r="9" fill="#d1245c"/>
+ <g class="${dark||storm?'night':''}"><text x="${x}" y="${y-20}" text-anchor="middle">${esc(D.who)}</text></g>`}
+
+function now(){
+ const r=D.rows[Math.min(D.rows.length-1,Math.floor(t/10))],e=D.errands[last(D.errands,t)],a=at(D.acts,t),[,sky,dark]=at(D.sky,t);
+ const th=D.thoughts.filter(x=>x.at<=t&&t<x.due)[0];
+ $('clock').textContent=`Day ${Math.floor(t/DAY)+1}, ${season(Math.floor(t/DAY))}, ${hm(t)}`;
+ const most=e?Math.max(.1,...e.pulls.map(p=>Math.abs(p[1]))):1;
+ $('now').innerHTML=`<p><strong>${esc(D.who)} ${a[1]?esc(say(a[1],a[2])):e?esc('has just done this: '+say(e.verb,e.to)):'wakes'}</strong>${r[8]!=='nothing'?`, carrying ${esc(r[8])} (${r[9]})`:''}. ${dark?'It is dark':'It is light'}, ${sky==='clear'?'the sky is clear':esc(sky)}${r[10]?', the hearth burns':''}.${th?` <strong>${th.model==='opus'?'Opus':'Sonnet'} is thinking for her.</strong>`:''}</p>
+ ${NEEDS.map((k,i)=>`<div class="m" style="--c:var(--${k})"><span>${k}</span><div><i style="width:${r[i]}%"></i></div><b>${r[i]}</b></div>`).join('')}
+ ${[['larder',r[4],20],['wood stacked',r[5],60],['seed',r[6],2],['roof',r[7],100]].map(([k,v,m])=>`<div class="m"><span class="soft">${k}</span><div><i style="width:${Math.min(100,v/m*100)}%"></i></div><b>${v}</b></div>`).join('')}
+ ${e?`<h3>What pulled at her when she chose, at ${hm(e.at)}</h3>`+[...e.pulls].sort((p,q)=>q[1]-p[1]).map(([o,v,f])=>{const own=o===e.to;
+ return `<div class="m" style="--c:${own?'#d1245c':'var(--soft)'}"><span>${own?'<strong>':''}${esc(o==='explore'?'a stroll':o==='stay'?'staying put':o)}${own?'</strong>':''}</span><div><i style="width:${Math.max(0,v/most*100)}%"></i></div><b>${v.toFixed(2)}</b></div><div class="pull soft">${Object.entries(f).sort((p,q)=>Math.abs(q[1])-Math.abs(p[1])).map(([k,x])=>`${esc(k)} ${x>0?'+':'−'}${Math.abs(x).toFixed(2)}`).join(', ')||'nothing'}</div>`}).join('')
+ +(e.pulls[0][1]<Math.max(...e.pulls.map(p=>p[1]))?'<p class="soft"><small>She did not take the strongest: close calls are partly chance.</small></p>':'')+(e.spared?`<p class="soft"><small>Without a goal that spares it, she would have turned to the ${esc(e.spared)}.</small></p>`:''):''}`}
+
+const line=$('line');
+function draw(){
+ const W=line.clientWidth||800,d=Math.floor(t/DAY),a=d*DAY,X=m=>m/DAY*W,Y=v=>200-v*1.75,out=[];
+ const spans=(rows,test,fill,y,h)=>rows.forEach((r,i)=>{const s=Math.max(a,r[0]),e=Math.min(a+DAY,rows[i+1]?.[0]??D.minutes);if(e>s&&test(r))out.push(`<rect x="${X(s-a)}" y="${y}" width="${X(e-s)}" height="${h}" fill="${fill}"/>`)});
+ spans(D.sky,r=>r[2],'#8a97a833',20,180);spans(D.sky,r=>r[1]==='storm','#5b6b8666',20,180);
+ for(const v of [0,50,100])out.push(`<path d="M0 ${Y(v)}H${W}" stroke="var(--line)"/><text x="${W-2}" y="${Y(v)+(v?14:-3)}" text-anchor="end">${v}</text>`);
+ for(let h=0;h<24;h+=W<500?6:3)out.push(`<text x="${X(h*60)+2}" y="218">${pad(h)}:00</text>`);
+ for(const x of D.thoughts)if(x.due>a&&x.at<a+DAY)out.push(`<rect x="${X(Math.max(0,x.at-a))}" y="4" width="${Math.max(5,X(x.due-x.at))}" height="11" rx="3" fill="#7d6bc4"/>`);
+ NEEDS.forEach((k,i)=>{const p=D.rows.slice(a/10,(a+DAY)/10+1).map((r,j)=>`${X(j*10).toFixed(1)} ${Y(r[i]).toFixed(1)}`);out.push(`<path d="M${p.join('L')}" fill="none" stroke="var(--${k})" stroke-width="2.5"/>`)});
+ out.push(`<path id="hand" d="M${X(t-a)} 0V204" stroke="#d1245c" stroke-width="2"/>`);line.innerHTML=out.join('')}
+
+let list=[];
+function story(d){
+ list=[...entries(d),...D.thoughts.filter(x=>Math.floor(x.at/DAY)===d).map(x=>({x,at:x.at,to:x.due}))].sort((p,q)=>p.at-q.at||(p.x?1:-1));
+ $('story').innerHTML=list.map((r,i)=>r.x?`<div class="row think" data-i="${i}"><time>${hm(r.at)}</time><div><strong>${r.x.model==='opus'?'Opus':'Sonnet'}, ${({planning:'making plans',reflection:'looking back',learning:'working out a skill'})[r.x.kind]}</strong>: ${esc(r.x.why)}
+  <p>${esc(r.x.thought||'(no answer in the log)')}</p><ul>${(r.x.lines||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
+  <details><summary>What the model was told</summary><pre>${esc(r.x.told)}</pre></details><details><summary>Its standing instructions</summary><pre>${esc(r.x.system)}</pre></details></div></div>`
+ :`<div class="row" tabindex="0" role="button" data-i="${i}"><time>${hm(Math.max(r.at,d*DAY))}–${hm(Math.min(r.to,(d+1)*DAY))}</time><div><strong>${esc(say(r.e.verb,r.e.to))}</strong>${r.n>1?` (${r.n} times)`:''} <span class="soft">${esc(r.why)}</span>${ends(r.end)?`<br><small>${esc(ends(r.end))}</small>`:''}</div></div>`).join('');
+ const h=Object.entries(D.hours[d]||{}).sort((p,q)=>q[1]-p[1]),m=h[0]?.[1]||1;
+ $('hours').innerHTML=h.slice(0,12).map(([k,v])=>`<div class="m"><span>${esc(k)}</span><div><i style="width:${v/m*100}%"></i></div><b>${(v/60).toFixed(1)}h</b></div>`).join('')}
+function lists(){
+ const li=x=>x.length?x.map(y=>`<li>${esc(y)}</li>`).join(''):'<li class="soft">nothing yet</li>';
+ $('goals').innerHTML=li(at(D.goals,t)[1]);$('learned').innerHTML=li([...at(D.skills,t)[1],...at(D.lessons,t)[1]])}
+
+function go(m){
+ t=Math.max(0,Math.min(D.minutes-1,Math.round(m)));const d=Math.floor(t/DAY);
+ if(d!==shown){shown=d;story(d);draw();document.querySelectorAll('#days button').forEach((b,i)=>b.setAttribute('aria-pressed',i===d))}
+ $('slide').value=t%DAY;map();now();lists();
+ $('hand')?.setAttribute('d',`M${t%DAY/DAY*(line.clientWidth||800)} 0V204`);
+ document.querySelectorAll('.row').forEach(r=>{const x=list[r.dataset.i];r.classList.toggle('on',x.at<=t&&t<x.to)});
+ history.replaceState(null,'',`#${d+1}-${hm(t)}`)}
+const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Play'};
+$('play').onclick=()=>{if(timer)return stop();$('play').textContent='Pause';timer=setInterval(()=>t>=D.minutes-1?stop():go(t+2),60)};
+$('slide').oninput=e=>go(shown*DAY+ +e.target.value);
+$('days').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.d*DAY+Math.min(t%DAY,D.minutes-1-b.dataset.d*DAY))};
+$('yday').onclick=()=>go(Math.max(t%DAY,t-DAY));$('tday').onclick=()=>shown+1<end&&go(t+DAY);
+$('prev').onclick=()=>{const e=D.errands.filter(x=>x.at<t).pop();if(e)go(e.at)};$('next').onclick=()=>{const e=D.errands.find(x=>x.at>t);if(e)go(e.at)};
+const pick=e=>{const r=e.target.closest('.row[role]');if(r)go(Math.max(shown*DAY,list[r.dataset.i].at))};
+$('story').onclick=pick;$('story').onkeydown=e=>{if(e.key==='Enter')pick(e)};
+const drag=e=>{if(e.buttons||e.type==='pointerdown'){const b=line.getBoundingClientRect();go(shown*DAY+Math.max(0,Math.min(DAY-1,(e.clientX-b.left)/b.width*DAY)))}};
+line.onpointerdown=line.onpointermove=drag;
+const size=new ResizeObserver(()=>shown>=0&&draw());size.observe(line);
+const m=location.hash.match(/^#(\d+)-(\d+):(\d+)$/);go(m?(m[1]-1)*DAY+m[2]*60+ +m[3]:7*60);
+}
+</script></html>

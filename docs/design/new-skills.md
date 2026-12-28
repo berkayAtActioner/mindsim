@@ -5,7 +5,8 @@ Draft, 2026-12-28. The owner agreed with the three choices at the end, and added
   tests, imagine other worlds such as Minecraft, and make different tests.
 - **Use the strongest model more.** It will keep getting better. Later, try Fable in that role.
 
-Built so far: conditions about needs, the checker (`skills.py`), and the question to the strongest model (`skill_writer.py`).
+Built so far: conditions about needs, the checker (`skills.py`), the question to the strongest model (`skill_writer.py`), and learning
+during a life (`learning.py`), rehearsed with stand-ins only: see "Learning during a life".
 Tests 1 and 2 passed; the first half of test 2 was too easy. See "What the checker showed", "What Opus wrote" and "A chain nobody showed".
 
 ## What is missing
@@ -69,7 +70,7 @@ the gut directly; a skill only acts through a goal that competes with the gut.
    - held against her own past, a step could not be done when it was due, or its conditions never met.
 
    What only looks odd is told, not refused: see below.
-4. **Try (code and plans).** Plans see it marked "new, never tried". While new it may not be "important" or "urgent".
+4. **Try (code and plans).** Plans see it marked "NEW", with its record. (A new skill may be used at any strength: hunger does not wait.)
 5. **Keep or drop.** See below.
 
 Checking against the past uses only what she saw. She has no copy of the world to practise in, and should not get one: that
@@ -179,13 +180,50 @@ Two questions, as with lessons:
 
 | Question | Who answers |
 |---|---|
-| **Does it do what it says?** | Code, by counting. Dropped after 3 failures in its first 5 tries, or if it is never used in a year. |
+| **Does it do what it says?** | Code, by counting. Given up only if it never once worked in 8 tries. At first 3 failures were enough: see below. |
 | **Is it a good idea?** | A model, when it plans, from what it cost: hours, wood, what was crowded out. |
 
 The storm fire shows why both are needed. Code would have counted it as a success each time. The harm came
 weeks later, when the wood ran out. Code must not judge that from how she feels: rules of thumb failed that way. But code
-can put the cost in front of the planner: "light a fire in a storm: used 6 times, 41 wood". That is new work, since costs
-are kept by goal today and wood burned is not charged to anyone.
+puts the cost in front of the planner: hours spent on the skill, and what it used up.
+
+## Learning during a life (`learning.py`, 2026-12-28, stand-ins only)
+`Life(plans=True, reflect=True, learn=True)`, or `villager.py plan LOG --reflect --learn [--without SKILL]`. Off by default.
+
+- **Noticing:** a plan says what is missing (one optional line, `wish`); or a need was low on 3 of 4 days and no skill sees to it; or a
+  store she lives on ran out while the need it serves was low. A wish waits until two days have been lived, so there is something to judge by.
+- **Asking:** the strongest model, at most every 6 days, and each question that leads to nothing doubles the wait. One correction, only if code
+  refuses the skill or has a doubt that is more than "this is new".
+- **Record:** tries, how often the promise came true, hours, and what was used up. For a store, what came in counts, not what is left after eating.
+
+Rehearsed over years 80 to 87 (`learning_check.py`). The stand-in planner sets the usual goals; the stand-in writer returns what Opus really wrote
+in test 2. So this tests everything around the writing, and not whether a real plan notices or a real answer fits:
+
+| Discomfort, 8 years | never learns | plans and code notice | only code notices |
+|---|---|---|---|
+| all skills | .092 | .092 | |
+| without "gather food" | .200 (2 die) | .099 | .104 |
+| without "keep the night" | .176 | .118 | .130 |
+
+10 to 17 calls a year in all with these stand-ins; real plans ask more often. With all skills it asks once or not at all, late in winter when the wood runs out.
+
+**A fault this showed.** At first code gave a skill up after 3 failures. In year 83 the fish did not bite for three days, a good skill
+was dropped, and she starved. That is the old mistake of judging by short-term outcomes. Now plans judge from the record, and code
+drops only what never worked. It also asked for the same thing 12 more times in that life, hence the doubling.
+
+**One real year (62, without "keep the night", 21 calls, `lives/plan-62-learns.jsonl`): not passed.** Nobody noticed the missing skill. Alive,
+discomfort .139 (.122 in the earlier real year 62 with all skills; one life each).
+- **The gut kept the nights**: rest was seldom low, so there was little to notice before winter. The mark was badly chosen for this year.
+- **Code was silent when it should not have been.** Warmth fell below 50 on 11 of 12 winter days. It counts "fetch wood" as seeing to warmth, though no
+  skill lights the hearth and wood was there. A need that stays low while its store is not empty calls for a skill with the last act.
+- **Two other gaps were noticed, both real.** On day 33 a plan wished to move grain from larder to seed sack. Opus rightly said that no act here does that.
+  The cause: "mend the roof" clears the hands by putting grain in the larder (Opus blamed "gather food"). If only "farm" may put grain away, seed is kept in 8 of 8 other years
+  with her goals, against 5; discomfort +.005 ± .008.
+- On day 47, too late to matter, Opus wrote "check the forest for wood": go and look again once a day at a forest remembered as bare. She had believed so for whole
+  days while wood lay there, but only 3 to 12 pieces. In 8 other years the skill changes nothing (-.002 ± .003).
+
+**Weak spots.** A promise such as "warmth above 40" is seldom false, so it says little (2 to 7 tries a year). Whether a
+need is "seen to" is judged roughly: "farm" stores food, so hunger alone does not show that "gather food" is missing; the empty larder does.
 
 ## Moving further down
 - **A skill is already the cheap end** for acting: code carries it out. What still costs calls is *choosing* it.
@@ -211,8 +249,8 @@ Each step can stop the work.
    Weak spot: the other skills are shown as examples, so this tests writing, not invention. **Passed 2026-12-28, too easily.**
    Harder half: the small world with tools, no examples, a chain of five acts. **Passed 2026-12-28, narrowly.**
    Then a doubt about steps that wait for what only a visit can show, and one more try for the writer: works, given time.
-3. **Does it notice by itself? (about 20 calls)** One real year with a skill missing and nothing said about it. Passed if
-   a working skill for it is in use before winter.
+3. **Does it notice by itself? (about 20 to 25 calls)** One real year with a skill missing and nothing said about it. Passed if
+   a working skill for it is in use before winter. Best without "keep the night": the gut makes up for much of "gather food". **Run once, not passed:** see "Learning during a life".
 4. **Something nobody wrote.** This needs a world with more to discover than the hamlet has: things that combine, tools, more than one
    way to stay warm. It is a reason to build a richer world, and not before steps 2 and 3 have passed.
 

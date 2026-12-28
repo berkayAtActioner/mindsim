@@ -33,6 +33,8 @@ def pack(v):
         return {"~tuple": [pack(x) for x in v]}
     if isinstance(v, set):
         return {"~set": [pack(x) for x in sorted(v)]}
+    if isinstance(v, Module):                               # one that another keeps for itself
+        return {"~module": [type(v).__name__, pack(vars(v))]}
     pairs = [[pack(k), pack(x)] for k, x in v.items()]      # anything else must be a dict
     if isinstance(v, defaultdict):
         return {"~counts": pairs}
@@ -52,6 +54,8 @@ def unpack(v):
             return tuple(unpack(i) for i in x)
         if tag == "~set":
             return {unpack(i) for i in x}
+        if tag == "~module":
+            return load_module(*x)
         if tag in ("~counts", "~dict"):
             d = {unpack(k): unpack(i) for k, i in x}
             return defaultdict(float, d) if tag == "~counts" else d
@@ -66,19 +70,22 @@ def kinds(cls=Module):
     return found
 
 
+def load_module(name, inside):
+    m = kinds()[name].__new__(kinds()[name])
+    vars(m).update(unpack(inside))
+    return m
+
+
 def save_mind(mind):
     return {"temperament": pack(mind.nature.temperament), "state": pack(mind.state),
             "modules": [[type(m).__name__, pack(vars(m))] for m in mind.modules]}
 
 
 def load_mind(data, manifest):
-    mind, known = Mind.__new__(Mind), kinds()
+    mind = Mind.__new__(Mind)
     mind.nature = Nature(manifest, unpack(data["temperament"]))
-    mind.state, mind.modules = unpack(data["state"]), []
-    for name, inside in data["modules"]:
-        m = known[name].__new__(known[name])
-        vars(m).update(unpack(inside))
-        mind.modules.append(m)
+    mind.state = unpack(data["state"])
+    mind.modules = [load_module(*x) for x in data["modules"]]
     return mind
 
 

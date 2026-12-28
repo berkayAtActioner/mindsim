@@ -15,9 +15,11 @@ from multiprocessing import Pool
 from controller import Controller
 from costs import Costs
 from deliberation import slow_modules
+from describe import tell_skill
 from diary import Diary
 from hamlet import DAY, FORAGE, HEARTH, LARDER, THINGS, YEAR, Hamlet
 from goals import Goals
+from learning import Learning, tell_record
 from lessons import Lessons, tell_lesson
 from mind import Beliefs, Caution, Curiosity, Mind
 from models import ModelError, Models
@@ -184,20 +186,24 @@ class Life(Controller):
     World = Hamlet
 
     def __init__(self, year=0, people=None, seed=0, models=None, router="code", rules=False,
-                 goals=True, curiosity=True, plans=False, reflect=False):
+                 goals=True, curiosity=True, plans=False, reflect=False, learn=False):
         """`curiosity`: whether the pull to wander fades. `goals`: whether they act on theirs.
         `plans`: they start with no goals, and a model chooses them (see planning.py). That
         replaces the slow thinking of deliberation.py, to keep the two apart. `reflect`: with
-        plans, they also look back at night (see reflection.py)."""
+        plans, they also look back at night (see reflection.py). `learn`: with both, they can come
+        to new skills (see learning.py)."""
+        if learn and not (plans and reflect):
+            raise ValueError("learning skills needs plans and reflection")
         people = people or {"ada": ADA}
         if plans:
             people = {a: {**p, "goals": []} for a, p in people.items()}
         world = Hamlet(tuple(people), year)
         super().__init__(world, {
             a: Mind(world.manifest(), profile, extra=(
-                [Costs(), Planner(expecting=reflect)] if plans
+                [Costs(), Planner(expecting=reflect, learning=learn)] if plans
                 else slow_modules(router, rules) if models else [])
                  + ([Diary(), Lessons(profile.get("lessons", ())), Reflection()] if plans and reflect else [])
+                 + [Learning()] * learn
                  + [Caution(), Beliefs()]
                  + [Curiosity()] * curiosity + [Goals()] * goals)
             for a, profile in people.items()},
@@ -288,9 +294,30 @@ def tell_nights(mind):
         print(f"  {i} {tell_lesson(x)}" + (f"  GONE: {x['why']}" if i in kept.gone else ""))
 
 
-def plan(args):
-    """One life with goals chosen by models, told thought by thought."""
-    p = argparse.ArgumentParser(prog="villager.py plan")
+def without(skill):
+    """Ada, had she never learned one of her skills."""
+    return {**ADA, "skills": {k: v for k, v in SKILLS.items() if k != skill}}
+
+
+def tell_learning(mind):
+    kept = mind.module("learning")
+    for h in kept.history:
+        print(f"\nday {h['minute'] / DAY:.1f}, a skill{', second try' if h['second'] else ''}: {'; '.join(h['trouble'])}\n"
+              f"  {h['thought']}")
+        if h["skill"]:
+            print("\n".join([f"  * {h['skill']['name']}, for {h['skill']['for']}"] + [
+                f"    {i}. {x}" for i, x in enumerate(tell_skill(h["skill"]["rules"]), 1)]))
+        for x in h["problems"]:
+            print(f"  ! {x}")
+    print("\nskills learned:")
+    for name, x in [*kept.learned.items(), *kept.gone.items()]:
+        print(f"  {name}, since day {x['since'] / DAY:.1f}: {tell_record(x)}" + (
+            "  GIVEN UP" if name in kept.gone else ""))
+
+
+def options(prog):
+    """What a planned life is made from. `day_view.py` takes the same."""
+    p = argparse.ArgumentParser(prog=prog)
     p.add_argument("log")
     for name, usual in (("year", 0), ("days", YEAR), ("cap", 20), ("opus-cap", 5)):
         p.add_argument(f"--{name}", type=int, default=usual)
@@ -298,15 +325,25 @@ def plan(args):
     p.add_argument("--learned", nargs="?", const="by hand", metavar="FILE",
                    help="she remembers lessons from earlier years: from this file, or else the hand-written ones")
     p.add_argument("--reflect", action="store_true", help="look back at night and keep lessons")
-    a = p.parse_args(args)
-    ada = ADA
+    p.add_argument("--learn", action="store_true", help="with --reflect: work out new skills")
+    p.add_argument("--without", metavar="SKILL", choices=list(SKILLS), help="she never learned this one")
+    return p
+
+
+def planned(a):
+    ada = without(a.without) if a.without else ADA
     if a.learned:
         with open(a.learned if a.learned != "by hand" else os.devnull) as f:
             told = [tell_lesson(x) for x in json.loads(f.read() or "[]")]
-        ada = {**ADA, "learned": told or LEARNED}
-    life = Life(a.year, {"ada": ada}, seed=a.year, plans=True, reflect=a.reflect, models=Models(
+        ada = {**ada, "learned": told or LEARNED}
+    return Life(a.year, {"ada": ada}, seed=a.year, plans=True, reflect=a.reflect, learn=a.learn, models=Models(
         a.log, live=not a.replay, cap=a.cap, opus_cap=a.opus_cap))
-    stopped = None
+
+
+def plan(args):
+    """One life with goals chosen by models, told thought by thought."""
+    a = options("villager.py plan").parse_args(args)
+    life, stopped = planned(a), None
     try:
         life.run(a.days)
         if a.reflect and life.living():
@@ -323,6 +360,8 @@ def plan(args):
             print(f"  not used: {x}")
     if a.reflect:
         tell_nights(life.minds["ada"])
+    if a.learn:
+        tell_learning(life.minds["ada"])
     log, w = life.log["ada"], life.world
     print(f"\nyear {a.year}: {'alive' if life.living() else 'dead'} after {len(log) / DAY:.1f} days, "
           f"discomfort {discomfort(log) if log else 0:.3f}, larder {sum(w.larder.values()):.1f}, "

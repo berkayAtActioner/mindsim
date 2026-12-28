@@ -34,6 +34,10 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python skills_check.py                        # the same on hundreds of skills broken at random
     python skill_trial.py ask lives/skills-62.jsonl --replay     # six skills Opus wrote, measured; no calls
     python tools_trial.py ask lives/skills-tools.jsonl --replay  # three more, in a world with tools; no calls
+    python test_learning.py                       # checks for learning skills during a life; no network
+    python day_view.py lives/plan-62-learns.jsonl --year 62 --reflect --learn --without "keep the night" --out lives/day-62-learns.html   # no calls
+    python test_day_view.py                       # checks for that page; no network
+    python learning_check.py 4                    # whole years of it with stand-ins, about 2 minutes
     python test_reflection.py                     # checks for nightly reflection; no network
     python test_lessons.py                        # checks for lessons
     python lessons_check.py                       # can code tell true lessons from false? 1 minute
@@ -57,6 +61,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
 - `mind.py`: the modules; knows no particular world
 - `goals.py`: goals and skills; plain code
 - `costs.py`: where the hours went, goal by goal, and what came of them; plain code
+- `learning.py`, `learning_check.py`: learning a skill during a life, and a rehearsal of it with stand-ins
 - `skill_writer.py`, `skill_trial.py`: the question that asks the strongest model for a missing skill, and a trial of its answers
 - `tools_trial.py`: the same in a small world with tools and crafting, without examples
 - `skills.py`, `skills_check.py`: whether a newly written skill can work, in any world; plain code, not used by a life yet
@@ -68,6 +73,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
 - `controller.py`: the clock, conditions, slow thoughts, snapshots, branches, looking inside
 - `sim.py`: the controller for the toy world, with seeding and a log
 - `watch.py`: a console for the controller
+- `day_view.py`, `day.html`: any day of a planned life in the hamlet as one page: map, needs, every act and why, every thought
 - `recorder.py`, `view.html`: write down a whole mind at every tick; look at it in a browser
 - `memory.py`: mood, episodic memory and recall; plain code
 - `router.py`: what deserves thought, and from which tier
@@ -559,7 +565,7 @@ reflection: with her five lessons (`lives/plan-62-nights-learned.jsonl`, 16 Sonn
 ### New skills
 Design: `docs/design/new-skills.md`. Built (2026-12-28): `skills.py` says whether a new skill can work, from the contract and the
 actor's own past, and conditions may now speak of needs ("your warmth is below 40"). Of 423 working skills made at random 2 were
-refused, rightly; of 550 failing ones 533 were refused or doubted. About half of the working ones are doubted too. No life uses this yet.
+refused, rightly; of 550 failing ones 533 were refused or doubted. About half of the working ones are doubted too.
 
 A model can write a missing skill (`skill_writer.py`; `skill_trial.py` measures it). Two skills were taken away and Opus wrote each three
 times, 6 calls. The checker accepted all six. "Gather food" came back as good as the hand-written one (99 to 103% of the loss, in three
@@ -571,6 +577,11 @@ failure had one cause: the last oak felled is remembered as a sapling, and the s
 
 Code now doubts such steps, and `tools_trial.py again` sent each skill back to Opus once (3 calls). All three were mended and then succeed in all 200
 starts within three days (before: 99, 98 and 77%). Within one day, the mark set beforehand, nothing changed: they look again after a day.
+
+**During a life** (`learning.py`, `Life(plans=True, reflect=True, learn=True)`, off by default): code or a plan notices that a skill is missing, the
+strongest model writes one and may correct it once, plans use it, and code keeps its record. Rehearsed with stand-ins (`learning_check.py`,
+8 years): without "gather food" discomfort is .200 and 2 of 8 die, with learning .099 and none; without "keep the night" .176 and .118; with all skills
+.092. In one real year (62, 21 calls) nobody noticed that "keep the night" was missing, but two other real gaps were found; see the design.
 
 ### Looking back on a life
 `review.py`, 2026-12-27. Code follows a life minute by minute and writes a report: where the hours went,

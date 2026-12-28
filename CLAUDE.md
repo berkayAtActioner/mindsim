@@ -116,7 +116,7 @@ Against the architecture:
   the same by day 12 and aimed lower. But both beat the hand-written goals in 8 other years (-.029, -.025), which no earlier set did;
   why is not known. Do not spend more calls on handing lessons on in this form.
 - New skills (`skills.py`, 2026-12-28; design in `docs/design/new-skills.md`): code checks whether a written skill can work, from the
-  contract and the actor's past, tested in three worlds, one with tools and crafting. Not used by a life yet.
+  contract and the actor's past, tested in three worlds, one with tools and crafting.
   The hamlet has little room for new skills (a hand-written fire for storms did harm), so test by taking a skill away first.
 - Opus writes missing skills (`skill_writer.py`, `skill_trial.py`, 2026-12-28, 6 calls): all six accepted by code. "Gather food" as good
   as by hand, also in other years and with other goals; "keep the night" mixed. But crude skills of one
@@ -125,8 +125,15 @@ Against the architecture:
   of 200 starts; crude 16%). All failures: a step waits for how a thing looks, and it is remembered as it was last seen. Watch for that trap everywhere.
 - The checker now doubts such steps in any world, and a skill can go back to its writer once (3 calls): all three were mended and succeed
   always, given three days. Not passed as set (one day): the question had not said how soon. It also names "fetch wood" and "gather food" by hand, rightly.
-- Next for the mind: let skills be written during a life: noticing the trouble, one try and one more, a goal that uses it, a record. Rehearse with
-  stand-ins first; then one real year with a skill missing (about 20 calls, so ask first).
+- Learning skills during a life (`learning.py`, 2026-12-28, `learn=True`, off by default): noticing, one question and one correction, use by
+  plans, a record of tries, hours and what was used up. Rehearsed with stand-ins only (`learning_check.py`): .176 to .118 without "keep the
+  night", .200 to .099 without "gather food". Code gave a good skill up after 3 unlucky days and she starved, so it now drops only what never worked.
+- One real year of it (62 without "keep the night", 21 calls) did not pass: nobody noticed the gap. The gut kept the nights, and code counts "fetch
+  wood" as seeing to warmth, though warmth was low on 11 of 12 winter days with wood in the house. Two other real gaps were found: "mend the roof" puts seed grain in the larder,
+  and nobody looks again at a forest seen bare (a skill for that was written on day 47; no gain in 8 other years).
+- Watching a life (`day_view.py`, 2026-12-28): replays a planned life from its log into one page, day by day, with why each act was chosen.
+  Look at days, not only at totals: in the storm of day 44 the gut strolled until warmth was 11, which no summary showed.
+- Next for the mind: notice a need that stays low although its store is not empty; let only "farm" put grain away. Then ask for another real year.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.
@@ -136,7 +143,7 @@ Against the architecture:
   yet. This world may be too simple to need it: the lowest need alone tells crisis from calm.
 - Opus is used when a mistake would be grave.
 - Jev does not choose actions yet.
-- No sleep, sense of self, other minds or speech. No model writes skills during a life.
+- No sleep, sense of self, other minds or speech.
 
 Known failure: when the orchard goes empty, every actor starves (10 of 10, in 1.1 to 1.7 days),
 although a hand-written policy lives 60 days on the other food by resting more. Keep this as a
