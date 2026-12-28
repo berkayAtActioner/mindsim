@@ -32,11 +32,17 @@ _DRY = {"sense": "sky", "is": ["clear", "clouds gathering"]}
 _FREE = _carry("nothing", "water", "boards")
 
 
+# Before starting something else, use what is in hand: it would be dropped and lost.
+_USE_UP = [_rule("mend", "roof", _carry("boards"), _looks("roof", "worn roof")),
+           _rule("tend", "field", _carry("water"), _LIGHT, _state("field", "dry", **{"is": [True]}),
+                 _looks("field", "growing field", "unripe field"))]
+
+
 def _haul(source, verb, what, home, *when, anytime=False):
     """Go there, fill your arms, bring it home. By day and in dry weather, unless `anytime`."""
     fit = () if anytime else (_LIGHT, _DRY)
     return [_rule(verb, source, _carry(what), _ROOM, {"at": source}, *when),
-            _rule("store", home, _carry(what)),
+            _rule("store", home, _carry(what)), *_USE_UP,
             _rule(verb, source, _FREE, *fit, *when)]
 
 
@@ -51,7 +57,7 @@ SKILLS = {
     "fetch wood at any hour": _haul("fallen wood", "gather", "wood", "hearth",
                                     _looks("fallen wood", "firewood"), anytime=True),
     "gather food": [_rule(v, t, _carry("food"), _ROOM, {"at": t}, *w) for t, v, w in _FOOD_FROM]
-    + [_rule("store", "larder", _carry("food", "grain"))]
+    + [_rule("store", "larder", _carry("food", "grain"))] + _USE_UP
     + [_rule(v, t, _FREE, _LIGHT, _DRY, *w) for t, v, w in _FOOD_FROM],
     "farm": [
         _rule("store", "seed sack", _carry("grain"), _state("seed sack", "grain", below=1.9)),
@@ -72,7 +78,8 @@ SKILLS = {
         _rule("store", "larder", _carry("food", "grain")),
         _rule("store", "hearth", _carry("wood")),
         _rule("mend", "roof", _carry("boards")),
-        _rule("gather", "cottage ruins", _LIGHT, _DRY, _looks("cottage ruins", "boards"))],
+        _rule("gather", "cottage ruins", _LIGHT, _DRY, _looks("cottage ruins", "boards"),
+              _looks("roof", "worn roof"))],                    # a sound roof cannot be mended
     "keep the night": [
         _rule("light", "hearth", _DARK, _season("winter"), _looks("hearth", "cold hearth"),
               _state("hearth", "wood", above=0)),

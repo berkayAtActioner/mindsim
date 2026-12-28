@@ -107,6 +107,14 @@ def test_a_braked_life_survives_a_snapshot():
     assert twin.run(1).log == s.run(1).log
 
 
+def test_more_than_enough_is_not_a_lack():
+    from mind import Concern
+    wood = Concern("firewood", [0, 60], 60, 0.35)
+    assert wood.deficit(139) == wood.deficit(60) == 0 and wood.deficit(15) == 0.75
+    middle = Concern("heat", [0, 40], 20, 1)                    # here too much is as bad as too little
+    assert middle.deficit(40) == middle.deficit(0) == 1
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

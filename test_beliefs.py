@@ -84,6 +84,30 @@ def test_a_life_with_beliefs_survives_a_snapshot():
     assert twin.run(1).log == s.run(1).log
 
 
+def test_a_fire_gets_time_to_warm():
+    from villager import Life
+    for burns in (True, False):
+        life = Life(0, seed=1, goals=False).step(2)
+        w, b = life.world, life.world.bodies["ada"]
+        w.t = 36 * 1440 + 20 * 60                               # a winter night
+        b.warmth = 0.1
+        beliefs = life.minds["ada"].module("beliefs")
+        for _ in range(90):
+            b.food = b.rest = b.health = 1.0
+            if not burns:
+                w.fire, b.warmth = 0, 0.1                       # it goes out at once
+            life.step(1)
+        sure = beliefs.expect("hearth", "warmth")
+        assert sure > 0.95 if burns else sure < 0.6, sure
+
+
+def test_waiting_does_not_hide_that_a_place_is_empty():
+    s = Sim(3, brake=True, beliefs=True).run(8)
+    s.world.place("orchard").food = 0.0
+    s.run(1)
+    assert s.minds["ada"].module("beliefs").expect("orchard", "food") < 0.5
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -132,6 +132,44 @@ def test_a_life_with_goals_survives_a_snapshot():
     assert twin.run(1).log == a.run(1).log and twin.world.save() == a.world.save()
 
 
+def test_what_is_in_hand_is_used_before_something_else():
+    life = Life(0).step(2)
+    w, b = life.world, life.world.bodies["ada"]
+    w.t, w.roof, b.carrying, b.amount = 12 * 60, 0.6, "boards", 1
+    life.step(1)
+    for skill in ("gather food", "fetch wood", "mend the roof"):
+        assert step(life, skill) == ["mend", "roof"]
+    w.roof, b.carrying = 0.9, "nothing"
+    life.step(1)
+    assert step(life, "mend the roof") is None                  # cannot be mended yet: fetch no boards
+
+
+def test_steps_that_are_over_are_not_tried_again():
+    life = Life(0, seed=1)
+    failed = 0
+    for _ in range(3 * DAY):
+        life.step(1)
+        failed += any(e["type"] == "action_rejected" for e in life.world.bodies["ada"].events)
+    assert failed < 5                                           # it was about ten
+
+
+def test_only_a_rising_amount_counts_as_progress():
+    life = Life(0, seed=1).step(2)
+    g = life.minds["ada"].module("goals")
+    g.goals = [{"aim": "roof", "skill": "mend the roof", "pull": 0,
+                "while": [{"thing": "roof", "state": "sound", "below": 0.95}]}]
+    life.step(DAY)
+    g.last["store larder"] = g.clock                            # a step of the skill, but no mending
+    life.step(1)
+    now = life.minds["ada"].state["goals"][0]
+    assert now["lacks"] == "roof sound" and now["idle"] >= DAY - 5
+    b = life.world.bodies["ada"]
+    b.place, b.to, b.walked = "house", None, 0
+    life.world.roof += 0.1
+    life.step(2)
+    assert life.minds["ada"].state["goals"][0]["idle"] <= 2
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -23,6 +23,8 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python villager.py                            # Ada's life with and without goals; about a minute
     python test_goals.py                          # checks for curiosity, goals and skills
     python test_planning.py                       # checks for goals chosen by a model (faked)
+    python test_review.py                         # checks for the report on a whole life
+    python review.py LOG --year N                 # write that report; with --ask OUT, USES OPUS TWICE
     python fake_planner.py                        # years with stand-ins for the model; counts calls
     python villager.py plan LOG                   # a real year: USES THE SUBSCRIPTION
     python test_rules.py                          # checks for rules of thumb; no network
@@ -47,6 +49,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
 - `mind.py`: the modules; knows no particular world
 - `goals.py`: goals and skills; plain code
 - `planning.py`: when a model is asked for goals, what it is told, and checks on its answer
+- `review.py`: a detailed report on a whole life, and what Opus would change
 - `controller.py`: the clock, conditions, slow thoughts, snapshots, branches, looking inside
 - `sim.py`: the controller for the toy world, with seeding and a log
 - `watch.py`: a console for the controller
@@ -152,7 +155,7 @@ hand-set router thinks a third as often.
   choice. It dropped the good set (deaths after 10 to 14 days) and never dropped the deadly one.
   Now code only keeps the record, and the model judges it when it next thinks.
 - **One real life so far** (`lives/rules-1.jsonl`, seed 2, two days, orchard empty from midday on
-  day 1; 8 Sonnet calls, 1 Opus). The model made three rules and took two back when the orchard
+  day 1; 8 Sonnet calls, 1 Opus; replays only with the code of commit `1a69ff2`). The model made three rules and took two back when the orchard
   failed. It never thought of resting to need less food, and spent its effort looking for new
   places. It ended with food 54 and health 71; the same life on the gut alone ended with 60 and 74.
   One life proves nothing either way, but thinking has not yet paid for itself here.
@@ -201,19 +204,22 @@ instead; see below.
 
 | Mind | Alive after a year | Median days | Discomfort |
 |---|---|---|---|
-| Gut | 0 of 12 | 38 | .500 |
-| Gut, curiosity fades | 1 | 44 | .251 |
-| Goals | 11 | 48 | .294 |
-| Goals, curiosity fades | 12 | 48 | .188 |
+| Gut | 0 of 12 | 37 | .504 |
+| Gut, curiosity fades | 0 | 43 | .238 |
+| Goals | 11 | 48 | .234 |
+| Goals, curiosity fades | 12 | 48 | .129 |
 
-In years 12 to 23, 11 of 12 lives with both survived. So the machinery is enough when the goals are
-good; whether a model finds good goals is untested. What still goes wrong:
-- The forest ran out of wood in year 17 and Ada died a day before spring. Felling the old tree
-  would have given plenty; no goal of hers mentions it.
-- In 4 of 16 years she kept no seed for the next spring, though a goal says to.
+In years 12 to 23, 12 of 12 lives with both survived (.114). So the machinery is enough when the goals
+are good. These figures include the four changes under "Looking back on a life"; those in the next two
+notes and under "How much the learning matters" are from before them. What still goes wrong:
+- In 13 of 64 years (32 to 95) she kept no seed for the next spring, though a goal says to.
 - Goals do not change. The profile's pulls and limits were set by hand while watching years 0 to 7.
 - Stocking up for winter did not pay: without those two goals 8 of 8 lives survived in more comfort
-  (.130, years 8 to 15, before the last fixes).
+  (.104, years 8 to 15).
+
+**How much the learning matters** (goals on, years 24 to 31, 8 lives a row, so only a hint): with all of it 8
+alive and discomfort .161; without learned value and habit 8 and .201; without beliefs and caution 6 and .179;
+without all four 6 and .184. On the gut alone (5 years) learning did not help.
 
 On the way, two faults of the mind itself came to light. It could not learn that an act was impossible, so
 it tried to light an empty hearth until it froze; now it tries once or twice and beliefs take note. And
@@ -234,21 +240,23 @@ With stand-ins, years 16 to 23 (`python fake_planner.py`):
 
 | Stand-in | Alive | Sonnet calls a year | Opus calls a year |
 |---|---|---|---|
-| Always answers with the hand-written goals | 8 of 8 | 5 to 12 | 0 or 1 |
-| The same, and fells the tree when out of wood | 8 of 8 | 5 to 11 | 0 to 3 |
+| Always answers with the hand-written goals | 8 of 8 | 5 to 10 | 0 to 2 |
+| The same, and fells the tree when out of wood | 8 of 8 | 5 to 10 | 0 to 2 |
 | Never sets a goal | 0 of 8 | 1 to 9 | 1 or 2 |
 
 **One real life**, year 17, in which the forest runs out of wood (`lives/plan-17.jsonl`; 13 Sonnet calls
-and 1 Opus call; see it with `python villager.py plan lives/plan-17.jsonl --year 17 --replay`). Ada
+and 1 Opus call). It replays only with the code of commit `1a69ff2`: a fault was fixed since, see below. Ada
 survived. To see how much was luck, the same year was lived with 8 seeds, without new calls. The
 models' goals were given on the days they came in the real life, so in 7 of the 8 they were not
 fitted to what was happening:
 
-| Year 17, 8 seeds | Alive | Discomfort |
-|---|---|---|
-| No goals | 0 | .427 (short lives) |
-| Hand-written goals | 4 | .303 |
-| The models' goals | 8 | .482 |
+| Year 17, 8 seeds | Alive | Discomfort | After the four changes below |
+|---|---|---|---|
+| No goals | 0 | .427 (short lives) | not rerun |
+| Hand-written goals | 4 | .297 | 8 alive, .202 |
+| The models' goals | 8 | .457 | 8 alive, .319 |
+
+The notes below are about the lives before those changes.
 
 - They were better at staying alive: far more wood was stacked for winter, and Opus added felling the
   tree as a last resort, which was used near the end of the real life.
@@ -259,6 +267,54 @@ fitted to what was happening:
   ruins that were empty for good, which nobody had told them.
 - Once Opus has allowed an act that cannot be undone, Sonnet may change its conditions without asking.
 This is one year, picked because it is hard, and one set of answers.
+
+The fault: having more than the target counted as a lack. With 139 wood against a target of 60 the models read
+"firewood: -32" out of 100, from day 20 to 36, and the gut felt a shortage too. This may have fed their hunger
+for wood. The table was made after the fix, but the models' goals in it were chosen before.
+
+### Looking back on a life
+`review.py`, 2026-12-27. Code follows a life minute by minute and writes a report: where the hours went,
+goal by goal, what came of them, and each day in short. Opus reads it twice, once as the person, who
+knows only what they lived through, and once as the designer of the mind, who also gets inner numbers
+and the code. **Nothing it proposes is applied.** Done once, for the real year 17:
+`lives/review-17/` has both sets of proposals and the log (made with the code of commit `1a69ff2`).
+
+Checked against what really happened:
+- **Right, and new to us.** 10 of the 12 boards were thrown away: skills for food and wood count hands
+  with boards or water as free. That is why the roof was lost. 13 loads of water went the same way. A goal
+  counts as busy when any step of its skill is done, so the failing roof was never reported. Beliefs judge the
+  fire 5 minutes after it is lit, which made her doubt the hearth (0.45) while she froze.
+- **Right, and known.** Plenty counted as a lack; no fire in autumn; Opus is not asked again before the
+  tree falls; models do not see what goals cost.
+- **Partly right.** Looking again would have found fallen wood on days 34 and 35, but never boards: the
+  ruins were empty for good from day 19. The seed: one load of grain was thrown away for wood, the
+  other went to the larder.
+
+**Four of the proposals were tried** (2026-12-27) without model calls, and are now in the code. We
+changed three of them after a first try:
+- *Use what is in hand first.* Boards go on a worn roof and water on a dry field before food or wood work
+  starts. Most of the gain is here. With the models' goals it helped only after a second change: fetch boards
+  only when the roof is worn enough to be mended. Otherwise the load is dropped anyway.
+- *Judge a goal by its amount.* As proposed, it brought 7 to 11 Opus calls in year 17 instead of 1 to 3. Now
+  the wait doubles each time the same lack is raised, and only the second time goes to Opus. The failing roof
+  is raised on day 14 instead of never, for 12 to 14 Sonnet and 3 or 4 Opus calls. Whether a model
+  then does something better is not known: that needs a real year.
+- *Give a fire time.* As proposed (60 minutes) it broke something: in the toy world actors went on going to an
+  empty orchard. Now 15 minutes, and leaving early counts as no help. The hamlet years alone did
+  not show this; `situations.py` did.
+- *Do not repeat a finished step.* Failed acts fell from about 150 a year to 21. No clear gain in comfort.
+
+| All four together | Alive | Discomfort | Mends | Roof, average | Boards lost |
+|---|---|---|---|---|---|
+| Hand-written goals, years 32 to 95: before | 63 of 64 | .165 | 4.8 | .68 | 4.6 |
+| after | 63 | .131 (better in 52 of 64) | 6.4 | .77 | 2.2 |
+| The models' goals, year 17, 8 seeds: before | 8 of 8 | .457 | 2.1 | .44 | 8.6 |
+| after | 8 | .319 (better in 8 of 8) | 7.0 | .71 | 4.5 |
+
+Tried alone with hand-written goals, only the first made a clear difference (-.036, standard error .011, 32
+years). With the models' goals the fire (-.056 ± .008, as proposed) also helped. Years 32 to 63 were
+used while adjusting the changes, 64 to 95 were not, and the gain is the same in both.
+The other proposals have not been tried.
 
 Years 0 to 99 are for developing. **Years from 1000 on are for judging a finished mind; do not look
 at them before.**

@@ -52,6 +52,7 @@ class Planner(Module):
         self.stuck, self.danger = stuck, danger
         self.clock, self.last = 0, None
         self.asked = {}             # reason key -> when it last led to a thought
+        self.told = {}              # what stays lacking -> (times raised, when last)
         self.reasons = {}           # key -> text, waiting to be thought about
         self.turning = None         # senses whose change is a turning point, as last seen
         self.alarmed = False
@@ -82,6 +83,9 @@ class Planner(Module):
                 thoughts = [self.think("; ".join(self.reasons.values()),
                                        "opus" if grave else "sonnet", state, percept)]
                 self.asked.update(dict.fromkeys(self.reasons, self.clock))
+                for k in self.reasons:
+                    if k.startswith(("stuck ", "again ")):
+                        self.told[k[6:]] = (self.told.get(k[6:], (0, 0))[0] + 1, self.clock)
                 self.reasons = {}
         return {"thoughts": thoughts, "new_goals": {"n": self.version, "goals": self.goals},
                 "choosing_goals": self.waiting and self.waiting["reason"]}
@@ -104,14 +108,21 @@ class Planner(Module):
         for e in percept["events"]:
             if e["type"] not in CORE_EVENTS or e["type"] in ("heard", "saw"):
                 see(f"event {e['type']}", e["text"])
-        for g in state.get("goals", ()):
+        goals = state.get("goals", ())
+        for lack in [k for k in self.told if not any(g.get("short") and g["lacks"] == k for g in goals)]:
+            if self.clock - self.told[lack][1] >= 2 * self.again:
+                del self.told[lack]             # long solved: start afresh if it comes back
+        for g in goals:
             if g.get("short") and g["idle"] >= self.stuck:
-                key = f"stuck {g['aim']}"
-                # A second time for the same goal: the last answer did not solve it.
-                before = self.clock - self.asked.get(key, -1e9) <= 2 * self.again
-                see(f"again {g['aim']}" if before and self.clock - self.asked[key] >= self.stuck
-                    else key, f"for {g['idle'] / self.DAY:.0f} days nothing came of the goal "
-                              f"\"{g['aim']}\"" + (", again" if before else ""))
+                # By what is lacking, since models rename goals. Each time it is raised, the wait
+                # until the next doubles: some lacks cannot be helped.
+                times, when = self.told.get(g["lacks"], (0, -1e9))
+                if self.clock - when >= self.stuck * 2 ** times and not any(
+                        k.endswith(g["lacks"]) for k in self.reasons):
+                    # The second time the last answer did not solve it: ask the stronger mind, once.
+                    self.reasons[("again " if times == 1 else "stuck ") + g["lacks"]] = (
+                        f"for {g['idle'] / self.DAY:.0f} days nothing came of the goal "
+                        f"\"{g['aim']}\"" + (", again" if times else ""))
         worst = max((percept["deficit"][k] for k in nature.vital), default=0.0)
         if worst >= self.danger and not self.alarmed:
             self.alarmed = True

@@ -31,14 +31,18 @@ class Concern:
     def __init__(self, name, range, best, weight, text="", vital=False, lines=(.25, .6),
                  thing=None, state=None, believed=None, helps=()):
         self.name, self.text, self.vital = name, text, vital
+        self.range = range
         self.best, self.worst = best, max(best - range[0], range[1] - best)
         self.weight, self.lines, self.helps = weight, lines, helps
         self.thing, self.state = thing, state
         self.believed = best if believed is None else believed
 
     def deficit(self, value):
-        """How far from its best, as a share of the worst case."""
-        return abs(self.best - value) / self.worst
+        """How far from its best, as a share of the worst case.
+
+        A store can hold more than its range says. That is plenty, not a lack.
+        """
+        return abs(self.best - min(max(value, self.range[0]), self.range[1])) / self.worst
 
     def urge(self, deficit):
         """How strongly it draws. What matters little never pulls like hunger."""
@@ -366,6 +370,8 @@ class Beliefs(Module):
     """
     name = "beliefs"
 
+    PATIENCE = 15               # minutes a bodily need gets to show that something helped
+
     def __init__(self, trust=0.5, keep=0.7, half_life=1440, least=0.001, matters=0.1):
         self.trust, self.keep, self.half_life = trust, keep, half_life
         self.least = least          # smallest improvement that counts as help
@@ -373,7 +379,9 @@ class Beliefs(Module):
         self.clock = 0
         self.evidence = {}          # (place, concern) -> [helped, did not, when]
         self.before = None          # (deficit, senses) last tick
+        self.ended = None           # how an act ended last tick
         self.use = None             # what is being done: verb, place, its kind, deficit, senses
+        self.open = {}              # (place, need) -> (deficit then, until when): too early to say
 
     def expect(self, place, concern):
         """How surely this place helps, from 0 to 1."""
@@ -386,7 +394,17 @@ class Beliefs(Module):
         keep = self.keep * 0.5 ** ((self.clock - when) / self.half_life)
         self.evidence[place, concern] = [good * keep + helped, bad * keep + (not helped), self.clock]
 
-    def judge(self, nature):
+    def wait_and_see(self, percept):
+        """A fire warms only after a while. Settle what was left open."""
+        now = self.before[0]
+        for (place, k), (was, until) in list(self.open.items()):
+            helped = was - now[k] > self.least
+            gone = percept["seen"].get(place, {}).get("minutes") != 0
+            if helped or gone or self.clock >= until:
+                self.learn(place, k, helped)
+                del self.open[place, k]
+
+    def judge(self, nature, done=False):
         """The errand is over: what does it say about the place?"""
         verb, place, kind, was, senses = self.use
         now, then = self.before
@@ -394,7 +412,12 @@ class Beliefs(Module):
             if was[k] >= self.matters:
                 # One step of several has done its part when the next one can begin.
                 moved_on = k not in nature.helped_by(verb, then, kind)
-                self.learn(place, k, was[k] - now[k] > self.least or moved_on)
+                helped = was[k] - now[k] > self.least or moved_on
+                if not helped and done and k in nature.body:
+                    # Trying again meanwhile does not start the wait afresh.
+                    self.open.setdefault((place, k), (was[k], self.clock + self.PATIENCE))
+                else:
+                    self.learn(place, k, helped)
 
     def step(self, state, percept, rng):
         nature, d = percept["nature"], percept["deficit"]
@@ -403,15 +426,19 @@ class Beliefs(Module):
                              in nature.temperament.get("believes", ())}
         self.clock += nature.tick_minutes
         if self.before is not None:
+            self.wait_and_see(percept)
             if state.get("episode") is not None:
                 if self.use:
-                    self.judge(nature)
+                    self.judge(nature, self.ended == "action_done")
                 self.use = None
             for c in state.get("commands", ()):
                 if c["do"] != "go_to" and c.get("target") is not None:
                     self.use = (c["do"], c["target"],
                                 state["known"][c["target"]]["kind"], *self.before)
         self.before = (d, percept["senses"])
+        # How the last act ended; the executive reports the episode one tick later.
+        self.ended = next((e["type"] for e in percept["events"] if e["type"] in (
+            "action_done", "action_rejected", "action_failed", "action_interrupted")), None)
 
         urges, found, trust, best = nature.urges(d), {}, {}, {}
         for place, thing in state.get("known", {}).items():
@@ -492,10 +519,21 @@ class Executive(Module):
         if self.current is None and not commands:
             if state.get("situation") is None or not options(state):
                 return {"commands": [], "intention": None, "episode": episode}
+            state = self.up_to_date(state, percept)
             commands = self.begin(self.choose(state, rng), state, percept, rng)
         return {"commands": commands, "episode": episode,
                 "intention": self.current[0], "decision": self.decisions,
                 "doubt": self.doubt}
+
+    def up_to_date(self, state, percept):
+        """Goals speak of a tick ago. Drop steps within reach that are over or cannot be done now."""
+        can = {(a["verb"], a["target"]) for a in percept["affordances"]}
+        over = [o for o, verb in state.get("goal_acts", {}).items()
+                if percept["seen"].get(o, {}).get("minutes") == 0 and (verb, o) not in can]
+        if not over:
+            return state
+        return {**state, **{f: {o: x for o, x in state[f].items() if o not in over}
+                            for f in ("goal_bids", "goal_acts")}}
 
     def urgent(self, state, percept):
         """Goals can mean long work, so a need that turns urgent meanwhile breaks in."""

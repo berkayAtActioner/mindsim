@@ -71,13 +71,19 @@ Against the architecture:
   (`villager.py`). Draw conclusions about thinking here, not in the toy world. Never look at years
   from 1000 on before judging a finished mind. `run.py` and `watch.py` still drive only the toy world.
 - Curiosity that fades, goals and skills (`goals.py`, 2026-12-27): plain code, on in the hamlet, not used
-  in the toy world. With goals written by hand Ada survives 23 of 24 years; the gut alone 0 of 12. So the
+  in the toy world. With goals written by hand Ada survives 24 of 24 years (0 to 23); the gut alone 0 of 12. So the
   machinery is enough and the open question is whether a model chooses and revises goals well.
 - A model choosing goals (`planning.py`, 2026-12-27): one real year (17, where wood runs out; 13 Sonnet
   and 1 Opus call). Ada survived. With 8 seeds, those goals kept 8 alive, the hand-written ones 4, none 0;
-  but life was less comfortable (.482 against .303): hungry, tired, cold in autumn. Models set too many
+  but life was less comfortable (.457 against .297): hungry, tired, cold in autumn. Models set too many
   goals and do not see what they cost. One year and one set of answers, so a hint. Ask the owner
-  before more real years.
+  before more real years. That life and `rules-1` replay only at commit `1a69ff2`: the mind has changed since.
+- Looking back (`review.py`, 2026-12-27): a report on a whole life, read by Opus as the person and as
+  the designer of the mind. Proposals only, never applied by it. Done once, for year 17; it found real faults.
+  Four proposals were tested one at a time over other years and are in the code: discomfort .165 to .131
+  over 64 years, .457 to .319 with the models' goals in year 17 (README). Three needed changes first, and
+  one did harm in the toy world, so always test proposals in both worlds. Not yet tried: fire in
+  autumn, looking again at places, seed before larder, asking Opus again before felling, costs of goals.
 - Next for the mind: a sense of what things cost, nightly reflection,
   new skills learned from what a higher tier worked out.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives

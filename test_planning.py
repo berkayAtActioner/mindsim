@@ -170,6 +170,16 @@ def test_snapshots_and_replay_give_the_same_life():
         assert "taking stock" in out.getvalue() and "'sonnet': 0" in out.getvalue()
 
 
+def test_a_lack_that_stays_is_raised_ever_more_rarely_whatever_it_is_called():
+    x, asked = life(lambda r, n: as_answer([{**GOALS[3], "aim": f"wood, try {n}"}]))
+    x.step(60)
+    x.world.stock["fallen wood"], x.world.pile = -1000.0, 0.0
+    x.run(35)
+    settle(x)
+    about = [r for r in asked if "nothing came of" in r["prompt"].split("\n")[0]]
+    assert 3 <= len(about) <= 4 and sum("opus" in r["model"] for r in about) == 1
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

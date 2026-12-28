@@ -34,6 +34,7 @@ class Goals(Module):
         self.since = {}             # (aim, skill) -> when that goal was taken up
         self.done = {}              # "verb thing" -> how often it was done
         self.lack = {}              # (aim, skill) -> since when it is short of something
+        self.rose = {}              # "thing state" -> (value last seen, when it last went up)
         self.doing = {}             # action id -> "verb thing", until it ends
         self.last = {}              # "verb thing" -> when it was last done
         self.heard = {}             # event type -> when
@@ -91,6 +92,11 @@ class Goals(Module):
 
         # What is within reach is known as it is now, the rest as last seen.
         known, now, bids, acts = {**state.get("known", {}), **percept["seen"]}, [], {}, {}
+        for name, thing in percept["seen"].items():
+            for k, v in thing.get("state", {}).items():
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    was, when = self.rose.get(f"{name} {k}", (v, 0))
+                    self.rose[f"{name} {k}"] = (v, self.clock if v > was else when)
         spare = {}
         for g in self.goals:
             step = None
@@ -110,11 +116,15 @@ class Goals(Module):
         return {"goals": now, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done}
 
     def progress(self, g, profile, known, percept):
-        """Is something still short that this goal is for, and how long since any step of it?"""
+        """Is something still short that this goal is for, and how long since that amount rose?
+
+        Doing a step proves nothing: putting fish away is a step of mending the roof.
+        """
         tests, key = g.get("while", ()), (g["aim"], g["skill"])
         short = any("below" in x for x in tests) and all(self.holds(x, known, percept) for x in tests)
         # Counts from when the lack began, not from work done before it.
         self.lack[key] = self.lack.get(key, self.clock) if short else self.clock
-        steps = {" ".join(r["do"]) for r in profile["skills"][g["skill"]]}
-        return {"short": short, "idle": self.clock - max(
-            [self.since[key], self.lack[key]] + [self.last[s] for s in steps if s in self.last])}
+        rose = [self.rose[a][1] for x in tests if "below" in x
+                for a in [f"{x['thing']} {x['state']}"] if a in self.rose]
+        return {"short": short, "idle": self.clock - max([self.since[key], self.lack[key]] + rose),
+                "lacks": " and ".join(f"{x['thing']} {x['state']}" for x in tests if "below" in x)}
