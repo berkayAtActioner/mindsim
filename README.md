@@ -18,6 +18,9 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python test_contract.py                       # checks for the line between world and mind
     python test_concerns.py                       # checks for concerns beyond the body
     python test_beliefs.py                        # checks for beliefs about places
+    python test_hamlet.py                         # checks for the hamlet and its villager
+    python hamlet_check.py                        # is the hamlet worth living in? under a minute
+    python villager.py                            # today's gut living there; no model is called
     python test_rules.py                          # checks for rules of thumb; no network
     python situations.py                          # lives in four situations; about 1.5 minutes
     python test_controller.py                     # checks for pausing, snapshots and branches
@@ -147,6 +150,37 @@ hand-set router thinks a third as often.
   failed. It never thought of resting to need less food, and spent its effort looking for new
   places. It ended with food 54 and health 71; the same life on the gut alone ended with 60 and 74.
   One life proves nothing either way, but thinking has not yet paid for itself here.
+
+## The hamlet
+`hamlet.py` is a second world, built because the toy world asks too little. Plain code. Thirteen things
+in seven places joined by paths, twelve acts besides walking and waiting, a year of 48 days, and
+weather that differs by year. Sowing in spring decides the winter, some acts cannot be undone, and
+storms and frost give warning. `docs/design/hamlet.md` has the plan. The toy world stays as a fast
+regression test.
+
+`hamlet_check.py` asks whether planning pays there, with hand-written policies and no mind
+(24 years, 2026-12-27; discomfort: lower is better):
+
+| Policy | Alive after a year | Discomfort |
+|---|---|---|
+| Chance | 0 of 24 | 1.82 |
+| Simple: answers the lowest need, keeps a little food and wood | 14 | .435 |
+| Forager: also stocks up for winter, without farming | 21 | .399 |
+| Farmer: also stocks up, sows, tends and harvests | 22 | .377 |
+| Heedful: a farmer who acts on turning leaves and dusty soil | 24 | .379 |
+
+No plan is best in every year: among the last three, 12 years went to the farmer, 7 to the heedful
+one and 5 to the forager. Those counts are from just before the order of acts was changed, which
+affected only Chance.
+
+`villager.py` holds Ada's profile (what she knows, believes, cares about; one belief is wrong) and
+`Life`, which runs people in the hamlet. **Today's gut survives no year there** (0 of 16). Half die of
+hunger within 11 days in spring, the rest in their first winter. It walks 10 to 16 hours a day, mostly
+wandering: its curiosity is a fixed pull that does not fade in a place it knows. And it never sows,
+because nothing in it reaches for a payoff months away.
+
+Years 0 to 99 are for developing. **Years from 1000 on are for judging a finished mind; do not look
+at them before.**
 
 ## Seeing a mind at every tick
 

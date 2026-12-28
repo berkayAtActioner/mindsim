@@ -27,7 +27,8 @@ def check_manifest(m):
 
 def check_observation(m, o):
     _plain(o, "observation")
-    assert set(o) == {"tick", "body", "senses", "things", "affordances", "events"}
+    assert set(o) - {"paths"} == {"tick", "body", "senses", "things", "affordances", "events"}
+    assert all(minutes >= 0 for minutes in o.get("paths", {}).values())
     assert set(o["body"]) == set(m["body"])
     assert all(t["id"] and t["kind"] and t["minutes_away"] >= 0 for t in o["things"])
     assert all(isinstance(t.get("state", {}), dict) for t in o["things"])

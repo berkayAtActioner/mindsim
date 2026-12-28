@@ -22,7 +22,8 @@ class Concern:
     `believed`, so it can be wrong.
 
     `helps` lists the acts known to help, each with an optional condition on the
-    senses: {"verb": "store", "if": {"carrying": True}}. For bodily needs the
+    senses and on the kinds of thing: {"verb": "store", "if": {"carrying": True},
+    "on": ["larder"]}, or "unless" for what must not hold. For bodily needs the
     world's manifest says which acts help.
     """
 
@@ -48,7 +49,9 @@ class Nature:
 
     Temperament (all optional): "weights" says how much each need matters,
     "coarse" where the lines between fine, low and very low are drawn, and
-    "concerns" what matters to it beyond its body (see Concern).
+    "concerns" what matters to it beyond its body (see Concern), "knows" the
+    things it knew before its life here starts (name -> kind), and "believes" what
+    it had come to expect of them ([place, concern, times it helped, times not]).
     """
 
     def __init__(self, manifest, temperament=None):
@@ -100,21 +103,24 @@ class Nature:
     def uses(self, kind):
         return [v for v, d in self.verbs.items() if kind in d.get("on", ())]
 
-    def helped_by(self, verb, senses=None):
+    def helped_by(self, verb, senses=None, kind=None):
         """Concerns this act helps right now. Without `senses`, only bodily needs."""
         body = list(self.verbs[verb].get("serves", ()))
         if senses is None:
             return body
         return body + [k for k, c in self.beyond.items() if any(
-            h["verb"] == verb and all(senses.get(s) == x for s, x in h.get("if", {}).items())
+            h["verb"] == verb and (kind is None or kind in h.get("on", [kind])) and all(senses.get(s) == x for s, x in h.get("if", {}).items())
+            and all(senses.get(s) not in x for s, x in h.get("unless", {}).items())
             for h in c.helps)]
 
     def serves(self, kind, senses=None):
-        return [n for v in self.uses(kind) for n in self.helped_by(v, senses)]
+        return [n for v in self.uses(kind) for n in self.helped_by(v, senses, kind)]
 
 
-def minutes_to(thing, percept):
-    """Distance to a remembered thing: from positions if the world has them."""
+def minutes_to(thing, percept, name=None):
+    """Distance to a remembered thing: from paths or positions if the world has them."""
+    if name in percept.get("paths", ()):
+        return percept["paths"][name]
     if thing["pos"] is None or percept["pos"] is None:
         return thing["minutes"]
     return max(abs(a - b) for a, b in zip(thing["pos"], percept["pos"]))
@@ -153,6 +159,9 @@ class PlaceMap(Module):
 
     def step(self, state, percept, rng):
         nature = percept["nature"]
+        if not self.known:
+            self.known = {name: {"kind": kind, "minutes": 0, "pos": None}
+                          for name, kind in nature.temperament.get("knows", {}).items()}
         for name, thing in percept["seen"].items():
             if nature.uses(thing["kind"]):          # only what it could use is an option
                 self.known[name] = thing
@@ -186,7 +195,7 @@ class Reflex(Module):
         known = state.get("known", {})
         for name, thing in known.items():
             pull = max([d[n] for n in nature.serves(thing["kind"], senses)], default=0.0)
-            bids[name] = pull - 0.01 * minutes_to(thing, percept)
+            bids[name] = pull - 0.01 * minutes_to(thing, percept, name)
         served = {n for thing in known.values() for n in nature.serves(thing["kind"], senses)}
         for need in d:
             if need in nature.served and need not in served:    # go and find something
@@ -311,7 +320,7 @@ class Beliefs(Module):
         self.clock = 0
         self.evidence = {}          # (place, concern) -> [helped, did not, when]
         self.before = None          # (deficit, senses) last tick
-        self.use = None             # what is being done where: verb, place, deficit, senses
+        self.use = None             # what is being done: verb, place, its kind, deficit, senses
 
     def expect(self, place, concern):
         """How surely this place helps, from 0 to 1."""
@@ -326,16 +335,19 @@ class Beliefs(Module):
 
     def judge(self, nature):
         """The errand is over: what does it say about the place?"""
-        verb, place, was, senses = self.use
+        verb, place, kind, was, senses = self.use
         now, then = self.before
-        for k in nature.helped_by(verb, senses):
+        for k in nature.helped_by(verb, senses, kind):
             if was[k] >= self.matters:
                 # One step of several has done its part when the next one can begin.
-                moved_on = k not in nature.helped_by(verb, then)
+                moved_on = k not in nature.helped_by(verb, then, kind)
                 self.learn(place, k, was[k] - now[k] > self.least or moved_on)
 
     def step(self, state, percept, rng):
         nature, d = percept["nature"], percept["deficit"]
+        if not self.clock:
+            self.evidence = {(place, k): [good, bad, 0] for place, k, good, bad
+                             in nature.temperament.get("believes", ())}
         self.clock += nature.tick_minutes
         if self.before is not None:
             if state.get("episode") is not None:
@@ -344,7 +356,8 @@ class Beliefs(Module):
                 self.use = None
             for c in state.get("commands", ()):
                 if c["do"] != "go_to" and c.get("target") is not None:
-                    self.use = (c["do"], c["target"], *self.before)
+                    self.use = (c["do"], c["target"],
+                                state["known"][c["target"]]["kind"], *self.before)
         self.before = (d, percept["senses"])
 
         urges, found, trust, best = nature.urges(d), {}, {}, {}
@@ -433,8 +446,8 @@ class Executive(Module):
         if choice != WANDER:
             thing, d = state["known"][choice], nature.urges(state["deficit"])
             self.verb = max(nature.uses(thing["kind"]), key=lambda v: max(
-                [d[n] for n in nature.helped_by(v, percept["senses"])], default=0.0))
-            if minutes_to(thing, percept) > 0:
+                [d[n] for n in nature.helped_by(v, percept["senses"], thing["kind"])], default=0.0))
+            if minutes_to(thing, percept, choice) > 0:
                 return self.command("go_to", target=choice)
         elif nature.area:
             spot = [rng.randrange(n) for n in nature.area]
@@ -483,7 +496,7 @@ class Mind:
     def sense(self, observation, answers):
         """The observation as the modules see it."""
         senses = observation["senses"]
-        spot = senses.get("position")
+        spot, aim = senses.get("position"), self.state.get("intention")
         seen = {t["id"]: {"kind": t["kind"], "minutes": t["minutes_away"],
                           "pos": tuple(t["position"]) if "position" in t else None,
                           **({"state": t["state"]} if "state" in t else {})}
@@ -495,7 +508,11 @@ class Mind:
             "senses": senses, "pos": tuple(spot) if spot is not None else None,
             # Yes/no and named senses describe a situation; numbers do not.
             "setting": tuple(v for _, v in sorted(senses.items()) if isinstance(v, (bool, str))),
-            "seen": seen, "here": next((n for n, t in seen.items() if not t["minutes"]), None),
+            "seen": seen,
+            # Where several things are in reach, the one it is busy with.
+            "here": aim if aim in seen and not seen[aim]["minutes"] else next(
+                (n for n, t in seen.items() if not t["minutes"]), None),
+            **({"paths": observation["paths"]} if "paths" in observation else {}),
             "affordances": observation["affordances"], "events": observation["events"],
             "answers": answers}
 

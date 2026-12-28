@@ -27,7 +27,7 @@ def describe(state, percept):
         serves = nature.serves(thing["kind"], percept["senses"])
         line = f"- {name} ({thing['kind']}, "
         line += f"should help {' and '.join(serves)})" if serves else "helps no need)"
-        line += f", {round(minutes_to(thing, percept), 1):g} minutes away"
+        line += f", {round(minutes_to(thing, percept, name), 1):g} minutes away"
         if tried is not None:
             line += f", visited {tried.get(name, 0)} times"
         for k, sure in state.get("beliefs", {}).get(name, {}).items():

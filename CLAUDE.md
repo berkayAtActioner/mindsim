@@ -67,6 +67,12 @@ Against the architecture:
   applies for free. Good hand-written ones beat the famine (12 of 12 alive after 25 days), so the
   form is enough. In the one real life the model did not find them and did no better than the gut.
   Do not let code judge rules by short-term outcomes: that dropped good ones and kept deadly ones.
+- The hamlet (`hamlet.py`, 2026-12-27): a second world where planning pays, with one villager
+  (`villager.py`). Hand-written policies survive the year in 14 to 24 of 24 years; today's gut in 0 of 16.
+  Draw conclusions about thinking here, not in the toy world. Never look at years from 1000 on before
+  judging a finished mind. `run.py` and `watch.py` still drive only the toy world.
+- Next for the mind: curiosity that fades in a known place, then goals and skills (hold an aim for
+  weeks, code does the steps), a sense of what things cost, nightly reflection.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.
@@ -113,7 +119,6 @@ hungry, then rest". Both first took the thornbush for nearly empty: pain cuts me
 - First larger experiment: the platform diagram says trade and prices among about 20 agents;
   the work so far studies one mind. Proposed: one mind first, with a contract that allows many.
 - The first agent diagram includes human actors; earlier notes said all actors are AI.
-- Which world comes second.
 
 ## Calling Sonnet or Opus
 `models.py` does this; use it rather than calling directly. It runs `claude -p --safe-mode` from

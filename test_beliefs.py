@@ -63,7 +63,7 @@ def test_a_step_that_leads_on_counts_as_help():
         s.world.place("orchard").food = yields
         n, b = Nature(s.world.manifest(), PROVIDER), Beliefs()
         was = {**dict.fromkeys(("food", "rest", "warmth", "health"), .0), "stored food": 1.0}
-        b.use = ("gather", "orchard", was, {"carrying": False})
+        b.use = ("gather", "orchard", "food", was, {"carrying": False})
         b.before = (was, {"carrying": yields > 0})
         b.judge(n)
         assert (b.expect("orchard", "stored food") == 1) == trusted
@@ -72,7 +72,7 @@ def test_a_step_that_leads_on_counts_as_help():
 def test_a_need_already_met_proves_nothing():
     b, n = Beliefs(), Nature(ToyWorld().manifest(), TEMPERAMENT)
     full = dict.fromkeys(n.body, .02)
-    b.use, b.before = ("eat", "orchard", full, {}), (full, {})
+    b.use, b.before = ("eat", "orchard", "food", full, {}), (full, {})
     b.judge(n)
     assert not b.evidence
 
