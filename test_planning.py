@@ -11,7 +11,7 @@ from describe import tell_test
 from fake_planner import FELL, as_answer, in_words
 from hamlet import DAY, Hamlet
 from models import FakeClaude, Models
-from planning import STRENGTHS, Planner
+from planning import STRENGTHS, Planner, tell_sparing
 from villager import ADA, GOALS, SKILLS, Life
 
 
@@ -178,6 +178,22 @@ def test_a_lack_that_stays_is_raised_ever_more_rarely_whatever_it_is_called():
     settle(x)
     about = [r for r in asked if "nothing came of" in r["prompt"].split("\n")[0]]
     assert 3 <= len(about) <= 4 and sum("opus" in r["model"] for r in about) == 1
+
+
+def test_plans_hear_what_sparing_a_thing_led_to():
+    def cold(firmly):
+        """Autumn storms, wood by the hearth, and a goal that spares it."""
+        goals = GOALS + [{"aim": "save wood", "skill": "fetch wood", "pull": 0.35, "while": [], "spare": {"hearth": firmly}}]
+        x, _ = life(lambda r, n: {**as_answer(goals), "expect": []}, year=99, reflect=True)
+        x.world.pile = 100
+        x.step(12 * DAY - 60)
+        return planner(x)
+    p = cold(0.8)
+    told = tell_sparing(p.kept)
+    assert p.kept["hearth"]["times"] > 0 and len(told) == 1
+    assert "You spared the hearth" in told[0] and "warmth went down to" in told[0] and " wood there" in told[0]
+    assert not tell_sparing({"hearth": {"times": 3, "low": {"warmth": 0.7}, "had": {}}})    # it cost little
+    assert "hearth" not in cold(0.0).kept
 
 
 def test_lessons_are_told_only_if_there_are_any():

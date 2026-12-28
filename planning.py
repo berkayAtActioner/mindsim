@@ -48,7 +48,9 @@ in the message."""
 EXPECT = """
 
 Also give `expect`: up to three amounts that should be reached if your plan works, each with the number of \
-days from now, 1 to 12. Pick those that would show you soonest that you misjudged something."""
+days from now, 1 to 12. Pick those that would show you soonest that you misjudged something.
+
+Sparing holds more firmly than it sounds: at 0.5 or above, even against a need that is nearly at its worst. If you are told that it left a need low while plenty was there, or a lesson says when the thing is needed, use a lower number, or give the goal that spares it conditions that leave those times out. Any goal that applies and spares it is enough to hold the person back. If little was there, sparing it may have been right."""
 
 # What the words mean to the gut. Models gave numbers at first, and gave them too high (README).
 # Chosen on years 32 to 39, and on year 17 where weaker ones cost lives.
@@ -81,13 +83,17 @@ class Planner(Module):
         self.words = {}             # sense -> values it is known to take
         self.then = None            # how things stood when goals were last asked for
         self.lowest = {}            # each need since then
-        self.story = None           # (then, lowest) as told in the question under way
+        self.kept = {}              # thing -> what came of sparing it since then (see note_sparing)
+        self.chosen = None          # the last choice looked at for that
+        self.story = None           # (then, lowest, kept) as told in the question under way
         self.history = []           # {minute, reason, tier, thought, goals, refused}
 
     def step(self, state, percept, rng):
         self.clock += percept["nature"].tick_minutes
         for k, v in percept["body"].items():
             self.lowest[k] = min(v, self.lowest.get(k, v))
+        if self.expecting:
+            self.note_sparing(state, percept)
         thoughts = []
         for a in percept["answers"]:
             if self.waiting and a["id"] == self.waiting["id"]:
@@ -108,6 +114,23 @@ class Planner(Module):
                 self.reasons = {}
         return {"thoughts": thoughts, **({"expected": self.expected} if self.expecting else {}), "new_goals": {"n": self.version, "goals": self.goals},
                 "choosing_goals": self.waiting and self.waiting["reason"]}
+
+    def note_sparing(self, state, percept):
+        """Count the choices that would have fallen on a spared thing, and how low its needs were."""
+        thing, choice = state.get("held_back"), state.get("decision")
+        if choice == self.chosen:
+            return
+        self.chosen = choice
+        if not thing or thing not in state["known"]:
+            return
+        nature = percept["nature"]
+        x = self.kept.setdefault(thing, {"times": 0, "low": {}, "had": {}})
+        x["times"] += 1
+        for need in set(nature.serves(state["known"][thing]["kind"])) & set(percept["body"]):
+            if percept["body"][need] < x["low"].get(need, 1.01):
+                x["low"][need] = percept["body"][need]
+                x["had"] = {k: v for k, v in state["known"][thing].get("state", {}).items()
+                            if isinstance(v, (int, float)) and not isinstance(v, bool)}
 
     def held_up(self, state, percept):
         """What the night taught comes first, unless life is in danger."""
@@ -207,8 +230,8 @@ class Planner(Module):
         skills = nature.temperament["skills"]
         self.learn_words(percept)
         if proposal is None:        # the second look hears the same story as the first
-            self.story = self.then, self.lowest
-        then, lowest = self.story
+            self.story = self.then, self.lowest, self.kept
+        then, lowest, kept = self.story
         cost = since(state["costs"], then["costs"]) if then and "costs" in state else None
         minutes = cost and sum(cost["minutes"].values())
         if not minutes or minutes < self.DAY / 4:
@@ -240,6 +263,7 @@ class Planner(Module):
                 f"{k.replace('_', ' ')} {n} times" for k, n in did.items() if n) or "nothing"),
                 "Lowest since then: " + ", ".join(
                     f"{k} {100 * v:.0f}" for k, v in lowest.items())]
+            lines += tell_sparing(kept)
         if cost:
             lines += ["Average since then: " + ", ".join(
                 f"{k} {100 * v / minutes:.0f}" for k, v in cost["body"].items())]
@@ -264,7 +288,7 @@ class Planner(Module):
         self.count += 1
         self.waiting = {"id": f"g{self.count}", "reason": reason, "tier": tier, "minute": self.clock}
         if proposal is None:
-            self.last, self.lowest = self.clock, {}
+            self.last, self.lowest, self.kept = self.clock, {}, {}
             self.then = {"at": self.clock, "amounts": amounts, "done": dict(done),
                          "costs": state.get("costs")}
         return {"id": self.waiting["id"], "cost_ticks": nature.ticks(self.MINUTES[tier]),
@@ -345,6 +369,14 @@ class Planner(Module):
                 "day": today + max(1, min(12, round(x["in_days"])))} for x in raw[:3] if x["what"] in amounts]
         self.expected = new + [x for x in self.expected if x["day"] > today
                                and x["what"] not in [n["what"] for n in new]]
+
+
+def tell_sparing(kept, low=0.5):
+    """What it cost to spare things, where a need fell low meanwhile."""
+    return [f"You spared the {thing}. {x['times']} times you would have turned to it otherwise, and "
+            + " and ".join(f"{k} went down to {100 * v:.0f}" for k, v in sorted(x["low"].items()) if v < low)
+            + (", while there was " + ", ".join(f"{v:.3g} {k}" for k, v in x["had"].items()) + " there" if x["had"] else "")
+            + "." for thing, x in kept.items() if any(v < low for v in x["low"].values())]
 
 
 def tell_goal_whole(g):

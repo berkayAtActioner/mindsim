@@ -99,6 +99,11 @@ stands in for that. If step 3 works, the world should get a second year.
 - Disproved lessons are remembered, shown at night, and refused if they come back.
 - "Seen once" is told as "not tested yet": only days after the lesson count.
 
+- When a season turns, code also shows what each store went through and what was never needed (added after test 3 failed).
+
+## Test 3 again, with the season account
+**First half passed 2026-12-28** (year 99, 15 calls): three of five lessons say how much is enough. Handing them on is still to do.
+
 ## Next to the human mind
 - **Alike:** memory is reworked during sleep, surprising events are kept better than ordinary ones, and routine days blur
   into one.

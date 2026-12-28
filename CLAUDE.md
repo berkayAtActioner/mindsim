@@ -103,8 +103,15 @@ Against the architecture:
   discomfort .141 to .112, calls 15 to 7), and were followed to the letter, so wrong ones would do harm.
 - Handing her lessons to a new life (year 98, 20 calls) did not pass: discomfort -.012 where .02 was asked, nothing in other
   years. They say what happened, not how much is enough, since one who always has plenty never sees that less would do.
-- Next for the mind: let reflection see what was never needed (how low each store fell in a season), before any more real
-  years; then new skills learned from what a higher tier worked out.
+- The season account (`tell_seasons` in `diary.py`, 2026-12-28): code shows reflection what each store went through and what was never
+  needed. Lowering the models' targets by half of that helped in 15 other years, hard ones too (-.008 to -.047); by all of it
+  was risky in a hard year. A real model does draw that conclusion (year 99, 15 calls): three of five lessons say how much is
+  enough, though still generously. Discomfort .092 against .120 for hand-written goals, one kind year. She also learned to
+  light the hearth in autumn storms, but later plans went on sparing it. `plan-99-nights` replays only at commit `a4d2db0`.
+- Plans are told what sparing a thing led to (`note_sparing` in `planning.py`, 2026-12-28, with `reflect=True`): how often it changed a
+  choice and how low the need fell. Not tried with a real model. Sparing at 0.5 or more holds even against strong need.
+- Next for the mind: hand the lessons of year 99 to a new life (about 20 calls, so ask first; all development years have
+  been seen, so reuse one). Then new skills learned from what a higher tier worked out.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.

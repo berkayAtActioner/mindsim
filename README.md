@@ -479,6 +479,55 @@ held (`lives/lessons-97.json`; two she had replaced herself), and once without (
   them, and she aimed for more food. The hand-written lessons said how much is *enough*, which came from trying less in
   many lives. Someone who always had plenty never sees that less would have done.
 
+**The season account** (2026-12-28, `tell_seasons` in `diary.py`; plain code, no model). When a season turns, the nightly question
+now also shows each store by season: at first, at the end, how low it fell, what came in and for how many hours of work, what
+was used. Then what was never needed, counted from the store's highest point on, so a pile still being built for winter is
+not called too much. For the goals of year 97: "larder food was highest on day 30, at 25.1. Since then it never fell
+below 12.2", while winter put 53 hours into 9.9 more food. The lost seed shows too: "2 at first, 0 at the end; nothing came in".
+
+Would acting on it help? Tested without models: the goals models set in years 97 and 98, with food and wood targets lowered
+by half or all of what the account calls not needed, over 15 other years. Change in discomfort:
+
+| | 7 hard years, half | all | 8 easy years, half | all |
+|---|---|---|---|---|
+| Goals of year 97 | -.031 ± .007 | -.042 ± .007 | -.018 ± .003 | -.029 ± .004 |
+| Goals of year 98 | -.047 ± .006 | -.038 ± .011 | -.008 ± .006 | -.011 ± .004 |
+
+Hard means poor fishing and an early frost or drought. All lived. But with all of it gone, health fell to .49 in one hard year, so
+the question asks for "a step lower, not the lowest that would just have done". Most of it shows only at the year's end, so it helps the next year, not this one. The new
+question means `lives/plan-97-nights.jsonl` still replays only at `3752a90`.
+
+**A real year with the account** (99: stormy, good fishing; `lives/plan-99-nights.jsonl`, replay with `--reflect`; 13 Sonnet and
+2 Opus calls, 6 of them at night). The mark set beforehand: at least one accepted lesson must say how much is enough. Three do
+(`lives/lessons-99.json`). None was refused. Checked in 12 other years lived with the same goals:
+
+| Lesson | Its countable part held |
+|---|---|
+| In spring and summer 7 to 8 food is enough; the hours can go elsewhere (learned on day 12) | 283 of 285 |
+| A storm takes less than .2 off the roof; at .8 there is no need to mend first | 121 of 122 |
+| In autumn, light the hearth when a storm comes | 15 of 17 |
+| About 200 wood when winter comes is enough, "do not go much lower" | 118 of 144 |
+| About 19 food when winter comes is enough; winter fishing can mostly stop | 96 of 144 |
+
+- **Comfort:** .092 with these goals against .120 with the hand-written ones (8 seeds each), the first time the models' goals
+  did better. One kind year, and not lived without reflection, so it does not show that the account did it.
+- **Still generous:** 200 wood and 19 food are what she had, less a little. In other years 130 wood and 8 food were enough.
+  She steps down as asked, so it would take several years to get there.
+- The food lesson for winter counts what spoils, which depends on how much of the larder is grain. She cannot see that.
+- **A lesson learned and not followed.** Two stormy autumn days left warmth at 16 with 160 wood by the hearth. She found the
+  right cause. But it was her own goals that spared the hearth to save wood, and later plans went on sparing it. Without
+  that, the coldest day is at 49 to 62 instead of 8 to 16 (3 seeds), and wood is still left over.
+
+**Plans hear what sparing led to** (2026-12-28; plain code, on with `reflect=True`). Code notes each choice that would have
+fallen on a spared thing, and tells the next plan if a need fell below 50 meanwhile: "You spared the hearth. 41 times you would
+have turned to it otherwise, and warmth went down to 19, while there was 160 wood there." In year 99 the plan of day 12
+would already have heard of 11 times in spring, long before the autumn storms. Plans are now also told that sparing at 0.5 or
+more holds even against strong need: the older text said "real need can still break through", which is not so.
+
+Loosening is not always right. With no sparing of the hearth, over 8 other years: goals of year 99, which had plenty of wood,
+-.013 ± .004; of year 98, where wood ran out, +.017 ± .009; of year 97, which rarely spared it, no change. So the
+message says how much was there. Whether models use it is not tested. `plan-99-nights` replays only at commit `a4d2db0`.
+
 ### Looking back on a life
 `review.py`, 2026-12-27. Code follows a life minute by minute and writes a report: where the hours went,
 goal by goal, what came of them, and each day in short. Opus reads it twice, once as the person, who

@@ -514,6 +514,7 @@ class Executive(Module):
         self.decisions = 0
         self.sensed = None       # the senses a tick ago
         self.doubt = 0.0         # 1 when the two best options are equally likely
+        self.held_back = None    # what it would have turned to, had a goal not spared it
 
     def totals(self, state):
         """How strongly each option pulls, all things together."""
@@ -533,6 +534,10 @@ class Executive(Module):
         best = sorted(w, reverse=True)
         self.doubt = best[1] / best[0] if len(best) > 1 else 0.0
         self.decisions += 1
+        spared = {o: total[o] - b * self.GAIN["goal_bids"] for o, b in state.get("goal_bids", {}).items()
+                  if b < 0 and o in total}
+        most = max(spared, key=spared.get, default=None)
+        self.held_back = most if most and total[most] < top < spared[most] else None
         return rng.choices(opts, w)[0]
 
     def step(self, state, percept, rng):
@@ -564,7 +569,8 @@ class Executive(Module):
             commands = self.begin(self.choose(state, rng), state, percept, rng)
         return {"commands": commands, "episode": episode,
                 "intention": self.current[0], "decision": self.decisions,
-                "doubt": self.doubt, **({"errand": self.verb} if "goals" in state else {})}
+                "doubt": self.doubt, **({"errand": self.verb, "held_back": self.held_back}
+                                         if "goals" in state else {})}
 
     def up_to_date(self, state, percept):
         """Goals speak of a tick ago. Drop steps within reach that are over or cannot be done now."""
