@@ -498,7 +498,8 @@ class Executive(Module):
     name = "executive"
     GAIN = {"reflex_bids": 1.0, "value_bids": 4.0, "habit_bids": 0.5,
             "plan_bids": 1.0, "caution_bids": 1.0, "belief_bids": 1.0, "rule_bids": 1.0,
-            "curiosity_bids": 1.0, "goal_bids": 1.0}
+            "curiosity_bids": 1.0, "goal_bids": 1.0, "upkeep_bids": 1.0,
+            "comfort_bids": 1.0}
     WORTH = 0.1             # a need this nearly met is no reason to act (if it can stay put)
     URGENT = 0.8            # a bodily need this far gone breaks into an errand (with goals only)
     GUT = ("reflex_bids", "value_bids", "habit_bids")   # what a lack of trust weakens
@@ -609,6 +610,11 @@ class Executive(Module):
                 self.verb = "look" if "look" in nature.uses(thing["kind"]) else "wait"
             if state.get("goal_bids", {}).get(choice, 0.0) >= pull[self.verb]:
                 self.verb = state.get("goal_acts", {}).get(choice, self.verb)
+            if state.get("upkeep_bids", {}).get(choice, 0.0) > max(pull.get(self.verb, 0.0), state.get("goal_bids", {}).get(choice, 0.0)):
+                self.verb = state["upkeep_acts"][choice]
+            if choice in state.get("comfort_acts", {}) and state["comfort_bids"][choice] > max(
+                    pull.get(self.verb, 0.0), state.get("goal_bids", {}).get(choice, 0.0)):
+                self.verb = state["comfort_acts"][choice]       # just to be there
             if minutes_to(thing, percept, choice) > 0:
                 return self.command("go_to", target=choice)
         elif nature.area:

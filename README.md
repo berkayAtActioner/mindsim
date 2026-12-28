@@ -37,7 +37,11 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python test_learning.py                       # checks for learning skills during a life; no network
     python day_view.py lives/plan-62-learns.jsonl --year 62 --reflect --learn --without "keep the night" --out lives/day-62-learns.html   # no calls; at commit 98c96a6
     python yardstick.py rehearse                  # Ada beside a stand-in for a strong agent, about 3 minutes; no calls
-    python yardstick.py ask LOG --moment storm    # the real one, 6 calls so far: USES THE SUBSCRIPTION
+    python yardstick.py ask LOG --moment storm    # the real one, 7 to 18 calls a day so far: USES THE SUBSCRIPTION
+    python care_check.py 8 0                      # do both make a better life? about 3 minutes; no calls
+    python care_check.py idle 6 0                 # the same for idle time; also `days` for the storm and the first day
+    python test_comfort.py                        # checks for that; no network
+    python test_upkeep.py                         # checks for that; no network
     python test_yardstick.py                      # checks for that; no network
     python test_day_view.py                       # checks for that page; no network
     python learning_check.py 4                    # whole years of it with stand-ins, about 2 minutes
@@ -76,6 +80,9 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
 - `controller.py`: the clock, conditions, slow thoughts, snapshots, branches, looking inside
 - `sim.py`: the controller for the toy world, with seeding and a log
 - `watch.py`: a console for the controller
+- `comfort.py`: learns what being somewhere costs the body, so that she does not idle where it does harm
+- `upkeep.py`: learns how long what one does lasts and does it again before the end; off, as it did harm in the hamlet
+- `care_check.py`: her years with goals that give way to needs, and with `upkeep.py`
 - `yardstick.py`: the same day lived by the gut, by Ada and by a strong model that decides every act; design in `docs/design/yardstick.md`
 - `day_view.py`, `day.html`: any day of a planned life in the hamlet as one page: map, needs, every act and why, every thought
 - `recorder.py`, `view.html`: write down a whole mind at every tick; look at it in a browser

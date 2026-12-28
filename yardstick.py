@@ -3,7 +3,7 @@
     python yardstick.py show [MOMENT]            the first question to the agent; no call
     python yardstick.py scan [YEAR]              which days could go better at all? about a minute; no call
     python yardstick.py rehearse                 with a stand-in for the agent; no call
-    python yardstick.py ask LOG [--cap N]        USES THE SUBSCRIPTION: about 20 to 30 calls a moment
+    python yardstick.py ask LOG [--cap N]        USES THE SUBSCRIPTION: about 40 to 60 calls a moment
     python yardstick.py ask LOG --replay         again from the log; no call
 
 A life runs up to a telling moment and is saved. From there each lives one day, with the same body, senses and memories.
@@ -13,6 +13,9 @@ Read both numbers: comfort on the day alone rewards whoever does no work.
 The agent takes the place of the module that picks and carries out acts. It is told what Ada senses, remembers and
 wants, and what a villager knows, and orders a few acts at a time. Its thinking takes a minute of the day.
 That favours it, as a yardstick should be favoured. The rest of the mind goes on and remembers what it did.
+
+There are two. The heavy one (the default) gives a few acts at a time and is woken whenever something it can see changes. The light one
+(--light) may order hours ahead and says itself when to be woken; the first two real days were lived by it.
 """
 import argparse
 import json
@@ -48,14 +51,31 @@ Your hands hold one kind of load. Taking up another drops the first. `notes` is 
 the list of what you did: keep there what you plan for later."""
 
 
+HEAVY = """You live in the small world described and decide everything you do, act by act. Nothing happens by itself: without an \
+order you stand still.
+
+What counts is how you fare from now to the end of the year, and that you can go on after. Food, rest, warmth and health run from 0 to 100. \
+Each is best at 100, and being very low counts far more than being a little low, for as long as it lasts. At health 0 you die.
+
+Give your next acts in order, at most three, each at most four times in a row. You walk to a thing by yourself; that takes the minutes \
+shown. You are asked again when they are done, when one cannot be done, when a need falls below the level you name in `wake_below`, \
+and whenever something you can see changes: the sky, the light, or the look of a thing where you are. An act under way is then broken off. \
+You may think as often as you like; it costs you a minute each time. Look ahead: weigh what the next hours, the night and the rest of the year will ask.
+
+Your hands hold one kind of load. Taking up another drops the first. `notes` is all you will remember of your own thinking next time, beside \
+the list of what you did: keep there what you plan for later and what you have found out."""
+
+
 class Agent(Executive):
     """A model in the place of Executive. The class it extends knows how to walk, use and measure an errand."""
     MOST = 10           # acts in one answer
     TOLD = 30           # how much of what was done it is shown
     ALWAYS = 0.15       # it is woken at this level whatever it says
 
-    def __init__(self, tier="opus"):
+    def __init__(self, tier="opus", heavy=True):
         super().__init__()
+        self.heavy, self.looks = heavy, {}      # thing -> how it looked when last seen
+        self.most, self.times = (3, 4) if heavy else (self.MOST, 20)
         self.tier, self.count, self.waiting = tier, 0, None
         self.queue, self.done, self.notes = [], [], ""
         self.wake, self.on_change, self.awake_at = 0.0, True, {}
@@ -141,10 +161,16 @@ class Agent(Executive):
         fell = [k for k, v in body.items() for line in {self.wake, self.ALWAYS}
                 if v < line <= self.awake_at.get(k, 1.0)]
         self.awake_at = body
+        mine = self.current and self.current[0]         # its own doing is no news
+        turned = [f"{t} is now: {x['kind']}" for t, x in percept["seen"].items()
+                  if x["minutes"] == 0 and t != mine and self.looks.get(t, x["kind"]) != x["kind"]]
+        self.looks = {**self.looks, **{t: x["kind"] for t, x in percept["seen"].items()}}
         if self.waiting:
             return None
         if fell:
             return f"{' and '.join(dict.fromkeys(fell))} fell"
+        if turned and self.heavy:
+            return "you see a change: " + ", ".join(turned)
         if self.on_change and was and was != now:
             return f"the sky: {now[0]}" if was[0] != now[0] else "it got dark" if now[1] else "it got light"
         return None
@@ -169,7 +195,8 @@ class Agent(Executive):
                   for a, what, text, n, b in self.done[-self.TOLD:]] or ["- nothing yet"]
         lines += ["", f"Your notes: {self.notes or 'none'}"]
         acts = [v for v in nature.verbs if v != "go_to"]
-        schema = {"type": "object", "additionalProperties": False, "required": ["thought", "acts", "wake_below", "wake_on_change", "notes"],
+        asks = ["thought", "acts", "wake_below", *["wake_on_change"] * (not self.heavy), "notes"]
+        schema = {"type": "object", "additionalProperties": False, "required": asks,
                   "properties": {
                       "thought": {"type": "string", "description": "one to three sentences"},
                       "acts": {"type": "array", "items": {
@@ -178,20 +205,20 @@ class Agent(Executive):
                               "thing": {"type": "string", "enum": [*things, "nothing"], "description": "nothing: only to wait or wander"},
                               "times": {"type": "integer"}}}},
                       "wake_below": {"type": "integer", "description": "0 to 100, for food, rest, warmth and health alike"},
-                      "wake_on_change": {"type": "boolean"},
+                      **({} if self.heavy else {"wake_on_change": {"type": "boolean"}}),
                       "notes": {"type": "string", "description": "short"}}}
         self.count += 1
         self.waiting = f"y{self.count}"
         return {"id": self.waiting, "cost_ticks": 1, "model": self.tier,
-                "request": claude_request(self.tier, SYSTEM, "\n".join(lines), schema)}
+                "request": claude_request(self.tier, HEAVY if self.heavy else SYSTEM, "\n".join(lines), schema)}
 
     start_minute = 0        # of the year, when it took over
 
     def take(self, answer, percept):
         self.waiting = None
-        self.queue = [{**a, "times": max(1, min(20, a["times"]))} for a in answer["acts"][:self.MOST]
+        self.queue = [{**a, "times": max(1, min(self.times, a["times"]))} for a in answer["acts"][:self.most]
                       if a["thing"] != "nothing" or a["act"] in ("wait", "wander")]
-        self.wake, self.on_change, self.notes = answer["wake_below"] / 100, answer["wake_on_change"], answer["notes"]
+        self.wake, self.on_change, self.notes = answer["wake_below"] / 100, self.heavy or answer["wake_on_change"], answer["notes"]
         self.why = "the acts are done" if self.queue else "your last answer held nothing that can be done"
         self.awake_at = {k: 1 - percept["deficit"][k] for k in percept["body"]}
         self.thoughts.append([self.minute, answer["thought"], [f"{a['act']} {a['thing']} x{a['times']}" for a in self.queue]])
@@ -234,7 +261,7 @@ def swap(mind, module):
     return old
 
 
-def day(bundle, kind, seed=0, models=None, meet=None):
+def day(bundle, kind, seed=0, models=None, meet=None, heavy=True):
     """One day by "gut", "ada" or "agent". Returns the life after it, with Ada back in charge."""
     life = Life.restore(bundle, models)
     if meet:
@@ -242,7 +269,7 @@ def day(bundle, kind, seed=0, models=None, meet=None):
     mind, start = life.minds["ada"], len(life.log["ada"])
     life.rngs["ada"] = random.Random(f"yardstick {seed}")
     if kind == "agent":
-        agent = Agent()
+        agent = Agent(heavy=heavy)
         agent.start_minute = life.world.t
         plain = swap(mind, agent)
         life.agent = agent
@@ -290,10 +317,10 @@ def _rest(job):
     return rest(*job)
 
 
-def compare(moment, models, agent="agent", seeds=8, pool=None, meet=None):
+def compare(moment, models, agent="agent", seeds=8, pool=None, meet=None, heavy=True):
     """Rows for the table: each with its `seeds` lives. The agent lives its day once; Ada finishes it `seeds` times."""
     bundle = pool.apply(saved, (moment,))
-    life = day(bundle, "agent", models=models, meet=meet)
+    life = day(bundle, "agent", models=models, meet=meet, heavy=heavy)
     after, start = life.snapshot() if life.living() else None, len(bundle["log"]["ada"])
     rows = pool.map(_one, [(bundle, k, s) for k in ("gut", "ada") for s in range(seeds)], chunksize=1)
     ends = pool.map(_rest, [(after, s, start) for s in range(seeds)], chunksize=1) if after else []
@@ -325,7 +352,7 @@ def show(moment, table, life, calls):
     for kind, rows in table.items():
         a, b = (mean(rows, lambda x: x[k]) for k in ("day", "after"))
         sd = lambda k, m: (mean(rows, lambda x: (x[k] - m) ** 2)) ** .5
-        print(f"  {kind:10} {a:12.3f} (±{sd('day', a):.3f}) {b:9.3f} (±{sd('after', b):.3f})   {sum(x['alive'] for x in rows)}/{len(rows)}"
+        print(f"  {kind:11} {a:11.3f} (±{sd('day', a):.3f}) {b:9.3f} (±{sd('after', b):.3f})   {sum(x['alive'] for x in rows)}/{len(rows)}"
               f"   {sum(x['seed kept'] for x in rows):6}/{len(rows)}      "
               + "/".join(f"{mean(rows, lambda x: x['lowest'][k]):.0f}" for k in ("food", "rest", "warmth")) + " " * 12
               + ", ".join(f"{mean(rows, lambda x: x['left'][k]):.1f}" for k in ("larder", "wood", "seed")))
@@ -369,11 +396,11 @@ class Careful:
         return {"thought": "", "acts": out, "wake_below": wake, "wake_on_change": True, "notes": ""}
 
 
-def rehearse(moment, pool, seeds=8):
+def rehearse(moment, pool, seeds=8, heavy=True):
     """As compare(), with the stand-in tied to the life it lives in."""
     models = Models(cap=0, opus_cap=2000, claude=FakeClaude(Careful()))
     meet = lambda life: setattr(models.clients["opus"].answer, "life", life)
-    return compare(moment, models, "careful", seeds, pool, meet), models.spent["opus"]
+    return compare(moment, models, "careful", seeds, pool, meet, heavy), models.spent["opus"]
 
 
 def _scan(job):
@@ -408,7 +435,8 @@ def main():
     p.add_argument("what", choices=["show", "scan", "rehearse", "ask"])
     p.add_argument("where", nargs="?", help="the log for ask, a moment to show, or a year to scan")
     p.add_argument("--moment", choices=list(MOMENTS), action="append")
-    p.add_argument("--cap", type=int, default=35, help="calls at most, for each moment")
+    p.add_argument("--light", action="store_true", help="the agent that orders hours ahead")
+    p.add_argument("--cap", type=int, default=60, help="calls at most, for each moment")
     p.add_argument("--replay", action="store_true")
     a = p.parse_args()
     if a.what == "show":
@@ -416,7 +444,7 @@ def main():
         models = Models(cap=0, opus_cap=1, claude=FakeClaude(lambda r: got.append(r) or {
             "thought": "", "acts": [], "wake_below": 0, "wake_on_change": False, "notes": ""}))
         try:
-            day(saved(a.where or "storm"), "agent", models=models)
+            day(saved(a.where or "storm"), "agent", models=models, heavy=not a.light)
         except Exception:
             pass                # it may ask only once here
         print(got[0]["system"], "\n\n-----\n\n" + got[0]["prompt"])
@@ -431,11 +459,11 @@ def main():
             return
         for moment in a.moment or MOMENTS:
             if a.what == "rehearse":
-                (table, life), calls = rehearse(moment, pool)
+                (table, life), calls = rehearse(moment, pool, heavy=not a.light)
             else:
                 models = Models(a.where, live=not a.replay, cap=0, opus_cap=a.cap)
                 try:
-                    table, life = compare(moment, models, pool=pool)
+                    table, life = compare(moment, models, "light agent" if a.light else "heavy agent", pool=pool, heavy=not a.light)
                 except (ModelError, RuntimeError) as e:
                     print(f"\n{moment}: stopped after {models.spent['opus']} real calls: {str(e)[:200]}\n"
                           "The answers are in the log. The same command goes on from there.")

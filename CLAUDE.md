@@ -139,7 +139,14 @@ Against the architecture:
   act; then Ada finishes the year in each. Two real days with Opus (8 calls): storm .081, Ada .110, plain rules .055; in spring no clear
   difference from Ada by the year's end. But Opus was asked only 6 times and twice and not told when the fire went out, so it was no heavy agent yet. One day's comfort rewards laziness and hardly moves the year, so it
   measures care, not planning. Found on the way: plain rules keep warm in the storm where Ada does not, and her hard work just before winter brings no clear gain.
-- Next for the mind: make that agent truly heavy (see the design; a new question ends the replay of `yardstick-*.jsonl`, so commit first); the gut strolls in storms; and one fruitless question delays the next, unrelated one. Then ask for another real year.
+- The heavy agent (few acts at a time, woken by every visible change; 25 calls, same two days): storm .030, spring .168 with the same work Ada does for .340. Ada is at 34 (± 10) between
+  gut and agent in the storm. What she lacks there is not planning but eating before she is starved and feeding the fire before it goes out. The light agent's days replay with `--light`.
+- Goals that give way to needs (`yields=(0.2, 0.6)`, 2026-12-28, off by default): 12 unused years, .116 to .087 with goals by hand, .088 to .073 with a model's; spring day .340 to .223 (Opus .168).
+  Use it in new work. Keeping things going (`upkeep.py`, `upkeep=True`), feeding a fire before it goes out, does harm: the wood runs out before spring. Leave it off. `care_check.py` compares both.
+- Idle time (`comfort.py`, `comfort=True`, 2026-12-28, off by default): she learns what being somewhere costs the body in each kind of condition, and does not idle where it does harm. Storm day .120 to
+  .064 (Opus .030); 12 unused years .089 to .073 by hand, .071 to .062 with a model's goals. Use `yields=(0.2, 0.6), comfort=True` in new work. A first form helped on average and did harm
+  in the storm, so always look at hard days beside averages.
+- Next for the mind: errands ignore the weather (she fishes in the storm, where nobody catches anything); and one fruitless question delays the next, unrelated one. Then ask for another real year.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.

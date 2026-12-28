@@ -98,7 +98,11 @@ class Goals(Conditions, Module):
     """Works out the next step of each goal and pulls towards it."""
     name = "goals"
 
-    def __init__(self):
+    def __init__(self, yields=None):
+        """`yields`: (from, to). A goal loses its pull as a bodily need goes from the one lack to the other, if
+        something known can meet that need. None: goals pull the same however hungry one is."""
+        self.yields = yields
+        self.could = {}             # "verb thing" -> could it be done, when last within reach?
         self.take_nothing_yet()
         self.goals = None           # a list; from the profile at first
         self.version = 0            # of the list, when a model sets it (see planning.py)
@@ -145,12 +149,14 @@ class Goals(Conditions, Module):
                     wanted = max(wanted, g["pull"])     # it has a use for what the hands hold
             steps.append(step)
         lost = cost_of_dropping(known, nature.urges(percept["deficit"]), percept, wanted)
+        needy = self.needy(known, spare, percept) if self.yields else {}
         for g, step in zip(self.goals, steps):
             now.append({"aim": g["aim"], "step": step, "pull": g["pull"], **self.progress(g, profile, known, percept)})
             if step:
                 verb, thing = step
                 # An aim makes the walk worth it: make up for the gut's dislike of distance.
-                pull = g["pull"] + 0.01 * minutes_to(known[thing], percept, thing)
+                give = max((x for n, x in needy.items() if n not in nature.verbs[verb].get("serves", ())), default=0.0)
+                pull = g["pull"] * (1 - give) + 0.01 * minutes_to(known[thing], percept, thing)
                 if nature.drops(verb, known[thing]["kind"], percept["senses"]):
                     pull -= lost
                 if pull > bids.get(thing, 0.0):
@@ -159,6 +165,23 @@ class Goals(Conditions, Module):
             bids.setdefault(thing, -firmly)
         return {"goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done,
                 "load_wanted": wanted}
+
+    def needy(self, known, spare, percept):
+        """Bodily need -> how far goals give way to it, from 0 to 1. Only for needs that can be met now:
+        someone hungry with an empty larder must go and fetch food, not wait beside it."""
+        nature, out = percept["nature"], {}
+        can = {(a["verb"], a["target"]) for a in percept["affordances"]}
+        for verb, how in nature.verbs.items():
+            for thing, x in known.items():
+                if how.get("serves") and x["kind"] in how.get("on", ()):
+                    if percept["seen"].get(thing, {}).get("minutes") == 0:
+                        self.could[f"{verb} {thing}"] = (verb, thing) in can
+                    if thing in spare or not self.could.get(f"{verb} {thing}", True):
+                        continue
+                    for n in how["serves"]:
+                        low, high = self.yields
+                        out[n] = max(out.get(n, 0.0), min(1.0, max(0.0, (percept["deficit"][n] - low) / (high - low))))
+        return out
 
     def progress(self, g, profile, known, percept):
         """Is something still short that this goal is for, and how long since that amount rose?

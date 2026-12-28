@@ -22,7 +22,7 @@ def order(*acts, below=0, change=False, notes=""):
             "wake_below": below, "wake_on_change": change, "notes": notes}
 
 
-def agent_day(answers, bundle=START):
+def agent_day(answers, bundle=START, heavy=False):
     """The answers in turn, then only waiting. Returns the life and what was asked."""
     asked, answers = [], list(answers)
 
@@ -30,7 +30,7 @@ def agent_day(answers, bundle=START):
         asked.append(r["prompt"])
         return answers.pop(0) if answers else order(("wait", "nothing", 20))
     models = Models(cap=0, opus_cap=999, claude=FakeClaude(reply))
-    return day(bundle, "agent", models=models), asked
+    return day(bundle, "agent", models=models, heavy=heavy), asked
 
 
 def test_it_does_what_it_is_told():
@@ -53,6 +53,21 @@ def test_it_is_woken_when_it_asked_to_be():
     dusk = order(*[("sleep", "bed", 20)] * 2, change=True)      # it goes on into the evening
     life, asked = agent_day([dusk])
     assert "it got dark" in asked[1] or "the sky: " in asked[1]
+
+
+def test_the_heavy_one_gives_few_acts_and_sees_what_changes():
+    fire = [order(("light", "hearth", 1)), order(("sleep", "bed", 9), ("sleep", "bed", 9), ("sleep", "bed", 9), ("sow", "field", 1))]
+    life, asked = agent_day(fire + [order(("sleep", "bed", 4))] * 99, heavy=True)
+    assert "the acts are done" in asked[1]              # that its own fire burns is no news
+    assert any("you see a change: hearth is now: cold hearth" in q for q in asked)
+    assert not life.world.crop                          # a fourth act is not taken
+    agent = life.agent
+    assert agent.thoughts[1][2] == ["sleep bed x4"] * 3 and any("got dark" in q for q in asked)
+
+
+def test_the_light_one_does_not_hear_of_the_fire():
+    _, asked = agent_day([order(("light", "hearth", 1))] + [order(("sleep", "bed", 20))] * 3)
+    assert not any("you see a change" in q for q in asked)
 
 
 def test_ada_takes_over_and_remembers():

@@ -13,6 +13,7 @@ import sys
 from multiprocessing import Pool
 
 from controller import Controller
+from comfort import Comfort
 from costs import Costs
 from deliberation import slow_modules
 from describe import tell_skill
@@ -25,6 +26,7 @@ from mind import Beliefs, Caution, Curiosity, Mind
 from models import ModelError, Models
 from planning import Planner, tell_goal_whole
 from reflection import Reflection
+from upkeep import Upkeep
 
 _LOADED = {"carrying": ["food", "grain", "wood"]}       # do not put these down for something else
 
@@ -188,12 +190,13 @@ class Life(Controller):
     World = Hamlet
 
     def __init__(self, year=0, people=None, seed=0, models=None, router="code", rules=False,
-                 goals=True, curiosity=True, plans=False, reflect=False, learn=False):
+                 goals=True, curiosity=True, plans=False, reflect=False, learn=False, yields=None, upkeep=False, comfort=False):
         """`curiosity`: whether the pull to wander fades. `goals`: whether they act on theirs.
         `plans`: they start with no goals, and a model chooses them (see planning.py). That
         replaces the slow thinking of deliberation.py, to keep the two apart. `reflect`: with
         plans, they also look back at night (see reflection.py). `learn`: with both, they can come
-        to new skills (see learning.py)."""
+        to new skills (see learning.py). `yields`: goals give way to needs (see goals.py). `upkeep`: they
+        learn how long things last and act before the end (see upkeep.py). `comfort`: they do not idle where it does harm (see comfort.py)."""
         if learn and not (plans and reflect):
             raise ValueError("learning skills needs plans and reflection")
         people = people or {"ada": ADA}
@@ -207,7 +210,7 @@ class Life(Controller):
                  + ([Diary(), Lessons(profile.get("lessons", ())), Reflection()] if plans and reflect else [])
                  + [Learning()] * learn
                  + [Caution(), Beliefs()]
-                 + [Curiosity()] * curiosity + [Goals()] * goals)
+                 + [Curiosity()] * curiosity + [Goals(yields)] * goals + [Upkeep()] * upkeep + [Comfort()] * comfort)
             for a, profile in people.items()},
             {a: random.Random(f"{seed}-{a}") for a in people}, models)
         self.log = {a: [] for a in people}
