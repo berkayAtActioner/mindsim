@@ -1,7 +1,7 @@
 """Learning a skill during a life. Code notices the trouble, the strongest model writes, code checks and counts.
 
 Trouble is one of three things: a plan said what it would do if it knew how; a need was low for days
-and no skill sees to it; or a store the actor lives on ran out while the need it serves was low. Then
+and no skill sees to it (filling a store does not count while there is something in it); or a store the actor lives on ran out while the need it serves was low. Then
 one question goes to the strongest model (skill_writer.py). "No new skill" is a good answer. If code
 refuses the skill, or finds something worth a second look, it goes back once.
 
@@ -25,6 +25,8 @@ class Learning(Conditions, Module):
     name = "learning"
     MINUTES = 30                        # a thought by the strongest model
     DAY = 1440
+    LONG = 120                          # minutes a day that a need must be low to count, if there was a store of what
+    #                                     serves it. Without this every late meal looked like a missing skill.
 
     def __init__(self, gap=6, same=12, low=0.5, tries=8):
         self.take_nothing_yet()
@@ -34,6 +36,7 @@ class Learning(Conditions, Module):
         self.fruitless = 0                  # questions in a row that led to no skill: each doubles the wait
         self.night, self.asked, self.raised = 0, None, {}
         self.wished = 0                     # the last plan whose wish was looked at
+        self.hours = {}                     # need -> [minutes it was low today, the day before, ...]
         self.waiting, self.count = None, 0
         self.learned, self.gone = {}, {}    # name -> {rules, for, because, notes, since, held, failed, minutes, used, acts}
         self.open = {}                      # name -> the try under way
@@ -44,6 +47,7 @@ class Learning(Conditions, Module):
         self.take_note(state, percept)
         self.past.step(state, percept, rng)
         nature, thoughts = percept["nature"], []
+        self.count_low(percept)
         for a in percept["answers"]:
             if self.waiting and a["id"] == self.waiting["id"]:
                 thoughts = self.answered(a["answer"], state, percept)
@@ -55,6 +59,14 @@ class Learning(Conditions, Module):
         return {"thoughts": thoughts, "skills": {**own, **{k: x["rules"] for k, x in self.learned.items()}},
                 "learned": {k: dict(x) for k, x in self.learned.items()},
                 "given_up": list(self.gone), "learning": bool(self.waiting)}
+
+    def count_low(self, percept):
+        ticks = percept["nature"].tick_minutes
+        for k in percept["nature"].body:
+            kept = self.hours.get(k) or [0]
+            if self.clock // self.DAY > (self.clock - ticks) // self.DAY:
+                kept = [0] + kept[:4]
+            self.hours[k] = [kept[0] + ticks * (percept["deficit"][k] > 1 - self.low)] + kept[1:]
 
     def may_ask(self):
         return self.asked is None or self.clock - self.asked >= self.gap * 2 ** self.fruitless * self.DAY
@@ -74,13 +86,22 @@ class Learning(Conditions, Module):
         if len(days) <= self.night:
             return None
         self.night = len(days)
-        skills, recent = skills_of(state, nature), days[-4:]
+        skills, recent, stores = skills_of(state, nature), days[-4:], self.stores(state, percept)
         for need in nature.body:
             often = sum(d["lowest"].get(need, 1) < self.low for d in recent)
-            if often >= 3 and need in nature.served and not self.seen_to(need, skills, state, nature) and fresh(need):
-                return need, [f"{need} fell below {100 * self.low:.0f} on {often} of the last {len(recent)} days",
-                              f"none of the skills sees to {need}"] + self.figures(days, percept)
-        for store, needs in self.stores(state, percept).items():
+            if often < 3 or need not in nature.served or not fresh(need):
+                continue
+            # With something in store all along, bringing more is not what is missing.
+            full = [s for s, needs in stores.items() if need in needs and all(
+                d["least"].get(s, 0) > 0.05 * max(x["most"].get(s, 0) for x in days) for d in recent)]
+            if sum(self.hours[need][:5]) < self.LONG * len(recent):
+                full = []
+            if not self.seen_to(need, skills, state, nature, storing=not full):
+                return need, [f"{need} fell below {100 * self.low:.0f} on {often} of the last {len(recent)} days"
+                              + (f", though there was {' and '.join(full)} all along" if full else ""),
+                              f"none of the skills sees to {need}" + (" itself, only to what is in store" if full and self.seen_to(
+                                  need, skills, state, nature) else "")] + self.figures(days, percept)
+        for store, needs in stores.items():
             drawn = sum(d["used"].get(store, 0) for d in days[-2:])
             low = [k for k in needs if min(d["lowest"].get(k, 1) for d in days[-2:]) < self.low]
             most = max(d["most"].get(store, 0) for d in days)
@@ -110,12 +131,12 @@ class Learning(Conditions, Module):
         return out
 
     @staticmethod
-    def seen_to(need, skills, state, nature):
-        """Whether a skill holds an act that serves this need, or puts something where it is served."""
+    def seen_to(need, skills, state, nature, storing=True):
+        """Whether a skill holds an act that serves this need, or (if `storing`) puts something where it is served."""
         for r in (r for rules in skills.values() for r in rules):
             verb, thing = r["do"]
             looks = {state.get("known", {}).get(thing, {}).get("kind"), *state.get("looks", {}).get(thing, ())} - {None}
-            if need in nature.verbs[verb].get("serves", ()) or verb == "store" and any(
+            if need in nature.verbs[verb].get("serves", ()) or storing and verb == "store" and any(
                     need in nature.serves(k) for k in looks):
                 return True
         return False

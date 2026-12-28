@@ -208,6 +208,16 @@ def test_it_takes_in_what_an_act_changed_before_it_chooses():
     assert paused > 3
 
 
+
+def test_only_farming_puts_grain_away():
+    """Mending the roof once put the whole harvest in the larder, and nothing was left to sow."""
+    from villager import SKILLS
+    for name, rules in SKILLS.items():
+        for r in rules:
+            if r["do"][0] == "store" and any(t.get("sense") == "carrying" and "grain" in t["is"] for t in r["if"]):
+                assert name == "farm", name
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

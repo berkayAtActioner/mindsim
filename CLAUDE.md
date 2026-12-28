@@ -133,7 +133,9 @@ Against the architecture:
   and nobody looks again at a forest seen bare (a skill for that was written on day 47; no gain in 8 other years).
 - Watching a life (`day_view.py`, 2026-12-28): replays a planned life from its log into one page, day by day, with why each act was chosen.
   Look at days, not only at totals: in the storm of day 44 the gut strolled until warmth was 11, which no summary showed.
-- Next for the mind: notice a need that stays low although its store is not empty; let only "farm" put grain away. Then ask for another real year.
+- Both faults fixed (2026-12-28): a need low for hours although its store is stocked is now noticed, and only "farm" puts grain away (seed kept in 8 of 8
+  fresh years with her goals, before 3). Her skills changed, so every hamlet log up to `plan-62-learns` and `skills-62` replays only at commit `98c96a6` or earlier.
+- Next for the mind: the gut strolls in storms; and one fruitless question delays the next, unrelated one. Then ask for another real year.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.

@@ -39,6 +39,23 @@ def test_code_notices_a_need_that_nothing_sees_to():
     assert "none of the skills sees to rest" in asked[0] and module(x).learned
 
 
+def test_filling_the_store_does_not_warm_her():
+    """Low for hours with wood in the house: carrying in more wood is not what is missing."""
+    x = life(80, "keep the night", learn=True, wishes=False)
+    x.run(4)
+    mind, m = x.minds["ada"], module(x)
+    day = {**mind.state["diary"][-1], "lowest": {"food": .9, "rest": .9, "warmth": .4, "health": 1}}
+    percept = mind.sense(x.world.observe()["ada"], [])
+
+    def found(wood, minutes):
+        m.night, m.raised, m.hours = 0, {}, {k: [0] + [minutes] * 4 for k in mind.nature.body}
+        days = [{**day, "least": {**day["least"], "hearth wood": wood}, "most": {**day["most"], "hearth wood": 20}}] * 4
+        return m.trouble({**mind.state, "wish": None, "diary": days}, percept)
+    assert "though there was hearth wood all along" in found(15, 180)[1][0]
+    assert found(15, 60) is None            # an hour now and then is no trouble
+    assert found(0, 180)[0] != "warmth"     # then wood is what is missing
+
+
 def test_a_skill_that_is_not_needed_is_not_learned():
     x, asked = after(7, write=lambda r: NOTHING)
     assert len(asked) == 1 and not module(x).learned and module(x).history[0]["skill"] is None

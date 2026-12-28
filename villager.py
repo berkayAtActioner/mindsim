@@ -59,13 +59,15 @@ _FOOD_FROM = [("berry bushes", "gather", [_season("summer"), _looks("berry bushe
               ("old fruit tree", "gather", [_looks("old fruit tree", "fruit")]),
               ("nut trees", "gather", [_season("autumn"), _looks("nut trees", "nuts")]),
               ("river", "fish", [])]
+# Only "farm" puts grain away: it fills the seed sack first. Others used to clear their hands of it into the larder,
+# and then nothing was left to sow.
 SKILLS = {
     "fetch wood": _haul("fallen wood", "gather", "wood", "hearth",
                         _looks("fallen wood", "firewood")),
     "fetch wood at any hour": _haul("fallen wood", "gather", "wood", "hearth",
                                     _looks("fallen wood", "firewood"), anytime=True),
     "gather food": [_rule(v, t, _carry("food"), _ROOM, {"at": t}, *w) for t, v, w in _FOOD_FROM]
-    + [_rule("store", "larder", _carry("food", "grain"))] + _USE_UP
+    + [_rule("store", "larder", _carry("food"))] + _USE_UP
     + [_rule(v, t, _FREE, _LIGHT, _DRY, *w) for t, v, w in _FOOD_FROM],
     "farm": [
         _rule("store", "seed sack", _carry("grain"), _state("seed sack", "grain", below=1.9)),
@@ -83,7 +85,7 @@ SKILLS = {
               {"last": ["tend", "field"], "days": 2})],
     "mend the roof": [
         _rule("gather", "cottage ruins", _carry("boards"), _ROOM, {"at": "cottage ruins"}),
-        _rule("store", "larder", _carry("food", "grain")),
+        _rule("store", "larder", _carry("food")),
         _rule("store", "hearth", _carry("wood")),
         _rule("mend", "roof", _carry("boards")),
         _rule("gather", "cottage ruins", _LIGHT, _DRY, _looks("cottage ruins", "boards"),
@@ -93,7 +95,7 @@ SKILLS = {
               _state("hearth", "wood", above=0)),
         _rule("sleep", "bed", _DARK)],
     "fell the old fruit tree": [
-        _rule("store", "larder", _carry("food", "grain")),
+        _rule("store", "larder", _carry("food")),
         _rule("cut_down", "old fruit tree", _LIGHT, _looks("old fruit tree", "fruit", "fruit tree"))],
 }
 # What a grown villager knows about a year here. All of it is true; what to make of it is not said.

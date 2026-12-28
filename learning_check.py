@@ -1,6 +1,6 @@
 """Rehearsing how a skill is learned during a life. No model is called.
 
-    python learning_check.py [YEARS]        whole years, several minds side by side
+    python learning_check.py [YEARS [FROM]]   whole years, several minds side by side
 
 The stand-in for the planner sets the usual goals for the skills there are, and takes up a new
 skill in place of the missing one. The stand-in for the writer gives back what Opus really wrote for
@@ -72,7 +72,7 @@ def _year(job):
 
 
 if __name__ == "__main__":
-    years = range(80, 80 + (int(sys.argv[1]) if len(sys.argv) > 1 else 4))
+    years = range(*((int(sys.argv[2]) if len(sys.argv) > 2 else 80) + k for k in (0, int(sys.argv[1]) if len(sys.argv) > 1 else 4)))
     kinds = [(None, "never learns"), (None, "may learn")] + [
         (m, k) for m in MISSING for k in ("never learns", "plans and code notice", "code notices")]
     # Repeated trouble gets the same answer here, which is refused as already known. Opus may do better.

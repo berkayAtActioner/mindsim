@@ -222,6 +222,15 @@ discomfort .139 (.122 in the earlier real year 62 with all skills; one life each
 - On day 47, too late to matter, Opus wrote "check the forest for wood": go and look again once a day at a forest remembered as bare. She had believed so for whole
   days while wood lay there, but only 3 to 12 pieces. In 8 other years the skill changes nothing (-.002 ± .003).
 
+**Two fixes after it (2026-12-28, no calls).**
+- **Noticing:** if a need is low on 3 of 4 days, for 2 hours a day on average, though something was in a store that serves it, skills that only fill that store no
+  longer count as seeing to it. Without the 2 hours it raised "food" in 5 of 5 lives with all skills, because she eats late; with them in 1 of 4 fresh years. In the real year
+  it now raises warmth, on day 46: the hours were there about day 43, but the fruitless question of day 33 had doubled the wait to 12 days. Still too late to help that winter.
+- **Grain:** only "farm" puts grain away. Eight fresh years (40 to 47) with her goals of day 25: seed kept in 8 of 8, before 3 of 8; discomfort +.004 ± .008. With the
+  hand-written goals nothing changes. Letting every skill fill the sack first gives the same, so the simpler rule stayed.
+
+The table above is from before these fixes.
+
 **Weak spots.** A promise such as "warmth above 40" is seldom false, so it says little (2 to 7 tries a year). Whether a
 need is "seen to" is judged roughly: "farm" stores food, so hunger alone does not show that "gather food" is missing; the empty larder does.
 

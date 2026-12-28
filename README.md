@@ -35,7 +35,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python skill_trial.py ask lives/skills-62.jsonl --replay     # six skills Opus wrote, measured; no calls
     python tools_trial.py ask lives/skills-tools.jsonl --replay  # three more, in a world with tools; no calls
     python test_learning.py                       # checks for learning skills during a life; no network
-    python day_view.py lives/plan-62-learns.jsonl --year 62 --reflect --learn --without "keep the night" --out lives/day-62-learns.html   # no calls
+    python day_view.py lives/plan-62-learns.jsonl --year 62 --reflect --learn --without "keep the night" --out lives/day-62-learns.html   # no calls; at commit 98c96a6
     python test_day_view.py                       # checks for that page; no network
     python learning_check.py 4                    # whole years of it with stand-ins, about 2 minutes
     python test_reflection.py                     # checks for nightly reflection; no network
