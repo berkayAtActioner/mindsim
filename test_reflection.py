@@ -81,6 +81,17 @@ def test_what_is_refused():
         assert "earlier days" in refusal(lesson("", [], claim("day", "food lowest", f"above {level}")), good[:1])
 
 
+def test_a_mostly_lesson_may_miss_on_a_day_it_names():
+    days = OLD.minds["ada"].state["diary"]
+    a, b, c = sorted(100 * d["lowest"]["rest"] for d in days if d["day"] in (12, 13, 14))
+    then = claim("day", "rest lowest", f"above {(a + b) / 2}")          # true on two of the three
+    if a < b:
+        assert "do not show it" in refusal(lesson("", [], then, "always"), [12, 13, 14])
+        assert "do not show it" not in (refusal(lesson("", [], then, "mostly"), [12, 13, 14]) or "")
+    never = lesson("", [claim("sense", "season", "winter")], then, "mostly")
+    assert "do not show it" in refusal(never, [12, 13, 14])             # it says nothing about any of them
+
+
 def test_what_was_disproved_does_not_come_back():
     never = [x for x in POOL if x["so"] == "Fishing never fails."]
     x, nights, _ = life(never)

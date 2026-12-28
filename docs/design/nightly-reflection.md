@@ -2,7 +2,7 @@
 
 Draft, 2026-12-28. The owner took the three choices at the end as proposed. Built so far: the part that counts
 whether a lesson holds (`lessons.py`), which passed test 1. Test 2 is passed too. The whole of it is built
-(`diary.py`, `reflection.py`) and tested with stand-ins; test 3, with real models, is next.
+(`diary.py`, `reflection.py`) and tested with stand-ins. Test 3 is half done: see below.
 
 ## What is missing
 Ada's gut learns what places are worth, and each plan is told what happened since the last one. After that one
@@ -81,6 +81,11 @@ Each step can stop the work.
    7 calls instead of 15. Models followed the lessons to the letter, so a wrong one would do harm. One pair of answers.
 3. **Does it find good ones? (about 25 calls)** One real year with reflection. Read every lesson against what really
    happened, then hand them to a new life in another year.
+   **First half done 2026-12-28** (year 97, 18 calls): eight lessons, all resting on real numbers; five true, three with a
+   wrong cause or half the story. Three true ones were refused by a check that was too strict, now corrected. No lesson
+   was about the lost seed, the biggest loss of the year. 
+   **Second half done 2026-12-28** (year 98, 20 calls), **not passed**: discomfort -.012 where .02 was asked, and no difference in
+   other years. Her lessons say what happened, seldom how much is enough. See README.
 
 Step 2 is one year against one year, so only a large difference means anything.
 

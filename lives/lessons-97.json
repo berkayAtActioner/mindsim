@@ -1,0 +1,174 @@
+[
+ {
+  "so": "Summer wood stacking has been slow: 27 pieces over days 14\u201318, about 5 a day, and each load stored added 8 or less, not a full 12. Plan the woodpile at about 5 a day unless much more time goes into wood, so a target 13 short needs about 3 more days.",
+  "when": [
+   {
+    "sense": "season",
+    "is": [
+     "summer"
+    ]
+   }
+  ],
+  "then": {
+   "day": "hearth wood rose",
+   "below": 18.0
+  },
+  "within": 0,
+  "claims": "mostly",
+  "days": [
+   14,
+   15,
+   16,
+   17,
+   18
+  ],
+  "held": 6,
+  "failed": 0
+ },
+ {
+  "so": "The roof loses about 0.01 on a calm day, but a long storm can take much more: 0.13 in the 10-hour storm on day 13. Keep a margin and look at the roof after a storm, especially before the cold.",
+  "when": [
+   {
+    "sense": "sky",
+    "is": [
+     "storm"
+    ]
+   }
+  ],
+  "then": {
+   "day": "roof sound lost",
+   "above": 0.015
+  },
+  "within": 0,
+  "claims": "mostly",
+  "days": [
+   13,
+   14,
+   15,
+   16,
+   17,
+   18
+  ],
+  "held": 1,
+  "failed": 0
+ },
+ {
+  "so": "With about 8 to 9 fish and berries in the larder, about 0.45 to 0.5 food spoils a day and I eat about 1.2 to 1.4, so holding that level takes about 1.7 to 1.8 new food a day.",
+  "when": [
+   {
+    "thing": "larder",
+    "state": "food",
+    "above": 7.0,
+    "below": 10.0
+   }
+  ],
+  "then": {
+   "day": "larder food lost",
+   "above": 0.35,
+   "below": 0.55
+  },
+  "within": 0,
+  "claims": "mostly",
+  "days": [
+   19,
+   20,
+   21,
+   22
+  ],
+  "held": 2,
+  "failed": 0
+ },
+ {
+  "so": "In late autumn, once the lying wood had been picked up, the woodpile grew only about 3 pieces a day (18 over days 31\u201336), far short of an armful. Don't count on making up a shortfall quickly from fallen wood: allow about 4 days for every 12 pieces, unless a storm or a look at the forest shows more lying there.",
+  "when": [
+   {
+    "sense": "season",
+    "is": [
+     "autumn",
+     "winter"
+    ]
+   }
+  ],
+  "then": {
+   "day": "hearth wood rose",
+   "below": 10.0
+  },
+  "within": 0,
+  "claims": "mostly",
+  "days": [
+   31,
+   32,
+   33,
+   34,
+   35,
+   36
+  ],
+  "held": 11,
+  "failed": 1
+ },
+ {
+  "so": "Winter's 12 days burned about 232 pieces of wood, some 19 a day and mostly 16 to 24. I went in with about 224, gathered 30 more and had 22 left, so have about 230 stacked by the first day of winter, and count about 19 for each winter day still to come.",
+  "when": [
+   {
+    "sense": "season",
+    "is": [
+     "winter"
+    ]
+   }
+  ],
+  "then": {
+   "day": "hearth wood used",
+   "above": 14.0,
+   "below": 25.0
+  },
+  "within": 0,
+  "claims": "mostly",
+  "days": [
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48
+  ],
+  "held": 0,
+  "failed": 0
+ },
+ {
+  "so": "Winter fishing brought in only about 1 food a day over days 39 to 48, even with 10 to 12 goes on many days, while eating and spoiling took about 1.5. The larder fell by about 8 over the winter, from 20.5 to 12.2, so go into winter with at least 10 food as well as fishing most days, and more if fishing may be missed.",
+  "when": [
+   {
+    "sense": "season",
+    "is": [
+     "winter"
+    ]
+   }
+  ],
+  "then": {
+   "day": "larder food rose",
+   "below": 1.5
+  },
+  "within": 0,
+  "claims": "mostly",
+  "days": [
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48
+  ],
+  "held": 0,
+  "failed": 0
+ }
+]

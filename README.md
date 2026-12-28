@@ -424,8 +424,7 @@ Each set of goals was then lived again without calls:
 - These are the best lessons we could write, knowing the world. Whether a model finds such lessons is not tested.
 
 ### Nightly reflection
-`Life(plans=True, reflect=True)`, or `villager.py plan LOG --reflect`; 2026-12-28. **Built and tested with stand-ins only: no real
-model has reflected yet.** Off by default; lives without it are unchanged. Four steps:
+`Life(plans=True, reflect=True)`, or `villager.py plan LOG --reflect`; 2026-12-28. Off by default; lives without it are unchanged. Four steps:
 1. **The diary** (code) closes each day: needs, what rose, was used or lost, what was done, loads dropped.
 2. **Is the night worth a thought?** (code) Yes when a season turned, a plan's expectation failed, half of some load came to
    nothing, or a need fell lower than ever. To allow this, plans now also say what they expect.
@@ -439,6 +438,46 @@ lost is above 1"), since "8 food is enough" could not be counted before.
 With stand-ins, years 16 to 23: 7 to 9 nights with a thought a year, one of them Opus, besides 5 to 6 calls for planning.
 A stand-in that offers true and false lessons whatever happened showed that a disproved lesson came straight back, so
 the mind now remembers those. Weak spot: a false lesson offered late in the year is not tested before it ends.
+
+**One real year** (97: poor fishing, frost on day 27; `lives/plan-97-nights.jsonl`; 14 Sonnet and 4 Opus calls, of which 6 and 1
+at night). Ada lived. Seven nights led to a thought. Two taught nothing, and the model said so. The others gave eight
+lessons, checked here against the true state of the world:
+
+| Lesson | Code said | In truth |
+|---|---|---|
+| A buffer of 7 food loses only 0.25 to 0.3 a day | accepted; later taken back by the model | True only because most of it was grain, which keeps |
+| The roof wears about 0.01 a day | accepted; taken back | True on calm days; storms were missing |
+| A long storm takes far more off the roof (0.13) | **refused** | **True and useful** |
+| Summer stacking brings about 5 wood a day, more with more time | accepted | The number is right. More time would not help: the lying wood was gone on day 6, and 3 a day fall |
+| 8 to 9 "fish and berries" lose 0.45 to 0.5 a day | accepted | Half of it was grain. Fresh food alone loses twice that |
+| In late autumn the forest gives about 3 wood a day | accepted | True and useful |
+| Winter burns about 19 wood a day; have 230 stacked | **refused** | **True count.** The advice is cautious: 130 and topping up was enough in other years |
+| Winter fishing brings about 1 food a day | **refused** | **True and useful** (in a year of poor fishing) |
+
+- **The check was wrong, not the model.** It wanted every named day to show a "mostly" lesson, and none that the lesson is
+  silent about. Corrected: all eight now pass. So this log replays only at commit `3752a90`.
+- **Lessons were sober**: numbers from the account, nothing invented. Both wrong causes come from what she cannot see: the
+  larder shows one number for grain and fresh food, and nothing shows how much wood is lying about.
+- **The biggest loss went unnoticed.** After sowing, no grain went back into the seed sack: no seed in 8 of 8 lives with these
+  goals, against 6 of 8 kept with the hand-written ones. No night asked about it and no lesson names it.
+- Discomfort with these goals .131, with the hand-written ones .117 (8 seeds). Whether reflection helped within the year is
+  not known: the year was not lived without it.
+
+**Handing the lessons on did not help enough** (2026-12-28). A new life in year 98 was planned with the six lessons she still
+held (`lives/lessons-97.json`; two she had replaced herself), and once without (`lives/plan-98-learned.jsonl`, replay with
+`--learned lives/lessons-97.json`, and `lives/plan-98.jsonl`; 8 Sonnet and 2 Opus calls each).
+
+| | Year 98, 8 seeds: discomfort | Years 80 to 87: discomfort | seed kept |
+|---|---|---|---|
+| Hand-written goals | .135 | .127 | 6 |
+| Models, no lessons | .146 | .139 | 5 |
+| Models, her six lessons | .133 | .137 | 3 |
+
+- **The limit set beforehand was missed**: -.012 ± .003 in year 98 where .02 was asked, and -.001 ± .011 in other years. Calls did
+  not fall either. The four hand-written lessons gave -.029 and -.033 (in year 96, so not the same test).
+- **She learned what happened, not what was needed.** The plans did use her lessons: "about 230 wood" comes back in most of
+  them, and she aimed for more food. The hand-written lessons said how much is *enough*, which came from trying less in
+  many lives. Someone who always had plenty never sees that less would have done.
 
 ### Looking back on a life
 `review.py`, 2026-12-27. Code follows a life minute by minute and writes a report: where the hours went,

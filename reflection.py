@@ -233,7 +233,9 @@ class Reflection(Module):
         if any("day" in t for t in [*x["when"], x["then"]]):
             if x["within"] or any(not {"day", "sense", "state"} & set(t) for t in [*x["when"], x["then"]]):
                 raise ValueError("a claim about whole days can use only senses and amounts, within 0 days")
-            if not all(judge_day(x, d) for d in days if d["day"] in x["days"]):
+            # A day it says nothing about does no harm. "Mostly" may miss on some of the others.
+            named = [v for v in (judge_day(x, d) for d in days if d["day"] in x["days"]) if v is not None]
+            if not named or (not all(named) if x["claims"] == "always" else 2 * sum(named) <= len(named)):
                 raise ValueError("the days it names do not show it")
             past = [v for v in (judge_day(x, d) for d in days) if v is not None]
             bad = len(past) - sum(past)

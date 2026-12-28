@@ -98,10 +98,13 @@ Against the architecture:
   3.9 to 1.1, comfort about the same. Lesson: try fixes on many years; four calm ones hid goals undoing each other.
 - Nightly reflection (`diary.py`, `reflection.py`, `lessons.py`, 2026-12-28; design in `docs/design/nightly-reflection.md`): code picks
   the nights, a model writes at most two lessons, code refuses bad ones and counts whether they hold, plans read them.
-  On with `reflect=True`. Tested with stand-ins only. Hand-written lessons helped plans in one real pair of lives (year 96:
+  On with `reflect=True`. One real year (97, 18 calls): eight sober lessons, mostly true, but the lost
+  seed went unnoticed (README); it replays only at commit `3752a90`. Hand-written lessons helped plans in one real pair of lives (year 96:
   discomfort .141 to .112, calls 15 to 7), and were followed to the letter, so wrong ones would do harm.
-- Next for the mind: one real year with reflection (test 3 in the design, about 25 calls, so ask first), then new
-  skills learned from what a higher tier worked out.
+- Handing her lessons to a new life (year 98, 20 calls) did not pass: discomfort -.012 where .02 was asked, nothing in other
+  years. They say what happened, not how much is enough, since one who always has plenty never sees that less would do.
+- Next for the mind: let reflection see what was never needed (how low each store fell in a season), before any more real
+  years; then new skills learned from what a higher tier worked out.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.

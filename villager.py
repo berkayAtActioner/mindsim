@@ -6,6 +6,8 @@
         --replay. Stopped by a cap or an error, it goes on from LOG when run again.
 """
 import argparse
+import json
+import os
 import random
 import sys
 from multiprocessing import Pool
@@ -293,10 +295,15 @@ def plan(args):
     for name, usual in (("year", 0), ("days", YEAR), ("cap", 20), ("opus-cap", 5)):
         p.add_argument(f"--{name}", type=int, default=usual)
     p.add_argument("--replay", action="store_true", help="only from the log; call nobody")
-    p.add_argument("--learned", action="store_true", help="she remembers lessons from earlier years")
+    p.add_argument("--learned", nargs="?", const="by hand", metavar="FILE",
+                   help="she remembers lessons from earlier years: from this file, or else the hand-written ones")
     p.add_argument("--reflect", action="store_true", help="look back at night and keep lessons")
     a = p.parse_args(args)
-    ada = {**ADA, "learned": LEARNED} if a.learned else ADA
+    ada = ADA
+    if a.learned:
+        with open(a.learned if a.learned != "by hand" else os.devnull) as f:
+            told = [tell_lesson(x) for x in json.loads(f.read() or "[]")]
+        ada = {**ADA, "learned": told or LEARNED}
     life = Life(a.year, {"ada": ada}, seed=a.year, plans=True, reflect=a.reflect, models=Models(
         a.log, live=not a.replay, cap=a.cap, opus_cap=a.opus_cap))
     stopped = None
