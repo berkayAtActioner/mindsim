@@ -12,6 +12,7 @@ from types import MappingProxyType
 
 WANDER = "explore"      # options that are not a known thing
 IDLE = "stay"           # only for a mind with Curiosity, in a world where one can wait
+PERSON = "person"       # the kind of a thing that is somebody; never remembered like a place
 
 
 class Concern:
@@ -212,6 +213,7 @@ class PlaceMap(Module):
         if not self.known:
             self.known = {name: {"kind": kind, "minutes": 0, "pos": None}
                           for name, kind in nature.temperament.get("knows", {}).items()}
+        self.known = {n: x for n, x in self.known.items() if x["kind"] != PERSON}      # people move
         for name, thing in percept["seen"].items():
             if nature.uses(thing["kind"]):          # only what it could use is an option
                 self.known[name] = thing
@@ -226,7 +228,7 @@ class PlaceMap(Module):
 
 def options(state):
     return ([WANDER] * state.get("can_wander", True) + [IDLE] * state.get("can_idle", False)
-            + sorted(state.get("known", {})))
+            + sorted(n for n, x in state.get("known", {}).items() if x.get("kind") != PERSON or n in state.get("goal_acts", {})))
 
 
 class Reflex(Module):
@@ -245,10 +247,12 @@ class Reflex(Module):
         bids = {WANDER: 0.25}
         known = state.get("known", {})
         lost = cost_of_dropping(known, d, percept, state.get("load_wanted", 0.0))
+        if state.get("spoken_for") and senses.get("carrying") == state["spoken_for"]:
+            senses = {**senses, "carrying": "something for somebody"}       # not one's own to use or put away any more
         for name, thing in known.items():
             pull = max(0.0, *nature.pulls(thing["kind"], d, senses, lost).values())
             bids[name] = pull - 0.01 * minutes_to(thing, percept, name)
-        served = {n for thing in known.values() for n in nature.serves(thing["kind"], senses)}
+        served = {n for name, thing in known.items() if name not in state.get("restraint", ()) for n in nature.serves(thing["kind"], senses)}
         for need in d:
             if need in nature.served and need not in served:    # go and find something
                 bids[WANDER] = max(bids[WANDER], d[need])
@@ -467,9 +471,10 @@ class Beliefs(Module):
                     self.judge(nature, self.ended == "action_done")
                 self.use = None
             for c in state.get("commands", ()):
-                if c.get("do", "go_to") != "go_to" and c.get("target") is not None:
+                thing = state["known"].get(c.get("target"), {"kind": PERSON})       # someone may be gone by now
+                if c.get("do", "go_to") != "go_to" and thing["kind"] != PERSON:
                     self.use = (c["do"], c["target"],
-                                state["known"][c["target"]]["kind"], *self.before)
+                                thing["kind"], *self.before)
         self.before = (d, percept["senses"])
         # How the last act ended; the executive reports the episode one tick later.
         self.ended = next((e["type"] for e in percept["events"] if e["type"] in (
@@ -526,7 +531,15 @@ class Executive(Module):
             trust = state.get("trust", {}).get(o, 1.0)
             if trust < 1:
                 out[o] -= (1 - trust) * max(0.0, sum(pull[f] for f in self.GUT))
+        for o, firm in state.get("restraint", {}).items():      # see people.py
+            if o in out:
+                out[o] = state["goal_bids"][o] if self.helps_with(o, state) else out[o] - firm
         return out
+
+    @staticmethod
+    def helps_with(o, state):
+        """Does a goal want something done with it that takes nothing from its owner?"""
+        return state.get("goal_bids", {}).get(o, 0.0) > 0 and state.get("goal_acts", {}).get(o) in state.get("harmless", ())
 
     def choose(self, state, rng):
         opts, total = options(state), self.totals(state)
@@ -580,7 +593,7 @@ class Executive(Module):
         """Goals speak of a tick ago. Drop steps within reach that are over or cannot be done now."""
         can = {(a["verb"], a["target"]) for a in percept["affordances"]}
         over = [o for o, verb in state.get("goal_acts", {}).items()
-                if percept["seen"].get(o, {}).get("minutes") == 0 and (verb, o) not in can]
+                if percept["seen"].get(o, {}).get("minutes") == 0 and (verb, o) not in can and verb != "wait"]
         if not over:
             return state
         return {**state, **{f: {o: x for o, x in state[f].items() if o not in over}
@@ -618,6 +631,8 @@ class Executive(Module):
             if choice in state.get("comfort_acts", {}) and state["comfort_bids"][choice] > max(
                     pull.get(self.verb, 0.0), state.get("goal_bids", {}).get(choice, 0.0)):
                 self.verb = state["comfort_acts"][choice]       # just to be there
+            if choice in state.get("restraint", ()) and self.helps_with(choice, state):
+                self.verb = state["goal_acts"][choice]
             if minutes_to(thing, percept, choice) > 0:
                 return self.command("go_to", target=choice)
         elif nature.area:
@@ -710,4 +725,4 @@ class Mind:
                 owner[k] = m.name
                 merged[k] = v
         self.state = merged
-        return merged["commands"], thoughts
+        return merged["commands"] + merged.get("speech", []), thoughts        # speech is a second channel

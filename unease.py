@@ -72,6 +72,7 @@ class Unease(Module):
         self.busy = {}              # what it was busy with -> [[from, minutes]], in pieces
         self.doing = {}             # action id -> [verb, thing, needs when it began]
         self.did = []               # [when, "verb, thing", what came of it]
+        self.oldest = {}            # "verb, thing" -> the last try there ever was, as below
         self.worked = {}            # "verb, thing" -> [[when, minutes, did it bring anything, {need: change}]], of the last days
         self.body = []              # [when, {need: 0 to 100}], every half hour
         self.lows = []              # [{need: lowest}], one a day, today last
@@ -193,6 +194,7 @@ class Unease(Module):
             self.did = [x for x in self.did if x[0] > old]
             self.hours = [x for x in self.hours if x[0] > self.clock - self.LONG]
             self.strolls = [x for x in self.strolls if x[0] > self.clock - self.LONG]
+            self.oldest = {**self.oldest, **{k: v[-1] for k, v in self.worked.items()}}
             self.worked = {k: v for k, v in ((k, [x for x in v if x[0] > self.clock - self.LONG]) for k, v in self.worked.items()) if v}
             self.busy = {k: v for k, v in ((k, [s for s in v if s[0] > old]) for k, v in self.busy.items()) if v}
 
@@ -303,7 +305,12 @@ class Unease(Module):
             if does:
                 line += f"; when it did, 10 minutes of it meant {', '.join(does)}"
             out.append(line)
-        return out[:12]
+        # What was tried longer ago is not untried. Without this an orchard that failed was "untried" after four days.
+        out = out[:12]
+        for what, x in sorted(self.oldest.items(), key=lambda x: -x[1][0])[:6]:
+            if what not in self.worked:
+                out.append(f"{what}: not done in the last 4 days; the last time, {(self.clock - x[0]) / 1440:.1f} days ago, it brought {'something' if x[2] else 'nothing'}")
+        return out
 
     @staticmethod
     def amounts(state, percept):

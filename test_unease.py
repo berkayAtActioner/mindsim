@@ -138,6 +138,12 @@ def test_it_knows_what_walking_costs_and_what_looking_about_showed():
     assert "nothing came in sight that was not known before; the last new thing came in sight 5.6 days ago" in late.looking_about()[0]
 
 
+def test_what_failed_long_ago_is_not_untried():
+    u = Unease("nobody")
+    u.oldest, u.clock = {"eat, orchard": [1440, 5, False, {"food": 0.0}]}, 9 * 1440
+    assert any("eat, orchard" in x and "8.0 days ago" in x and "nothing" in x for x in u.record())
+
+
 def test_it_survives_being_stored():
     x = life(2, {**CALM, "wrong": 0.9})
     y = Life.restore(json.loads(json.dumps(x.snapshot())), x.models)

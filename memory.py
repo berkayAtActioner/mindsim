@@ -5,7 +5,7 @@ think about.
 """
 import math
 
-from mind import IDLE, WANDER, Module
+from mind import IDLE, PERSON, WANDER, Module
 
 
 def tone(gain):
@@ -63,7 +63,7 @@ class EpisodicMemory(Module):
     def store(self, done, state, needs, nature):
         began, before, setting = self.start
         place = done[1]
-        kind = {WANDER: "wander", IDLE: "stay"}.get(place) or state["known"][place]["kind"]
+        kind = {WANDER: "wander", IDLE: "stay"}.get(place) or state["known"].get(place, {"kind": PERSON})["kind"]
         self.episodes.append({
             "place": place, "kind": kind, "began": began, "ended": self.clock,
             "setting": setting, "before": before,

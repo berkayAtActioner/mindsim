@@ -1,7 +1,7 @@
 # The contract between a world and a mind
 
 **Agreed and built 2026-12-26 for stepped worlds.** `contract.py` checks it, `toy.py` is the first
-world behind it. Not built: speech, interviews, real-time worlds. It says what crosses the line between any world and
+world behind it. Not built: minds that speak, interviews, real-time worlds. It says what crosses the line between any world and
 any mind, so one mind can live in a grid, a text world, Minecraft or Unity.
 
 Which model thinks about what is *not* part of the contract. A world cannot tell whether a choice
@@ -45,6 +45,8 @@ Where hands hold one kind of thing at a time, a verb says what it puts in them, 
 `"takes": {"firewood": "wood", "well": "water"}`. The sense `carrying` then names what they hold, or `"nothing"`, and
 `arms_full` whether more fits. Taking something else drops the load, and the mind weighs that. All optional.
 
+A verb may name what it uses of the actor's own from afar: `"spends": ["seed sack"]` for sowing. Otherwise an empty sack at home looks like a theft.
+
 A verb marked `"forever": true` does something that cannot be undone. A mind should think harder first.
 
 ## 2. Observation: every tick
@@ -75,7 +77,7 @@ means damage, not a need running down by itself; it is the mind's only source of
 else is an extra and needs `text`. Events say what happened, never how important it is. Judging
 importance belongs to the mind; it is the first question the router answers.
 
-`heard` and `saw` are how actors perceive each other (no world sends them yet):
+`heard` and `saw` are how actors perceive each other:
 ```json
 {"type": "heard", "by": "tomas", "to": ["you"], "words": "Is everything all right?",
  "text": "Tomas said to you: Is everything all right?"}
@@ -86,6 +88,10 @@ importance belongs to the mind; it is the first question the router answers.
   "you" is the actor receiving the event. `to` is null if the actor could not tell.
 - `by` is null if the actor could not tell who it was. `target` is optional.
 - The world decides who could hear or see it, from physical facts such as distance and walls.
+- `what` is optional: what was carried off, given or put away, such as `"what": "food"`.
+- An act done to the actor has `"target": "you"`: "Tomas gave you wood".
+- A person nearby is also a thing, of kind `person`. Its `state` holds what anyone could see: what they are doing and carrying, how they look.
+- First sent by `neighbours.py` (2026-12-28).
 - Both report only what was perceptible: the words, a raised voice, an act. Never what was
   meant: "Tomas apologized" is a reading, and belongs to the mind.
 
@@ -96,7 +102,10 @@ The mind sends `{"do": "eat", "target": "orchard", "id": "a42"}` or `{"cancel": 
               -> started -> done | failed | interrupted
 
 - Every request ends in exactly one of `rejected`, `done`, `failed` or `interrupted`.
-- One bodily action at a time. Speech is a second channel, so an actor can talk while walking.
+- One bodily action at a time. Speech is a second channel, so an actor can talk while walking:
+  `{"do": "say", "to": ["ada"], "words": "Good morning.", "id": "s3"}`. `to` may be left out. It interrupts nothing and ends at once, as `done`, or
+  as `rejected` if nobody could hear.
+- If two want the last of something in the same tick, the world decides by lot. An act that can no longer be completed ends as `failed`.
 - A new bodily action interrupts the current one.
 - `failed` carries a `reason` only if the creature could tell. Eating at an empty orchard is
   `done`, with food unchanged. If the world announced "nothing here", the puzzle would be gone.

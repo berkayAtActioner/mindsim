@@ -8,6 +8,9 @@ longer needed is simply passed over. A skill with no rule that holds rests.
 A goal names a skill, when it applies, and how strongly it pulls. It competes
 with the gut and does not replace it: a hungry actor still goes to eat.
 
+A step may name a person. Someone out of sight is looked for where people.py expects them. A word
+one has given is a goal too, for as long as it is open (`word_given`).
+
     skill: [{"if": [test, ...], "do": [verb, thing]}, ...]
     goal:  {"aim": text, "skill": name, "while": [test, ...], "pull": 0 to 1,
             "spare": {thing: 0 to 1}}       what to leave alone, and how firmly (optional)
@@ -24,7 +27,7 @@ All tests in a list must hold. Things are judged by what the actor last saw:
 """
 import copy
 
-from mind import Module, cost_of_dropping, minutes_to
+from mind import PERSON, Module, cost_of_dropping, minutes_to
 
 
 def skills_of(state, nature):
@@ -127,30 +130,40 @@ class Goals(Conditions, Module):
         new = state.get("new_goals")
         if new and new["n"] != self.version:
             self.version, self.goals = new["n"], new["goals"]
+        goals = state.get("word_given", []) + self.goals
         self.since = {(g["aim"], g["skill"]): self.since.get((g["aim"], g["skill"]), self.clock)
-                      for g in self.goals}
+                      for g in goals}
 
         # What is within reach is known as it is now, the rest as last seen.
         known, now, bids, acts = {**state.get("known", {}), **percept["seen"]}, [], {}, {}
+        away = {n: at for n, at in state.get("whereabouts", {}).items() if n not in percept["seen"]}
+        known.update({n: {"kind": PERSON, "minutes": 0, "pos": None} for n in away})
         for name, thing in percept["seen"].items():
             for k, v in thing.get("state", {}).items():
                 if isinstance(v, (int, float)) and not isinstance(v, bool):
                     was, when = self.rose.get(f"{name} {k}", (v, 0))
                     self.rose[f"{name} {k}"] = (v, self.clock if v > was else when)
-        spare, steps, wanted, nature = {}, [], 0.0, percept["nature"]
+        spare, steps, wanted, nature, spoken_for = {}, [], 0.0, percept["nature"], None
         empty = {**percept, "senses": {**percept["senses"], "carrying": "nothing", "arms_full": False}}
-        for g in self.goals:
-            step, skill = None, skills.get(g["skill"], ())      # it may have been given up
+        plain, meant = percept, {**percept, "senses": {**percept["senses"], "carrying": "something for somebody"}}
+        for g in goals:
+            percept = meant if spoken_for and "steps" not in g else plain       # what is meant for somebody is not there for the rest
+            step, skill = None, g.get("steps") or skills.get(g["skill"], ())      # it may have been given up
             if all(self.holds(x, known, percept) for x in g.get("while", ())):
                 for thing, firmly in g.get("spare", {}).items():
                     spare[thing] = max(firmly, spare.get(thing, 0.0))
                 step = self.next_step(skill, known, percept)
                 if step and step != self.next_step(skill, known, empty):
                     wanted = max(wanted, g["pull"])     # it has a use for what the hands hold
+                    if "steps" in g:                    # a word given: it is meant for somebody
+                        spoken_for = percept["senses"].get("carrying")
+            if step and step[1] in away:                    # first find them
+                step = ["wait", away[step[1]]] if away[step[1]] in known else None
             steps.append(step)
+        percept = plain
         lost = cost_of_dropping(known, nature.urges(percept["deficit"]), percept, wanted)
-        needy = self.needy(known, spare, percept) if self.yields else {}
-        for g, step in zip(self.goals, steps):
+        needy = self.needy(known, {*spare, *state.get("restraint", ())}, percept) if self.yields else {}
+        for g, step in zip(goals, steps):
             now.append({"aim": g["aim"], "step": step, "pull": g["pull"], **self.progress(g, profile, known, percept)})
             if step:
                 verb, thing = step
@@ -164,7 +177,7 @@ class Goals(Conditions, Module):
         for thing, firmly in spare.items():             # unless a goal needs it right now
             bids.setdefault(thing, -firmly)
         return {"goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done,
-                "load_wanted": wanted}
+                "load_wanted": wanted, **({"spoken_for": spoken_for} if "word_given" in state else {})}
 
     def needy(self, known, spare, percept):
         """Bodily need -> how far goals give way to it, from 0 to 1. Only for needs that can be met now:

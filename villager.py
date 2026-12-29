@@ -207,18 +207,25 @@ class Life(Controller):
         people = people or {"ada": ADA}
         if plans:
             people = {a: {**p, "goals": []} for a, p in people.items()}
-        world = Hamlet(tuple(people), year)
+        world = self.make_world(people, year)
         super().__init__(world, {
             a: Mind(world.manifest(), profile, extra=(
                 [Costs(), Planner(expecting=reflect, learning=learn)] if plans
                 else slow_modules(router, rules) if models and not (second_look or unease) else [])
                  + ([Diary(), Lessons(profile.get("lessons", ())), Reflection()] if plans and reflect else [])
-                 + [Learning()] * learn
+                 + [Learning()] * learn + self.more()
                  + [Caution(), Beliefs()]
                  + [Curiosity()] * curiosity + [Goals(yields)] * goals + [Upkeep()] * upkeep + [Comfort()] * comfort + ([SecondLook(second_look)] if second_look else []) + ([Unease(unease)] if unease else []))
             for a, profile in people.items()},
             {a: random.Random(f"{seed}-{a}") for a in people}, models)
         self.log = {a: [] for a in people}
+
+    def make_world(self, people, year):
+        return Hamlet(tuple(people), year)
+
+    def more(self):
+        """Further modules, for lives of another kind (see village.py)."""
+        return []
 
     def after_tick(self, t, who_lived):
         for a in who_lived:

@@ -62,17 +62,17 @@ VERBS = {
 ARMFUL = {"wood": 12, "food": 2.0, "grain": 3.0, "boards": 3, "water": 1}   # the most one can carry
 
 
-def _distances():
-    far = {(a, b): 0 if a == b else PATHS.get((a, b), PATHS.get((b, a), 999))
-           for a in PLACES for b in PLACES}
-    for k in PLACES:
-        for a in PLACES:
-            for b in PLACES:
+def distances(paths, places):
+    far = {(a, b): 0 if a == b else paths.get((a, b), paths.get((b, a), 999))
+           for a in places for b in places}
+    for k in places:
+        for a in places:
+            for b in places:
                 far[a, b] = min(far[a, b], far[a, k] + far[k, b])
     return far
 
 
-FAR = _distances()
+FAR = distances(PATHS, PLACES)
 
 
 @dataclass
@@ -110,6 +110,8 @@ def draw_year(number):
 
 
 class Hamlet:
+    FAR, PLACES, THINGS, VERBS = FAR, PLACES, THINGS, VERBS     # neighbours.py has others
+
     def __init__(self, actors=("ada",), year=0):
         self.t, self.year = 0, draw_year(year)
         self.number = year
@@ -162,7 +164,7 @@ class Hamlet:
 
     def manifest(self):
         need = lambda text, **more: {"range": [0, 1], "best": 1, "text": text, **more}
-        return {"contract": VERSION, "tick_seconds": 86400 // DAY, "verbs": VERBS,
+        return {"contract": VERSION, "tick_seconds": 86400 // DAY, "verbs": self.VERBS,
                 "supports": {"step": True, "snapshot": True, "realtime": False},
                 "body": {"food": need("how well fed"), "rest": need("how rested"),
                          "warmth": need("how warm"), "health": need("death at 0", vital=True)}}
@@ -175,10 +177,10 @@ class Hamlet:
                          2 if self.day >= self.crop["sown"] + 18 else 1]
         if thing == "old fruit tree" and self.felled:
             return "stump"
-        return {"bed": "bed", "river": "river", "well": "well",
-                "hearth": HEARTH[self.fire > 0], "larder": LARDER[sum(self.larder.values()) > 0.05],
-                "seed sack": SACK[self.seed > 0.05],
-                "roof": "worn roof" if self.roof < 0.8 else "sound roof",
+        if thing in ("bed", "hearth", "larder", "seed sack", "roof"):
+            return {"bed": "bed", "hearth": HEARTH[self.fire > 0], "larder": LARDER[sum(self.larder.values()) > 0.05],
+                    "seed sack": SACK[self.seed > 0.05], "roof": "worn roof" if self.roof < 0.8 else "sound roof"}[thing]
+        return {"river": "river", "well": "well",
                 "fallen wood": "firewood" if some else "forest floor",
                 "nut trees": "nuts" if some else "nut trees",
                 "old fruit tree": "fruit" if some else "fruit tree",
@@ -199,9 +201,9 @@ class Hamlet:
 
     def minutes(self, b, place):
         if b.to is None:
-            return FAR[b.place, place]
-        left = FAR[b.place, b.to] - b.walked
-        return min(b.walked + FAR[b.place, place], left + FAR[b.to, place])
+            return self.FAR[b.place, place]
+        left = self.FAR[b.place, b.to] - b.walked
+        return min(b.walked + self.FAR[b.place, place], left + self.FAR[b.to, place])
 
     def can(self, b, verb, thing):
         """Whether this act is possible here and now."""
@@ -209,10 +211,10 @@ class Hamlet:
             return True
         if verb == "wait":
             return thing is None
-        if b.to is not None or THINGS.get(thing) != b.place:
+        if b.to is not None or self.THINGS.get(thing) != b.place:
             return False
         kind = self.kind(thing)
-        if kind not in VERBS[verb].get("on", ()):
+        if kind not in self.VERBS[verb].get("on", ()):
             return False
         return {"store": (b.carrying == "wood" if thing == "hearth" else b.carrying == "grain"
                           if thing == "seed sack" else b.carrying in ("food", "grain")),
@@ -224,7 +226,7 @@ class Hamlet:
         return {a: self._observe(b) for a, b in self.bodies.items() if b.alive}
 
     def _observe(self, b):
-        here = [t for t, p in THINGS.items() if b.to is None and p == b.place]
+        here = [t for t, p in self.THINGS.items() if b.to is None and p == b.place]
         far_sight = b.to is None and b.place == "hill"
         sky = "storm" if self.storm() else "clouds gathering" if self.storm(
             10 * 60 if far_sight else 60) else "clear"
@@ -238,11 +240,11 @@ class Hamlet:
                            "carrying": b.carrying, "arms_full": b.carrying != "nothing"
                            and b.amount > ARMFUL[b.carrying] - 0.1},
                 "things": things,
-                "paths": {t: self.minutes(b, p) for t, p in THINGS.items()},
+                "paths": {t: self.minutes(b, p) for t, p in self.THINGS.items()},
                 "affordances": [{"verb": "go_to", "target": "any"}, {"verb": "wait", "target": None},
                                 {"verb": "wander", "target": None}]
                 + [{"verb": v, "target": t, "minutes": d["minutes"]} for t in here
-                   for v, d in VERBS.items() if "on" in d and self.can(b, v, t)],
+                   for v, d in self.VERBS.items() if "on" in d and self.can(b, v, t)],
                 "events": list(b.events)}
 
     def step(self, commands):
@@ -276,18 +278,18 @@ class Hamlet:
                 self._stop(b, "action_interrupted", "you stopped")
             return
         verb, thing = c.get("do"), c.get("target")
-        if not (verb == "go_to" and thing in THINGS or verb in VERBS and verb != "go_to"
+        if not (verb == "go_to" and thing in self.THINGS or verb in self.VERBS and verb != "go_to"
                 and self.can(b, verb, thing)):
             self._tell(b, "action_rejected", "you cannot do that here", action=c["id"])
             return
         if b.doing:
             self._stop(b, "action_interrupted", "you turned to something else")
-        b.doing = {"id": c["id"], "do": verb, "target": thing, "left": VERBS[verb].get("minutes")}
+        b.doing = {"id": c["id"], "do": verb, "target": thing, "left": self.VERBS[verb].get("minutes")}
         if verb == "go_to":
-            b.doing["goal"] = THINGS[thing]
+            b.doing["goal"] = self.THINGS[thing]
         elif verb == "wander":          # a different way each time, but the same in every replay
             b.doing.update(do="go_to", goal=random.Random(f"{self.number} {self.t} stroll").choice(
-                [p for p in PLACES if p != b.place]))
+                [p for p in self.PLACES if p != b.place]))
         self._tell(b, "action_started", f"you began to {verb.replace('_', ' ')}", action=c["id"])
 
     def _act(self, b):
@@ -307,16 +309,16 @@ class Hamlet:
 
     def _walk(self, b, goal):
         if b.to is not None and b.to != goal and b.place != goal:       # turned off the path
-            back, on = b.walked + FAR[b.place, goal], FAR[b.place, b.to] - b.walked + FAR[b.to, goal]
+            back, on = b.walked + self.FAR[b.place, goal], self.FAR[b.place, b.to] - b.walked + self.FAR[b.to, goal]
             left = min(back, on)
-            b.place = min((p for p in PLACES if FAR[p, goal] >= left), key=lambda p: FAR[p, goal],
+            b.place = min((p for p in self.PLACES if self.FAR[p, goal] >= left), key=lambda p: self.FAR[p, goal],
                           default=b.place)
-            b.walked = max(0, FAR[b.place, goal] - left)
+            b.walked = max(0, self.FAR[b.place, goal] - left)
         elif b.to is not None and b.place == goal:                      # turned round
-            b.place, b.walked = b.to, FAR[b.place, b.to] - b.walked
+            b.place, b.walked = b.to, self.FAR[b.place, b.to] - b.walked
         b.to = goal
         b.walked += 1
-        if b.walked >= FAR[b.place, goal]:
+        if b.walked >= self.FAR[b.place, goal]:
             b.place, b.to, b.walked = goal, None, 0
             self._stop(b, "action_done", "you arrived")
 
@@ -424,10 +426,13 @@ class Hamlet:
                 if t % 180 == 0:
                     for b in home:
                         self._tell(b, "dripping", "water drips through the roof")
-        if not new_day:
-            return
+        if new_day:
+            self.roof = max(0.0, self.roof - 0.006)
+            self._new_day(living, storming)
+
+    def _new_day(self, living, storming):
+        """The wood, the field and the signs of frost."""
         day, season = self.day, self.season()
-        self.roof = max(0.0, self.roof - 0.006)
         self.stock["fallen wood"] = min(self.stock["fallen wood"] + 3 + 10 * storming, 150)
         self._season(day, season)
         if self.crop and not self.ripe():

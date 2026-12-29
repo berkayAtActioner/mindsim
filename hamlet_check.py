@@ -80,6 +80,9 @@ class Simple(Policy):
             return "gather", "nut trees"
         return "fish", "river"
 
+    def wood_place(self):
+        return "fallen wood"
+
     def needs(self):
         b, s = self.b, self.s
         larder, wood = self.level("larder", "food", 1), self.level("hearth", "wood", 1)
@@ -87,7 +90,7 @@ class Simple(Policy):
             if s["carrying"] == "wood":
                 return "store", "hearth"
             if self.kind("hearth") != "burning hearth":
-                return ("light", "hearth") if wood > 0 else ("gather", "fallen wood")
+                return ("light", "hearth") if wood > 0 else ("gather", self.wood_place())
         if b["food"] < 0.4:
             if larder > 0.1:
                 return "eat", "larder"
@@ -112,7 +115,7 @@ class Simple(Policy):
     def keep(self, food, wood):
         c, here = self.s["carrying"], self.o["paths"]
         if c == "wood":
-            return ("gather", "fallen wood") if here["fallen wood"] == 0 and not self.full(3) \
+            return ("gather", self.wood_place()) if here[self.wood_place()] == 0 and not self.full(3) \
                 else ("store", "hearth")
         if c in ("food", "grain"):
             verb, thing = self.food_place()
@@ -122,8 +125,8 @@ class Simple(Policy):
             return None
         if self.level("larder", "food", 0) < food:
             return self.food_place()
-        if self.level("hearth", "wood", 0) < wood and self.kind("fallen wood") != "forest floor":
-            return "gather", "fallen wood"
+        if self.level("hearth", "wood", 0) < wood and self.kind(self.wood_place()) != "forest floor":
+            return "gather", self.wood_place()
 
 
 class Farmer(Simple):
