@@ -93,6 +93,51 @@ def test_in_a_famine_it_leads_to_thought_and_thought_knows_what_worked():
     assert {h["tier"] for h in s.minds["ada"].module("deliberation").history[:1]} == {"sonnet"}
 
 
+def hungry(jev=CALM, days=1.5):
+    """The toy famine with advice that walks her away from the only food left."""
+    prompts, sheets = [], []
+
+    def claude(r):
+        if "trouble" in r["schema"]["properties"]:
+            sheets.append(r)
+            return {"why": "", "trouble": True, "what": "the orchard no longer feeds you.", "instead": "look elsewhere."}
+        prompts.append(r["prompt"])
+        return {"thought": "", "leanings": [{"when_low": "always", "place": "wander", "lean": 1}, {"when_low": "always", "place": "thornbush", "lean": -1}], "hours": 24, "rules": [], "take_back": []}
+    s = Sim(0, brake=True, beliefs=True, rules=True, unease="steps", models=Models(cap=99, opus_cap=99, claude=FakeClaude(claude), jev=FakeJev(jev if callable(jev) else lambda r: jev)))
+    s.run(3)
+    s.world.place("orchard").food = 0.0
+    s.run(days)
+    return s, prompts, sheets
+
+
+def test_the_quiet_ends_when_a_need_falls_far():
+    s, _, sheets = hungry(_changed)
+    looks = module(s).history
+    gaps = [b["minute"] - a["minute"] for a, b in zip(looks, looks[1:]) if a["trouble"]]
+    assert gaps and min(gaps) < Unease.REST
+    early = [r for r in sheets if "why_look_now" in r["prompt"]]
+    assert early and "food fell from" in early[0]["prompt"] and "out of turn" in early[0]["system"]
+    assert all("out of turn" not in r["system"] for r in sheets if r not in early)
+
+
+def test_danger_leads_to_thought_even_if_the_check_sees_nothing():
+    s, prompts, sheets = hungry(CALM, 4)
+    assert not sheets and any("Why you stopped to think: danger: food very low" in p for p in prompts)
+
+
+def test_it_knows_what_walking_costs_and_what_looking_about_showed():
+    s, prompts, _ = hungry(_changed, 0.8)            # by then she has starved for some hours
+    sheet = sheet_of(s)
+    hour = {x.split(":")[0]: x for x in sheet["what_an_hour_of_each_means_for_the_body"]}
+    assert "food down 9" in hour["walking"] and "food down 3" in hour["sleep"] and "rest up" in hour["sleep"]      # world.py: 9.25 and 3.1
+    assert "health down 10" in hour["any hour with food at 0"]                                                        # world.py: 9.6
+    assert "the last new thing came in sight" in sheet["looking_about"][0]
+    assert any("walking: " in p and "looking about for something new" in p for p in prompts)                         # whoever thinks is told too
+    late = Unease("nobody")
+    late.clock, late.met, late.strolls = 9000, {"pond": [1000, True]}, [[8900, 200]]
+    assert "nothing came in sight that was not known before; the last new thing came in sight 5.6 days ago" in late.looking_about()[0]
+
+
 def test_it_survives_being_stored():
     x = life(2, {**CALM, "wrong": 0.9})
     y = Life.restore(json.loads(json.dumps(x.snapshot())), x.models)

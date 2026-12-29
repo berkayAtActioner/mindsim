@@ -102,6 +102,30 @@ The 12 lived sheets are asked once more with the new sheet: at least 11 right, a
 - The 12 lived sheets: 11 right, as asked, but not the advice on the two with the empty orchard: one still says to retry it, both send her searching. So that mark is missed too.
 - In the rehearsal the advice was good or bad as a whole. Real advice was sensible in words and deadly in its strength and timing.
 
+## Mended after the famine test (2026-12-28, rehearsed with stand-ins only)
+- **What an hour of each thing means for the body**, from her own days: "walking: food down 9, rest down 5", "sleep: food down 3, rest up 13", "any hour with food at 0: health down 10".
+- **What looking about has shown**: "35 hours in the last 4 days; nothing came in sight that was not known before; the last new thing came in sight 4.1 days ago". Both are on the sheet and told to whoever thinks. They state facts and advise nothing.
+- **The quiet ends** when a need has fallen 20 or more since the last look to 30 or lower (50 if vital), or stays at the bottom for 4 hours. That look says why it comes, and Sonnet is told that what got worse since it was noticed is trouble. Such a look asks Jev first, like any other.
+- **Danger always leads to thought**, by the router's old rule, also when the check sees nothing. Opus if something was noticed in the 4 days before.
+- The recorded deadly plans put into the same lives again: after the last plan she would have been asked again after about 2 hours in lives 0 and 1 (food 23 and 24) and 3 in life 2 (food 8), where in truth nobody asked until she was dead.
+
+Rehearsed, 8 lives, 15 days (`unease_check.py famine`):
+
+| the stand-in says | alive after 15 days | days lived |
+|---|---|---|
+| nothing (on the gut) | 0 of 8 | 4.8 to 7.6 |
+| the good rules at once | 8 of 8 | 15 |
+| back to the orchard at first, the good rules when it gets worse | 8 of 8 | 15 |
+| search at first, the good rules when it gets worse | 8 of 8 | 15 |
+| always back to the orchard, or always search | 0 of 16 | 0.9 to 1.1 |
+
+So one bad piece of advice no longer kills, but advice that stays bad still does, and costs about 17 calls to Sonnet and Opus in a day.
+In the hamlet (years 68 to 71) comfort is the same; only while she froze at the end of two winters did it look more often (10 to 18 more Sonnet calls).
+`unease-40` still replays. `unease-famine` and `unease-lived-2` replay only with the code from before this mending.
+
+**Set before asking, 8 lives** (the four already seen, seeds 0 to 3, and four fresh, 4 to 7). The first look now comes 4 hours after the orchard went empty, since at once nobody could know. Passed if at least 3 of the 4 fresh ones live 2 days longer
+than on the gut, no fresh one dies more than half a day sooner, and no first notice sends her to the orchard. The seen four are reported beside them and decide nothing. The 12 lived sheets once more: 11 right, and on the two with the empty orchard no advice to go back to it or to
+spend her hours searching.
+
 ## Next
-Proposed, none of it about this famine only: the record tells what walking and searching cost and what they found; the quiet after a notice ends when a need falls far, and danger always leads to thought. Then the same four lives again, with the same marks, and four fresh ones,
-since these four have now been looked at. Until then do not use unease to start thought in the toy world. Later: a question about others and promises, once there are others.
+That test. Later: a question about others and promises, once there are others.

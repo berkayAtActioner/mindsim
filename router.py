@@ -79,8 +79,12 @@ class Router(Module):
                 if self.noticed and self.due and not busy:
                     thoughts = [self.question(state, percept)]
             elif self.ask == "unease":
-                x = state.get("unease")
-                if x and x["n"] > self.felt and not busy:
+                x, danger = state.get("unease"), self.danger_now(state, percept["nature"]) if self.due and not busy else None
+                if danger:              # whatever else is asked, or quiet
+                    # Grave too if something was noticed lately: then what was thought about it did not keep her from this.
+                    grave = x and x["minute"] > self.clock - 4 * 1440 or any(state["deficit"][k] >= self.vital_danger for k in percept["nature"].vital)
+                    self.send(danger, "opus" if grave else "sonnet")
+                elif x and x["n"] > self.felt and not busy and (self.last is None or self.clock - self.last >= self.urgent_gap):
                     self.felt = x["n"]
                     nature = percept["nature"]
                     # Grave: life is running out, or what was thought about it lately did not end it.
@@ -176,14 +180,12 @@ class Router(Module):
             self.send(reason, "opus" if vital or again else "sonnet")
 
     def reason_to_think(self, state, nature):
+        danger = self.danger_now(state, nature)
+        if danger:
+            return danger
         d = nature.urges(state["deficit"])
-        self.alarmed = {k for k in self.alarmed if d[k] > self.limit(k, nature) - 0.15}
         since = self.clock - self.last if self.last is not None else float("inf")
         slower = self.COVERED if state.get("covered") else 1
-        danger = {k for k in d if d[k] >= self.limit(k, nature)} - self.alarmed
-        if danger and since >= self.urgent_gap * slower:
-            self.alarmed |= danger
-            return "danger: %s very low" % " and ".join(sorted(danger))
         if since < self.gap * slower:
             return None
         worst = max(d, key=d.get)
@@ -197,4 +199,16 @@ class Router(Module):
             return "unfamiliar: nothing remembered is much like this"
         if d[worst] >= 0.5 and state.get("doubt", 0.0) > 0.9:
             return "unsure: two urges are almost equally strong"
+        return None
+
+    def danger_now(self, state, nature):
+        """A need newly very low, if thinking about it is due."""
+        d = nature.urges(state["deficit"])
+        self.alarmed = {k for k in self.alarmed if d[k] > self.limit(k, nature) - 0.15}
+        since = self.clock - self.last if self.last is not None else float("inf")
+        slower = self.COVERED if state.get("covered") else 1
+        danger = {k for k in d if d[k] >= self.limit(k, nature)} - self.alarmed
+        if danger and since >= self.urgent_gap * slower:
+            self.alarmed |= danger
+            return "danger: %s very low" % " and ".join(sorted(danger))
         return None

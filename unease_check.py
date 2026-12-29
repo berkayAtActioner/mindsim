@@ -227,7 +227,7 @@ def years(n, first):
 # ---- the famine in the toy world
 
 ORDINARY, HUNGRY = 3, 15        # days before the orchard goes empty, and days watched after that
-CAPS = {"cap": 25, "opus_cap": 10, "jev_cap": 100}
+CAPS = {"cap": 25, "opus_cap": 15, "jev_cap": 100}
 _when = lambda need, how, level: {"need": need, "is": how, "level": level}
 _rules = lambda *x: [{"when": w, "place": p, "lean": l, "why": ""} for w, p, l in x]
 GOOD = _rules(([], "orchard", -1), ([_when("food", "below", 15)], "thornbush", 1), ([_when("food", "above", 15)], "thornbush", -1), ([], "bed", 0.4))
@@ -240,25 +240,39 @@ def _changed(request):
     return {"wrong": 0.8 if new else 0.1, "fruitless": 0.1, "unused": 0.1, "worse": 0.1}
 
 
-def _adviser(rules):
+SEARCH = [{"when_low": "food", "place": "wander", "lean": 0.8}, {"when_low": "food", "place": "orchard", "lean": -0.8}, {"when_low": "food", "place": "thornbush", "lean": -0.2}]
+ADVICE = {  # what the stand-in says at first, and what once a need has fallen far or is in danger
+    "well advised": (([], GOOD), ([], GOOD)), "badly advised": (([], BAD), ([], BAD)), "sent searching": ((SEARCH, []), (SEARCH, [])),
+    "bad, then good": (([], BAD), ([], GOOD)), "search, then good": ((SEARCH, []), ([], GOOD))}
+
+
+def _adviser(kind):
+    worse = []
+
     def reply(r):
         if "trouble" in r["schema"]["properties"]:
+            worse[:] = ["why_look_now" in r["prompt"]]
             return {"why": "", "trouble": True, "what": "the orchard no longer feeds you.", "instead": "eat little, and rest."}
-        return {"thought": "", "leanings": [], "hours": 24, "rules": rules, "take_back": []}
+        leanings, rules = ADVICE[kind]["Why you stopped to think: danger" in r["prompt"] or worse == [True]]
+        old = [line[2:].split(":")[0] for line in r["prompt"].split("Your rules of thumb:")[-1].splitlines() if line.startswith("- R")]
+        return {"thought": "", "leanings": leanings, "hours": 12, "rules": rules, "take_back": old}
     return reply
 
 
 def famished(job):
     kind, seed, log, live = job
-    models = Models(log, live=live, **CAPS) if log else Models(jev=FakeJev(_changed), claude=FakeClaude(_adviser(BAD if kind == "badly advised" else GOOD)), **CAPS)
+    models = Models(log, live=live, **CAPS) if log else Models(jev=FakeJev(_changed), claude=FakeClaude(_adviser(kind) if kind in ADVICE else lambda r: None), **CAPS)
     s = Sim(seed, brake=True, beliefs=True, rules=True, unease="steps", models=models)
     mind, stopped = s.minds["ada"], None
     u = mind.module("unease")
     u.ask = "nobody"                    # the ordinary days need no judging: they are alike for all
+    router = mind.module("router")
+    limits, router.danger, router.vital_danger = (router.danger, router.vital_danger), 9, 9      # nor any thought
     s.run(ORDINARY)
     s.world.place("orchard").food = 0.0
     if kind != "on the gut":
-        u.ask, u.next = "steps", u.clock
+        u.ask, u.next = "steps", u.clock + u.EVERY       # nobody could know it at once
+        router.danger, router.vital_danger = limits
     try:
         s.run(HUNGRY)
     except ModelError as e:
@@ -298,7 +312,7 @@ if __name__ == "__main__":
         n, first = (int(a.rest[i]) if len(a.rest) > i else d for i, d in enumerate((8, 0)))
         if a.ask:
             os.makedirs(a.ask, exist_ok=True)
-        kinds = ("on the gut", "with unease") if a.ask else ("on the gut", "well advised", "badly advised")
+        kinds = ("on the gut", "with unease") if a.ask else ("on the gut", *ADVICE)
         with Pool(8) as pool:
             lives = pool.map(famished, [(k, s, f"{a.ask}/life-{s}.jsonl" if a.ask and k != "on the gut" else None, not a.replay)
                                         for k in kinds for s in range(first, first + n)], chunksize=1)

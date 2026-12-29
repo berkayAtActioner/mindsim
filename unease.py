@@ -34,6 +34,10 @@ Does something they depend on run down with nothing done about it? Has something
 
 Most of the time nothing is wrong. One failure, a hungry hour before a meal, tiredness after work, a cold walk or a store that is used as it \
 is meant to be are no trouble. Nor is what they have already noticed, unless a day or more has gone by and nothing was done about it."""
+WORSE = """
+
+This look is out of turn, because a need fell far since the last one. If something noticed before has only got worse, what was done about it does \
+not work, and that is trouble, however short a time ago it was."""
 ANSWER = {"type": "object", "additionalProperties": False, "required": ["why", "trouble", "what", "instead"], "properties": {
     "why": {"type": "string", "description": "one or two sentences: the facts that decide it"},
     "trouble": {"type": "boolean"},
@@ -48,6 +52,7 @@ class Unease(Module):
     LATELY, BEFORE = 360, 1440
     AGO = (1440, 720, 360)  # a need is told as it was so many minutes ago
     LONG = 4 * 1440         # how far back it is remembered how each thing worked
+    FALL, LOW, LOW_VITAL = 20, 30, 50   # a need this much lower than at the last look, and this low, ends the quiet
     MOST = 14               # lines on what is within reach
 
     def __init__(self, ask="steps"):
@@ -57,6 +62,13 @@ class Unease(Module):
         self.clock, self.next, self.count = 0, self.BEFORE, 0
         self.wait = self.EVERY
         self.waiting = None
+        self.then = None            # the needs at the last look
+        self.looked = 0             # when that was
+        self.last = None            # the needs a tick ago
+        self.running = None         # what the body is doing: [action id, "walking", "sleep", ...]
+        self.hours = []             # [[from, {doing: [minutes, {need: change}]}]], in pieces of 6 hours
+        self.strolls = []           # [[from, minutes spent looking about]], in the same pieces
+        self.met = {}               # everything ever in sight -> [when first, was it looking about then]
         self.busy = {}              # what it was busy with -> [[from, minutes]], in pieces
         self.doing = {}             # action id -> [verb, thing, needs when it began]
         self.did = []               # [when, "verb, thing", what came of it]
@@ -81,11 +93,16 @@ class Unease(Module):
                 else:
                     self.wait = self.EVERY
                     self.history.append({"minute": x["minute"], "jev": p, "trouble": False})
-        if self.ask != "nobody" and self.clock >= self.next and not self.waiting and not self.being_met(state, percept):
-            self.next = self.clock + self.wait
+        level = self.level(percept)
+        worse = self.worse(level, nature) if self.clock < self.next else []
+        if self.ask != "nobody" and (self.clock >= self.next or worse) and not self.waiting and not self.being_met(state, percept):
+            self.next = max(self.next, self.clock + self.wait) if worse else self.clock + self.wait
             self.count += 1
-            self.lines = self.record()
             x = {"id": f"u{self.count}", "minute": self.clock, "sheet": self.sheet(state, percept)}
+            if worse:
+                x["sheet"]["why_look_now"] = f"since the last look, {(self.clock - self.looked) / 60:.0f} hours ago: {', '.join(worse)}"
+                x["worse"] = True
+            self.then, self.looked = level, self.clock
             if self.ask == "sonnet":
                 thoughts = [self.up({**x, "jev": {}}, nature)]
             else:
@@ -102,7 +119,7 @@ class Unease(Module):
     def up(self, x, nature):
         self.waiting = {**x, "id": x["id"].rstrip("+") + "+"}
         return {"id": self.waiting["id"], "cost_ticks": nature.ticks(1), "model": "sonnet",
-                "request": claude_request("sonnet", SYSTEM, json.dumps(x["sheet"], indent=1), ANSWER)}
+                "request": claude_request("sonnet", SYSTEM + WORSE * bool(x.get("worse")), json.dumps(x["sheet"], indent=1), ANSWER)}
 
     def settle(self, x, a):
         self.history.append({"minute": x["minute"], "jev": x["jev"], **a})
@@ -113,6 +130,19 @@ class Unease(Module):
         else:
             self.wait = min(2 * self.wait, 1440)
             self.next = self.clock + self.wait
+
+    def worse(self, level, nature):
+        """Has a need fallen far since the last look, or does one stay at the bottom? Then no quiet holds."""
+        if not self.then:
+            return []
+        out = []
+        for n, v in level.items():
+            fell = self.then[n] - v
+            if fell >= self.FALL and v <= (self.LOW_VITAL if n in nature.vital else self.LOW):
+                out.append(f"{n} fell from {self.then[n]:.0f} to {v:.0f}")
+            elif v <= 2 and self.clock - self.looked >= self.EVERY:
+                out.append(f"{n} is still at {v:.0f}")
+        return out
 
     def being_met(self, state, percept):
         """Is it busy with what serves a need, and is that need rising? Then this can wait."""
@@ -127,7 +157,7 @@ class Unease(Module):
     def take_down(self, state, percept):
         nature, ticks = percept["nature"], percept["nature"].tick_minutes
         self.clock += ticks
-        level = {n: 100 * (1 - percept["deficit"][n]) for n in nature.body}
+        level = self.level(percept)
         new_day = not self.lows or self.clock // 1440 > (self.clock - ticks) // 1440
         if new_day:
             self.lows = [*self.lows[-4:], dict(level)]
@@ -135,6 +165,8 @@ class Unease(Module):
         self.lows[-1] = {n: min(v, self.lows[-1][n]) for n, v in level.items()}
         for k, v in self.amounts(state, percept).items():
             self.stores[-1].setdefault(k, v)
+        last = self.last
+        self.last = level
         if not self.body or self.clock - self.body[-1][0] >= 30:
             self.body = [*self.body, [self.clock, level]][-52:]
         for e in percept["events"]:
@@ -148,6 +180,7 @@ class Unease(Module):
                 self.did.append([self.clock, "what happened", e["text"] + (f", at {here[0]}" if len(here) == 1 else "")])
         for c in (c for c in state.get("commands", ()) if "do" in c):
             self.doing[c["id"]] = [c["do"], c.get("target"), {**level, "at": self.clock}]
+        self.weigh(state, percept, last, level)
         now = self.what(state)
         spans = self.busy.setdefault(now, [])
         if spans and spans[-1][0] // 30 == self.clock // 30:
@@ -156,9 +189,70 @@ class Unease(Module):
             spans.append([self.clock, ticks])
         old = self.clock - self.LATELY - self.BEFORE
         if self.clock % 30 < ticks:
+            self.lines = self.record() + self.efforts() + self.looking_about()
             self.did = [x for x in self.did if x[0] > old]
+            self.hours = [x for x in self.hours if x[0] > self.clock - self.LONG]
+            self.strolls = [x for x in self.strolls if x[0] > self.clock - self.LONG]
             self.worked = {k: v for k, v in ((k, [x for x in v if x[0] > self.clock - self.LONG]) for k, v in self.worked.items()) if v}
             self.busy = {k: v for k, v in ((k, [s for s in v if s[0] > old]) for k, v in self.busy.items()) if v}
+
+    def weigh(self, state, percept, last, level):
+        """What this minute did to the body, set down under what the body was doing, and what came in sight for the first time."""
+        ticks = percept["nature"].tick_minutes
+        for e in percept["events"]:
+            if e["type"] == "action_started":
+                verb = self.doing.get(e.get("action"), [None])[0]
+                self.running = [e["action"], {"go_to": "walking", "wander": "strolling", "wait": "waiting"}.get(verb, (verb or "").replace("_", " "))]
+        piece = self.clock // 360 * 360
+        if last:
+            if not self.hours or self.hours[-1][0] != piece:
+                self.hours = [*self.hours, [piece, {}]]
+            empty = [n for n, v in last.items() if v <= 0.1]            # what a minute costs does not show there, but what emptiness costs does
+            doing = f"any hour with {' and '.join(empty)} at 0" if empty else self.running[1] if self.running else "waiting"
+            x = self.hours[-1][1].setdefault(doing, [0, dict.fromkeys(level, 0.0)])
+            x[0] += ticks
+            x[1] = {n: round(x[1].get(n, 0.0) + v - last[n], 4) for n, v in level.items()}
+        ended = {e.get("action") for e in percept["events"] if e["type"].startswith("action_") and e["type"] != "action_started"}
+        if self.running and self.running[0] in ended:
+            self.running = None
+        self.doing = {k: v for k, v in self.doing.items() if k not in ended}
+        looking = state.get("intention") == WANDER
+        if looking:
+            if not self.strolls or self.strolls[-1][0] != piece:
+                self.strolls = [*self.strolls, [piece, 0]]
+            self.strolls[-1][1] += ticks
+        for name in percept["seen"]:
+            self.met.setdefault(name, [self.clock, looking])
+
+    def efforts(self):
+        """What an hour of each thing it does means for the body: walking and rest have their price too."""
+        total = {}
+        for _, piece in self.hours:
+            for k, (minutes, change) in piece.items():
+                x = total.setdefault(k, [0, {}])
+                x[0] += minutes
+                x[1] = {n: x[1].get(n, 0.0) + v for n, v in change.items()}
+        out = []
+        for k, (minutes, change) in sorted(total.items(), key=lambda x: -x[1][0]):
+            does = [f"{n} {'up' if v > 0 else 'down'} {abs(v):.0f}" for n, v in ((n, 60 * v / minutes) for n, v in change.items()) if abs(v) >= 1]
+            if minutes >= 60 and does:
+                out.append(f"{k}: {minutes / 60:.0f} hours in the last 4 days; an hour of it meant {', '.join(does)}")
+        return out[:8]
+
+    def looking_about(self):
+        """What it has cost in time to look for something new, and what that showed."""
+        minutes = sum(m for _, m in self.strolls)
+        if minutes < 60:
+            return []
+        new = [k for k, (t, _) in self.met.items() if t > max(self.clock - self.LONG, 1)]
+        last = max((t for t, _ in self.met.values()), default=0)
+        return [f"looking about for something new: {minutes / 60:.0f} hours in the last 4 days; " + (
+            f"seen for the first time in those days: {', '.join(new[-8:])}" if new else "nothing came in sight that was not known before") + (
+            f"; the last new thing came in sight {(self.clock - last) / 1440:.1f} days ago" if last > 1 else "")]
+
+    @staticmethod
+    def level(percept):
+        return {n: 100 * (1 - percept["deficit"][n]) for n in percept["nature"].body}
 
     def what(self, state):
         """What it is busy with, the way there included."""
@@ -243,8 +337,10 @@ class Unease(Module):
             within=within[:self.MOST],
             aims=[g["aim"] + (f" (nothing done for it in {g['idle'] / 1440:.0f} days)" if g.get("short") and g["idle"] >= 1440 else "")
                   for g in state.get("goals", ()) or ()],
-            noticed=[f"{(self.clock - x['minute']) / 1440:.1f} days ago: {x['what']}" for x in self.noticed[-3:]]),
-            "how_each_thing_has_worked_in_the_last_4_days": self.record() or ["nothing tried yet"]}
+            noticed=[f"{(self.clock - x['minute']) / 1440:.1f} days ago: {x['what']}" + (f" They were told: {x['instead']}" if x["instead"] else "") for x in self.noticed[-3:]]),
+            "how_each_thing_has_worked_in_the_last_4_days": self.record() or ["nothing tried yet"],
+            "what_an_hour_of_each_means_for_the_body": self.efforts() or ["not known yet"],
+            "looking_about": self.looking_about() or ["hardly any in the last 4 days"]}
 
     def window(self, since, until):
         """[(what, minutes, [(what came of it, times)])], the longest first"""

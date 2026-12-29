@@ -161,8 +161,10 @@ Against the architecture:
 - The sheet now says how each thing worked and since when it no longer does, with its cost to the body, and unease can start thought in the toy world (`Sim(unease="steps", rules=True)`, 2026-12-28). Famine rehearsed with stand-ins
   (`unease_check.py famine`): gut dead in 5 to 8 days, well advised 8 of 8 alive after 15, badly advised dead in 1. `unease-lived.jsonl` replays only at `55ff592`.
 - That test with real models (4 lives, 74 calls) did harm: 3.9, 1.8, 4.5 and 7.4 days against 6.8, 6.2, 7.4 and 7.1 on the gut. The empty orchard was understood, but "when food is low, wander" made her walk herself to death beside a bush
-  that fed her; without those leanings the same thoughts give 6.8 to 7.8. Nothing told the models what searching costs, and the check stays quiet for 12 hours or more after a notice, so nobody saw her starve. Do not use it there until mended.
-- Next for the mind: tell what walking and searching cost and found, end the quiet when a need falls far, then the same test and four fresh lives. The same step up later for other people's words; and one fruitless question delays the next, unrelated one. Then ask for another real year.
+  that fed her; without those leanings the same thoughts give 6.8 to 7.8. Nothing told the models what searching costs, and the check stays quiet for 12 hours or more after a notice, so nobody saw her starve.
+- Mended (2026-12-28, rehearsed with stand-ins only): the sheet and whoever thinks are told what an hour of each thing means for the body and what looking about has shown; the quiet ends when a need falls far; danger always leads to thought. Bad advice
+  that is put right when things get worse no longer kills (16 of 16 alive), advice that stays bad still does (dead in a day). `unease-famine` and `unease-lived-2` replay only with the code from before this.
+- Next for the mind: the famine test again with 4 seen and 4 fresh lives, marks in the design; ask first. The same step up later for other people's words; and one fruitless question delays the next, unrelated one. Then ask for another real year.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.
