@@ -164,7 +164,9 @@ Against the architecture:
   that fed her; without those leanings the same thoughts give 6.8 to 7.8. Nothing told the models what searching costs, and the check stays quiet for 12 hours or more after a notice, so nobody saw her starve.
 - Mended (2026-12-28, rehearsed with stand-ins only): the sheet and whoever thinks are told what an hour of each thing means for the body and what looking about has shown; the quiet ends when a need falls far; danger always leads to thought. Bad advice
   that is put right when things get worse no longer kills (16 of 16 alive), advice that stays bad still does (dead in a day). `unease-famine` and `unease-lived-2` replay only with the code from before this.
-- Next for the mind: the famine test again with 4 seen and 4 fresh lives, marks in the design; ask first. The same step up later for other people's words; and one fruitless question delays the next, unrelated one. Then ask for another real year.
+- **The famine is survived** (second real test, 8 lives, 331 calls: 148 Jev, 160 Sonnet, 23 Opus): 8 of 8 alive after 15 days, all dead in 5 to 8 on the gut. What did it was being told what an hour of walking and of sleep costs: she worked out to rest more and eat only when hungry.
+  Two marks were missed: the first notice still sent 3 of 4 fresh lives back to the orchard, and 10 of 12 sheets right where 11 were asked. Known fault: after 4 days the record forgets the orchard and the notice calls it "untried"; keep the last outcome.
+- Next for the mind: mend that, then several actors (under discussion). The same step up later for other people's words; and one fruitless question delays the next, unrelated one. Then ask for another real year.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.

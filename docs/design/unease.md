@@ -127,5 +127,21 @@ In the hamlet (years 68 to 71) comfort is the same; only while she froze at the 
 than on the gut, no fresh one dies more than half a day sooner, and no first notice sends her to the orchard. The seen four are reported beside them and decide nothing. The 12 lived sheets once more: 11 right, and on the two with the empty orchard no advice to go back to it or to
 spend her hours searching.
 
+## Result of the second famine test (2026-12-28): she lives, but two marks were missed
+331 calls (148 Jev, 160 Sonnet, 23 Opus). Logs: `lives/unease-famine-2/`, `lives/unease-lived-3.jsonl`.
+
+| | alive after 15 days | walking a day | sleeping a day | health at the end |
+|---|---|---|---|---|
+| on the gut | 0 of 8 (4.8 to 7.6 days) | 12 to 13 h | 6 to 7 h | dead |
+| with unease | **8 of 8**, the 4 fresh ones too | 4.6 to 7.6 h in the last days | 14 to 17 h | 71 to 100 |
+
+- **Both marks on survival passed.** This is the famine that every gut has died in, and that the model did not solve on 2026-12-27.
+- **What did it was the price list.** The thoughts say so themselves: "walking burns three times the food that sleep does, and it only sends me back to the thorns". She worked out to rest more and eat only when hungry; nobody told her. Danger led to thought in only 3 of 8 lives.
+  The shortened quiet mattered in lives 1, 5 and 6: asked again 5 to 10 hours after bad advice, she turned round.
+- **Missed: the first notice.** In three of the four fresh lives (4, 5, 6) it still sent her to try the orchard. In life 6 she ate there 28 times for nothing before the next look put it right.
+- **Missed: the 12 sheets**, 10 right where 11 were asked. A day into the famine Sonnet now says nothing is wrong, since she already lives on the only food that works; and it found fault with the first day of winter again. No advice on the orchard sheets sent her searching, but one said to try the orchard later.
+- **A new fault, late in lives 0, 4, 5 and 7**: after 4 days the record forgets the orchard, and then the notice calls it "untried". Each time the thinking model knew better ("I have been there 60 times"). The record should keep the last outcome of a thing however old it is.
+- Jev let almost nothing pass here (17 looks a life, and Sonnet was asked after nearly all), so it saved little. In ordinary times it does.
+
 ## Next
-That test. Later: a question about others and promises, once there are others.
+Keep the last outcome of each thing beyond 4 days. A question about others and promises, once there are others.
