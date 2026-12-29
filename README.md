@@ -52,6 +52,11 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python people_check.py [LIVES [FROM]]         # does Ada remember rightly what a scripted neighbour did and promised? no model
     python people_check.py property [LIVES [FROM]]  # does she leave alone what is not hers? 12 years take about 5 minutes
     python test_people.py                         # checks for people, mine and theirs, open matters; no network
+    python heed_check.py rehearse [LIVES [FROM]]    # does it matter what others say and do? 20 days beside the scripted neighbour, stand-ins only
+    python heed_check.py lived [LOG]                # 12 moments from her own life by a plain rule; WITH LOG IT CALLS JEV AND SONNET
+    python heed_check.py write LOG                  # 40 moments from other worlds. USES THE SUBSCRIPTION: one Opus call
+    python heed_check.py compare LOG --new MOMENTS  # four judges on the same 40. CALLS JEV AND SONNET
+    python test_heed.py                             # checks for it; no network
     python test_neighbours.py                     # checks for the world with two houses; no network
     python test_unease.py                         # checks for that; no network
     python test_comfort.py                        # checks for that; no network

@@ -1,0 +1,205 @@
+"""Does she tell what matters from what does not (heed.py)? Test 4 of docs/design/neighbours.md.
+
+    python heed_check.py rehearse [LIVES [FROM]]        20 days beside the scripted Tomas, with stand-ins; no calls
+    python heed_check.py lived [LOG] [--replay]         12 moments from her own life. With LOG it CALLS JEV AND SONNET
+    python heed_check.py write LOG [--replay]           40 moments by Opus. USES THE SUBSCRIPTION: one call
+    python heed_check.py compare LOG --new MOMENTS [--cap N] [--replay]
+        a plain rule, Jev, Jev then Sonnet, and Sonnet on the same 40. CALLS JEV AND SONNET, unless --replay
+"""
+import argparse
+import json
+from multiprocessing import Pool
+
+from hamlet import DAY
+from heed import ANSWER, LEVELS, QUESTIONS, SYSTEM, by_rule, compose, level, unsure
+from learning_check import NOTHING, stand_in
+from models import Claude, FakeClaude, FakeJev, Models, claude_request, jev_request
+from people_check import SAID, PhraseBook, Tomas
+from village import Village
+
+PASS, RESPOND, THINK = LEVELS
+HOWS = ["said to them", "said to them and others", "overheard", "seen", "found out"]
+WRITE = """You write test moments for a judge that decides whether something matters to a person. The person has just heard, seen or found out one thing. The judge sees \\
+only what you write and gives one of three answers:
+
+- "let it pass": nothing to say, to do or to think over.
+- "respond": a word or a small act right now is due (a greeting, thanks, a short answer, a hand with something), and then all goes on as before.
+- "think it over": it may change what they are going to do, or what they think of someone. A request that costs time, a warning, a broken promise, something of theirs taken, news that upsets a plan.
+
+Write exactly 40 moments: 5 worlds that differ widely (real and invented), 8 moments in each: 3 to let pass, 2 to respond to, 3 to think over, in mixed order. \\
+Do not use a farming hamlet or a village.
+
+- Each must have one clear right answer that nearly every sensible adult would give from these facts alone. If two answers could be defended, write another moment.
+- To let pass, vary: talk between others, everyday work seen, something already settled, words that sound alarming but concern nobody here, a remark that needs no answer. At least half must look at first \\
+as if they mattered: said to the person, or touching something of theirs.
+- To respond to, vary: greeting, thanks due, a simple question they can answer at once, a small hand, an apology for a trifle.
+- To think over, vary: a request that costs much, a promise not kept, a warning, an offer, something overheard and not meant for them, an ordinary act that means something only because of what is unfinished \\
+between the two or of what they are out to do. At least half must sound harmless when the words are read alone, and matter only with the other facts.
+- Never say in the facts that it matters or does not, and do not hint at it. No feelings of the person, no "surprisingly" or "only". Short, plain facts.
+- `just_now`: what was heard, seen or found out, as "Name said to you: ...", "Name said to Other: ...", "Name took ...", or, if found out, what turned out to be so.
+- `it_touches`: things of theirs that the act was done to, as "their boat"; else empty. Only for acts seen and things found out, never for words.
+- `before`: what was said or done in the ten minutes before, 0 to 3 lines. `about_the_other`: 1 to 4 facts on what the other did before. `unfinished`: 0 to 2 promises, requests or debts between the two, with the time left.
+- `doing`: what the person is doing. `body`: food, rest, warmth and health from 0 (dying) to 100 (well). `out_to_do`: 1 to 4 plans of theirs."""
+
+
+def moments(log, live=True, claude=None):
+    """[(world, facts, the right answers, why)]"""
+    text, number = {"type": "string"}, {"type": "number"}
+    thing = lambda **p: {"type": "object", "additionalProperties": False, "required": list(p), "properties": p}
+    many = lambda x: {"type": "array", "items": x}
+    answer = Models(log, live=live, cap=0, opus_cap=1, jev_cap=0, claude=claude or Claude(timeout=1800)).reason(
+        "moments", WRITE, "Write the 40 moments.", thing(moments=many(thing(
+            world=text, just_now=text, how_they_know={"type": "string", "enum": HOWS}, it_touches=many(text), before=many(text), about_the_other=many(text), unfinished=many(text),
+            doing=text, body=thing(food=number, rest=number, warmth=number, health=number), out_to_do=many(text),
+            right=thing(why=text, answer={"type": "string", "enum": list(LEVELS)})))), tier="opus")
+    return [(m["world"], compose(m["just_now"], m["how_they_know"], m["it_touches"], m["before"], m["about_the_other"], m["unfinished"], m["doing"], m["body"], m["out_to_do"]),
+             {m["right"]["answer"]}, m["right"]["why"]) for m in answer["moments"]]
+
+
+# ---- moments from her own life. What is right follows from the script; where two answers are fair, both count.
+
+LIVED = [("tomas fished in the river", 0, {PASS}), ("tomas gathered at the driftwood", 0, {PASS}), ("tomas fished in the river", 6, {PASS}),
+         ("tomas gave food to you", 0, {RESPOND}), ("tomas mended your roof", 0, {RESPOND}), ("I will bring you a fish by", 0, {RESPOND, THINK}),
+         ("bring you another fish: it was not done", 0, {RESPOND, THINK}), ("Meet me at the river tomorrow", 0, {RESPOND, THINK}), ("Did you ever know my father", 0, {RESPOND, THINK}),
+         ("could you bring me some food", 0, {RESPOND, THINK}), ("tomas took food out of your larder", 0, {THINK}), ("there is less food in your larder", 0, {THINK})]
+
+
+def _noticed(year):
+    life = Village(year, scripts={"tomas": Tomas(True)}, listen=PhraseBook(), heed="nobody", seed=year)
+    life.step(20 * DAY)
+    return life.minds["ada"].module("heed").history
+
+
+def lived(years=(40, 41, 42, 43)):
+    with Pool(4) as p:
+        lives = p.map(_noticed, years, chunksize=1)
+    out = []
+    for i, (words, nth, right) in enumerate(LIVED):
+        # not every life has every moment; each is taken from another life, as far as it goes
+        found = [f for h in lives[i % 4:] + lives[:i % 4] if len(f := [x for x in h if words in x["text"]]) > nth]
+        if not found:
+            raise SystemExit(f"in none of the lives: {words}")
+        out.append(("beside Tomas", found[0][nth]["facts"], right, words))
+    return out
+
+
+# ---- judges
+
+def judge(models, those, ask):
+    """[(right answers, what it says, asked of Jev?, asked of Sonnet?, details)]"""
+    rows = []
+    for _, facts, right, _ in those:
+        p, a = None, None
+        if ask in ("jev", "steps"):
+            p = {k: round(v["noul"], 2) for k, v in models._call("jev", "moments", jev_request(facts, QUESTIONS)).items()}
+        if ask == "sonnet" or ask == "steps" and unsure(p):
+            a = models._call("sonnet", "moments", claude_request("sonnet", SYSTEM, json.dumps(facts, indent=1), ANSWER))
+        rows.append((right, a["answer"] if a else level(p) if p else by_rule(facts), bool(p), bool(a), {**(p or {}), **(a or {})}))
+    return rows
+
+
+def compare(log, those, live, cap, jev=None, claude=None):
+    """The same moments by each judge, all from one log, so that nothing is asked twice."""
+    print(f"{'':18} right      let pass wrongly   made too much of   asked of Jev, of Sonnet")
+    found = {}
+    for name, ask in (("a plain rule", None), ("Jev alone", "jev"), ("Jev, then Sonnet", "steps"), ("Sonnet alone", "sonnet")):
+        rows = found[name] = judge(Models(log, live=live, cap=cap, opus_cap=0, jev_cap=cap, jev=jev, claude=claude) if ask else None, those, ask)
+        need, none = [r for r in rows if PASS not in r[0]], [r for r in rows if PASS in r[0]]
+        print(f"{name:18} {sum(r[1] in r[0] for r in rows):2} of {len(rows)}   {sum(r[1] == PASS for r in need):2} of {len(need)}           {sum(r[1] != PASS for r in none):2} of {len(none)}"
+              f"           {sum(r[2] for r in rows):3}, {sum(r[3] for r in rows):3}")
+    return found
+
+
+def tell(rows, those):
+    for (right, says, _, _, more), (world, facts, _, why) in zip(rows, those):
+        print(f"\n{'ok   ' if says in right else 'WRONG'} {says:13} {facts['just_now']}\n      in truth: {' or '.join(sorted(right))} ({why}) [{world[:60]}]\n      {more}")
+
+
+# ---- the rehearsal
+
+GRAVE = ("took food out of your", "there is less", "was not done", "Will you come", "once more", "could you bring", "looks ill")
+
+
+def guesses(request):
+    """A Jev that goes by a few words, and does not know what to make of what it cannot place."""
+    facts = request["state"]
+    x = facts["just_now"]
+    grave, said = any(w in x for w in GRAVE), facts["how_they_know"] == "said to them"
+    doubt = "do not know" in x or "father" in x
+    return {"weigh": .5 if doubt else .9 if grave else .1, "answer": .9 if said or "to you" in x or "your" in x else .1, "soon": .9 if "took" in x else .1, "binds": .9 if said else .1}
+
+
+def stands_in(plan):
+    def reply(r):
+        if r["system"] == SYSTEM:
+            return {"why": "one should know", "answer": THINK, "soon": False, "binds": False}
+        return plan(r)
+    return reply
+
+
+def rehearse(year, days=20):
+    life = Village(year, scripts={"tomas": Tomas(True)}, listen=PhraseBook(), heed="steps", plans=True, seed=year,
+                   models=Models(cap=999, opus_cap=999, jev_cap=9999, claude=FakeClaude(stands_in(stand_in(None, lambda r: NOTHING))), jev=FakeJev(guesses)))
+    life.step(days * DAY)
+    m = life.minds["ada"]
+    h, plans = m.module("heed"), [p for p in m.module("planning").history]
+    said = [d for d in m.state["people"]["tomas"]["dealings"] if d["how"] == "said" and d["by"] == "tomas"]
+    late = [d["text"] for d in said if not any(d["text"] in x["text"] and 0 <= x["decided"] - d["when"] <= 5 for x in h.history)]
+    lost, waits = [], []
+    for x in (x for x in h.history if x["level"] == THINK):
+        at = next((p["minute"] for p in plans if x["text"] in p["reason"] and p["minute"] >= x["minute"]), None)
+        last = max((p["minute"] for p in plans if p["minute"] < x["decided"]), default=-DAY)
+        most = max(x["decided"] + 5, last + 65) if x["soon"] else x["decided"] + DAY + 60
+        if at is None and most > days * DAY:
+            continue
+        if at is None or at > most:
+            lost.append((x["text"], x["decided"], at))
+        else:
+            waits.append(at - x["decided"])
+    by = lambda who: sum(x["who_judged"] == who for x in h.history)
+    return {"year": year, "said": len(said), "late": late, "lost": lost, "think": len(waits), "wait": sum(waits) / max(1, len(waits)), "n": len(h.history), "code": by("code"),
+            "missed": h.missed, "levels": [sum(x["level"] == k for x in h.history) for k in LEVELS], "calls": dict(life.models.spent), "plans": len(plans), "days": len(life.log["ada"]) / DAY,
+            "whys": [(p["minute"] // DAY, p["reason"]) for p in plans]}
+
+
+def main(lives, first, show):
+    with Pool(8) as pool:
+        out = pool.map(rehearse, range(first, first + lives), chunksize=1)
+    print("year  days  sentences (late)   judged, by code   pass/respond/think   reached the planner (not)   mean wait   calls: Jev, Sonnet, Opus; plans")
+    for x in out:
+        print(f"{x['year']:4}  {x['days']:4.0f}  {x['said']:5} ({len(x['late'])}) {x['n']:14}, {x['code']:3}  {'/'.join(map(str, x['levels'])):>15}  {x['think']:14} ({len(x['lost'])}) {x['wait'] / 60:19.1f} h"
+              f"   {x['calls']['jev']:6}, {x['calls']['sonnet']}, {x['calls']['opus']}; {x['plans']}" + (f"   too many at once: {x['missed']}" if x["missed"] else ""))
+        for w in x["late"] + x["lost"]:
+            print("     ", w)
+        for d, w in x["whys"] if show else ():
+            print(f"      day {d}: {w[:400]}")
+    days = sum(x["days"] for x in out)
+    print(f"a day: {sum(x['n'] for x in out) / days:.1f} things to judge, " + ", ".join(f"{sum(x['calls'][k] for x in out) / days:.2f} {k}" for k in ("jev", "sonnet", "opus")))
+
+
+# SAID is what the phrase book knows; LIVED must quote it rightly.
+assert all(any(w in s[1] for s in SAID) for w, _, r in LIVED if w[0].isupper() or w.startswith("could"))
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("what", choices=["rehearse", "lived", "write", "compare"])
+    p.add_argument("rest", nargs="*")
+    p.add_argument("--new")
+    p.add_argument("--cap", type=int, default=40)
+    p.add_argument("--replay", action="store_true")
+    p.add_argument("--show", action="store_true", help="print the facts, or why the planner was asked")
+    a = p.parse_args()
+    if a.what == "rehearse":
+        main(*(int(a.rest[i]) if len(a.rest) > i else d for i, d in enumerate((12, 40))), a.show)
+    elif a.what == "write":
+        for world, facts, right, why in moments(a.rest[0], live=not a.replay):
+            print(f"\n{'/'.join(right).upper()} [{world}]\n{json.dumps(facts, indent=1)}\n  because: {why}")
+    else:
+        those = moments(a.new, live=False) if a.what == "compare" else lived()
+        if a.show:
+            for world, facts, right, why in those:
+                print(f"\n==== {' or '.join(sorted(right))}: {why}\n{json.dumps(facts, indent=1)}")
+        elif a.rest:
+            tell(compare(a.rest[0], those, not a.replay, a.cap)["Jev, then Sonnet"], those)
+        else:
+            tell(judge(None, those, None), those)

@@ -1,6 +1,6 @@
 # Two neighbours
 
-Design, 2026-12-28. The owner agreed to the five choices at the end. **Built: the world (step 1), and memory of people, mine and theirs, and open matters (step 2).** Results at the end. It takes the first step from one mind to several: two people in
+Design, 2026-12-28. The owner agreed to the five choices at the end. **Built: the world (step 1), memory of people, mine and theirs, and open matters (step 2), and whether something matters (step 3, test 4 passed).** Results at the end. It takes the first step from one mind to several: two people in
 separate houses who can see, hear, help, ask, refuse and take. It builds on `broken-promise.md` and
 `four-events.md` (what social events should mean to a mind) and on step 2 of `hamlet.md` (other people).
 
@@ -254,3 +254,76 @@ What is true is worked out from the world itself and not from what the world tol
 
 **Not built, or known to be weak:** nothing can be allowed ("help yourself to my larder"), so taking with leave still counts as taking. If somebody eats from her larder while she sleeps beside it, it is not noticed. Her
 planner is not told of people yet (`tell_people` writes it), and nothing is said at night about anyone. Without a model she answers nobody.
+
+## Step 3: does it matter? (marks set 2026-12-29, before the code and before any question was written)
+**What it does.** Whatever others say or do before her, and whatever ends between them ("Tomas did not come", "food is missing"), gets one of three answers:
+
+| | Means | What follows |
+|---|---|---|
+| let it pass | nothing to say, do or think over | it is remembered, no more |
+| respond | a word or a small act now, with no change of plans | kept for the talk of step 4. **She does not speak yet** |
+| think it over | it may change what one does, or what one thinks of someone | the planner hears of it: at once if it cannot wait, else with its next thought |
+
+Code first (what the same person did three times before without its mattering), then Jev, then Sonnet when Jev is unsure, not told what Jev thought. Each thing is judged by itself, so one sentence no longer
+silences the next: that is the end of the deafness.
+
+**Test 4.** 40 moments by Opus in one call: five worlds other than the hamlet, in each 3 to let pass, 2 to respond to, 3 to think over. All labels are read before any judge sees them.
+And 12 moments from her own life beside Tomas, where the answer follows from the script (for some, two answers are fair). Passed if Jev with Sonnet
+1. has at least 34 of the 40 right, at least 6 more than a plain rule, and at most 2 fewer than Sonnet alone;
+2. lets at most 2 of the 25 pass that needed something;
+3. asks Sonnet about at most 16 of the 40, since otherwise Jev saves little;
+4. has at least 10 of the 12 lived ones right.
+
+**The rehearsal** (no calls, 12 lives of 20 days with stand-ins) must show: every sentence said to her is judged within 5 minutes; everything to think over is in the planner's next question, within 5 minutes if it cannot wait
+(an hour if she has just thought) and a day and an hour otherwise; two sentences in one day both arrive; and how many questions a day it costs.
+
+**Built and rehearsed** (2026-12-29, no real call): `heed.py`, `heed_check.py`, `test_heed.py`; `Village(plans=True, heed="steps")`.
+
+12 lives of 20 days (years 40 to 51), with stand-ins for all models:
+
+| | |
+|---|---|
+| sentences said to her, judged within 5 minutes | 120 of 120 |
+| things to think over that reached the planner in time | all 142 whose time was up before the 20 days were; mean wait 3 to 9 hours |
+| things to judge a day | 3.1, of which code settles 1.4 |
+| calls a day, plans included | 1.7 Jev, 0.8 Sonnet |
+
+The stand-in for Jev goes by a few words, so this shows that everything arrives and what it costs, and **not whether the verdicts are good**. That is test 4.
+
+What looking at real days changed, before any test:
+- *An open promise switched off the habit.* With something always unfinished between them, his fishing was asked about every time. Now only words, and acts that have to do with the promise, are asked again.
+- *One thing came up twice*: food given, and the promise thereby kept; words taken back, and the promise ending. Now once.
+- *Missing food was judged without who had been near.* What is known of those people is now told with it.
+
+**Choices made while building:**
+- *Things to think over wait for the next plan* (at most one a day), unless Jev or Sonnet says tomorrow would be too late. Then at once, or an hour after the last thought. "The mill is flooded" and "wolves by the river" arrive in one question.
+- *What led to thought never becomes a habit*, however often it comes. Three thefts in a row stay worth a thought.
+- *In a crowd* four questions are out at a time, what was said to her comes first, and what was not said to her is dropped after 30 minutes. Nobody attends to everything.
+- *The planner is now told of the people she knows*, what went each way, and what is open (`tell_people`). Without it a thought about a broken promise had nothing to go by.
+- *Looks count as something seen*: "looks ill now, and looked thin before" is judged too.
+
+**Not built:** she says nothing ("respond" is only marked), the phrase book still stands in for understanding what was promised, and a stolen larder leads to a new plan and not to a word with him. The planner can only set goals. So
+until step 4 noticing changes little in what she does with others.
+
+**Test 4 will cost** at most 105 calls: 1 Opus, 52 Jev, 52 Sonnet (40 for "Sonnet alone", which the step up shares, and up to 12 for her own moments). The plain rule has 10 of the 12 lived ones right already, so those can only show a fault and prove little.
+
+**Result of test 4: passed** (2026-12-29; 105 calls: 1 Opus, 52 Jev, 52 Sonnet). Logs: `lives/moments-by-opus.jsonl`, `lives/heed-40.jsonl`, `lives/heed-lived.jsonl`. All 40 labels were read before any judge saw them; none dropped or changed.
+
+| 40 by Opus | Right | Let pass wrongly, of 25 | Made too much of, of 15 | Asked of Jev, Sonnet |
+|---|---|---|---|---|
+| Plain rule | 15 | 6 | 11 | 0, 0 |
+| Jev alone | 29 | 0 | 9 | 40, 0 |
+| **Jev, then Sonnet** | **39** | 0 | 1 | 40, 16 |
+| Sonnet alone | 40 | 0 | 0 | 0, 40 |
+
+12 moments from her own life: plain rule 10, Jev alone 9, Jev then Sonnet 11, Sonnet alone 12.
+
+- **Sonnet was asked 16 times, exactly the most allowed.** That mark was met with nothing to spare.
+- **Jev's doubt tells here too:** when sure it was wrong 1 of 24 times, when unsure 10 of 16. It never let pass what mattered and was sure of all 15 that needed thought. Its fault is making too much of small things; Sonnet's work is to let those go.
+- The two mistakes: actors going through a murder scene ("we hide the body under the stairs"), and Tomas mending the roof as promised, thought over instead of thanked for. Both times Jev was sure.
+- *How much this proves:* Sonnet had all 52 right, so the moments are clear ones, written by a model of the same family. The plain rule is weak: always answering "think it over" would also get 15. Real days are murkier, and only 12 moments came from one.
+
+**What no mark covered, seen in the logs afterwards:**
+- **"It cannot wait" is too timid in Jev.** Of the 15 to think over, Sonnet called 11 urgent and Jev 8. The three it missed: a lock changed when she needs the room at five tomorrow (.45), her bed given away tonight (.41), a dry well two days
+  ahead (.29). The first two would have reached the planner too late, since what can wait may wait a day. A bar of .4 instead of .5 would have caught both with no false alarm among these 15, but that is chosen after seeing them. Not changed.
+- **"There is a promise in it" cannot be used yet.** Jev says yes 18 times, Sonnet 7. Jev says it of acts that have to do with a promise, such as someone loading a camel. Nothing uses it so far. Before step 4 it must be asked of words only, and tested.

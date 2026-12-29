@@ -260,7 +260,7 @@ class Matters(Conditions, Module):
         self.settle(m, "not known", events)
 
     def event(self, m, how, text):
-        return {"type": "matter", "id": m["id"], "with": m["with"], "how": how, "text": text}
+        return {"type": "matter", "id": m["id"], "with": m["with"], "kind": m["kind"], "how": how, "text": text}
 
     def settle(self, m, how, events):
         if m in self.open:
@@ -286,7 +286,7 @@ def tell_matter(m, clock=None):
 def tell_people(state, clock, last=6):
     """What is known of each person, for whoever thinks. Facts only."""
     out = []
-    ago = lambda t: f"{(clock - t) / 1440:.1f} days ago"
+    ago = lambda t: "just now" if clock - t < 5 else f"{clock - t} minutes ago" if clock - t < 90 else f"{(clock - t) / 60:.0f} hours ago" if clock - t < 1440 else f"{(clock - t) / 1440:.1f} days ago"
     for name, p in sorted(state.get("people", {}).items()):
         s = p["seen"]
         out.append(f"{name}: " + (f"last seen {ago(s['when'])}, {'near ' + s['at'][0] if s['at'] else 'on the way'}, looking {s.get('looks', 'as usual')}" if s else "not seen here yet"))
