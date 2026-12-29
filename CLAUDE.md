@@ -158,7 +158,11 @@ Against the architecture:
   ordinary pass, Sonnet says what is wrong, and the planner hears it. Any world. 275 Jev calls a year. Passed on 40 situations by Opus: 39 right
   (plain rule 18, Sonnet alone 40), right trouble named in 19 of 20; 11 of 12 sheets from lives. Jev alone does as well for yes or no; Sonnet is for the words. It missed a forgotten promise. **But in the famine it blames the
   thornbush and sends her back to the empty orchard**, because the sheet counts outcomes and does not say which came last. Always check what is advised, not only the alarm.
-- Next for the mind: tell the order of outcomes on the sheet, then unease in the toy famine. The same step up later for other people's words; and one fruitless question delays the next, unrelated one. Then ask for another real year.
+- The sheet now says how each thing worked and since when it no longer does, with its cost to the body, and unease can start thought in the toy world (`Sim(unease="steps", rules=True)`, 2026-12-28). Famine rehearsed with stand-ins
+  (`unease_check.py famine`): gut dead in 5 to 8 days, well advised 8 of 8 alive after 15, badly advised dead in 1. `unease-lived.jsonl` replays only at `55ff592`.
+- That test with real models (4 lives, 74 calls) did harm: 3.9, 1.8, 4.5 and 7.4 days against 6.8, 6.2, 7.4 and 7.1 on the gut. The empty orchard was understood, but "when food is low, wander" made her walk herself to death beside a bush
+  that fed her; without those leanings the same thoughts give 6.8 to 7.8. Nothing told the models what searching costs, and the check stays quiet for 12 hours or more after a notice, so nobody saw her starve. Do not use it there until mended.
+- Next for the mind: tell what walking and searching cost and found, end the quiet when a need falls far, then the same test and four fresh lives. The same step up later for other people's words; and one fruitless question delays the next, unrelated one. Then ask for another real year.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.

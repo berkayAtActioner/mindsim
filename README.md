@@ -47,6 +47,7 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python test_second_look.py                    # checks for that; no network
     python unease_check.py lived                  # does she notice trouble? 12 sheets from lives, by a plain rule; also `years`; no calls
     python unease_check.py write|compare|lived LOG   # with real models: CALLS OPUS, JEV AND SONNET
+    python unease_check.py famine                 # the toy famine: on the gut, well and badly advised; no calls (--ask FOLDER calls models)
     python test_unease.py                         # checks for that; no network
     python test_comfort.py                        # checks for that; no network
     python test_upkeep.py                         # checks for that; no network

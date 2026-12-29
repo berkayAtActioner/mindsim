@@ -4,17 +4,21 @@
     python unease_check.py write LOG [--replay]         40 situations by Opus. USES THE SUBSCRIPTION: one call
     python unease_check.py compare LOG --new SITUATIONS [--cap N] [--replay]
         code, Jev, Jev then Sonnet, and Sonnet on the same 40. CALLS JEV AND SONNET, unless --replay
+    python unease_check.py famine [LIVES [FROM]] [--ask FOLDER [--replay]]
+        the toy world after the orchard goes empty: how long they live, and what they are told to do. Stand-ins, unless --ask:
+        then one log a life in FOLDER, and it CALLS JEV, SONNET AND OPUS
     python unease_check.py years [N [FROM]]             whole years with stand-ins; no calls
 """
 import argparse
 import json
-import random
+import os
 import sys
 from multiprocessing import Pool
 
 from hamlet import DAY, YEAR
 from learning_check import NOTHING, stand_in, writer
-from models import Claude, FakeClaude, FakeJev, Models
+from models import Claude, FakeClaude, FakeJev, ModelError, Models
+from rules import tell_rule
 from sim import Sim
 from situations import famine
 from unease import ANSWER, QUESTIONS, SYSTEM, Unease, compose
@@ -220,16 +224,94 @@ def years(n, first):
               f"noticed on days {g['noticed']}, skill learned on days {g['learned']}, looks {g['looks']}, calls {g['calls']}")
 
 
+# ---- the famine in the toy world
+
+ORDINARY, HUNGRY = 3, 15        # days before the orchard goes empty, and days watched after that
+CAPS = {"cap": 25, "opus_cap": 10, "jev_cap": 100}
+_when = lambda need, how, level: {"need": need, "is": how, "level": level}
+_rules = lambda *x: [{"when": w, "place": p, "lean": l, "why": ""} for w, p, l in x]
+GOOD = _rules(([], "orchard", -1), ([_when("food", "below", 15)], "thornbush", 1), ([_when("food", "above", 15)], "thornbush", -1), ([], "bed", 0.4))
+BAD = _rules(([], "thornbush", -1), ([], "orchard", 1))
+
+
+def _changed(request):
+    """A Jev that sees one plain thing on the sheet: what used to work has brought nothing many times now."""
+    new = any("nothing the last" in x for x in request["state"]["how_each_thing_has_worked_in_the_last_4_days"])
+    return {"wrong": 0.8 if new else 0.1, "fruitless": 0.1, "unused": 0.1, "worse": 0.1}
+
+
+def _adviser(rules):
+    def reply(r):
+        if "trouble" in r["schema"]["properties"]:
+            return {"why": "", "trouble": True, "what": "the orchard no longer feeds you.", "instead": "eat little, and rest."}
+        return {"thought": "", "leanings": [], "hours": 24, "rules": rules, "take_back": []}
+    return reply
+
+
+def famished(job):
+    kind, seed, log, live = job
+    models = Models(log, live=live, **CAPS) if log else Models(jev=FakeJev(_changed), claude=FakeClaude(_adviser(BAD if kind == "badly advised" else GOOD)), **CAPS)
+    s = Sim(seed, brake=True, beliefs=True, rules=True, unease="steps", models=models)
+    mind, stopped = s.minds["ada"], None
+    u = mind.module("unease")
+    u.ask = "nobody"                    # the ordinary days need no judging: they are alike for all
+    s.run(ORDINARY)
+    s.world.place("orchard").food = 0.0
+    if kind != "on the gut":
+        u.ask, u.next = "steps", u.clock
+    try:
+        s.run(HUNGRY)
+    except ModelError as e:
+        stopped = str(e)[:200]
+    rows = s.log["ada"][ORDINARY * DAY:]
+    return {"kind": kind, "seed": seed, "days": len(rows) / DAY, "stopped": stopped, "health": rows[-1][4], "food": rows[-1][1],
+            "orchard": sum(r[6] == "eat" and r[7] == "orchard" for r in rows) / len(rows) * DAY,
+            "thornbush": sum(r[6] == "eat" and r[7] == "thornbush" for r in rows) / len(rows) * DAY,
+            "calls": dict(models.spent), "noticed": u.noticed, "looks": u.history, "thoughts": mind.module("deliberation").history,
+            "rules": [(x["minute"], x["what"], tell_rule(x)) for x in mind.module("rules").log]}
+
+
+def tell_famine(lives):
+    print(f"{'':16} lives  still alive after {HUNGRY} days   days lived (each)")
+    for k in dict.fromkeys(x["kind"] for x in lives):
+        r = [x for x in lives if x["kind"] == k]
+        mean = lambda f: sum(f(x) for x in r) / len(r)
+        print(f"{k:16} {len(r):4}   {sum(x['days'] >= HUNGRY and not x['stopped'] for x in r):4}      {', '.join(format(x['days'], '.1f') + ('*' if x['stopped'] else '') for x in r)}"
+              f"\n{'':16} minutes a day eating at the orchard {mean(lambda x: x['orchard']):.0f}, at the thornbush {mean(lambda x: x['thornbush']):.0f}; "
+              f"calls a life: {', '.join(f'{m} {mean(lambda x: x['calls'].get(m, 0)):.1f}' for m in ('jev', 'sonnet', 'opus'))}")
+        for x in r:
+            if x["stopped"]:
+                print(f"{'':16} * life {x['seed']} was stopped, not ended: {x['stopped']}")
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=["lived", "write", "compare", "years"])
+    p.add_argument("what", choices=["lived", "write", "compare", "years", "famine"])
     p.add_argument("rest", nargs="*")
     p.add_argument("--new")
+    p.add_argument("--ask", metavar="FOLDER")
     p.add_argument("--cap", type=int, default=40)
     p.add_argument("--replay", action="store_true")
     p.add_argument("--show", action="store_true", help="print the sheets")
     a = p.parse_args()
-    if a.what == "years":
+    if a.what == "famine":
+        n, first = (int(a.rest[i]) if len(a.rest) > i else d for i, d in enumerate((8, 0)))
+        if a.ask:
+            os.makedirs(a.ask, exist_ok=True)
+        kinds = ("on the gut", "with unease") if a.ask else ("on the gut", "well advised", "badly advised")
+        with Pool(8) as pool:
+            lives = pool.map(famished, [(k, s, f"{a.ask}/life-{s}.jsonl" if a.ask and k != "on the gut" else None, not a.replay)
+                                        for k in kinds for s in range(first, first + n)], chunksize=1)
+        tell_famine(lives)
+        for x in lives if a.ask or a.show else ():
+            if x["noticed"]:
+                print(f"\n==== life {x['seed']}, {x['days']:.1f} days after the orchard went empty")
+                rows = [(y["minute"], f"NOTICED: {y['what']} INSTEAD: {y['instead']}") for y in x["noticed"]]
+                rows += [(y["minute"], f"thought ({y['tier']}): {y['plan'] and y['plan']['thought']}") for y in x["thoughts"]]
+                rows += [(m, f"rule {w}: {t}") for m, w, t in x["rules"]]
+                for m, t in sorted(rows):
+                    print(f"  day {m / DAY - ORDINARY:4.1f}  {t}")
+    elif a.what == "years":
         years(*(int(a.rest[i]) if len(a.rest) > i else d for i, d in enumerate((8, 68))))
     elif a.what == "write":
         for world, sheet, wrong, what in situations(a.rest[0], live=not a.replay):

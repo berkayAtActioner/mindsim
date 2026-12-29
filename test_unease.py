@@ -5,7 +5,7 @@ import sys
 from models import FakeClaude, FakeJev, Models
 from sim import Sim
 from unease import QUESTIONS, Unease, compose
-from unease_check import by_rule, sheet_of
+from unease_check import GOOD, _changed, by_rule, sheet_of
 from villager import GOALS, Life
 from fake_planner import as_answer
 
@@ -67,8 +67,30 @@ def test_the_sheet_says_what_came_of_it():
     lately = " | ".join(sheet["in_the_last_6_hours"])
     assert "eat, orchard" in lately and "food no better" in lately      # the world only said "you finished"
     assert "something hurt you, at thornbush" in lately
-    assert by_rule(sheet) and set(sheet) == set(compose([], [], "", {}, {}, [], [], []))
+    assert by_rule(sheet) and set(sheet) > set(compose([], [], "", {}, {}, [], [], []))
+    worked = {x.split(":")[0]: x for x in sheet["how_each_thing_has_worked_in_the_last_4_days"]}
+    assert "nothing the last" in worked["eat, orchard"] and "food up 1" in worked["eat, orchard"]       # it used to, and when it stopped
+    assert "health down 3" in worked["eat, thornbush"] and "nothing the last" not in worked["eat, thornbush"]
     json.dumps(sheet)
+
+
+def test_in_a_famine_it_leads_to_thought_and_thought_knows_what_worked():
+    asked = []
+
+    def claude(r):
+        if "trouble" in r["schema"]["properties"]:
+            return {"why": "", "trouble": True, "what": "the orchard no longer feeds you.", "instead": "rest more."}
+        asked.append(r)
+        return {"thought": "", "leanings": [], "hours": 24, "rules": GOOD, "take_back": []}
+    s = Sim(0, brake=True, beliefs=True, rules=True, unease="steps", models=Models(cap=9, opus_cap=9, claude=FakeClaude(claude), jev=FakeJev(_changed)))
+    s.run(3)
+    assert not asked                                                    # nothing was wrong
+    s.world.place("orchard").food = 0.0
+    s.run(1.5)
+    assert "you noticed: the orchard no longer feeds you. What might help: rest more." in asked[0]["prompt"]
+    assert "- eat, orchard: brought something" in asked[0]["prompt"] and "nothing the last" in asked[0]["prompt"]
+    assert len(s.minds["ada"].module("rules").rules) == 4
+    assert {h["tier"] for h in s.minds["ada"].module("deliberation").history[:1]} == {"sonnet"}
 
 
 def test_it_survives_being_stored():

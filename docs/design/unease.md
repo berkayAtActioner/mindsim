@@ -64,7 +64,44 @@ Logs: `lives/troubles-by-opus.jsonl`, `lives/unease-40.jsonl`, `lives/unease-liv
   sheets counted only yes or no, so they did not catch it. The cause is the sheet: it says "food up 10 (7 times); food no better (4 times)" and not that the four were the latest. A change in how a thing behaves is lost when
   outcomes are only counted. As it is, the advice would starve her.
 
+## The sheet mended, and the famine test (built and rehearsed 2026-12-28, no real call yet)
+- **How each thing has worked in the last 4 days**, from her own experience: how often it brought something, how many of the latest tries brought nothing and since when, and what 10 minutes of it do to the body, cost and gain:
+  "eat, orchard: brought something 36 of 43 times; but nothing the last 7 times; it last brought something 16 hours ago". "eat, thornbush: ... food up 6, health down 3".
+  Whoever thinks after the alarm is told this too. The 40 situations by Opus lack it and still replay; `unease-lived.jsonl` replays only at commit `55ff592`.
+- **In the toy world** (`Sim(unease="steps", rules=True, models=...)`) only what unease noticed leads to thought (`Router("unease")`): Sonnet first, Opus if something was noticed in the four days before or life is in danger. A thought may
+  leave up to four rules of thumb, since the known good answer has four.
+- Rehearsed, 8 lives, orchard empty after day 3, watched for 15 days (`unease_check.py famine`):
+
+| | alive after 15 days | days lived |
+|---|---|---|
+| on the gut (brake and beliefs) | 0 of 8 | 4.8 to 7.6 |
+| well advised (rules by hand) | 8 of 8 | 15 |
+| badly advised (back to the orchard, as Sonnet did) | 0 of 8 | 1.0 to 1.1 |
+
+  So noticing can save a life here, and bad advice ends it sooner than none.
+
+**Set before asking, 4 lives (seeds 0 to 3).** Passed if at least 3 of 4 live 2 days longer than the same life on the gut, none dies sooner than it by more than half a day, and no first notice sends her to the orchard.
+Living all 15 days would be the good answer; working out "eat there only when hungry, and rest" is what the model missed in its one life in 2026-12-27. The ordinary days are not judged: false alarms were tested before.
+The 12 lived sheets are asked once more with the new sheet: at least 11 right, and on the two with the empty orchard the advice must be right.
+
+## Result of the famine test (2026-12-28): not passed, it did harm
+74 calls (31 Jev, 33 Sonnet, 10 Opus). Logs: `lives/unease-famine/`, `lives/unease-lived-2.jsonl`.
+
+| days lived after the orchard went empty | life 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| on the gut | 6.8 | 6.2 | 7.4 | 7.1 |
+| with unease | 3.9 | 1.8 | 4.5 | 7.4 |
+| the same thoughts without their leanings to wander (replayed, no calls) | 6.8 | 7.8 | 7.7 | 7.1 |
+
+- **All three marks missed**: none lived 2 days longer, three died 2.9 to 4.4 days sooner, and two first notices sent her to the orchard (in life 0 it had only just gone empty, so she could not know; in life 2 the record said so).
+- **The empty orchard is now understood**, at the latest at the second notice. The sheet's new record did that.
+- **What killed was "look for other food".** Sonnet and Opus advised it in every life, often as "when food is low, wander", which pulls harder the hungrier she is and away from the thornbush. Six hours of it cost about 50 food; she reached 0 and died in 7 to 14 hours
+  beside a bush that still fed her. There is no other food in this world. Nobody could have known that, but the record is silent on what walking costs and on what earlier searching found.
+- **Nobody looked again while she starved.** After a notice the check is quiet for 12 hours or more, doubling. In lives 0, 1 and 2 she died inside that quiet, and with `Router("unease")` the old rule "danger: food very low" is off.
+- Without the wandering she is only as well off as on the gut. "Eat only when hungry, and rest to need less" was half said (Opus, life 0, day 3.5) but came with the search that killed her.
+- The 12 lived sheets: 11 right, as asked, but not the advice on the two with the empty orchard: one still says to retry it, both send her searching. So that mark is missed too.
+- In the rehearsal the advice was good or bad as a whole. Real advice was sensible in words and deadly in its strength and timing.
+
 ## Next
-1. Tell the order on the sheet: how the last tries went, and since when it has been so. That changes what models are asked, so these logs replay only before it.
-2. Then the toy famine with it, where the advice must be right and not only the alarm.
-3. A question about others and promises, once there are others.
+Proposed, none of it about this famine only: the record tells what walking and searching cost and what they found; the quiet after a notice ends when a need falls far, and danger always leads to thought. Then the same four lives again, with the same marks, and four fresh ones,
+since these four have now been looked at. Until then do not use unease to start thought in the toy world. Later: a question about others and promises, once there are others.

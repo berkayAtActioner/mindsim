@@ -5,6 +5,7 @@ from controller import Controller
 from deliberation import slow_modules
 from mind import Beliefs, Caution, Mind
 from toy import TEMPERAMENT, ToyWorld
+from unease import Unease
 from world import DAY
 
 
@@ -13,20 +14,22 @@ class Sim(Controller):
 
     def __init__(self, seed=0, off=(), world=None, agents=("ada",), models=None,
                  router="code", temperament=TEMPERAMENT, brake=False,
-                 beliefs=False, rules=False):
+                 beliefs=False, rules=False, unease=None):
         """With `models`, actors also have mood, memory, a router and deliberation.
 
         `brake`: whether falling health holds actors back from what hurts them.
         `beliefs`: whether they learn which places can be relied on.
         `rules`: whether thinking can leave lasting rules of thumb (needs models).
+        `unease`: "steps" looks every few hours whether something is going wrong (see unease.py); then only that leads to thought.
         `router`: who judges what deserves thought, "jev" or rules in "code".
         """
         toy = ToyWorld(agents, world)
         manifest = toy.manifest()
         super().__init__(
-            toy, {a: Mind(manifest, temperament, off, (slow_modules(router, rules) if models else [])
+            toy, {a: Mind(manifest, temperament, off, (slow_modules("unease" if unease else router, rules) if models else [])
                           + ([Caution()] if brake else [])
-                          + ([Beliefs()] if beliefs else []))
+                          + ([Beliefs()] if beliefs else [])
+                          + ([Unease(unease)] if unease else []))
                   for a in agents},
             {a: random.Random(f"{seed}-{a}") for a in agents}, models)
         self.log = {a: [] for a in agents}

@@ -6,7 +6,8 @@ Most of life should pass without thinking. The router works in two stages:
 2. Judging. Two separate questions: is it worth stopping to think, and would a
    mistake be grave? The first decides whether, the second decides who.
 
-Judging is done either by Jev (ask="jev") or by hand-set rules (ask="code").
+Judging is done either by Jev (ask="jev") or by hand-set rules (ask="code"). With ask="unease" neither: only what unease.py
+noticed is thought about, in its words.
 The rules are the baseline that Jev has to beat. Whatever the answer, the gut
 keeps choosing actions meanwhile.
 """
@@ -42,7 +43,7 @@ class Router(Module):
 
     def __init__(self, ask="code", repeat=120, bar=0.5, weariness=0.4, grave=0.6,
                  danger=0.75, vital_danger=0.4, gap=240, urgent_gap=60):
-        if ask not in ("code", "jev"):
+        if ask not in ("code", "jev", "unease"):
             raise ValueError(ask)
         self.ask = ask
         # Jev: how sure it must be. The bar is raised just after thinking and
@@ -60,6 +61,7 @@ class Router(Module):
         self.noticed = []                   # collected and not yet judged
         self.asking = None                  # the question put to Jev: id, noticed
         self.count, self.route = 0, None
+        self.felt = 0                       # the last unease looked at
         self.history = []                   # every judgement, for looking at later
 
     def step(self, state, percept, rng):
@@ -76,6 +78,14 @@ class Router(Module):
                 self.notice(state, percept)
                 if self.noticed and self.due and not busy:
                     thoughts = [self.question(state, percept)]
+            elif self.ask == "unease":
+                x = state.get("unease")
+                if x and x["n"] > self.felt and not busy:
+                    self.felt = x["n"]
+                    nature = percept["nature"]
+                    # Grave: life is running out, or what was thought about it lately did not end it.
+                    grave = x["again"] or any(state["deficit"][k] >= self.vital_danger for k in nature.vital)
+                    self.send(f"you noticed: {x['what']} What might help: {x['instead']}", "opus" if grave else "sonnet")
             elif self.due and not busy:
                 self.rules(state, percept["nature"])
         self.due = state.get("decision", 0) != self.decision    # memory needs one tick more

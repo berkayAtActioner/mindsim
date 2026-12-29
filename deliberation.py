@@ -49,7 +49,8 @@ class Deliberator(Module):
 
     MINUTES = {"sonnet": 15, "opus": 30}      # a stronger mind takes longer
 
-    def __init__(self):
+    def __init__(self, most=2):
+        self.most = most            # new rules of thumb at a time
         self.clock = 0
         self.routed = 0             # the last route acted on
         self.waiting = None         # the thought under way
@@ -70,7 +71,7 @@ class Deliberator(Module):
                 if fits:
                     self.plan = a["answer"]
                     if lasting:
-                        lasting = {"new_rules": self.plan.get("rules", [])[:2],
+                        lasting = {"new_rules": self.plan.get("rules", [])[:self.most],
                                    "dropped_rules": self.plan.get("take_back", [])}
                     self.until = self.clock + int(60 * min(max(self.plan["hours"], 1), 48))
                 elif not asked["again"]:        # ask once more, about how things are now
@@ -110,7 +111,7 @@ class Deliberator(Module):
             system += RULES
             schema["required"] = schema["required"] + ["rules", "take_back"]
             schema["properties"].update(
-                rules={"type": "array", "description": "new rules, at most 2", "items": {
+                rules={"type": "array", "description": f"new rules, at most {self.most}", "items": {
                     "type": "object", "additionalProperties": False,
                     "required": ["when", "place", "lean", "why"],
                     "properties": {
@@ -144,6 +145,6 @@ class Deliberator(Module):
 
 
 def slow_modules(ask="code", rules=False):
-    """`ask`: who judges what deserves thought, "jev" or hand-set rules in "code".
+    """`ask`: who judges what deserves thought, "jev" or hand-set rules in "code"; "unease": only what unease.py noticed.
     `rules`: whether thinking can leave lasting rules of thumb."""
-    return [Mood(), EpisodicMemory(), Router(ask), Deliberator()] + [Rules()] * rules
+    return [Mood(), EpisodicMemory(), Router(ask), Deliberator(4 if ask == "unease" else 2)] + [Rules()] * rules

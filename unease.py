@@ -47,6 +47,7 @@ class Unease(Module):
     REST = 720              # minutes of quiet after something was noticed; doubles for each one noticed in the 4 days before
     LATELY, BEFORE = 360, 1440
     AGO = (1440, 720, 360)  # a need is told as it was so many minutes ago
+    LONG = 4 * 1440         # how far back it is remembered how each thing worked
     MOST = 14               # lines on what is within reach
 
     def __init__(self, ask="steps"):
@@ -59,9 +60,11 @@ class Unease(Module):
         self.busy = {}              # what it was busy with -> [[from, minutes]], in pieces
         self.doing = {}             # action id -> [verb, thing, needs when it began]
         self.did = []               # [when, "verb, thing", what came of it]
+        self.worked = {}            # "verb, thing" -> [[when, minutes, did it bring anything, {need: change}]], of the last days
         self.body = []              # [when, {need: 0 to 100}], every half hour
         self.lows = []              # [{need: lowest}], one a day, today last
         self.stores = []            # [{"thing state": amount}], one a day, today's first value last
+        self.lines = []             # the record as told at the last look, also for whoever thinks next
         self.noticed = []           # {minute, what, instead}
         self.history = []
 
@@ -81,6 +84,7 @@ class Unease(Module):
         if self.ask != "nobody" and self.clock >= self.next and not self.waiting and not self.being_met(state, percept):
             self.next = self.clock + self.wait
             self.count += 1
+            self.lines = self.record()
             x = {"id": f"u{self.count}", "minute": self.clock, "sheet": self.sheet(state, percept)}
             if self.ask == "sonnet":
                 thoughts = [self.up({**x, "jev": {}}, nature)]
@@ -88,7 +92,7 @@ class Unease(Module):
                 self.waiting = x
                 thoughts = [{"id": x["id"], "cost_ticks": nature.ticks(1 / 60), "model": "jev",
                              "request": jev_request(x["sheet"], QUESTIONS)}]
-        return {"thoughts": thoughts, "unease": self.noticed[-1] if self.noticed else None}
+        return {"thoughts": thoughts, "unease": self.noticed[-1] if self.noticed else None, "worked": self.lines}
 
     @staticmethod
     def wakes(p):
@@ -103,7 +107,7 @@ class Unease(Module):
     def settle(self, x, a):
         self.history.append({"minute": x["minute"], "jev": x["jev"], **a})
         if a["trouble"] and a["what"].strip():
-            self.noticed = [*self.noticed, {"n": len(self.noticed) + 1, "minute": self.clock, "what": a["what"].strip(), "instead": a["instead"].strip()}]
+            self.noticed = [*self.noticed, {"n": len(self.noticed) + 1, "minute": self.clock, "again": any(self.clock - x["minute"] < 4 * 1440 for x in self.noticed), "what": a["what"].strip(), "instead": a["instead"].strip()}]
             lately = sum(self.clock - x["minute"] < 4 * 1440 for x in self.noticed)
             self.wait, self.next = self.EVERY, self.clock + self.REST * 2 ** min(lately - 1, 3)
         else:
@@ -137,12 +141,13 @@ class Unease(Module):
             if e["type"].startswith("action_") and e["type"] != "action_started" and e.get("action") in self.doing:
                 verb, thing, began = self.doing.pop(e["action"])
                 if verb not in ("go_to", "wait", "wander"):
+                    self.judge(verb, thing, began, level, e, percept)
                     self.did.append([self.clock, name_of(verb, thing), self.outcome(verb, thing, began, level, e, state, percept)])
             elif not e["type"].startswith("action_") and e["type"] not in ("appeared", "vanished"):
                 here = [n for n, x in percept["seen"].items() if x["minutes"] == 0]
                 self.did.append([self.clock, "what happened", e["text"] + (f", at {here[0]}" if len(here) == 1 else "")])
         for c in (c for c in state.get("commands", ()) if "do" in c):
-            self.doing[c["id"]] = [c["do"], c.get("target"), level]
+            self.doing[c["id"]] = [c["do"], c.get("target"), {**level, "at": self.clock}]
         now = self.what(state)
         spans = self.busy.setdefault(now, [])
         if spans and spans[-1][0] // 30 == self.clock // 30:
@@ -152,6 +157,7 @@ class Unease(Module):
         old = self.clock - self.LATELY - self.BEFORE
         if self.clock % 30 < ticks:
             self.did = [x for x in self.did if x[0] > old]
+            self.worked = {k: v for k, v in ((k, [x for x in v if x[0] > self.clock - self.LONG]) for k, v in self.worked.items()) if v}
             self.busy = {k: v for k, v in ((k, [s for s in v if s[0] > old]) for k, v in self.busy.items()) if v}
 
     def what(self, state):
@@ -177,6 +183,34 @@ class Unease(Module):
             out.append(f"in the hands after: {percept['senses']['carrying']}")
         return ", ".join(out) or "done"
 
+    def judge(self, verb, thing, began, level, event, percept):
+        """Did it bring what such an act is for, and what else did it do to the body? Broken off with nothing says nothing."""
+        how = percept["nature"].verbs[verb]
+        if not how.get("serves") and not how.get("takes"):
+            return
+        good = any(level[n] - began[n] >= 0.5 or level[n] > 98 for n in how.get("serves", ())) or bool(
+            how.get("takes")) and percept["senses"].get("carrying", "nothing") != "nothing"
+        if good or event["type"] != "action_interrupted":
+            self.worked.setdefault(name_of(verb, thing), []).append([self.clock, max(1, self.clock - began["at"]), good, {
+                n: round(level[n] - began[n], 2) for n in level}])
+
+    def record(self):
+        """How each thing has worked lately, and since when it no longer does. Counts alone would hide a change."""
+        out = []
+        for what, tries in sorted(self.worked.items(), key=lambda x: -len(x[1])):
+            good = [x for x in tries if x[2]]
+            last = len(tries) - 1 - max((i for i, x in enumerate(tries) if x[2]), default=-1)
+            line = f"{what}: brought something {len(good)} of {len(tries)} times"
+            if last and good:
+                line += f"; but nothing the last {last} times" * (last > 1) + f"; it last brought something {(self.clock - good[-1][0]) / 60:.0f} hours ago"
+            minutes = sum(x[1] for x in good)
+            does = {n: 10 * sum(x[3][n] for x in good) / minutes for n in good[0][3]} if good else {}
+            does = [f"{n} {'up' if v > 0 else 'down'} {abs(v):.0f}" for n, v in does.items() if abs(v) >= 1]
+            if does:
+                line += f"; when it did, 10 minutes of it meant {', '.join(does)}"
+            out.append(line)
+        return out[:12]
+
     @staticmethod
     def amounts(state, percept):
         return {f"{name} {k}": round(v, 2) for name, thing in {**state.get("known", {}), **percept["seen"]}.items()
@@ -201,7 +235,7 @@ class Unease(Module):
             if uses:
                 within.append(f"{name}" + (f" (looks: {thing['kind']})" if thing["kind"] != name else "") + "".join(
                     f", {k} {v:.3g}" for k, v in thing.get("state", {}).items() if isinstance(v, (int, float)) and not isinstance(v, bool)) + f": {', '.join(uses)}")
-        return compose(
+        return {**compose(
             lately=self.window(0, self.LATELY), before=self.window(self.LATELY, self.LATELY + self.BEFORE),
             now="; ".join(k if v is True else f"not {k}" if v is False else f"{k}: {v}" for k, v in senses.items()),
             body={n: ([[m // 60, self.at(m)[n]] for m in ago], level[n], days(self.lows[-5:-1], n)) for n in nature.body},
@@ -209,7 +243,8 @@ class Unease(Module):
             within=within[:self.MOST],
             aims=[g["aim"] + (f" (nothing done for it in {g['idle'] / 1440:.0f} days)" if g.get("short") and g["idle"] >= 1440 else "")
                   for g in state.get("goals", ()) or ()],
-            noticed=[f"{(self.clock - x['minute']) / 1440:.1f} days ago: {x['what']}" for x in self.noticed[-3:]])
+            noticed=[f"{(self.clock - x['minute']) / 1440:.1f} days ago: {x['what']}" for x in self.noticed[-3:]]),
+            "how_each_thing_has_worked_in_the_last_4_days": self.record() or ["nothing tried yet"]}
 
     def window(self, since, until):
         """[(what, minutes, [(what came of it, times)])], the longest first"""

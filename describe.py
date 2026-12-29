@@ -47,6 +47,8 @@ def describe(state, percept, goals=True):
         told = [tell(e) for e in state.get(field, []) if e["ended"] not in seen]
         if told:
             lines += ["", title] + told
+    if state.get("worked"):             # see unease.py
+        lines += ["", "How each thing has worked for you in the last 4 days:"] + [f"- {x}" for x in state["worked"]]
     if goals and state.get("goals"):
         lines += ["", "What you are out to do:"] + [f"- {tell_goal(g)}" for g in state["goals"]]
     if "plan" in state or "goals" not in state:     # a mind may have goals and no such plans
