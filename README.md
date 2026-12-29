@@ -40,6 +40,14 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python yardstick.py ask LOG --moment storm    # the real one, 7 to 18 calls a day so far: USES THE SUBSCRIPTION
     python care_check.py 8 0                      # do both make a better life? about 3 minutes; no calls
     python care_check.py idle 6 0                 # the same for idle time; also `days` for the storm and the first day
+    python second_look_check.py errands           # judges 28 errands from four worlds with code; also `days`, `years`; no calls
+    python second_look_check.py ask errands LOG   # the same by Jev, 28 calls: CALLS JEV
+    python second_look_check.py write LOG         # 40 new errands: CALLS OPUS once
+    python second_look_check.py compare LOG --new ERRANDS   # code, Jev, Jev then Sonnet, Sonnet: CALLS BOTH, 80 calls
+    python test_second_look.py                    # checks for that; no network
+    python unease_check.py lived                  # does she notice trouble? 12 sheets from lives, by a plain rule; also `years`; no calls
+    python unease_check.py write|compare|lived LOG   # with real models: CALLS OPUS, JEV AND SONNET
+    python test_unease.py                         # checks for that; no network
     python test_comfort.py                        # checks for that; no network
     python test_upkeep.py                         # checks for that; no network
     python test_yardstick.py                      # checks for that; no network
@@ -80,6 +88,8 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
 - `controller.py`: the clock, conditions, slow thoughts, snapshots, branches, looking inside
 - `sim.py`: the controller for the toy world, with seeding and a log
 - `watch.py`: a console for the controller
+- `unease.py`: every few hours, is something going wrong? Jev, then Sonnet; `unease_check.py` tests it; design in `docs/design/unease.md`
+- `second_look.py`: a judge (code, Jev, or Sonnet when Jev is unsure) looks at an errand as she sets out; `second_look_check.py` tests both; design in `docs/design/second-look.md`
 - `comfort.py`: learns what being somewhere costs the body, so that she does not idle where it does harm
 - `upkeep.py`: learns how long what one does lasts and does it again before the end; off, as it did harm in the hamlet
 - `care_check.py`: her years with goals that give way to needs, and with `upkeep.py`

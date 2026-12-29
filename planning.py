@@ -78,6 +78,7 @@ class Planner(Module):
         self.expecting = expecting      # say what a plan should bring, and wait for reflection
         self.learning = learning        # say which skill is missing, and hear of new ones
         self.wish = {"n": 0, "text": ""}
+        self.felt = 0                   # the last unease looked at
         self.heard_of = set()           # learned skills already looked at, and "gone ..." for those given up
         self.expected = []              # {what, is, level, day}
         self.noticed = None             # when the reasons now waiting first came up
@@ -117,7 +118,7 @@ class Planner(Module):
             if self.reasons and not self.waiting and not self.held_up(state, percept) and (
                     self.last is None or self.clock - self.last >= self.gap
                     or "danger" in self.reasons
-                    or any(k.startswith("skill ") for k in self.reasons)):
+                    or any(k.startswith(("skill ", "unease ")) for k in self.reasons)):
                 grave = "danger" in self.reasons or any(k.startswith("again") for k in self.reasons)
                 thoughts = [self.think("; ".join(self.reasons.values()),
                                        "opus" if grave else "sonnet", state, percept)]
@@ -175,6 +176,9 @@ class Planner(Module):
         for name in [k for k in state.get("given_up", ()) if f"gone {k}" not in self.heard_of]:
             self.heard_of.add(f"gone {name}")
             self.reasons[f"skill {name}"] = f"\"{name}\" mostly did not bring what it was for, and you gave it up"
+        if (x := state.get("unease")) and x["n"] > self.felt:           # see unease.py
+            self.felt = x["n"]
+            self.reasons[f"unease {x['n']}"] = f"you noticed: {x['what']} What might help: {x['instead']}"
         goals = state.get("goals", ())
         for lack in [k for k in self.told if not any(g.get("short") and g["lacks"] == k for g in goals)]:
             if self.clock - self.told[lack][1] >= 2 * self.again:

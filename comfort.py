@@ -30,7 +30,11 @@ class Comfort(Module):
         return tuple(sorted((k, v) for k, v in percept["senses"].items() if k not in percept["nature"].matter))
 
     def cost(self, spot, now, exactly=False):
-        """How much worse an hour there makes one, or None if there is nothing to go by. `exactly`: only from these
+        each = self.costs(spot, now, exactly)
+        return None if each is None else sum(each.values())
+
+    def costs(self, spot, now, exactly=False):
+        """How much worse an hour there makes each need, or None if there is nothing to go by. `exactly`: only from these
         very conditions. A place that was fine in fair weather is no shelter from a storm."""
         known = {c: x for (s, c), x in self.felt.items() if s == spot and x[1] >= self.LEAST and (c == now or not exactly)}
         if not known:
@@ -38,7 +42,7 @@ class Comfort(Module):
         alike = lambda c: len(set(c) & set(now))
         best = max(map(alike, known))
         rates = [x[0] for c, x in known.items() if alike(c) == best]
-        return sum(max(0.0, sum(r[n] for r in rates) / len(rates)) for n in rates[0]) * self.AHEAD
+        return {n: max(0.0, sum(r[n] for r in rates) / len(rates)) * self.AHEAD for n in rates[0]}
 
     def step(self, state, percept, rng):
         nature, now = percept["nature"], self.conditions(percept)
@@ -72,4 +76,5 @@ class Comfort(Module):
                     if gain >= best + 0.001:
                         # Worth the walk, so make up for the gut's dislike of distance.
                         best, bids, acts = gain, {**bids, **{x: 0.0 for x in acts}, t: gain + 0.25 + 0.01 * far}, {t: "wait"}
-        return {"comfort_bids": bids, "comfort_acts": acts}
+        return {"comfort_bids": bids, "comfort_acts": acts,
+                "exposure": (self.costs(UNDER_WAY, now) or {}, self.costs(spot, now) or {})}

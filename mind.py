@@ -499,7 +499,7 @@ class Executive(Module):
     GAIN = {"reflex_bids": 1.0, "value_bids": 4.0, "habit_bids": 0.5,
             "plan_bids": 1.0, "caution_bids": 1.0, "belief_bids": 1.0, "rule_bids": 1.0,
             "curiosity_bids": 1.0, "goal_bids": 1.0, "upkeep_bids": 1.0,
-            "comfort_bids": 1.0}
+            "comfort_bids": 1.0, "second_look_bids": 1.0}
     WORTH = 0.1             # a need this nearly met is no reason to act (if it can stay put)
     URGENT = 0.8            # a bodily need this far gone breaks into an errand (with goals only)
     GUT = ("reflex_bids", "value_bids", "habit_bids")   # what a lack of trust weakens
@@ -544,6 +544,9 @@ class Executive(Module):
     def step(self, state, percept, rng):
         episode, commands = None, []
         changed, self.sensed = percept["senses"] != self.sensed, percept["senses"]
+        if self.current is not None and not self.using and state.get("turn_back") == self.decisions:
+            self.current = None                 # on second thoughts (see second_look.py)
+            return {"commands": [{"cancel": self.action}], "intention": None, "episode": None}
         if self.current is not None:
             self.rewards.append(state.get("reward", 0.0))
             ended = next((e["type"] for e in percept["events"]

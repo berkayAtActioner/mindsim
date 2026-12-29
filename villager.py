@@ -26,6 +26,8 @@ from mind import Beliefs, Caution, Curiosity, Mind
 from models import ModelError, Models
 from planning import Planner, tell_goal_whole
 from reflection import Reflection
+from second_look import SecondLook
+from unease import Unease
 from upkeep import Upkeep
 
 _LOADED = {"carrying": ["food", "grain", "wood"]}       # do not put these down for something else
@@ -190,13 +192,16 @@ class Life(Controller):
     World = Hamlet
 
     def __init__(self, year=0, people=None, seed=0, models=None, router="code", rules=False,
-                 goals=True, curiosity=True, plans=False, reflect=False, learn=False, yields=None, upkeep=False, comfort=False):
+                 goals=True, curiosity=True, plans=False, reflect=False, learn=False, yields=None, upkeep=False, comfort=False, second_look=None, unease=None):
         """`curiosity`: whether the pull to wander fades. `goals`: whether they act on theirs.
         `plans`: they start with no goals, and a model chooses them (see planning.py). That
         replaces the slow thinking of deliberation.py, to keep the two apart. `reflect`: with
         plans, they also look back at night (see reflection.py). `learn`: with both, they can come
         to new skills (see learning.py). `yields`: goals give way to needs (see goals.py). `upkeep`: they
-        learn how long things last and act before the end (see upkeep.py). `comfort`: they do not idle where it does harm (see comfort.py)."""
+        learn how long things last and act before the end (see upkeep.py). `comfort`: they do not idle where it does harm (see comfort.py).
+        `second_look`: "code" or "jev" judges errands as they set out (see second_look.py);
+        the models are then for that, not for deliberation.py. `unease`: "steps" looks every few hours whether something is going wrong,
+        by Jev and then Sonnet (see unease.py); its words reach the planner, so it wants `plans`."""
         if learn and not (plans and reflect):
             raise ValueError("learning skills needs plans and reflection")
         people = people or {"ada": ADA}
@@ -206,11 +211,11 @@ class Life(Controller):
         super().__init__(world, {
             a: Mind(world.manifest(), profile, extra=(
                 [Costs(), Planner(expecting=reflect, learning=learn)] if plans
-                else slow_modules(router, rules) if models else [])
+                else slow_modules(router, rules) if models and not (second_look or unease) else [])
                  + ([Diary(), Lessons(profile.get("lessons", ())), Reflection()] if plans and reflect else [])
                  + [Learning()] * learn
                  + [Caution(), Beliefs()]
-                 + [Curiosity()] * curiosity + [Goals(yields)] * goals + [Upkeep()] * upkeep + [Comfort()] * comfort)
+                 + [Curiosity()] * curiosity + [Goals(yields)] * goals + [Upkeep()] * upkeep + [Comfort()] * comfort + ([SecondLook(second_look)] if second_look else []) + ([Unease(unease)] if unease else []))
             for a, profile in people.items()},
             {a: random.Random(f"{seed}-{a}") for a in people}, models)
         self.log = {a: [] for a in people}

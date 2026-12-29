@@ -146,7 +146,19 @@ Against the architecture:
 - Idle time (`comfort.py`, `comfort=True`, 2026-12-28, off by default): she learns what being somewhere costs the body in each kind of condition, and does not idle where it does harm. Storm day .120 to
   .064 (Opus .030); 12 unused years .089 to .073 by hand, .071 to .062 with a model's goals. Use `yields=(0.2, 0.6), comfort=True` in new work. A first form helped on average and did harm
   in the storm, so always look at hard days beside averages.
-- Next for the mind: errands ignore the weather (she fishes in the storm, where nobody catches anything); and one fruitless question delays the next, unrelated one. Then ask for another real year.
+- A second look at errands (`second_look.py`, 2026-12-28; design in `docs/design/second-look.md`; off by default): she sets out, and a judge may turn her round: code that learns, or Jev. The owner wants
+  Jev's low cost and speed used. 66 real calls: of 28 errands from four worlds Jev judged 21 rightly, code 18, so not passed as set; but they fail differently (either's no: 23). Jev is better at what
+  was never lived (17 of 20 against 12), code at the hamlet. Storm day .059 to .039 with Jev, .040 with code, but because of six failed trips in fair weather, not the storm. Over years nothing to win.
+- The combined judge (`second_look="both"`, 2026-12-28): code for what she has lived often, Jev for what is new. 40 new errands by Opus (`lives/errands-by-opus.jsonl`), 38 Jev calls: 29 right where 32 was
+  asked, code alone 20, so not passed and no years lived with it. But Jev ranks well (93% of pairs) and its doubt tells: "works" between .3 and .7 was wrong 12 of 20 times, else 5 of 46 (seen afterwards).
+- The step up (`second_look="steps"`, 2026-12-28): code for what she has lived, Jev for the rest, Sonnet when Jev is unsure ("works" .3 to .7). Passed on 40 new errands with marks set before: 38 right with 7 Sonnet
+  calls; Jev alone 32, Sonnet alone 40, code 21. Jev's doubt tells: wrong 6 of 7 times when unsure, 2 of 33 when sure. Use this pattern elsewhere. Not lived for a real year; rehearsed at about 72 Jev and 21 Sonnet
+  calls a year, no gain in the hamlet, which has few bad errands. Jev is not asked whether a thing is hers to do. Never judge by how urgent it is: that sorted one set at 96% and the next at chance.
+- Unease (`unease.py`, `unease="steps"`, 2026-12-28; design, test and pass marks in `docs/design/unease.md`; off by default): every four waking hours code writes a sheet on how things have gone, Jev lets the
+  ordinary pass, Sonnet says what is wrong, and the planner hears it. Any world. 275 Jev calls a year. Passed on 40 situations by Opus: 39 right
+  (plain rule 18, Sonnet alone 40), right trouble named in 19 of 20; 11 of 12 sheets from lives. Jev alone does as well for yes or no; Sonnet is for the words. It missed a forgotten promise. **But in the famine it blames the
+  thornbush and sends her back to the empty orchard**, because the sheet counts outcomes and does not say which came last. Always check what is advised, not only the alarm.
+- Next for the mind: tell the order of outcomes on the sheet, then unease in the toy famine. The same step up later for other people's words; and one fruitless question delays the next, unrelated one. Then ask for another real year.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.
