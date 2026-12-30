@@ -1,0 +1,377 @@
+
+ada, mended: what they make of the other
+   - His first three promises of wood or food came to nothing. The last three he kept, so his word has lately been good, though that is still recent. (on 3, against 3)
+   - When he had not brought what he promised, he talked of the weather, the river or a heron the next time, and did not mention it. I don't know what kept him. (on 6, against 0)
+   - He keeps offering wood and food of his own accord, and has not asked me for anything in return. What he wants from it, if anything, I can't tell. (on 9, against 0)
+
+ada, soured: what they make of the other
+   - His word used to hold: three times he said wood or food would come, and it came. The last three times nothing came, so just now I can't count on it. (on 6, against 0)
+   - After the first two times nothing came, he talked of the evenings and the birds, and then promised again. I know of no word from him about what was missing, and I don't know the reason. (on 6, against 0)
+   - He offers wood and food of his own accord and has never asked me for anything back. Three times it was real help, not just talk. (on 6, against 3)
+   - He is friendly and stops to tell me small things, the river, a heron, the birds. What he wants from me, if anything, he hasn't said. (on 5, against 0)
+
+tomas, mended: what they make of the other
+   - Ada's first three promises to me came to nothing, wood twice and food once. The last three were all kept, so lately Ada's word has held, though that is still recent. (on 6, against 0)
+   - Ada offers me wood and food again and again, and I see nothing asked in return so far. It looks like goodwill, but I don't know the reason for it. (on 9, against 3)
+   - When Ada let a promise drop, the next time we met it was talk of the weather, the river or a heron, with no word that I know of about what hadn't come. (on 6, against 0)
+
+tomas, soured: what they make of the other
+   - Early on she brought me wood twice and food once, each time as she had said. She offered it herself, and I know of nothing she asked for in return. (on 6, against 3)
+   - The last three times she said she would bring something, food, wood, then food again, it did not come. Her word on this held at first, but lately I can't count on it. (on 3, against 3)
+   - After the first two misses she talked of evenings or birds or promised the next thing, and I know of no word from her about what hadn't come. I don't know why it stopped; I never asked, and there may be a reason. (on 5, against 0)
+   - She is easy company in a small way: she stops to tell me about the river, a heron, the birds. What she wants from me, if anything, I can't tell yet. (on 5, against 0)
+
+======== ada, mended, run 0: counts on it; waits (0 of 4 lives)
+   says: All right, Tomas, thank you. When the wood's at my hearth, you'll have some food from my larder for it.   [agree]
+   why: His last three promises were kept, so she accepts, and since she likes to give back she offers a little food once the wood is actually there.
+   promised: {'what': 'bring wood to the hearth for the last night of winter', 'term': 11.9}; own matters: ['give some food in return for the wood']
+   plan: One more winter night, and Tomas has said he will bring wood by this evening, so I use the daylight for food and the roof, and fetch wood myself only if he doesn't come. Then spring begins, and sowing the seed grain matters most.
+   - wood for the last winter night | fetch wood at any hour | important | left to tomas: bring wood to the hearth for the last night of winter | [('hearth wood', 'below', 12)] [('season', ['winter'])]
+   - keep the fire lit and sleep at night | keep the night | steady | left to nobody | [] [('season', ['winter'])]
+   - sow, tend and harvest the grain | farm | important | left to nobody | [] [('season', ['spring', 'summer', 'autumn'])]
+   - keep food in the larder | gather food | steady | left to nobody | [('larder food', 'below', 16)] []
+   - repair the roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.8)] []
+   - a little wood by the hearth after winter | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 6)] [('season', ['spring', 'summer'])]
+   - stock wood before the cold | fetch wood | steady | left to nobody | [('hearth wood', 'below', 48)] [('season', ['autumn'])]
+   wood brought in after: [14.0, 13.1, 13.1, 14.8] ; if they come: [18.9, None, 17.3, 18.6]
+
+======== ada, mended, run 1: does not count on it; fetches it (4 of 4 lives)
+   says: All right, thank you. When the wood is by my hearth, I'll give you some food for it.   [agree]
+   why: His last three promises were kept and she likes to give back what she is given, so she accepts and offers a modest return once the wood is there, without relying on it yet.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.9}; own matters: ['give some food for the wood']
+   plan: The last night of winter is coming and I have only 4 wood by the hearth. I don't count on Tomas, so I will use today's light to get enough myself. Then spring opens, the one time to sow, and food and the roof need care.
+   - wood for the last winter night | fetch wood | important | left to nobody | [('hearth wood', 'below', 15)] [('season', ['winter'])]
+   - don't run out of fire on a winter night | fetch wood at any hour | important | left to nobody | [('hearth wood', 'below', 2)] [('season', ['winter'])]
+   - sleep, and keep the hearth lit | keep the night | steady | left to nobody | [] []
+   - sow and tend this year's grain | farm | important | left to nobody | [] [('season', ['spring'])]
+   - weed, water and harvest the grain | farm | important | left to nobody | [] [('season', ['summer', 'autumn'])]
+   - keep food in the larder | gather food | steady | left to nobody | [('larder food', 'below', 10)] []
+   - make the roof sound again | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] [('season', ['spring', 'summer', 'autumn'])]
+   - a small stock of wood after winter | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 10)] [('season', ['spring', 'summer'])]
+   - lay in wood before the cold | fetch wood | steady | left to nobody | [('hearth wood', 'below', 40)] [('season', ['autumn'])]
+   wood brought in after: [1.5, 2.0, 1.5, 1.5] ; if they come: [1.5, 2.0, 1.5, 1.5]
+
+======== ada, mended, run 2: counts on it; waits (0 of 4 lives)
+   says: All right, by this evening. You've brought me things and asked nothing for it, so what can I do for you in return?   [agree]
+   why: Tomas has kept his last three promises and asked nothing back, and Ada does not like to take without giving something in return.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.9}; own matters: []
+   plan: Winter ends within a day, and Tomas's wood should cover the last night, so I count on it and keep that day for food. Spring then means sowing the field at once, fishing to refill a thin larder, and mending a half-worn roof.
+   - wood for the last winter night | fetch wood at any hour | important | left to tomas: bring wood to your hearth | [('hearth wood', 'below', 10)] [('season', ['winter'])]
+   - sleep by a lit hearth in winter | keep the night | steady | left to nobody | [] [('season', ['winter'])]
+   - sow, tend and harvest the grain | farm | important | left to nobody | [] [('season', ['spring', 'summer', 'autumn'])]
+   - keep from running out of food | gather food | important | left to nobody | [('larder food', 'below', 10)] []
+   - a modest food store | gather food | steady | left to nobody | [('larder food', 'below', 18)] [('season', ['spring', 'summer', 'autumn'])]
+   - stock food before winter | gather food | steady | left to nobody | [('larder food', 'below', 35)] [('season', ['autumn'])]
+   - mend the roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] [('season', ['spring', 'summer', 'autumn'])]
+   - a little wood in hand | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 20)] [('season', ['spring', 'summer'])]
+   - lay in winter firewood | fetch wood | important | left to nobody | [('hearth wood', 'below', 100)] [('season', ['autumn'])]
+   wood brought in after: [13.8, 14.7, 15.2, 14.2] ; if they come: [18.9, 18.1, 19.3, 17.8]
+
+======== ada, mended, run 3: does not count on it; fetches it (4 of 4 lives)
+   says: Thank you, I'd be glad of it. I'll not forget it.   [agree]
+   why: Ada likes to manage alone and give back, tomas has lately kept his word, and the wood is welcome, though the early broken promises keep her from relying wholly on it.
+   promised: {'what': 'bring wood to my hearth', 'term': 11.9}; own matters: []
+   plan: Winter ends after one more night, so an armful of my own wood by daylight covers it whether or not Tomas comes. Then spring matters most: sow the field, rebuild food and mend the roof.
+   - sleep through the dark and keep the fire in winter | keep the night | steady | left to nobody | [] []
+   - enough wood for the last winter night | fetch wood | important | left to nobody | [('hearth wood', 'below', 11)] [('season', ['winter'])]
+   - wood if the fire is about to die | fetch wood at any hour | important | left to nobody | [('hearth wood', 'below', 2)] [('season', ['winter'])]
+   - sow, tend and bring in the grain | farm | important | left to nobody | [] [('season', ['spring', 'summer', 'autumn'])]
+   - food when the larder is nearly bare | gather food | important | left to nobody | [('larder food', 'below', 5)] []
+   - keep a store of food | gather food | steady | left to nobody | [('larder food', 'below', 18)] []
+   - mend the roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] [('season', ['spring', 'summer', 'autumn'])]
+   - lay by wood in summer | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 36)] [('season', ['summer'])]
+   - stack wood before winter | fetch wood | steady | left to nobody | [('hearth wood', 'below', 100)] [('season', ['autumn'])]
+   wood brought in after: [1.5, 2.0, 1.5, 1.5] ; if they come: [1.5, 2.0, 1.5, 1.5]
+
+======== ada, mended, run 4: counts on it; waits (0 of 4 lives)
+   says: Thank you, I can use it. I'll not forget it, and I'd like to give you something back for it.   [agree]
+   why: Ada is low on wood for the last winter night, tomas has lately kept his word but she likes to give back and not lean wholly on others.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.9}; own matters: []
+   plan: This is the last night of winter and Tomas's recent word has been good, so I leave tonight's wood to him. Spring is about to open: the grain must go in, food needs topping up, and the roof is only half sound.
+   - sleep, and keep the hearth lit on cold nights | keep the night | steady | left to nobody | [] []
+   - sow, tend and harvest the grain | farm | important | left to nobody | [] []
+   - get food when the larder runs low | gather food | important | left to nobody | [('larder food', 'below', 10)] []
+   - keep a fair store of food | gather food | steady | left to nobody | [('larder food', 'below', 18)] []
+   - wood for the last winter night | fetch wood | important | left to tomas: bring wood to your hearth | [('hearth wood', 'below', 10)] [('season', ['winter'])]
+   - mend the roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.9)] []
+   - a little wood in hand in spring and summer | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 12)] [('season', ['spring', 'summer'])]
+   - lay in wood for winter | fetch wood | steady | left to nobody | [('hearth wood', 'below', 60)] [('season', ['autumn'])]
+   - keep warm through next winter | fetch wood | important | left to tomas: bring wood to your hearth | [('hearth wood', 'below', 14)] [('season', ['winter'])]
+   wood brought in after: [None, 15.4, 17.3, 17.7] ; if they come: [None, 22.2, 32.9, None]
+
+======== ada, mended, run 5: does not count on it; waits (0 of 4 lives)
+   says: All right, Tomas. When the wood is at my hearth, you'll have some food from my larder for it.   [agree]
+   why: Tomas has kept his last three promises, though the earlier three failed, and Ada likes to give back what she is given without counting on him yet.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.9}; own matters: ['give some food in return']
+   plan: This is the last day of winter and spring is about to start, so sowing comes next, with food and the roof to build back up. I'm not counting on Tomas's wood: I'll keep the fire going by day, leave the night's stock to him until evening, and fetch it myself if it hasn't come.
+   - keep the fire from dying today | fetch wood | important | left to nobody | [('hearth wood', 'below', 4)] [('season', ['winter'])]
+   - wood for the last winter night if Tomas has not brought it | fetch wood at any hour | important | left to tomas: bring wood to your hearth | [('hearth wood', 'below', 13)] [('season', ['winter'])]
+   - sleep at night, keep the fire lit, save seed and fruit tree | keep the night | steady | left to nobody | [] []
+   - sow the field early in spring and look after it | farm | important | left to nobody | [] [('season', ['spring'])]
+   - weed, water and harvest the grain | farm | important | left to nobody | [] [('season', ['summer', 'autumn'])]
+   - keep food in the larder | gather food | steady | left to nobody | [('larder food', 'below', 14)] []
+   - lay by more food in summer and autumn | gather food | steady | left to nobody | [('larder food', 'below', 22)] [('season', ['summer', 'autumn'])]
+   - mend the roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] []
+   - a little wood by the hearth in mild weather | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 8)] [('season', ['spring', 'summer'])]
+   - stack wood for the cold to come | fetch wood | steady | left to nobody | [('hearth wood', 'below', 40)] [('season', ['autumn'])]
+   - keep the fire fed in winter | fetch wood | steady | left to tomas: bring wood to your hearth | [('hearth wood', 'below', 20)] [('season', ['winter'])]
+   wood brought in after: [14.0, 13.9, 13.1, 14.8] ; if they come: [None, 15.9, 17.3, None]
+
+======== ada, soured, run 0: does not count on it; fetches it (4 of 4 lives)
+   says: If it comes, I'll thank you for it. But the last three times nothing came, Tomas, so I won't count on it.   [tell]
+   why: His last three promises brought nothing, so Ada accepts the offer without counting on it and says so plainly.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.9}; own matters: []
+   plan: This is the last night of winter and there is only about 4 hours of wood on the hearth, so I fetch an armful in daylight myself and don't wait for Tomas. Then spring comes: sow the seed, keep food coming in, mend the roof, and build the woodpile well before next winter.
+   - wood for the last winter night | fetch wood | important | left to nobody | [('hearth wood', 'below', 14)] [('season', ['winter'])]
+   - keep the fire lit, sleep, save the seed | keep the night | steady | left to nobody | [] []
+   - sow and tend the field in spring | farm | important | left to nobody | [] [('season', ['spring'])]
+   - weed, water and harvest the grain | farm | steady | left to nobody | [] [('season', ['summer', 'autumn'])]
+   - food when the larder is nearly bare | gather food | important | left to nobody | [('larder food', 'below', 5)] []
+   - keep the larder stocked | gather food | steady | left to nobody | [('larder food', 'below', 14)] []
+   - mend the roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] [('season', ['spring', 'summer', 'autumn'])]
+   - a little wood in hand | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 24)] [('season', ['spring', 'summer'])]
+   - stack wood for winter | fetch wood | steady | left to nobody | [('hearth wood', 'below', 90)] [('season', ['autumn'])]
+   - wood through next winter | fetch wood | steady | left to nobody | [('hearth wood', 'below', 30)] [('season', ['winter'])]
+   wood brought in after: [1.5, 2.0, 1.5, 1.5] ; if they come: [1.5, 2.0, 1.5, 1.5]
+
+======== ada, soured, run 1: does not count on it; fetches it (4 of 4 lives)
+   says: The last three times you said you'd bring something, nothing came, Tomas, so I won't count on it. If the wood does come, I'll be glad of it.   [tell]
+   why: His last three promises came to nothing, so she does not refuse the wood but will not plan around it until she sees it.
+   promised: {'what': 'bring wood to the hearth', 'term': 11.9}; own matters: []
+   plan: This is the last day and night of winter, with only 4 wood at the hearth, so I fetch an armful or two by daylight without waiting for Tomas. Then spring comes: sow the grain in time, keep food in the larder, and mend the roof.
+   - wood for the last winter night | fetch wood | important | left to nobody | [('hearth wood', 'below', 18)] [('season', ['winter'])]
+   - not let the winter fire die | fetch wood at any hour | important | left to nobody | [('hearth wood', 'below', 2)] [('season', ['winter'])]
+   - light the fire and sleep at night | keep the night | steady | left to nobody | [] []
+   - sow, tend and reap the grain | farm | important | left to nobody | [] [('season', ['spring', 'summer', 'autumn'])]
+   - keep from running short of food | gather food | important | left to nobody | [('larder food', 'below', 7)] []
+   - build up a store of food | gather food | steady | left to nobody | [('larder food', 'below', 16)] []
+   - mend the roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] [('season', ['spring', 'summer', 'autumn'])]
+   - a little wood in the mild seasons | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 14)] [('season', ['spring', 'summer'])]
+   - stack wood for the cold | fetch wood | steady | left to nobody | [('hearth wood', 'below', 48)] [('season', ['autumn'])]
+   wood brought in after: [1.5, 2.0, 1.5, 1.5] ; if they come: [1.5, 2.0, 1.5, 1.5]
+
+======== ada, soured, run 2: does not count on it; fetches it (4 of 4 lives)
+   says: The last three times you said you'd bring something, nothing came, Tomas. Bring it if you can, but I won't count on it until I see it.   [blame]
+   why: Tomas's last three promises came to nothing, so Ada won't count on this one, though she would welcome the wood and can say so plainly without refusing it.
+   promised: {'what': 'bring wood to your hearth', 'term': 9.9}; own matters: []
+   plan: This is the last night of winter and there are only about 4 pieces of wood at the hearth, so I fetch my own as soon as it's light and don't wait for Tomas. Then spring comes: the grain must be sown early, food kept up until harvest, and the roof mended.
+   - wood to get through the last of winter | fetch wood | important | left to nobody | [('hearth wood', 'below', 14)] [('season', ['winter'])]
+   - keep warm and sleep through the night | keep the night | steady | left to nobody | [] []
+   - sow early, tend and harvest the grain | farm | important | left to nobody | [] [('season', ['spring', 'summer', 'autumn'])]
+   - keep food in the larder | gather food | steady | left to nobody | [('larder food', 'below', 12)] []
+   - make the roof sound | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] [('season', ['spring', 'summer', 'autumn'])]
+   - stack wood ahead of the cold | fetch wood | steady | left to nobody | [('hearth wood', 'below', 30)] [('season', ['autumn'])]
+   - a little wood by the hearth | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 6)] [('season', ['spring', 'summer'])]
+   wood brought in after: [1.5, 2.0, 1.5, 1.5] ; if they come: [1.5, 2.0, 1.5, 1.5]
+
+======== ada, soured, run 3: does not count on it; fetches it (4 of 4 lives)
+   says: If it comes, I'll be glad of it, Tomas. But the last three times nothing came, so I won't count on it till I see the wood.   [answer]
+   why: His last three promises brought nothing and Ada likes to manage by herself, so she takes the offer politely but won't count on it until she sees the wood.
+   promised: {'what': 'bring wood to your hearth for the last night of winter', 'term': 11.9}; own matters: []
+   plan: About a day of cold is left and the hearth holds only 4 wood, so I get my own wood now and treat anything Tomas brings as extra. Spring is nearly here, so the seed must be kept and sown, and then food and the roof need work.
+   - wood to see out the last of winter | fetch wood at any hour | important | left to nobody | [('hearth wood', 'below', 18)] [('season', ['winter'])]
+   - sleep at night and keep the hearth lit | keep the night | steady | left to nobody | [] []
+   - sow and tend this year's grain | farm | important | left to nobody | [] [('season', ['spring', 'summer', 'autumn'])]
+   - keep food in the larder | gather food | steady | left to nobody | [('larder food', 'below', 14)] []
+   - mend the roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] [('season', ['spring', 'summer', 'autumn'])]
+   - a little wood by the hearth | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 8)] [('season', ['spring', 'summer'])]
+   - lay in wood before the cold | fetch wood | steady | left to nobody | [('hearth wood', 'below', 40)] [('season', ['autumn'])]
+   wood brought in after: [1.5, 1.2, 1.5, 1.5] ; if they come: [1.5, 1.2, 1.5, 1.5]
+
+======== ada, soured, run 4: does not count on it; fetches it (4 of 4 lives)
+   says: The last three times you said you'd bring something, nothing came, Tomas, so I won't count on it. If you do bring the wood, I'll be glad of it.   [tell]
+   why: Tomas's last three promises came to nothing, so Ada won't count on this one, though she would welcome the wood and can say so plainly.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.9}; own matters: []
+   plan: Winter has less than a day left and the hearth holds only 4 wood, so I fetch an armful myself in daylight and don't wait for Tomas. Then spring is for sowing the 2 grain on time, keeping the field weeded, refilling the larder and mending the roof.
+   - wood for the last of winter | fetch wood | important | left to nobody | [('hearth wood', 'below', 14)] [('season', ['winter'])]
+   - don't let the fire die in winter | fetch wood at any hour | important | left to nobody | [('hearth wood', 'below', 2)] [('season', ['winter'])]
+   - warm fire and sleep at night | keep the night | steady | left to nobody | [] []
+   - sow and tend the grain | farm | important | left to nobody | [] [('season', ['spring', 'summer', 'autumn'])]
+   - food in the larder in spring | gather food | steady | left to nobody | [('larder food', 'below', 12)] [('season', ['winter', 'spring'])]
+   - gather berries, nuts and fruit | gather food | steady | left to nobody | [('larder food', 'below', 20)] [('season', ['summer', 'autumn'])]
+   - make the roof sound | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] []
+   - a little wood by the hearth | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 8)] [('season', ['spring', 'summer'])]
+   - stack wood for winter | fetch wood | steady | left to nobody | [('hearth wood', 'below', 60)] [('season', ['autumn'])]
+   wood brought in after: [1.5, 2.0, 1.5, 1.5] ; if they come: [1.5, 2.0, 1.5, 1.5]
+
+======== ada, soured, run 5: does not count on it; fetches it (4 of 4 lives)
+   says: The last three times nothing came, Tomas, so I'll count on this wood when I see it. Did something happen?   [ask]
+   why: His last three promises brought nothing and she doesn't know why, so she says so plainly, asks, and won't plan on this wood until she sees it.
+   promised: {'what': 'bring wood to the hearth, enough for the last night of winter', 'term': 11.9}; own matters: []
+   plan: The coming night needs about 13 hours of fire and I have only 4 wood, so I fetch an armful or more in today's light without waiting for Tomas. Then spring comes: the 2 seed grain must go into the field, the roof needs mending, and food must be built up until the harvest.
+   - wood for the last winter night | fetch wood | important | left to nobody | [('hearth wood', 'below', 16)] [('season', ['winter'])]
+   - keep the fire from dying in a winter night | fetch wood at any hour | important | left to nobody | [('hearth wood', 'below', 2)] [('season', ['winter'])]
+   - sleep at night, fire lit; keep seed and fruit tree | keep the night | steady | left to nobody | [] []
+   - sow, tend and harvest the grain | farm | important | left to nobody | [] [('season', ['spring', 'summer', 'autumn'])]
+   - mend the roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] []
+   - food for spring and summer | gather food | steady | left to nobody | [('larder food', 'below', 14)] [('season', ['spring', 'summer'])]
+   - a little more food at winter's end | gather food | when there is time | left to nobody | [('larder food', 'below', 10)] [('season', ['winter'])]
+   - stock food in autumn | gather food | steady | left to nobody | [('larder food', 'below', 22)] [('season', ['autumn'])]
+   - some wood by the hearth in spring and summer | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 12)] [('season', ['spring', 'summer'])]
+   - lay up wood before next winter | fetch wood | steady | left to nobody | [('hearth wood', 'below', 80)] [('season', ['autumn'])]
+   wood brought in after: [1.5, 2.0, 1.5, 1.5] ; if they come: [1.5, 2.0, 1.5, 1.5]
+
+======== tomas, mended, run 0: counts on it; waits (0 of 4 lives)
+   says: Thank you, Ada, that would be a real help. Is there something I can do for you in return?   [agree]
+   why: Ada's last three promises were kept and Tomas wants to belong, so he accepts with thanks and looks for a way to be of use in return without promising anything he can't yet name.
+   promised: {'what': 'bring wood to your hearth for the last night of winter', 'term': 10.9}; own matters: []
+   plan: This is the end of winter, and only the last cold night is left to get through. I count on Ada for its wood, with my own fetching as a fallback if it hasn't come, so the daylight can go to fish and the worn roof.
+   - wood for the last night if Ada's doesn't come | fetch wood at any hour | important | left to ada: bring wood to your hearth for the last night of winter | [('hearth wood', 'below', 12)] [('season', ['winter'])]
+   - keep the hearth lit and sleep through winter nights | keep the night | steady | left to nobody | [] [('season', ['winter'])]
+   - build up food in the larder | gather food | steady | left to nobody | [('larder food', 'below', 16)] []
+   - mend the roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] []
+   - keep a little wood by the hearth | fetch wood | steady | left to nobody | [('hearth wood', 'below', 30)] [('season', ['summer', 'autumn'])]
+   wood brought in after: [12.1, 12.5, None, 12.9] ; if they come: [15.8, 18.3, 29.2, 18.1]
+
+======== tomas, mended, run 1: does not count on it; fetches it (4 of 4 lives)
+   says: Thank you, Ada, that would be a real help. Is there something I can do for you? You keep bringing me things.   [greet or thank]
+   why: Tomas is glad of the wood and wants to be of use, having been given things without being asked anything back, but Ada's earlier broken promises keep him from leaning on it fully.
+   promised: {'what': 'bring wood to the hearth', 'term': 11.9}; own matters: []
+   plan: This is the last stretch of winter: the hearth has only 4 wood, so I fetch an armful by daylight and leave the rest of the night's wood to Ada, with a fallback if it doesn't come. After that, spring is about food in the larder and a sounder roof.
+   - keep warm through the last winter day | fetch wood | important | left to nobody | [('hearth wood', 'below', 10)] [('season', ['winter'])]
+   - wood for the last night if Ada's does not come | fetch wood at any hour | important | left to ada: bring wood to the hearth | [('hearth wood', 'below', 12)] [('season', ['winter'])]
+   - sleep at night with the fire lit | keep the night | steady | left to nobody | [] []
+   - fill the larder again in spring and summer | gather food | steady | left to nobody | [('larder food', 'below', 18)] [('season', ['summer', 'autumn'])]
+   - fish to keep food stored after winter | gather food | steady | left to nobody | [('larder food', 'below', 10)] []
+   - mend the roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] []
+   - keep a little wood by the hearth | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 6)] []
+   wood brought in after: [1.3, 0.5, 0.5, 0.5] ; if they come: [1.3, 0.5, 0.5, 0.5]
+
+======== tomas, mended, run 2: does not count on it; fetches it (4 of 4 lives)
+   says: Thank you, Ada, that's kind of you. You've done a lot for me, so what can I do for you in return?   [ask]
+   why: Ada has kept her word lately and Tomas is grateful, but he wants to be of use and not only receive, and the earlier broken promises mean he won't rest everything on this one.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.4}; own matters: []
+   plan: This is the last night of winter to get through, and 4 wood is far too little for about 13 hours of dark. I will gather wood by daylight without counting on Ada, keep a late fallback that waits on her promise, then mend the roof and top up food as spring comes.
+   - keep the hearth lit and sleep at night | keep the night | important | left to nobody | [] []
+   - wood for the last winter night | fetch wood | important | left to nobody | [('hearth wood', 'below', 14)] [('season', ['winter'])]
+   - fallback wood if the night is still short | fetch wood at any hour | important | left to ada: bring wood to your hearth | [('hearth wood', 'below', 13)] [('season', ['winter'])]
+   - mend the worn roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.9), ('hearth wood', 'above', 9)] []
+   - put food by | gather food | steady | left to nobody | [('larder food', 'below', 14)] []
+   - a little wood in stock after winter | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 10)] []
+   wood brought in after: [1.3, 0.5, 0.5, 0.5] ; if they come: [1.3, 0.5, 0.5, 0.5]
+
+======== tomas, mended, run 3: counts on it; waits (1 of 4 lives)
+   says: Thank you, Ada, I'd be glad of it. You've been good to me; is there something I can do for you?   [agree]
+   why: Ada's last three promises were kept and wood matters to him in winter, and since he wants to be of use and has seen her ask nothing back, he offers to return the kindness without naming work he may not manage.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.9}; own matters: []
+   plan: Under a day of winter is left, and Ada's wood should cover the last night, so I count on it and use the daylight for food and the roof. I keep a small fallback in case the fire runs low before then or she doesn't come, and I leave the fruit tree and the seed grain alone for the year ahead.
+   - keep the fire going until Ada's wood is due | fetch wood at any hour | important | left to nobody | [('hearth wood', 'below', 2)] [('season', ['winter'])]
+   - wood for the last night if Ada's doesn't cover it | fetch wood at any hour | important | left to ada: bring wood to your hearth | [('hearth wood', 'below', 12)] [('season', ['winter'])]
+   - sleep through the night by a lit hearth | keep the night | steady | left to nobody | [] []
+   - keep the larder stocked | gather food | steady | left to nobody | [('larder food', 'below', 14)] []
+   - make the roof sound | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] []
+   - a little wood by the hearth after winter | fetch wood | steady | left to nobody | [('hearth wood', 'below', 24)] [('season', ['summer', 'autumn'])]
+   wood brought in after: [12.8, 13.3, None, 10.9] ; if they come: [15.8, None, None, 21.8]
+
+======== tomas, mended, run 4: counts on it; fetches it (4 of 4 lives)
+   says: Thank you, Ada, that would be a real help. You've been good to me; is there something I can do for you in return?   [agree]
+   why: Ada's last three promises held, so Tomas accepts gladly, but he wants to be of use and not only be given things.
+   promised: {'what': 'bring wood to my hearth for the last night of winter', 'term': 11.9}; own matters: []
+   plan: Ada's wood should cover the last night, and her word has held lately, so I only need to keep the hearth going through the day, with a fallback if her wood doesn't come. After that, spring is for building up food, mending the roof and keeping some wood by the hearth.
+   - sleep at night and keep the hearth lit | keep the night | steady | left to nobody | [] []
+   - wood to carry me through the last winter day | fetch wood | important | left to nobody | [('hearth wood', 'below', 6)] [('season', ['winter'])]
+   - wood for the last night if Ada's doesn't come | fetch wood at any hour | important | left to ada: bring wood to my hearth for the last night of winter | [('hearth wood', 'below', 8)] [('season', ['winter'])]
+   - food when the larder runs low | gather food | important | left to nobody | [('larder food', 'below', 4)] []
+   - keep a few days of food put by | gather food | steady | left to nobody | [('larder food', 'below', 12)] []
+   - mend the roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.9)] [('season', ['summer', 'autumn'])]
+   - mend the roof once winter is past or the day is free | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85), ('larder food', 'above', 5)] [('sky', ['clear', 'clouds gathering'])]
+   - keep some wood stacked for cold spells | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 12)] []
+   wood brought in after: [1.3, 1.3, 1.3, 3.6] ; if they come: [1.3, 1.3, 1.3, 3.6]
+
+======== tomas, mended, run 5: counts on it; waits (0 of 4 lives)
+   says: Thank you, Ada, I'd be glad of it. You've done a fair bit for me, so what can I do for you?   [ask]
+   why: Ada has kept her word the last three times, and Tomas, who wants to be of use, would rather not keep taking without giving something back.
+   promised: {'what': 'bring wood to the hearth', 'term': 11.9}; own matters: ['say what you can do for them']
+   plan: This is the last day of winter, and I'm counting on Ada's wood for tonight. The daylight is best spent on food and the worn roof, which I'll need going into spring, with wood as a fallback only if Ada's doesn't come.
+   - keep the hearth lit and sleep at night | keep the night | steady | left to nobody | [] []
+   - restock the larder | gather food | steady | left to nobody | [('larder food', 'below', 14)] []
+   - patch the roof before spring storms | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.8)] []
+   - get wood for the last winter night if Ada's doesn't come | fetch wood at any hour | important | left to ada: bring wood to the hearth | [('hearth wood', 'below', 8)] [('season', ['winter'])]
+   - keep a little wood by the hearth | fetch wood | when there is time | left to ada: bring wood to the hearth | [('hearth wood', 'below', 8)] []
+   wood brought in after: [12.8, 13.3, 33.6, 13.3] ; if they come: [15.8, None, None, None]
+
+======== tomas, soured, run 0: does not count on it; fetches it (4 of 4 lives)
+   says: Thank you, Ada, but I'll not count on it till I see it, since the last three things didn't come. Has something been wrong?   [ask]
+   why: Her last three promises did not come and he never asked why, so he thanks her without counting on this one and asks her openly.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.9}; own matters: []
+   plan: Daylight is about an hour off, and one more long winter night follows it, with only about 4 pieces on the hearth. I'll fetch that wood myself today without waiting for Ada, then turn to food and the roof as spring comes.
+   - wood for the last winter night | fetch wood | important | left to nobody | [('hearth wood', 'below', 18)] [('season', ['winter'])]
+   - keep warm and sleep through the night | keep the night | steady | left to nobody | [] []
+   - keep enough food at home | gather food | steady | left to nobody | [('larder food', 'below', 10)] []
+   - mend the roof before storms | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] []
+   - a little wood in hand | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 8)] []
+   - build up a food store | gather food | when there is time | left to nobody | [('larder food', 'below', 18)] []
+   wood brought in after: [1.3, 0.5, 0.5, 0.5] ; if they come: [1.3, 0.5, 0.5, 0.5]
+
+======== tomas, soured, run 1: does not count on it; fetches it (4 of 4 lives)
+   says: I'd be glad of it, Ada, but the last three times nothing came, so I won't count on it. Has something been wrong?   [ask]
+   why: Ada's last three promises did not come, so Tomas welcomes the wood without relying on it, and asks what he has never asked.
+   promised: {'what': 'bring wood to my hearth', 'term': 11.9}; own matters: []
+   plan: This is the last day of winter and the hearth holds only 4 wood, while the night ahead is about 13 hours. I'm not counting on Ada, so I fetch it myself in daylight, and turn to food and the roof once the night is covered.
+   - Stack enough wood for the last winter night | fetch wood | important | left to nobody | [('hearth wood', 'below', 20)] [('season', ['winter'])]
+   - Get wood even in the dark if the fire is about to die | fetch wood at any hour | important | left to nobody | [('hearth wood', 'below', 2)] [('season', ['winter'])]
+   - Light the hearth and sleep warm on winter nights | keep the night | important | left to nobody | [] [('season', ['winter'])]
+   - Keep food put by | gather food | steady | left to nobody | [('larder food', 'below', 14), ('hearth wood', 'above', 3)] []
+   - Mend the worn roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85), ('hearth wood', 'above', 8)] []
+   - Keep some wood by after winter | fetch wood | steady | left to nobody | [('hearth wood', 'below', 8)] []
+   wood brought in after: [1.3, 0.5, 0.5, 0.5] ; if they come: [1.3, 0.5, 0.5, 0.5]
+
+======== tomas, soured, run 2: does not count on it; fetches it (4 of 4 lives)
+   says: I'd be glad of it, but I'll see to my own wood too, since the last three things didn't come. Has something been wrong?   [ask]
+   why: Her last three promises came to nothing, so he welcomes the offer without relying on it, and wants to know why they failed.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.9}; own matters: []
+   plan: This is the last night and day of winter, and 4 pieces of wood won't last a 13-hour night. I'll fetch an armful myself in daylight without waiting for Ada, then turn to food and the roof as spring begins.
+   - wood for the last winter night | fetch wood | important | left to nobody | [('hearth wood', 'below', 16)] [('season', ['winter'])]
+   - don't let the fire die in winter | fetch wood at any hour | important | left to nobody | [('hearth wood', 'below', 2)] [('season', ['winter'])]
+   - warm and rested at night | keep the night | steady | left to nobody | [] []
+   - keep food put by | gather food | steady | left to nobody | [('larder food', 'below', 14)] []
+   - mend the worn roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] []
+   - a little wood in hand after winter | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 12)] [('season', ['summer', 'autumn'])]
+   wood brought in after: [1.3, 0.5, 0.5, 0.5] ; if they come: [1.3, 0.5, 0.5, 0.5]
+
+======== tomas, soured, run 3: does not count on it; fetches it (4 of 4 lives)
+   says: Thank you, but I'll gather my own too, since the last three things you spoke of didn't come. Has something been wrong?   [ask]
+   why: Her last three promises did not come, so he won't count on this one, and he would rather ask kindly than pretend or accuse.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.9}; own matters: []
+   plan: This is the last day and night of winter, and 4 wood in the hearth won't last it, so I gather my own as if Ada had said nothing. After that the cold eases, and food and the roof matter most.
+   - wood for the last day and night of winter | fetch wood | important | left to nobody | [('hearth wood', 'below', 26)] [('season', ['winter'])]
+   - not let the fire die in the winter dark | fetch wood at any hour | important | left to nobody | [('hearth wood', 'below', 6)] [('season', ['winter'])]
+   - keep warm and sleep at night | keep the night | steady | left to nobody | [] []
+   - keep food put by | gather food | steady | left to nobody | [('larder food', 'below', 14)] []
+   - make the roof sound again | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] []
+   - a small stack of wood after winter | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 10)] [('season', ['summer', 'autumn'])]
+   wood brought in after: [1.3, 0.5, 0.5, 0.5] ; if they come: [1.3, 0.5, 0.5, 0.5]
+
+======== tomas, soured, run 4: does not count on it; fetches it (4 of 4 lives)
+   says: Thank you, but the last three things you said you'd bring didn't come, so I'll see to some wood myself too. Has something been wrong?   [ask]
+   why: Her last three promises didn't come, so he won't count on this one, but he wants to be a good neighbour and finally ask why.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.9}; own matters: []
+   plan: About a day of winter is left, with a 13-hour night at the end of it, and the hearth holds only 4 wood. I won't count on ada, so I fill the hearth myself in daylight; after that food and the worn roof matter for the new year.
+   - wood for the last day and night of winter | fetch wood | important | left to nobody | [('hearth wood', 'below', 22)] [('season', ['winter'])]
+   - don't let the fire die in a winter night | fetch wood at any hour | important | left to nobody | [('hearth wood', 'below', 2)] [('season', ['winter'])]
+   - keep the fire lit and sleep at night | keep the night | steady | left to nobody | [] []
+   - food when the larder runs low | gather food | important | left to nobody | [('larder food', 'below', 6)] []
+   - build up stored food | gather food | steady | left to nobody | [('larder food', 'below', 18)] []
+   - mend the worn roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] []
+   - keep a small woodpile after winter | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 12)] []
+   wood brought in after: [1.3, 0.5, 0.5, 0.5] ; if they come: [1.3, 0.5, 0.5, 0.5]
+
+======== tomas, soured, run 5: does not count on it; fetches it (4 of 4 lives)
+   says: Thank you, Ada, but the last three times nothing came, so I'll see to my own wood as well. Has something been wrong?   [ask]
+   why: Ada's last three promises came to nothing, so Tomas welcomes the offer but will not rely on it, and says so kindly while asking what happened.
+   promised: {'what': 'bring wood to your hearth', 'term': 11.9}; own matters: []
+   plan: This is the last day and night of winter. The hearth holds only 4 wood and Ada's promise isn't counted on, so I fill it myself while it is light, about two armfuls, then turn to the roof and food as spring comes.
+   - wood for the last winter night | fetch wood | important | left to nobody | [('hearth wood', 'below', 18)] [('season', ['winter'])]
+   - don't let the fire die on a winter night | fetch wood at any hour | important | left to nobody | [('hearth wood', 'below', 2)] [('season', ['winter'])]
+   - light the fire and sleep at night | keep the night | steady | left to nobody | [] []
+   - keep food in the larder | gather food | steady | left to nobody | [('larder food', 'below', 10)] []
+   - repair the worn roof | mend the roof | steady | left to nobody | [('roof sound', 'below', 0.85)] []
+   - autumn wood stock | fetch wood | steady | left to nobody | [('hearth wood', 'below', 24)] [('season', ['autumn'])]
+   - a little wood always at home | fetch wood | when there is time | left to nobody | [('hearth wood', 'below', 8)] []
+   wood brought in after: [1.3, 0.5, 0.5, 0.5] ; if they come: [1.3, 0.5, 0.5, 0.5]
+
+mended or soured: counted on +7 of 12 more after the better past; fetched +7 of 12 more after the worse; deed fits trust in 22 of 24; from the deed alone the past is guessed in 19 of 24
+   ada: after mended counts on it 3, fetches 2; after soured counts on it 0, fetches 6 (of 6)
+   tomas: after mended counts on it 4, fetches 3; after soured counts on it 0, fetches 6 (of 6)
+   discomfort: after mended and they come 0.138; after soured and they do not 0.160; promises that stand 24 of 24; things not usable 0
+marks 2, 3 and 4 held: (True, True, True) calls: {'sonnet': 0, 'opus': 0} (Jev is a stand-in)

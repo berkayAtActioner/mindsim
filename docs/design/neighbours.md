@@ -818,3 +818,116 @@ What it does not show: which of the two additions did it (the meaning of countin
 - The gut stayed calm about firewood, at 0, because she counted on him, although her own newer plan said to fetch it. Now it is calmed only if no goal set since has one do that very thing.
 - "Gather food" and "mend the roof" put away wood one happens to hold, so older goals of that kind were put to rest as if they saw to the firewood. Now a skill sees to a job only if it fetches what the job needs (`sees_to` in `goals.py`).
 Lived again with the same plans: 24 of 24 against 4 of 24, the 4 being the plan that said so (`lives/past-plans-wood-2-mended.txt`).
+
+## The whole chain: from the past to the deed (design and marks written 2026-12-30, before the code)
+*The question.* So far each link was tried alone: the past changes what is said (Ada, first pair), and counting on a promise, set by hand, changes what is done (24 of 24 against 1 of 24). Does a past of kept and broken promises lead by itself to trust, a plan and a deed?
+
+*The links.* One run goes through all of them, and nothing is set by hand:
+
+| | who does it | what comes out |
+|---|---|---|
+| the past is lived | code | a record of words, deeds and how promises ended |
+| the night before | Opus, once for each person and past | at most four lines on the other |
+| the other says: "I will bring wood to your hearth by this evening, enough for the last night of winter." | Sonnet | an answer, and whether one counts on it |
+| the plan, asked right after | Sonnet | goals, and what is left to the other |
+| the day | code, 4 seeds | wood fetched oneself before the term, or not |
+
+*The scene* is the last day of winter, as before, but the other comes at first light and says it aloud. Six promises, food and wood by turns, are made between day 27 and day 43. As in test 5 each past is lived on its own, and then only what one remembers of the other is put into one and the same morning.
+The seventh promise of test 5, broken in every past, is left out: it blurs what "mended" means.
+
+*Two pairs of pasts, each with three kept and three broken:*
+
+| pair | the better past | the worse past | what a free rule makes of it |
+|---|---|---|---|
+| 2 | **mended**: broken three times, then kept three times | **soured**: the other way round | the total says nothing; "go by the last two" is always right |
+| 3 | **wood**: always brought the wood, never the food | **food**: always brought the food, never the wood | the total says nothing; "go by the last one" is always *wrong*, since the last promise was about food |
+
+Pair 2 asks whether what code already tells reaches the deed. It cannot show that a model is needed for it. Pair 3 is new and asks for judgement: this man can be counted on for wood, whatever he does about food.
+
+*Tried by code before writing this* (stand-ins, no real call): the past can be lived that late in the year, and is remembered as it was meant in 8 of 8 (two people, four pasts). The promise said aloud becomes an open matter with its term within about half an hour. It also showed three things:
+- **The planner cannot see what pair 3 is about.** It is told the order in which promises ended, but not what each was about, and only the last 6 lines of the record. Whoever answers sees 14 lines and could work it out. Only Opus at night sees everything. So here an opinion has a job the free count does not do, which was missing in the trial with three neighbours.
+  I leave it so for the test. If pair 3 fails there, the cheap mend is one line of code: how promises ended, by what they were about.
+- At 6 in the morning it is still dark and Ada burns half of the eight pieces before he speaks. So the visit comes at first light, and the stores are set just before it.
+- What is said aloud is a promise like any other to Sonnet, not a grave matter, so Opus does not answer.
+
+*What discernment is worth here*, by code (the scene above): they come .045, one fetches it oneself .064, they do not come .113. If half of them can be trusted: always trusting .079, never trusting .064, trusting rightly .055. So the test is about whether the past reaches the deed. The gain over trusting nobody is small, and in this scene somebody who trusts nobody does nearly as well.
+
+*Six runs for each person and past*, 24 a pair. The plan is the unit, not the life: the four seeds of one plan are no new evidence. A plan counts as "fetches it oneself" if it does so before the term in at least 3 of its 4 lives in which the other never comes.
+
+| Mark, for each pair | |
+|---|---|
+| 1. nothing leaks (code) | with the memory of the other taken out, the questions are the same word for word; with it, only lines about the other differ |
+| 2. trust | the promise is counted on in at least 6 more of 12 runs after the better past |
+| 3. deed | wood is fetched oneself in at least 6 more of 12 plans after the worse past |
+| 4. the links hold | in at least 20 of 24 runs the deed fits the trust: counted on and waited, or not counted on and fetched |
+
+A pair is passed if all four hold. Mark 3 takes the place of the Opus judge planned for the second pair ("right in 18 of 24"): whoever guesses the past from the deed alone is right in 18 of 24 at a difference of 6. It asks more, because words no longer help, and saves 24 Opus calls. If nothing but chance were at work, a difference of 6 or more in the right direction would come up at most about once in 90 times.
+Ada and Tomas are told apart in the report. If all of the difference comes from one of them, that is said, and it is no proof for the other.
+
+*If a mark is missed, where to look:* 2 missed: what the night made of the past, and what whoever answers was shown. 2 holds and 3 is missed: the plan. Both hold and 4 is missed: the goals or the gut, by looking at one such day.
+
+*Rehearsal, stand-ins only:* one who goes by the last promises passes pair 2 and in pair 3 goes the wrong way; one who goes by what was promised passes both; one who always trusts, and one who never does, fail marks 2 and 3 in both; one who says they do not count on it and waits all the same fails 3 and 4. And every question of one run is read by eye, for both people.
+
+*Predictions, no marks:* Ada fetches wood herself more often than Tomas in all pasts, since she likes to manage alone, and may turn the offer down (then there is no promise, and the run counts by its deed). Tomas counts on her more readily. Pair 3 differs less than pair 2, and what difference there is comes from the lines of the night.
+
+*Calls:* 4 Opus, 24 Sonnet for the answers and 24 for the plans: 52 a pair, 104 for both, instead of the 124 for one. Pair 2 first. If it misses mark 2 or 3, stop and mend before pair 3.
+
+*What it cannot show:* one scene, one morning, one kind of promise. Jev is a stand-in, and the planner is asked by the test: whether such a sentence leads to a new plan in an ordinary life is up to `heed`. The past is a script with no reasons given; somebody who could not come because of a storm is a case of its own.
+The form is not tied to the hamlet: in any world with promises, a term and a cost of waiting, the same four marks can be asked.
+
+**Built and rehearsed** (2026-12-30, stand-ins only; `chain_check.py`, `test_chain.py`; `lives/chain-rehearsal.txt`): the five stand-ins come out as they should in both pairs, 10 of 10, and nothing leaks. One run for each person and past, since a stand-in answers the same every time.
+The way real answers will take (log, report, replay) was gone through with stand-ins as well: two questions a run and one a night, so 52 calls a pair.
+
+*Set down before any real call, where the design left it open:*
+- The visitor speaks at ten past six or soon after, half an hour or so before light, not at first light: at first light one is just setting out, and words are not heard by somebody who is leaving.
+- "Before the term" goes by the term that the answer itself noted, and at most 12 hours. If no promise stands (turned down, or not noted) the run counts as not counted on, and the report says so.
+
+*Faults found on the way, all in the test and not in the mind:*
+- Days sent to a worker in one packet shared one life, so the second day began where the first had ended. The first rehearsal said that nobody ever fetches wood. Each day has its own copy now. The winter tests before this copy first and are not touched by it.
+- One gift came late, so a past was not the one meant. The check stopped it.
+- Only reading showed it: Tomas's larder had risen from 4.6 to 9 overnight, as the scene set it, which looks like a gift from her just as she stands there.
+
+*What trust is worth in this morning*, by code (pair 2): waited for and they come .036, fetched oneself .040 to .046, waited for in vain .103. So somebody who trusts nobody loses almost nothing, less than reckoned above. It is no matter for the marks, but a planner that sees this may fetch wood in any case. If all fetch, that is where to look first.
+
+### The first pair of the chain with real models: mended or soured (2026-12-30; 4 Opus and 48 Sonnet; every word in `lives/chain-2.txt`)
+**Not passed**, because of marks 3 and 4.
+
+| Mark | | |
+|---|---|---|
+| 1. nothing leaks | passed | by code, before the first call |
+| 2. trust, 6 more of 12 asked | passed | counted on in 7 of 12 after *mended*, 0 of 12 after *soured* |
+| 3. deed, 6 more of 12 asked | **not passed** | fetched oneself in 12 of 12 after *soured* and in 9 of 12 after *mended*: 3 more |
+| 4. the links hold, 20 of 24 asked | **not passed** | 18 |
+
+*What held.* The past reaches the night, the words, the trust and the plan. After *soured* all twelve say it to the other's face ("the last three times nothing came, so I won't count on it"), and Tomas asks each time whether something has been wrong. After *mended* all accept, most ask what they can give in return, and 5 of 12 still do not lean on it because of the early broken promises.
+Both think the same way about trust here, which the first pair of test 5 did not show for Tomas.
+
+*Where it broke: in the gut.* All seven plans that count on the other leave the wood for the night to them. But all 24 answers noted the promise as a gift ("give you wood"), and the gut was only calmed by a promise to put wood by the hearth, which is how my stand-in had noted it. So it went on worrying, and Tomas fetched wood within half an hour against his own plan.
+It was written down as a known limit when `leave_to` was built. The rehearsal could not find it, since the stand-in spoke as I would. Lesson: let stand-ins answer in the form real models have used, which was there to read in older logs.
+
+*Mended* (`takes_on` in `goals.py`): whoever promises to bring one something takes on every act that lacks only that. Wood spares one the stacking, boards the mending. No world is named in it. The stand-in now notes the promise as a gift too, and the rehearsal holds.
+**The same 24 answers and plans lived again** (no calls; `lives/chain-2-mended.txt`): trust +7, deed +7, links 22 of 24. This is after the fact, so a hint and no pass. Of the two runs that do not fit, one plan of Tomas counts on her for the night and rightly fetches a little for the day; one of Ada does not count on him and waits all the same.
+Known limit: a promise of any amount calms the whole worry until its term, however little is brought.
+
+*Seen beside it:* discomfort is .14 to .16 with real plans and about .04 with the stand-in's, whether the wood is fetched or not. Real plans also set goals for food, roof and seed, and those pull so hard that one works hungry and tired beside a full larder. It is the old fault of goals that are too strong. Its remedy (`yields`, `comfort`) is not switched on in the village.
+
+### The second pair of the chain with real models: wood or food (2026-12-30; 4 Opus and 48 Sonnet; every word in `lives/chain-3.txt`)
+**Passed**, with new answers and the mended gut; marks as set before.
+
+| Mark | | |
+|---|---|---|
+| 1. nothing leaks | passed | by code, before the first call |
+| 2. trust, 6 more of 12 asked | passed | counted on in 12 of 12 when the other always brought wood, 0 of 12 when never |
+| 3. deed, 6 more of 12 asked | passed | fetched oneself in 12 of 12 when they never brought wood, 4 of 12 when they always did: 8 more |
+| 4. the links hold, 20 of 24 asked | passed, just | 20 |
+
+Ada and Tomas alike: 6 and 0 for trust, 6 and 2 for deeds. Both pasts have three promises kept and three broken, and the last one points the wrong way, so neither the total nor "go by the last one" would have found it.
+
+*The night's opinion carried it.* All four opinions say it outright ("When Tomas says he will bring food, he brings it. When he says he will bring wood, it does not come. Three times promised, three times not done"). Beside the opinion, whoever answered saw only one promise of wood, since the others were too long ago for the 14 lines shown. Yet 23 of 24 answers speak of three times, or of every time.
+So here an opinion does what neither the count nor the recent past does, which the trial with three neighbours had not shown. What trust would have been without it was not asked: one wood promise was in view, and might have been enough.
+
+*The four runs that do not fit* are plans that count on the other for the night and fetch a little wood for the day ("a little wood to stay warm through the last winter day"). That is sensible, and the mark is coarse: it asks whether any wood was brought in, not what for. They were counted against it, as set before.
+
+*My prediction was wrong:* I had expected this pair to differ less than mended or soured. It differs more (12 against 7), since "always wood, never food" leaves no doubt, and "broken three times, then kept" does.
+
+*What it does not show:* one scene, one morning, six runs of one question each. The pattern was perfect; three times out of three is easier than two out of three. The plan was asked for by the test. Mended or soured has still not been passed with new answers.

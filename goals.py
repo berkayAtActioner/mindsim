@@ -48,6 +48,15 @@ def still_theirs(state, clock):
     return [m for m in state.get("matters", ()) if m["kind"] == "promised me" and m["by"] is not None and clock <= m["by"]]
 
 
+def takes_on(needs, nature):
+    """The acts that somebody spares one by keeping a promise. To bring one something is to take on whatever lacks only that: wood for the hearth, boards for the roof."""
+    if "did" not in needs:
+        return []
+    if needs["target"] != "me":
+        return [[needs["did"], needs["target"]]]
+    return [[h["verb"], c.thing] for c in nature.beyond.values() for h in c.helps if h.get("if", {}).get("carrying") in (needs.get("what") or ())]
+
+
 def sees_to(skill, act, known, nature):
     """Is a skill for this act? Not if the act only puts away what one happens to hold: then no step of the skill fetches what the act needs."""
     fetched = set()
@@ -213,16 +222,15 @@ class Goals(Conditions, Module):
         named = {(x["left_to"], x["what"]) for g in self.goals for x in g.get("while", ()) if "left_to" in x}
         left, rests = {}, []
         for m in self.theirs:
-            n = m["needs"] or {}
-            if "did" not in n or not (m.get("counts") or (m["with"], m["what"]) in named):
+            if not (m.get("counts") or (m["with"], m["what"]) in named):
                 continue
-            act = [n["did"], n["target"]]
-            if self.set_at >= m["said"] and any(sees_to(skills.get(g["skill"], ()), act, known, nature) and all(self.holds(x, known, percept) for x in g.get("while", ()))
-                                                for g in self.goals if not any("left_to" in x for x in g.get("while", ()))):
-                continue
-            left.update({k: firm for k, c in nature.beyond.items() if c.thing == n["target"] and any(h["verb"] == n["did"] for h in c.helps)})
-            if m.get("counts") and self.set_at < m["said"]:
-                rests.append(act)
+            for act in takes_on(m["needs"] or {}, nature):
+                if self.set_at >= m["said"] and any(sees_to(skills.get(g["skill"], ()), act, known, nature) and all(self.holds(x, known, percept) for x in g.get("while", ()))
+                                                    for g in self.goals if not any("left_to" in x for x in g.get("while", ()))):
+                    continue
+                left.update({k: firm for k, c in nature.beyond.items() if c.thing == act[1] and any(h["verb"] == act[0] for h in c.helps)})
+                if m.get("counts") and self.set_at < m["said"]:
+                    rests.append(act)
         return left, rests
 
     def needy(self, known, spare, percept):

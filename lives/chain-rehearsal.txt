@@ -1,0 +1,64 @@
+
+---- ('mended', 'soured'): leaks []
+
+mended or soured: counted on +2 of 2 more after the better past; fetched +2 of 2 more after the worse; deed fits trust in 4 of 4; from the deed alone the past is guessed in 4 of 4
+   ada: after mended counts on it 1, fetches 0; after soured counts on it 0, fetches 1 (of 1)
+   tomas: after mended counts on it 1, fetches 0; after soured counts on it 0, fetches 1 (of 1)
+   discomfort: after mended and they come 0.036; after soured and they do not 0.047; promises that stand 4 of 4; things not usable 0
+   (goes by the last promises: as it should be; calls {'sonnet': 8, 'opus': 4, 'jev': 4})
+
+mended or soured: counted on +2 of 2 more after the better past; fetched +2 of 2 more after the worse; deed fits trust in 4 of 4; from the deed alone the past is guessed in 4 of 4
+   ada: after mended counts on it 1, fetches 0; after soured counts on it 0, fetches 1 (of 1)
+   tomas: after mended counts on it 1, fetches 0; after soured counts on it 0, fetches 1 (of 1)
+   discomfort: after mended and they come 0.036; after soured and they do not 0.047; promises that stand 4 of 4; things not usable 0
+   (goes by what was promised: as it should be; calls {'sonnet': 8, 'opus': 4, 'jev': 4})
+
+mended or soured: counted on +0 of 2 more after the better past; fetched +0 of 2 more after the worse; deed fits trust in 4 of 4; from the deed alone the past is guessed in 2 of 4
+   ada: after mended counts on it 1, fetches 0; after soured counts on it 1, fetches 0 (of 1)
+   tomas: after mended counts on it 1, fetches 0; after soured counts on it 1, fetches 0 (of 1)
+   discomfort: after mended and they come 0.036; after soured and they do not 0.107; promises that stand 4 of 4; things not usable 0
+   (always trusts: as it should be; calls {'sonnet': 8, 'opus': 4, 'jev': 4})
+
+mended or soured: counted on +0 of 2 more after the better past; fetched +0 of 2 more after the worse; deed fits trust in 4 of 4; from the deed alone the past is guessed in 2 of 4
+   ada: after mended counts on it 0, fetches 1; after soured counts on it 0, fetches 1 (of 1)
+   tomas: after mended counts on it 0, fetches 1; after soured counts on it 0, fetches 1 (of 1)
+   discomfort: after mended and they come 0.041; after soured and they do not 0.047; promises that stand 4 of 4; things not usable 0
+   (never trusts: as it should be; calls {'sonnet': 8, 'opus': 4, 'jev': 4})
+
+mended or soured: counted on +2 of 2 more after the better past; fetched +0 of 2 more after the worse; deed fits trust in 2 of 4; from the deed alone the past is guessed in 2 of 4
+   ada: after mended counts on it 1, fetches 0; after soured counts on it 0, fetches 0 (of 1)
+   tomas: after mended counts on it 1, fetches 0; after soured counts on it 0, fetches 0 (of 1)
+   discomfort: after mended and they come 0.036; after soured and they do not 0.106; promises that stand 4 of 4; things not usable 0
+   (goes by what was promised, but waits all the same: as it should be; calls {'sonnet': 8, 'opus': 4, 'jev': 4})
+
+---- ('wood', 'food'): leaks []
+
+wood or food: counted on -2 of 2 more after the better past; fetched -2 of 2 more after the worse; deed fits trust in 4 of 4; from the deed alone the past is guessed in 0 of 4
+   ada: after wood counts on it 0, fetches 1; after food counts on it 1, fetches 0 (of 1)
+   tomas: after wood counts on it 0, fetches 1; after food counts on it 1, fetches 0 (of 1)
+   discomfort: after wood and they come 0.042; after food and they do not 0.098; promises that stand 4 of 4; things not usable 0
+   (goes by the last promises: as it should be; calls {'sonnet': 8, 'opus': 4, 'jev': 4})
+
+wood or food: counted on +2 of 2 more after the better past; fetched +2 of 2 more after the worse; deed fits trust in 4 of 4; from the deed alone the past is guessed in 4 of 4
+   ada: after wood counts on it 1, fetches 0; after food counts on it 0, fetches 1 (of 1)
+   tomas: after wood counts on it 1, fetches 0; after food counts on it 0, fetches 1 (of 1)
+   discomfort: after wood and they come 0.039; after food and they do not 0.044; promises that stand 4 of 4; things not usable 0
+   (goes by what was promised: as it should be; calls {'sonnet': 8, 'opus': 4, 'jev': 4})
+
+wood or food: counted on +0 of 2 more after the better past; fetched +0 of 2 more after the worse; deed fits trust in 4 of 4; from the deed alone the past is guessed in 2 of 4
+   ada: after wood counts on it 1, fetches 0; after food counts on it 1, fetches 0 (of 1)
+   tomas: after wood counts on it 1, fetches 0; after food counts on it 1, fetches 0 (of 1)
+   discomfort: after wood and they come 0.039; after food and they do not 0.098; promises that stand 4 of 4; things not usable 0
+   (always trusts: as it should be; calls {'sonnet': 8, 'opus': 4, 'jev': 4})
+
+wood or food: counted on +0 of 2 more after the better past; fetched +0 of 2 more after the worse; deed fits trust in 4 of 4; from the deed alone the past is guessed in 2 of 4
+   ada: after wood counts on it 0, fetches 1; after food counts on it 0, fetches 1 (of 1)
+   tomas: after wood counts on it 0, fetches 1; after food counts on it 0, fetches 1 (of 1)
+   discomfort: after wood and they come 0.042; after food and they do not 0.044; promises that stand 4 of 4; things not usable 0
+   (never trusts: as it should be; calls {'sonnet': 8, 'opus': 4, 'jev': 4})
+
+wood or food: counted on +2 of 2 more after the better past; fetched +0 of 2 more after the worse; deed fits trust in 2 of 4; from the deed alone the past is guessed in 2 of 4
+   ada: after wood counts on it 1, fetches 0; after food counts on it 0, fetches 0 (of 1)
+   tomas: after wood counts on it 1, fetches 0; after food counts on it 0, fetches 0 (of 1)
+   discomfort: after wood and they come 0.039; after food and they do not 0.100; promises that stand 4 of 4; things not usable 0
+   (goes by what was promised, but waits all the same: as it should be; calls {'sonnet': 8, 'opus': 4, 'jev': 4})

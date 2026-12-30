@@ -207,6 +207,14 @@ def test_a_skill_that_only_puts_a_gift_away_does_not_see_to_that_job():
     assert for_it(["store", "larder"]) == {"gather food", "farm"}
 
 
+def test_whoever_brings_one_something_takes_on_what_lacks_only_that():
+    from goals import takes_on
+    nature = Village(0, seed=1).minds["ada"].nature
+    gift = lambda *what: takes_on({"who": "tomas", "did": "give", "target": "me", "what": list(what)}, nature)
+    assert gift("wood") == [["store", "hearth"]] and gift("boards") == [["mend", "roof"]] and gift("food") == [["store", "larder"]] and gift("water") == []
+    assert takes_on({"did": "mend", "target": "roof"}, nature) == [["mend", "roof"]] and takes_on({}, nature) == []
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
