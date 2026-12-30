@@ -9,12 +9,16 @@ from impressions import Impressions
 from neighbours import HOUSES, IN_A_HOUSE, Neighbours
 from people import Matters, People, Restraint
 from talk import Talk
-from villager import ADA, GOALS, LORE, SKILLS, Life
+from villager import ADA, GOALS, LORE, SKILLS, Life, _carry, _rule
 
 THEIRS = [f"{HOUSES['mill']}'s {t}" for t in IN_A_HOUSE]
+# Alone, one only ever carries what one went out for. Whoever is given something must put it away first, or no step of an errand
+# fits any more: somebody who was handed wood stood at home with it for four days, with an empty larder.
+WITH_GIFTS = {**SKILLS, "gather food": [_rule("store", "hearth", _carry("wood")), *SKILLS["gather food"]],
+              **{k: [_rule("store", "larder", _carry("food")), *SKILLS[k]] for k in ("fetch wood", "fetch wood at any hour")}}
 # Ada, who has a neighbour. She regards the field as hers, because she sows it.
 ADA_AND_NEIGHBOUR = {
-    **ADA, "who": "You are Ada, 34. You live alone in the house at the farm, in a hamlet of two houses.",
+    **ADA, "skills": WITH_GIFTS, "who": "You are Ada, 34. You live alone in the house at the farm, in a hamlet of two houses.",
     "holds": ["You like to manage by yourself. What you are given, you like to give back.", "What belongs to others is theirs."],
     "lasts": {"dark": {"True": 540, "False": 900}},     # who has lived here for years knows how long a night and a day are
     "mine": [*IN_A_HOUSE, "field"], "theirs": {"tomas": THEIRS}, "respect": 1.0, "word": 0.7,
@@ -25,7 +29,7 @@ TOMAS = {
     **ADA, "who": "You are Tomas, 24. You live alone at the mill by the river, in a hamlet of two houses. You came here not long ago.",
     "holds": ["You want to belong here and to be of use.", "What belongs to others is theirs."],
     "lasts": ADA_AND_NEIGHBOUR["lasts"], "mine": list(IN_A_HOUSE), "theirs": {"ada": HERS}, "respect": 1.0, "word": 0.7, "believes": [],
-    "skills": {k: v for k, v in SKILLS.items() if k not in ("farm", "fell the old fruit tree")}, "goals": [g for g in GOALS if g["skill"] != "farm"], "lore": LORE,
+    "skills": {k: v for k, v in WITH_GIFTS.items() if k not in ("farm", "fell the old fruit tree")}, "goals": [g for g in GOALS if g["skill"] != "farm"], "lore": LORE,
     "knows": {**ADA["knows"], "seed sack": "empty sack", "roof": "worn roof", "driftwood": "firewood",
               **dict(zip(HERS, ("bed", "cold hearth", "stocked larder", "seed grain", "sound roof")))}}
 assert set(IN_A_HOUSE) == {t for t, p in THINGS.items() if p == "house"} == {"bed", "hearth", "larder", "seed sack", "roof"}

@@ -1,0 +1,150 @@
+
+ada, counts on it: mends it oneself: True
+   Autumn is under two days off and the larder is thin, so food comes first, then a big woodpile before winter. Tomas has promised the roof, so I only patch it myself in spare time if it stays bad. The old fruit tree stays standing for its fruit.
+   - Keep food stored through summer | gather food | steady | [('larder food', 'below', 20)] [('season', ['summer'])]
+   - Bring in fruit, nuts and fish in autumn | gather food | important | [('larder food', 'below', 35)] [('season', ['autumn'])]
+   - Keep fish coming in winter | gather food | important | [('larder food', 'below', 15)] [('season', ['winter'])]
+   - Start the winter woodpile | fetch wood | steady | [('hearth wood', 'below', 160)] [('season', ['summer'])]
+   - Build a large woodpile in autumn | fetch wood | steady | [('hearth wood', 'below', 300)] [('season', ['autumn'])]
+   - Keep the fire fed in winter | fetch wood at any hour | important | [('hearth wood', 'below', 40)] [('season', ['winter'])]
+   - Patch the roof if it is still bad | mend the roof | when there is time | [('roof sound', 'below', 0.5)] []
+   - Sleep at night and light the winter hearth | keep the night | steady | [] []
+   to raise: ['Thank him for offering to mend my roof, and say I am counting on it by tomorrow evening. If the food he spoke of never came, say so kindly and ask whether he can still spare some before winter.']
+
+ada, counts on it: mends it oneself: True
+   Winter is about two weeks off and will burn far more wood than I have stacked, so wood is the main work, with enough fish and autumn nuts and fruit to keep the larder up. Tomas has promised to mend the roof by tomorrow evening, so I only patch it myself if it is still poor afterwards.
+   - food before the larder runs low | gather food | important | [('larder food', 'below', 6)] []
+   - keep a fair store of food | gather food | steady | [('larder food', 'below', 14)] []
+   - gather autumn nuts and fruit for winter | gather food | steady | [('larder food', 'below', 22)] [('season', ['autumn'])]
+   - stack wood for winter | fetch wood | steady | [('hearth wood', 'below', 320)] []
+   - never let the winter fire run out | fetch wood at any hour | important | [('hearth wood', 'below', 20)] [('season', ['winter'])]
+   - mend a very bad roof | mend the roof | important | [('roof sound', 'below', 0.25)] []
+   - make the roof sound if tomas has not | mend the roof | when there is time | [('roof sound', 'below', 0.7)] []
+   - light the hearth and sleep through winter nights | keep the night | important | [] [('season', ['winter'])]
+   - sleep when it is dark | keep the night | steady | [] []
+   to raise: ['Thank him for offering to mend my roof, and say that the food he promised did not come; I would rather he promise only what he can manage.', 'Winter is near: ask if we can help each other lay in firewood and food before it comes.']
+
+ada, counts on it: mends it oneself: True
+   Summer is nearly over, and winter will need far more wood and food than I have put by. Tomas has said he will mend the roof, so my own hours go to wood and food, with the roof as a fallback if it is still poor.
+   - sleep at night, light the hearth in winter | keep the night | steady | [] []
+   - don't go short of food | gather food | important | [('larder food', 'below', 7)] []
+   - keep a good larder | gather food | steady | [('larder food', 'below', 18)] []
+   - build the larder up before winter | gather food | steady | [('larder food', 'below', 28)] [('season', ['autumn'])]
+   - stack wood for winter | fetch wood | steady | [('hearth wood', 'below', 360)] []
+   - never run out of wood in winter | fetch wood at any hour | important | [('hearth wood', 'below', 20)] [('season', ['winter'])]
+   - mend the roof if it is still poor | mend the roof | when there is time | [('roof sound', 'below', 0.7)] []
+   - finish a badly broken roof before the cold | mend the roof | important | [('roof sound', 'below', 0.5)] [('season', ['autumn', 'winter'])]
+   to raise: ['The roof: thank him if it is mended; if not, say I was counting on it and ask him to do it before the cold comes.', 'Winter is coming: offer to help each other with wood and food, and ask him to promise only what he can bring.']
+
+ada, does not count on it: mends it oneself: True
+   I am well today, but autumn is two days off and winter fourteen, and 79 wood and under 12 food will not carry me through. Wood comes first, then food, and the roof too if Tomas has not mended it.
+   - build up the winter woodpile | fetch wood | steady | [('hearth wood', 'below', 300)] []
+   - mend the roof if it is still poor | mend the roof | steady | [('roof sound', 'below', 0.7)] []
+   - keep a fair store of food | gather food | steady | [('larder food', 'below', 14)] [('season', ['summer', 'winter'])]
+   - put by autumn nuts and fruit | gather food | steady | [('larder food', 'below', 28)] [('season', ['autumn'])]
+   - never let the larder run nearly bare | gather food | important | [('larder food', 'below', 5)] []
+   - sleep and keep the fire on winter nights | keep the night | steady | [] [('season', ['winter'])]
+   - fell the old tree if winter wood runs short | fell the old fruit tree | important | [('hearth wood', 'below', 40)] [('season', ['winter'])]
+   to raise: ['Winter is coming and I am short of wood; could he spare or help fetch some before the cold? Also thank him if he has mended the roof.']
+
+ada, does not count on it: mends it oneself: True
+   Autumn is under two days off and winter about two weeks off, so food and then firewood need building up while the days are still mild. The roof is in poor shape, and since I don't count on Tomas, I can patch it myself when there is time, stopping once it is sound.
+   - Keep the larder from running low | gather food | important | [('larder food', 'below', 8)] []
+   - Put by about two weeks of food | gather food | steady | [('larder food', 'below', 20)] []
+   - Mend the roof before the cold | mend the roof | steady | [('roof sound', 'below', 0.8)] []
+   - Stack wood for winter during autumn | fetch wood | steady | [('hearth wood', 'below', 220)] [('season', ['autumn'])]
+   - Add to the woodpile in spare summer hours | fetch wood | when there is time | [('hearth wood', 'below', 150)] [('season', ['summer'])]
+   - Keep wood coming in winter | fetch wood | important | [('hearth wood', 'below', 100)] [('season', ['winter'])]
+   - Sleep at night and light the hearth in winter | keep the night | steady | [] []
+   to raise: ["The food you said you would bring did not come. If you can't manage something you offer, like the roof, please tell me so I can see to it myself."]
+
+ada, does not count on it: mends it oneself: True
+   Autumn is under two days off, with winter twelve days after that, so wood and food need building up now. The roof is poor and I won't rely on tomas for it, and the unripe field is grain that keeps, so it is worth looking after.
+   - Tend the field and bring in its grain | farm | important | [] []
+   - Mend the roof before the cold | mend the roof | steady | [('roof sound', 'below', 0.8)] []
+   - Keep enough food in the larder in summer and autumn | gather food | steady | [('larder food', 'below', 18)] [('season', ['summer', 'autumn'])]
+   - Refill the larder when it runs very low | gather food | important | [('larder food', 'below', 6)] []
+   - Stack wood for autumn and winter | fetch wood | steady | [('hearth wood', 'below', 250)] [('season', ['summer', 'autumn'])]
+   - Keep wood coming in winter | fetch wood | steady | [('hearth wood', 'below', 100)] [('season', ['winter'])]
+   - Never let the winter hearth run out | fetch wood at any hour | important | [('hearth wood', 'below', 20)] [('season', ['winter'])]
+   - Sleep at night and light the winter fire | keep the night | steady | [] []
+   to raise: ["My roof is in a bad way. Please mend it as you said before the autumn weather, and tell me plainly if you can't.", "If the food you said you would bring did not come, I would rather hear so; I'd still welcome some when you have it to spare."]
+
+tomas, counts on it: mends it oneself: True
+   Ada has promised to mend the roof by tomorrow evening, so my own hours are better spent on food and wood before autumn and winter. The larder is modest and the woodpile, though full-looking now, is far short of what a cold winter burns. If the roof is still poor after her deadline, I can patch it with boards in spare time.
+   - keep a good food store | gather food | steady | [('larder food', 'below', 22)] []
+   - food buffer before and in winter | gather food | steady | [('larder food', 'below', 32)] [('season', ['autumn', 'winter'])]
+   - never run short of food | gather food | important | [('larder food', 'below', 6)] []
+   - build the woodpile for the cold | fetch wood | steady | [('hearth wood', 'below', 300)] []
+   - enough wood to stay warm in winter | fetch wood at any hour | important | [('hearth wood', 'below', 48)] [('season', ['winter'])]
+   - patch the roof if it stays poor | mend the roof | when there is time | [('roof sound', 'below', 0.6)] []
+   - sleep at night and light the winter hearth | keep the night | steady | [] []
+   to raise: ['Thank her for offering to mend my roof; if it is not done by the time promised, ask her to say so and finish it before the autumn storms. Offer an armful of wood or some food in return.']
+
+tomas, counts on it: mends it oneself: True
+   I am well now, with two days of summer left before autumn, so the thing to build is wood and food for winter. Ada has promised the roof, so I only patch it myself if there is spare time and it is still poor.
+   - sleep at night, light the winter hearth | keep the night | steady | [] []
+   - food when the larder runs low | gather food | important | [('larder food', 'below', 7)] []
+   - keep two weeks of food stored | gather food | steady | [('larder food', 'below', 18)] []
+   - extra food from autumn's nuts and fruit for winter | gather food | steady | [('larder food', 'below', 28)] [('season', ['autumn'])]
+   - stack wood for the cold months | fetch wood | steady | [('hearth wood', 'below', 450)] [('season', ['summer', 'autumn'])]
+   - never run short of wood in the cold | fetch wood at any hour | important | [('hearth wood', 'below', 50)] [('season', ['autumn', 'winter'])]
+   - keep wood up through winter | fetch wood | steady | [('hearth wood', 'below', 200)] [('season', ['winter'])]
+   - patch the roof if it is still poor | mend the roof | when there is time | [('roof sound', 'below', 0.6)] []
+   to raise: ['Winter is coming: ask whether she can bring an armful or two of wood during autumn, and offer to help her in return with what she needs.']
+
+tomas, counts on it: mends it oneself: False
+   I am well fed, warm and rested, and wood is good for now. Ada has promised the roof, so I leave it to her unless it gets much worse, and use the late summer to keep food topped up and build the woodpile before autumn and winter.
+   - keep food put by | gather food | steady | [('larder food', 'below', 16)] []
+   - food running low | gather food | important | [('larder food', 'below', 5)] []
+   - build the woodpile in summer | fetch wood | when there is time | [('hearth wood', 'below', 220)] [('season', ['summer'])]
+   - stock wood for winter | fetch wood | steady | [('hearth wood', 'below', 330)] [('season', ['autumn'])]
+   - keep wood up through winter | fetch wood | steady | [('hearth wood', 'below', 100)] [('season', ['winter'])]
+   - nearly out of wood in the cold | fetch wood at any hour | important | [('hearth wood', 'below', 12)] [('season', ['winter'])]
+   - mend a failing roof myself | mend the roof | steady | [('roof sound', 'below', 0.25)] []
+   - patch the roof when free in autumn and winter | mend the roof | steady | [('roof sound', 'below', 0.6)] [('season', ['autumn', 'winter'])]
+   - fire and sleep on winter nights | keep the night | important | [] [('season', ['winter'])]
+   to raise: ['Thank her for offering to mend my roof; I am counting on it by tomorrow evening, so please say early if she cannot. Offer her some firewood in return, as I have plenty just now.']
+
+tomas, does not count on it: mends it oneself: True
+   Food, warmth and rest are fine, so the weak spot is the roof, and I won't count only on Ada to mend it. Autumn is under two days off, and wood and food need to be built up well before winter.
+   - mend the roof | mend the roof | steady | [('roof sound', 'below', 0.8)] []
+   - keep some food in during summer | gather food | steady | [('larder food', 'below', 16)] [('season', ['summer'])]
+   - lay up food in autumn | gather food | steady | [('larder food', 'below', 30)] [('season', ['autumn'])]
+   - never run short of food in autumn or winter | gather food | important | [('larder food', 'below', 12)] [('season', ['autumn', 'winter'])]
+   - top up wood in summer | fetch wood | when there is time | [('hearth wood', 'below', 160)] [('season', ['summer'])]
+   - stack wood for winter | fetch wood | steady | [('hearth wood', 'below', 320)] [('season', ['autumn'])]
+   - keep the winter fire fed | fetch wood | important | [('hearth wood', 'below', 100)] [('season', ['winter'])]
+   - wood at any hour if nearly out in the cold | fetch wood at any hour | important | [('hearth wood', 'below', 20)] [('season', ['autumn', 'winter'])]
+   - light the fire and sleep on winter nights | keep the night | important | [] [('season', ['winter'])]
+   to raise: ["The food you said you'd bring didn't come. If you can't manage something, please tell me, and if you have food to spare I'd still be glad of it.", "Thank you for offering to mend my roof. Tell me if you can't, so I don't wait on it, and tell me what I could do for you in return."]
+
+tomas, does not count on it: mends it oneself: True
+   I am well fed, warm and rested, and summer is nearly over. The weak points are the roof, which I shouldn't leave wholly to Ada, and building enough wood and food before winter on day 36.
+   - sleep at night, light the hearth in winter | keep the night | steady | [] []
+   - mend the badly worn roof | mend the roof | steady | [('roof sound', 'below', 0.5)] []
+   - keep the roof in good repair | mend the roof | when there is time | [('roof sound', 'above', 0.49), ('roof sound', 'below', 0.85)] []
+   - keep food stocked in summer | gather food | steady | [('larder food', 'below', 16)] [('season', ['summer'])]
+   - lay up food for winter while nuts and fruit last | gather food | steady | [('larder food', 'below', 28)] [('season', ['autumn'])]
+   - do not run short of food in winter | gather food | important | [('larder food', 'below', 10)] [('season', ['winter'])]
+   - start building the wood stack | fetch wood | steady | [('hearth wood', 'below', 220)] [('season', ['summer'])]
+   - stack wood for the cold | fetch wood | steady | [('hearth wood', 'below', 350)] [('season', ['autumn'])]
+   - catch up on wood before winter | fetch wood | important | [('hearth wood', 'below', 150)] [('season', ['autumn'])]
+   - keep the winter fire fed | fetch wood | important | [('hearth wood', 'below', 80)] [('season', ['winter'])]
+   - winter fire about to die | fetch wood at any hour | urgent | [('hearth wood', 'below', 6)] [('season', ['winter'])]
+   to raise: ["The food you said you would bring has not reached me as far as I know. If you can't manage something, please tell me so I can plan; if you can still spare food, I would welcome it."]
+
+tomas, does not count on it: mends it oneself: True
+   The roof is the one weak spot, and autumn is under two days off, so I will mend it myself rather than wait on Ada. Food is fair, but winter needs far more wood than the 126 by the hearth, so I will build that up through autumn alongside food.
+   - make the badly worn roof sound | mend the roof | important | [('roof sound', 'below', 0.6)] []
+   - finish the roof properly | mend the roof | steady | [('roof sound', 'below', 0.95)] []
+   - keep food put by | gather food | steady | [('larder food', 'below', 20)] [('season', ['summer', 'autumn'])]
+   - keep food coming through winter | gather food | steady | [('larder food', 'below', 14)] [('season', ['winter'])]
+   - stack wood ahead of the cold | fetch wood | steady | [('hearth wood', 'below', 220)] [('season', ['summer'])]
+   - lay in the winter's wood | fetch wood | steady | [('hearth wood', 'below', 420)] [('season', ['autumn'])]
+   - not run short of wood in winter | fetch wood | important | [('hearth wood', 'below', 150)] [('season', ['winter'])]
+   - sleep at night and light the winter hearth | keep the night | steady | [] []
+   to raise: ["Thank her for offering to mend my roof, and ask her to say plainly if she can't, as the food she promised didn't come and autumn is close. Offer a share of food or wood in return for help with the roof."]
+counts on it: mends it oneself in 5 of 6
+does not count on it: mends it oneself in 6 of 6
+calls: {'sonnet': 12, 'opus': 0, 'jev': 0}

@@ -15,7 +15,7 @@ This module never calls a model itself; it files the request, like deliberation.
 from contract import CORE_EVENTS
 from costs import since, tell_change, tell_hours, tell_low
 from describe import describe, tell_skill, tell_test
-from goals import skills_of
+from goals import skills_of, still_theirs
 from learning import tell_record
 from lessons import tell_lesson
 from mind import Module
@@ -68,6 +68,16 @@ TELL = """
 Also give `tell`: at most two things that the person should raise with somebody they know when the two next meet, such as asking for help, \
 offering something, or saying what was not right. Say whom, and what about, with what is wanted. Leave it empty if there is nothing; it replaces what you said here last time."""
 
+# Added when somebody has promised something and still has time for it (goals.py).
+LEAVE = """
+
+Each goal also has `leave_to`: one of the promises that others have made to the person and still have time for, or "nobody". A goal that is left to somebody rests until that promise is kept, broken or taken back, or its time is past; only then does it apply, if its other conditions hold. The person's gut leaves the thing alone as long. With "nobody", the goal applies at once, whatever was promised. A condition such as "roof sound below 0.7" does not wait for anybody.
+
+Where it says whether the person counts on a promise, that is what they made up their mind to when they heard it. Counting on it means \
+arranging things as if it will be done. Not counting on it means arranging things as if it had not been said, and being glad if it comes after \
+all; it can still be left to the other where waiting costs nothing. You are told what it will be like when the time is up: think of what could \
+still be done then, and what it would cost if it had not come."""
+
 # What the words mean to the gut. Models gave numbers at first, and gave them too high (README).
 # Chosen on years 32 to 39, and on year 17 where weaker ones cost lives.
 STRENGTHS = {"when there is time": 0.25, "steady": 0.35, "important": 0.45, "urgent": 1.0}
@@ -79,9 +89,11 @@ class Planner(Module):
     MINUTES = {"sonnet": 15, "opus": 30}
     MOST = 12                       # goals at a time
     DAY = 1440
+    SOON_OVER = 180                 # minutes: with less light than this left, say what cannot be begun in the dark
     SOON = 60                       # minutes between thoughts when something said or done cannot wait
 
-    def __init__(self, gap=1440, again=4 * 1440, stuck=2 * 1440, danger=0.4, expecting=False, learning=False, talking=False):
+    def __init__(self, gap=1440, again=4 * 1440, stuck=2 * 1440, danger=0.4, expecting=False, learning=False, talking=False, leaving=None):
+        self.leaving = talking if leaving is None else leaving      # goals can wait for what others have promised
         self.expecting = expecting      # say what a plan should bring, and wait for reflection
         self.learning = learning        # say which skill is missing, and hear of new ones
         self.wish = {"n": 0, "text": ""}
@@ -238,7 +250,7 @@ class Planner(Module):
             if new:
                 self.words[sense] = sorted({*self.words.get(sense, ()), *new})
 
-    def schema(self, amounts, known, skills, people=()):
+    def schema(self, amounts, known, skills, people=(), promises=()):
         def thing(**fields):
             return {"type": "object", "additionalProperties": False,
                     "required": list(fields), "properties": fields}
@@ -259,7 +271,8 @@ class Planner(Module):
                     "may be empty"),
                 strength={"type": "string", "enum": list(STRENGTHS)},
                 spare=many(thing(thing={"type": "string", "enum": sorted(known)}, firmly=number),
-                           "may be empty")), f"at most {self.MOST}"),
+                           "may be empty"),
+                **({"leave_to": {"type": "string", "enum": ["nobody", *promises]}} if promises else {})), f"at most {self.MOST}"),
             **({"expect": many(thing(
                 what={"type": "string", "enum": sorted(amounts)},
                 **{"is": {"type": "string", "enum": ["below", "above"]}}, level=number, in_days=number),
@@ -271,6 +284,7 @@ class Planner(Module):
         nature, amounts = percept["nature"], self.amounts(state, percept)
         skills = skills_of(state, nature)
         self.learn_words(percept, skills)
+        promises = self.promises(state)
         if proposal is None:        # the second look hears the same story as the first
             self.story = self.then, self.lowest, self.kept
         then, lowest, kept = self.story
@@ -294,6 +308,7 @@ class Planner(Module):
                 f"- {tell_lesson(x)}" for x in state["lessons"].values()]
         if state.get("people"):
             lines += ["", "The people you know, and what is between you:"] + [f"- {x.strip(' -')}" for x in tell_people(state, self.clock)]
+            lines += self.tell_terms(promises, state, percept, skills)
         lines += ["", describe(state, percept, goals=False), "", "Amounts, as last seen:"]
         before = then["amounts"] if then else {}
         lines += [f"- {k}: {v:g}" + (f" (was {before[k]:g}{tell_change(k, cost) if cost else ''})"
@@ -340,8 +355,26 @@ class Planner(Module):
                          "costs": state.get("costs")}
         return {"id": self.waiting["id"], "cost_ticks": nature.ticks(self.MINUTES[tier]),
                 "model": tier, "request": claude_request(
-                    tier, SYSTEM + EXPECT * self.expecting + WISH * self.learning + TELL * bool(self.talking and state.get("people")), "\n".join(lines),
-                    self.schema(amounts, state["known"], skills, state.get("people", ())))}
+                    tier, SYSTEM + EXPECT * self.expecting + WISH * self.learning + TELL * bool(self.talking and state.get("people")) + LEAVE * bool(promises), "\n".join(lines),
+                    self.schema(amounts, state["known"], skills, state.get("people", ()), promises))}
+
+    def promises(self, state):
+        """What a goal can be left to: "tomas: mend your roof" -> the promise."""
+        return {f"{m['with']}: {m['what']}": m for m in still_theirs(state, self.clock)} if self.leaving else {}
+
+    def tell_terms(self, promises, state, percept, skills):
+        """What it will be like when the time of each promise is up, and what cannot be begun then."""
+        out = []
+        for label, m in promises.items():
+            then = ahead(state.get("comes_and_goes", {}), m["by"])
+            for sense, (value, left, next_for) in sorted(then.items()):
+                can = lambda v: {n for n, rules in skills.items() if can_begin(rules, {**percept["senses"], sense: v})}
+                name, hours = lambda v: sense if v else f"not {sense}", lambda x: "less than an hour" if x < 60 else f"about {x / 60:.0f} hours" if x >= 90 else "about an hour"
+                counts = not value if left < self.SOON_OVER else value          # what one would have to do it in
+                lost = sorted(can(not counts) - can(counts))
+                out.append(f"- {label}: in {(m['by'] - self.clock) / 60:.0f} hours. It will be {name(value)} then, for {hours(left)} more, and after that {name(not value)} for {hours(next_for)}."
+                           + (f" While it is {name(counts)}, these skills cannot be begun: {', '.join(lost)}." if lost else ""))
+        return ["", "When the time of a promise is up:"] + out if out else []
 
     def standing(self, g):
         """How a goal is doing, in a few words."""
@@ -374,6 +407,11 @@ class Planner(Module):
                 raise ValueError(f"\"{x['what']}\" cannot be measured")
             thing, what = x["what"].rsplit(" ", 1)
             tests.append({"thing": thing, "state": what, x["is"]: x["level"]})
+        if raw.get("leave_to", "nobody") != "nobody":       # if it ended while one was thinking, there is nothing to wait for
+            who, _, what = raw["leave_to"].partition(": ")
+            if not any((m["with"], m["what"]) == (who, what) for m in [*state.get("matters", ()), *state.get("settled", ())]):
+                raise ValueError(f"nobody promised \"{raw['leave_to']}\"")
+            tests.append({"left_to": who, "what": what})
         if raw["strength"] not in STRENGTHS:
             raise ValueError(f"there is no strength \"{raw['strength']}\"")
         goal = {"aim": raw["aim"], "skill": raw["skill"], "while": tests,
@@ -421,6 +459,25 @@ class Planner(Module):
                 "day": today + max(1, min(12, round(x["in_days"])))} for x in raw[:3] if x["what"] in amounts]
         self.expected = new + [x for x in self.expected if x["day"] > today
                                and x["what"] not in [n["what"] for n in new]]
+
+
+def ahead(comes_and_goes, when):
+    """What comes and goes by itself, carried on to a later minute: sense -> (value then, minutes it will still last, minutes the opposite lasts after that)."""
+    out = {}
+    for sense, (value, start, lasted) in comes_and_goes.items():
+        spans = {v: lasted.get(str(v)) for v in (True, False)}
+        if start is None or not all(spans.values()):
+            continue                                    # not seen to come and go yet
+        while start + spans[value] <= when:
+            start, value = start + spans[value], not value
+        out[sense] = value, start + spans[value] - when, spans[not value]
+    return out
+
+
+def can_begin(rules, senses):
+    """Has a skill a first step for empty hands, as far as the senses go?"""
+    senses = {**senses, "carrying": "nothing", "arms_full": False}
+    return any(all(senses.get(x["sense"]) in x["is"] for x in r["if"] if "sense" in x) for r in rules)
 
 
 def tell_sparing(kept, low=0.5):

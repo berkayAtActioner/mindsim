@@ -155,6 +155,7 @@ class Truth:
         self.hers = []
 
     def before(self):
+        self.had = self.w.bodies["tomas"].amount
         self.held, self.hand = self.w.bodies["tomas"].carrying, dict(self.w.bodies["ada"].doing or {})
 
     def after(self):
@@ -172,7 +173,7 @@ class Truth:
             hands = t.carrying if verb in ("gather", "fish", "take_out", "harvest") else self.held if verb in ("store", "give") else "nothing"
             self.acts.append({"when": len(self.rows), "by": "tomas", "did": verb, "target": target, "seen": self.near or target == "me",      # a gift is noticed even in one's sleep
                               "parting": was != self.near,
-                              "what": None if hands == "nothing" else hands})
+                              "what": None if hands == "nothing" else hands, "much": t.amount - (self.had if self.held == t.carrying else 0)})
 
 
 def loads(n, what):
@@ -191,6 +192,8 @@ def expected(m, truth, used):
         if when:
             return "kept", when
         there = sum(rows[i][0] == n["at"] for i in range(start - 1, by)) / (by - start + 1)
+        if n["who"] != "me" and abs(there - 0.9) < 0.015 and m["state"] in ("broken", "not known"):
+            return m["state"], by                   # one minute more or less decides it: either is right
         return ("kept" if there >= 0.5 else "broken") if n["who"] == "me" else ("broken" if there >= 0.9 else "not known"), by
     if n["who"] == "me":
         return None
@@ -207,6 +210,11 @@ def expected(m, truth, used):
         return ("kept" if any((a["did"], a["target"]) == (n["did"], n["target"]) and start <= a["when"] <= by for a in truth.acts) else "broken"), home
     there = sum(r[0] == "house" for r in rows[start - 1:by]) / (by - start + 1)
     return ("broken" if there >= 0.9 else "not known"), by
+
+
+def could_tell(a, stolen):
+    """Could she know of this theft, which she did not see? Not if she came in on the next one, which explains what is gone, nor if it was hardly anything."""
+    return a["much"] >= 0.6 and not any(b["seen"] or b["parting"] for b in stolen if 0 < b["when"] - a["when"] <= 10)
 
 
 def live(job, more=None):
@@ -250,7 +258,7 @@ def live(job, more=None):
     if thefts and ([a["seen"] for a in stolen][:1] != [True] or len(stolen) != 3):
         script = f"the thefts did not go by the script: seen {[a['seen'] for a in stolen]}"
     sure = [a for a in stolen if not a["parting"]]
-    if not sum(a["seen"] for a in sure) <= len(named) <= sum(a["seen"] or a["parting"] for a in stolen) or not any(not a["seen"] for a in sure) <= len(s["missing"]) <= sum(not a["seen"] for a in stolen) or "tomas" in str([{k: v for k, v in x.items() if k != "about"} for x in s["missing"]]):
+    if not sum(a["seen"] for a in sure) <= len(named) <= sum(a["seen"] or a["parting"] for a in stolen) or not any(not a["seen"] and could_tell(a, stolen) for a in sure) <= len(s["missing"]) <= sum(not a["seen"] for a in stolen) or "tomas" in str([{k: v for k, v in x.items() if k != "about"} for x in s["missing"]]):
         wrong.append(f"thefts {stolen}, named {named}, missing {s['missing']}")
     return {"year": year, "wrong": wrong, "script": script, "ends": ends, "n": len(true), "unseen": len(truth.acts) - len(true), "state": s, "clock": mind.module("people").clock, "life": life if more else None}
 

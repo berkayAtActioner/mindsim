@@ -11,7 +11,7 @@ from describe import tell_test
 from fake_planner import FELL, as_answer, in_words
 from hamlet import DAY, Hamlet
 from models import FakeClaude, Models
-from planning import STRENGTHS, Planner, tell_sparing
+from planning import STRENGTHS, Planner, ahead, can_begin, tell_sparing
 from villager import ADA, GOALS, SKILLS, Life
 
 
@@ -205,6 +205,54 @@ def test_lessons_are_told_only_if_there_are_any():
     without, told = asked
     assert "earlier years" not in without and "- Fish bite all winter." in told
     assert told.replace("\n\nWhat you have learned yourself, in earlier years here:\n- Fish bite all winter.", "") == without
+
+
+def test_a_goal_can_be_left_only_to_a_promise_that_is_open():
+    x, _ = life(lambda r, n: as_answer(GOALS))
+    x.step(2)
+    mind = x.minds["ada"]
+    p, talks = mind.sense(x.world.observe()["ada"], []), Planner(talking=True)
+    asked = lambda planner, **m: json.dumps(planner.think("a test", "sonnet", {**mind.state, "matters": [
+        {"with": "tomas", "kind": "promised me", "what": "mend your roof", "state": "open", "said": 0, "by": 900, "needs": None, **m}] if m else []}, p)["request"])
+    assert "tomas: mend your roof" in asked(talks, counts=True) and "leave_to" in asked(talks, counts=False)
+    for request in (asked(talks), asked(talks, by=None), asked(talks, kind="promised by me"), asked(Planner(), counts=True), asked(Planner(talking=True, leaving=False), counts=True)):
+        assert "leave_to" not in request
+    raw = {**as_answer(GOALS)["goals"][0], "leave_to": "tomas: mend your roof"}
+    over = {**mind.state, "matters": [], "settled": [{"with": "tomas", "what": "mend your roof"}]}          # it ended while one was thinking
+    good = talks.check(raw, over, p)
+    assert good["while"][-1] == {"left_to": "tomas", "what": "mend your roof"} and "no longer up to tomas" in tell_test(good["while"][-1])
+    assert "left_to" not in str(talks.check({**raw, "leave_to": "nobody"}, over, p))
+    try:
+        talks.check({**raw, "leave_to": "tomas: bring a saw"}, over, p)
+        raise SystemExit("a promise nobody made was accepted")
+    except ValueError:
+        pass
+
+
+def test_a_plan_hears_what_it_will_be_like_when_the_time_of_a_promise_is_up():
+    day = {"dark": (True, 1000, {"True": 540, "False": 900})}            # dark since minute 1000
+    assert ahead(day, 1100)["dark"] == (True, 440, 900) and ahead(day, 1540)["dark"] == (False, 900, 540)
+    assert ahead(day, 2400)["dark"] == (False, 40, 540) and ahead(day, 2440 + 1440)["dark"] == (True, 540, 900)
+    assert ahead({"dark": (True, None, {})}, 1100) == ahead({"dark": (True, 1000, {"False": 900})}, 1100) == {}        # not seen to come and go yet
+
+    x, _ = life(lambda r, n: as_answer(GOALS))
+    x.step(2)
+    mind = x.minds["ada"]
+    p, talks = mind.sense(x.world.observe()["ada"], []), Planner(talking=True)
+    promise = {"with": "tomas", "kind": "promised me", "what": "bring wood", "state": "open", "said": 0, "needs": None}
+    lines = {by: (talks.tell_terms({"tomas: bring wood": {**promise, "by": by}}, {"comes_and_goes": day}, p, SKILLS) or [""])[-1] for by in (2400, 1700)}
+    assert "less than an hour more" in lines[2400] and "While it is dark, these skills cannot be begun" in lines[2400]
+    assert "While it is not dark" in lines[1700] and talks.tell_terms({}, {"comes_and_goes": day}, p, SKILLS) == []
+
+    # what is said to be impossible in the dark has indeed no step then, and the rest does not lose its step by it
+    goals, senses = mind.module("goals"), {**p["senses"], "carrying": "nothing", "arms_full": False}
+    known = {**mind.state["known"], "fallen wood": {"kind": "firewood", "minutes": 20}}
+    lost = lines[2400].split("begun: ")[1].rstrip(".").split(", ")
+    assert "fetch wood" in lost and "fetch wood at any hour" not in lost
+    for name, rules in SKILLS.items():
+        by_day, by_night = (goals.next_step(rules, known, {**p, "senses": {**senses, "dark": dark}}) for dark in (False, True))
+        assert by_night is None if name in lost else by_night or not by_day, name
+        assert can_begin(rules, {**senses, "dark": True}) or by_night is None
 
 
 if __name__ == "__main__":

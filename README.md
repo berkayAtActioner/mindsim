@@ -65,6 +65,8 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python talk_check.py two [LIVES [FROM]]         # two minds who never stop talking: limits, leaks and calls; stand-ins only
     python talk_check.py look [real]                # a few sentences said to Ada, and what came of them; `real` replays its log
     python impressions_check.py lives [LIVES [FROM]]    # what one comes to think of a person, at night; stand-ins only (also `two`, `days YEAR`)
+    python past_check.py [real 1|2 | plans [wood] [real] | follow [wood | first] | leave [wood] | judge 1|2 [real]]  # does the past between two people change what one does? stand-ins without `real`
+    python test_past.py                             # checks for it; no network, half a minute
     python impressions_trial.py [real]              # three different neighbours judged by Opus; stand-ins without `real`. Its log no longer replays: read lives/impressions-trial.txt
     python test_impressions.py                      # checks for it; no network
     python test_talk.py                             # checks for it; no network (about a minute)

@@ -1,0 +1,14 @@
+ada counts on it        1.5 / 3.2 -> 0.53 | 1.1 / 2.8 -> 0.53 | 1.5 / 3.2 -> 0.53 | 1.5 / 3.2 -> 0.53
+ada counts on it        1.5 / 3.2 -> 0.73 | 1.1 / 2.8 -> 0.73 | 1.5 / 3.2 -> 0.73 | 1.5 / 3.2 -> 0.73
+ada counts on it        1.5 / 3.2 -> 0.73 | 1.1 / 2.8 -> 0.73 | 1.5 / 3.2 -> 0.73 | 1.5 / 3.2 -> 0.73
+ada does not count on it 1.1 / 2.8 -> 0.73 | 1.2 / 2.8 -> 0.73 | 1.2 / 2.9 -> 0.73 | 1.2 / 2.9 -> 0.73
+ada does not count on it 1.5 / 3.2 -> 0.93 | 1.1 / 2.8 -> 0.93 | 1.5 / 3.2 -> 0.93 | 1.5 / 3.2 -> 0.93
+ada does not count on it 1.5 / 3.2 -> 0.73 | 1.1 / 2.8 -> 0.93 | 1.5 / 3.2 -> 0.93 | 1.5 / 3.2 -> 0.73
+tomas counts on it        1.1 / 2.6 -> 0.73 | 1.1 / 2.6 -> 0.73 | 2.8 / 4.3 -> 0.73 | 1.1 / 2.6 -> 0.93
+tomas counts on it        1.1 / 2.6 -> 0.73 | 1.1 / 2.6 -> 0.73 | 3.7 / 5.2 -> 0.73 | 1.1 / 2.6 -> 0.73
+tomas counts on it        20.2 / 21.7 -> 0.53 | 11.9 / 13.4 -> 0.73 | 3.7 / 5.2 -> 0.53 | 19.1 / 20.6 -> 0.33
+tomas does not count on it 1.1 / 2.6 -> 0.93 | 1.1 / 2.6 -> 0.93 | 1.1 / 2.6 -> 0.93 | 1.1 / 2.6 -> 0.93
+tomas does not count on it 1.1 / 2.6 -> 0.93 | 1.1 / 2.6 -> 0.93 | 1.1 / 2.6 -> 0.93 | 1.1 / 2.6 -> 0.93
+tomas does not count on it 1.1 / 2.6 -> 0.93 | 1.1 / 2.6 -> 0.93 | 1.1 / 2.6 -> 0.93 | 1.1 / 2.6 -> 0.93
+counts on it: mended it before the promise fell due in 24 of 24; fetched boards in 24
+does not count on it: mended it before the promise fell due in 24 of 24; fetched boards in 24

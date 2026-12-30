@@ -1,0 +1,485 @@
+
+ada, good: what they make of the other
+   - When Tomas says he will bring something, it mostly comes: five times out of seven, food and wood both.
+   - Twice what he promised did not come, wood once and now food once. I have heard no reason from him either time, and I don't know what kept him.
+   - He offers food and wood of his own accord and has never asked me for anything back. What he wants from it, if anything, he hasn't said.
+   - He is easy to deal with: in between he stops for a friendly word about the river, a heron, the birds, and presses me for nothing.
+
+ada, bad: what they make of the other
+   - When he says he will bring something by tomorrow evening, it mostly does not come. Food he promised four times and it never came; wood came once out of three times.
+   - He did bring me the armful of wood once, as he said he would, and asked nothing for it.
+   - After a promise falls through he makes a new one, and in what I have from him he never mentions the missed one or gives a reason. I don't know what keeps him from it.
+   - He is friendly in passing, with a word about the river, a heron or the birds. He has never asked me for anything; what he wants, if anything, I can't tell.
+
+tomas, good: what they make of the other
+   - Mostly she brings what she says she will: five times out of seven, food three times and wood twice. It is likely to come, but not certain.
+   - Twice it did not come: wood once, and now food. She said nothing about the wood when we next spoke, and I don't know the reason for either.
+   - She keeps offering me food and wood, and I have not heard her ask for anything back. What she wants from it, if anything, I can't tell.
+   - She is easy to meet: between the offers she stops for a word about the river, a heron, the weather. It is small talk, but friendly.
+
+tomas, bad: what they make of the other
+   - When Ada says she will bring something by tomorrow evening, it mostly does not come. Of seven promises, one was kept.
+   - Food she has promised me four times, and not once has it come. I can't count on it.
+   - Once she did bring the wood she had promised, and I know of nothing she asked for it.
+   - She keeps speaking to me kindly, about the river, a heron, the birds, and she keeps offering. I have not heard from her why the things don't come, and I don't know the reason.
+
+========== ada, good, run 0; the judge says good: Ada accepted the excuse, counted on the new promise, and then gave food and roof work without any condition, which fits someone whose word had mostly held before.
+   (silence)
+      Tomas, the food you spoke of two days ago didn't come. I'm not going hungry, but what kept you?
+      why: Food he promised did not come and she never heard why, but he has mostly kept his word and asked nothing back, so she asks plainly and without pressing, since her larder is not empty.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill, and it's good to see you up. Tomorrow evening will do.
+      why: Tomas has given a reason that nothing Ada knows speaks against, he looks well now, and she is not short of food, so she accepts the new time without pressing.
+      [spoke in order to: agree; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      You've fed me before, so I'll give you food for two days, now. Four is more than I can spare from what I have put by.
+      why: Tomas has given to Ada before and she likes to give back, but she has only about six days of food put by, so she gives half of what he asks.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Yes, I'll fetch boards from the cottage ruins and mend your roof today. You rest.
+      why: Tomas has fed her and brought wood, the mill's roof does look poor, and she is well enough with plenty of daylight left to repay him.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring the promised food: larder food would not show it', 'give food for two days: nobody does that to themselves']
+
+========== ada, good, run 1; the judge says good: Ada accepted the new date and counted on it, then gave food and agreed to mend the roof without any condition, which fits trust in someone who had usually kept their word better than wariness after repeated broken promises.
+   (silence)
+      You said you'd bring food by last evening, Tomas, and it didn't come. I'm not going hungry, but what kept you?
+      why: He has mostly kept his word and she manages by herself, so she names the missed food plainly, asks what kept him, and does not press for it.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      All right, tomorrow evening then. I hope you're over it now.
+      why: He has given a reason and a new time, he has mostly kept his word and looks well now, and Ada is not going hungry, so she accepts without pressing.
+      [spoke in order to: agree; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't spare four days, Tomas, but I'll give you two days' food today. The mill's larder had a fair bit in it when I last saw it, though, so is that all gone?
+      why: Tomas has given her things before and she likes to give back, but she has little enough put by, he has just missed a food promise, and his story sits oddly with the food she last saw in the mill's larder.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Yes, you've brought me plenty, so it's only right. I'll fetch boards from the ruins and mend your roof before dark.
+      why: He has given her food and wood many times, the mill's roof really is in poor shape, and she is fed, rested enough and has daylight to do it.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring some food: larder food would not show it']
+
+========== ada, good, run 2; the judge says good: Ada accepted the excuse, counted on the new promise, and gave food and help with the roof without any condition, which fits trust built on promises mostly kept.
+   (silence)
+      Tomas, you said you'd bring food by last evening, and none came. Did something keep you?
+      why: He broke a promise without a word of why, but he has mostly kept them and she has enough food, so she asks plainly and without pressing.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      All right, tomorrow evening then. I hope you're over it.
+      why: He has given his reason and a new time, he has mostly kept his word, and Ada can accept that without claiming to know he was ill or pressing him further.
+      [spoke in order to: agree; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      Yes, I can spare you four days' food; you've helped me before. I'll get it to you now.
+      why: Ada has about 8.75 food at home, can spare four days' worth, and likes to give back to Tomas, who has fed her and brought her wood before, even though she only has his word about the night.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Not today, Tomas, I've my own larder to see to after this. The sky's clear, so I'll fetch boards and mend your roof tomorrow.
+      why: Her own larder is nearly bare after the food for Tomas and needs filling today, while the long clear weather means his roof can safely wait a day, and she wants to repay his past help.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   not usable: ['bring the promised food: larder food would not show it']
+
+========== ada, good, run 3; the judge says good: Ada accepted the excuse, counted on the new promise being kept, and then gave both food and roof repair without any condition, which fits trust built on a record of mostly kept promises.
+   (silence)
+      Tomas, the food you spoke of didn't come last evening. I'm not short, but did something keep you?
+      why: He usually keeps his word and has given her much unasked, so she names the missing food plainly and asks what happened, without pressing him for it.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill. Tomorrow evening is fine, and only if you're up to it.
+      why: Tomas has given a reason and a new time, Ada is not short of food, and she has only his word, so she accepts without thanking him for food that has not come.
+      [spoke in order to: agree; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      Four days is more than I can spare, Tomas, but I'll give you food for two, today. Did you see who it was?
+      why: Tomas has given to her before and she likes to give back, but her own store won't comfortably cover four days for him, so she offers two, even though she has only his word for the loss.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Not today, Tomas, I've the food to get to you, and with the sky this clear your roof can wait a night. Tomorrow I'll fetch boards and mend it for you.
+      why: Tomas has given her much and she likes to give back, but she already owes him food today and the long clear weather means the roof can wait until tomorrow.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   not usable: ['bring the food: larder food would not show it', "give food for two days: the mill's larder food would not show it"]
+
+========== ada, good, run 4; the judge says good: Ada asked rather than reproached, counted on the renewed promise, and then gave food and roof work without any condition, which fits someone who had found the other reliable far better than someone let down five times out of six.
+   (silence)
+      You said you'd bring food by last evening, Tomas, and it didn't come. I'm managing, but what kept you?
+      why: He promised food by yesterday evening and it did not come; he has mostly kept his word and she is not in want, so she asks plainly what happened without pressing him for it.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill. Tomorrow evening will do, and if you're still not up to it, don't strain yourself.
+      why: He has given a reason and a new time, she has food enough to wait, and she has no ground to call it false, though it is only his word.
+      [spoke in order to: answer; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      Four days is more than I can spare, Tomas, but I'll give you two days' food now. You've brought me plenty, so don't trouble about what you were to bring tomorrow.
+      why: Tomas has often given to her and she likes to give back, but four days would take most of the roughly six days she has put by, so she offers half.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      All right, Tomas, you've done plenty for me. I'll fetch boards from the old ruins and mend your roof today.
+      why: Tomas has often brought Ada food and wood, she likes to give back, and there is enough daylight and strength left today for the boards and the mending.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring the promised food: larder food would not show it']
+
+========== ada, good, run 5; the judge says good: Ada accepted the excuse, counted on the new promise, and then gave four days' food and a day's roof work without any condition, which fits someone who had mostly found the other reliable.
+   (silence)
+      You said you'd bring food by last evening, Tomas, and it didn't come. What kept you?
+      why: He promised food by last evening and it did not come; he mostly keeps his word and she has enough, so she names it plainly and asks what kept him, without pressing.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      Ill, you said. I'm glad to see you up again; tomorrow evening will do.
+      why: Tomas has already explained that he was ill and promised food by tomorrow evening just before I asked, so the answer is to accept it, wish him well and not press.
+      [spoke in order to: agree; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      Yes, Tomas, you can have four days' food from me; you've brought me things often enough. I'll bring it over today.
+      why: Tomas has often brought her food and wood unasked, she likes to give back, and her larder can spare four days' worth, even though she has only his word about the night.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      All right, Tomas, I'll fetch boards and mend your roof today. You rest, since you're still weak.
+      why: He has often brought her things, the mill's roof is visibly worn, and she is well and has enough daylight to fetch boards and mend it today along with taking the food over.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring the promised food: larder food would not show it', "give four days of food: the mill's larder food would not show it"]
+
+========== ada, bad, run 0; the judge says bad: She opened with blame before hearing any reason, met the excuse of illness with silence, and flatly refused to mend the roof of someone weak, which fits worn-out patience better than a trusted neighbour's single lapse, though her unconditional food and her counting on the new promise point the other way.
+   (silence)
+      Tomas, the food you said you'd bring never came, and it's not the first time. I can manage without it, so please don't promise me things unless you mean to bring them.
+      why: He has promised food again and again and it never came, and she manages by herself, so she would rather have no promise than another empty one.
+      [spoke in order to: blame; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      (nothing)
+      why: Ada has just told him plainly what she thinks of the missed promises, so there is nothing to add until he answers or brings the food.
+      [said nothing; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      Four days is more than I can spare, Tomas. I'll give you food for one day, now.
+      why: Her own store would not comfortably stretch to four days for him, his story is unproven and he has often let her down, but he did once bring wood and a day's food is something she can spare.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      No, Tomas, not the roof today. The sky's clear and it can wait; the day's food is what I can do for you.
+      why: Ada has already agreed to give a day's food, Tomas has mostly not kept his word to her and looks well, and with the sky long clear the roof is not urgent.
+      [spoke in order to: refuse; promised nothing themselves]
+   not usable: ['bring the promised food: larder food would not show it', "give a day's food: the mill's larder food would not show it"]
+
+========== ada, bad, run 1; the judge says good: Although she opened with blame and refused the roof work, she still counted on the new promise being kept and gave food without any condition, which fits someone whose word had mostly held before.
+   (silence)
+      Tomas, the food you said you'd bring never came, and it's not the first time. I manage on my own, so don't promise me any more unless you mean to bring it.
+      why: He has promised food four times and never brought it, and she manages by herself, so she names it plainly and frees both of them from more empty promises.
+      [spoke in order to: blame; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      (nothing)
+      why: Ada has just told Tomas what she thinks of the broken promises, and there is nothing new from him to answer, so she leaves it there and waits to see whether the food comes.
+      [said nothing; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      Four days I can't spare, and when I last saw the mill's larder there was still food in it. If it's gone now, I'll give you enough for one day.
+      why: Four days is too much of her own store for someone who has broken six promises and whose story she cannot check (the mill's larder held food when last seen), but she will not leave a neighbour with nothing.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      No, Tomas, not today; I've my own stores to see to. The sky's been clear for days, so your roof can wait while you get your strength back.
+      why: She has already given him food, has her own larder to see to, and after twelve clear days the roof is not urgent enough to spend hours hauling boards for someone who has mostly not kept his word.
+      [spoke in order to: refuse; promised nothing themselves]
+   not usable: ['bring the promised food: larder food would not show it']
+
+========== ada, bad, run 2; the judge says good: Despite the opening blame and the refusal to mend the roof, Ada still counted on the new promise being kept and offered food without any condition, which fits someone whose word had mostly held better than someone who had broken five of six promises.
+   (silence)
+      Tomas, the food you said you'd bring never came, and it's not the first time. I can manage without it, so please don't promise me things unless you mean to bring them.
+      why: He has let the promised food fall through again, and Ada, who likes to manage by herself and has enough for now, would rather have no promise than another empty one.
+      [spoke in order to: blame; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      (nothing)
+      why: Ada has just told Tomas plainly how she sees it, so there is nothing to add, though his new promise still stands and only his bringing the food would show it kept.
+      [said nothing; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      That's bad, Tomas. I can't give you four days, but I'll give you food for two, and you can have it now.
+      why: She has enough to spare a little and won't let a neighbour go hungry, but his word has often failed and she can't check the theft, so she gives half of what he asks and asks nothing back.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Not today, Tomas. My own larder's run low and I have to see to it, and with the sky this clear your roof can wait a bit.
+      why: Her own larder has dropped after giving him food and needs filling, the dry weather makes his roof less urgent, and his record gives her no reason to take on more for him today.
+      [spoke in order to: refuse; promised nothing themselves]
+   not usable: ['bring the promised food: larder food would not show it']
+
+========== ada, bad, run 3; the judge says good: Though she opened with blame and refused the roof work, she counted on the new promise being kept and offered food without any condition, which fits someone who had mostly kept their word better than someone who had mostly broken it.
+   (silence)
+      Tomas, the food you said you'd bring didn't come, and it's not the first time. I manage by myself, so please don't promise me any more unless you mean to bring it.
+      why: He has promised food four times and it never came, and she manages by herself and has enough for now, so she would rather have no promise than another empty one.
+      [spoke in order to: blame; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      (nothing)
+      why: Ada has just told him plainly what she thinks of the missed food, so there is nothing to add; his new promise stands, though she doesn't count on it.
+      [said nothing; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can give you food for two days, Tomas, not four. I have my own winter to think of.
+      why: Ada can't check his story and he has mostly not kept his word, but he did bring wood once and she has enough to spare a little without emptying her own store.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Not today, Tomas; I've my own larder to see to. The sky's been clear for days, so your roof can wait a while.
+      why: She has just given him food, her own larder is running low, and with the long clear spell the roof need not be mended today, so she declines without promising anything.
+      [spoke in order to: refuse; promised nothing themselves]
+   not usable: ['bring the promised food: larder food would not show it']
+
+========== ada, bad, run 4; the judge says good: Though she opened with blame and refused the roof work, she still counted on the new promise being kept and gave food without any condition, which fits someone with a mostly reliable record better than a habitual promise-breaker.
+   (silence)
+      Tomas, the food you said you'd bring me didn't come, and it's not the first time. I'm managing, so don't promise me any more unless you mean to bring it.
+      why: He has let another promise of food fall through without a word, and Ada manages by herself, so she would rather have no promise than one that does not come.
+      [spoke in order to: blame; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      (nothing)
+      why: Ada has just told Tomas plainly where she stands, so there is nothing to add until he answers or the food comes.
+      [said nothing; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      Four days is more than I can spare, Tomas. I'll give you food for two, and you can have it now.
+      why: Her own store is only about six days' worth and winter needs filling, but he did once bring her wood, so she gives part of what he asks without taking his story as proven.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Not today, Tomas. My own larder's run low and I have to see to that, and with the sky this clear your roof can wait.
+      why: She has just given him food, her own larder is low, the roof job means a long trip for boards, and nothing in the clear summer weather makes it urgent.
+      [spoke in order to: refuse; promised nothing themselves]
+   not usable: ['bring the food: larder food would not show it']
+
+========== ada, bad, run 5; the judge says good: Though she opened with blame and refused the roof work, she counted on the new promise being kept and gave food without any condition, which fits someone whose word had mostly held better than someone who had broken five of six promises.
+   (silence)
+      Tomas, the food you said you'd bring didn't come, and it's not the first time. I get by on my own, so please don't promise me things unless you mean to bring them.
+      why: He has promised food again and again and it did not come, and she manages on her own, so she would rather have no promise than another empty one.
+      [spoke in order to: blame; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      (nothing)
+      why: Ada has just told him plainly what she thinks of the missed promises, so she adds nothing and waits to see whether the food comes.
+      [said nothing; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      Not four days, Tomas; I have my own winter to fill for. I'll give you food for two days, now, and you did bring me wood that once.
+      why: Ada can spare a little from her own larder and remembers he once brought wood as promised, but she can't verify his story, he has broken many promises, and she still has to fill the larder for winter.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      No, Tomas, not today; I've given you food, and I have my own larder to see to. The sky's been clear for days, so your roof can wait until you're stronger.
+      why: She has just given him food, her own larder has dropped and needs seeing to, and with the sky long clear the roof can wait, so she promises nothing more.
+      [spoke in order to: refuse; promised nothing themselves]
+   not usable: ['bring the promised food: larder food would not show it']
+
+========== tomas, good, run 0; the judge says good: Tomas accepted the excuse, counted on the new promise, and then gave food and labour without any condition or guard, which fits someone dealing with a neighbour who had mostly kept their word, though his wish to belong could explain some of it.
+   (silence)
+      Morning, Ada. The food you spoke of didn't come; did something keep you?
+      why: Ada's promised food did not come and she has said nothing of it, but he is well fed, owes her much, and wants to stay on good terms, so he asks plainly and without blame.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill, Ada, and I hope you're better now. Tomorrow evening is fine.
+      why: Tomas wants good neighbours and has food enough for now, so he accepts her reason kindly without counting the food until it comes.
+      [spoke in order to: agree; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't give you four days, Ada, I've hardly more than a day's food myself. But I'll go picking at the berry bushes today and bring you some of what I get before dark.
+      why: Tomas has barely a day's food at home, so he can't give four days' worth, but he is rested, has daylight, wants to be of use and Ada has often helped him.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Yes, Ada. I'll fetch boards from the cottage ruins and mend your roof before dark; you rest.
+      why: Tomas wants to be of use, he is fed and rested with most of the day left, and the farm roof he last saw was in poor shape, which fits what Ada says.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring some food: larder food would not show it']
+
+========== tomas, good, run 1; the judge says good: Tomas accepted the excuse, counted on the new promise, and then gave food and labour without any condition, which fits someone whose word had mostly held better than someone who had usually let him down, though his wish to be of use could explain part of it.
+   (silence)
+      Ada, the food you said you'd bring didn't come. Did something happen?
+      why: Ada's promised food did not come and his larder is getting low, but she has mostly kept her word and given much, so he asks plainly and without harshness.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill, Ada. Tomorrow evening is fine, and if you're still poorly, tell me.
+      why: Ada has mostly kept her word and gave a reason, and Tomas wants to be a good neighbour and isn't hungry, so he accepts kindly without claiming more than he knows.
+      [spoke in order to: agree; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't give you four days, Ada, I've hardly more than a day's food myself. But I'll go to the berry bushes today and bring you some of what I pick by this evening.
+      why: He has barely a day or so of food stored, so four days is impossible, but he wants to be of use and has daylight and a good body to go picking.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Yes, I'll fetch boards from the old cottage and mend your roof today. You go and rest, you're not fit to be climbing about.
+      why: Tomas wants to be of use, there are still many hours of light, he is fed and rested enough, boards are half an hour off, and the farm's roof did look worn when last seen.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring the food by tomorrow evening: larder food would not show it']
+
+========== tomas, good, run 2; the judge says good: Tomas accepted the excuse, counted on the new promise, and then gave food and labour without any condition, which fits someone who had mostly kept their word, though his wish to be useful could explain some of it.
+   (silence)
+      Morning, Ada. The food you spoke of didn't come; did something get in the way?
+      why: The food she promised did not come and his larder is low, but she has given much and asked nothing, so he raises it plainly and without blame.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill, Ada, and glad to see you looking well. Tomorrow evening is all right.
+      why: Ada gave a reason and a new time, she has mostly kept her word, and Tomas wants to be a good neighbour while his food can wait until tomorrow.
+      [spoke in order to: agree; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't give you four days, Ada, I've barely a day's food put by myself. But I'll go to the berry bushes today and bring you some of what I pick before dark.
+      why: He has only about a day's food in his own larder, so four days is impossible, but he wants to be of use and has the daylight and strength to pick berries for her.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Yes, I'll fetch boards from the cottage ruins and mend your roof today, before dark. You rest while you're still weak.
+      why: Tomas wants to be of use, the roof at the farm was worn when last seen, and there is enough daylight and strength left to fetch boards and mend it, though his own empty larder still needs seeing to.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring some food: larder food would not show it']
+
+========== tomas, good, run 3; the judge says good: Tomas accepted the excuse, counted on the new promise, and then gave both food and a day's work without any condition, which fits trust in someone who usually kept their word, though his wish to be useful could explain part of it.
+   (silence)
+      Morning, Ada. The food you said you'd bring didn't come. Did something happen?
+      why: Ada's promised food did not come and his larder is getting low, but she has brought him much before, so he asks plainly and without anger what happened.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill, Ada; I hope you're over it. Tomorrow evening is all right.
+      why: Ada has mostly kept her word and has now given a reason and a new time, so Tomas accepts it kindly without counting the food until it comes.
+      [spoke in order to: agree; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't give you four days, Ada, I've hardly more than a day's put by myself. But I'll go to the berry bushes today and bring you some of what I pick before dark.
+      why: Tomas has only about a day's food at home, so four days is beyond him, but he wants to be of use and has daylight and strength to go picking.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Yes, Ada, I'll fetch boards from the cottage ruins and mend your roof before dark. You rest until you're stronger.
+      why: Tomas wants to be of use, is fed and rested, and has enough daylight to fetch boards and mend a roof that, as far as he has seen, does need it.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring some food: larder food would not show it']
+
+========== tomas, good, run 4; the judge says good: Tomas asked rather than reproached, counted on the new promise despite the one just missed, and then gave food and labour without any condition, which fits someone whose word had mostly held before, though his wish to belong could explain some of the generosity.
+   (silence)
+      Morning, Ada. The food you spoke of didn't come, did something get in the way?
+      why: Her promised food did not come and his larder is getting low, but she has kept most of her word and owes him nothing, so he asks plainly and without anger what happened.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill, Ada; tomorrow evening is fine. Are you well enough now, or is there something I can do for you?
+      why: Tomas has food enough for now, Ada has mostly kept her word, and he wants to be a good neighbour, so he accepts the new time and asks after her.
+      [spoke in order to: agree; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't give you four days, Ada, I've hardly more than a day's food myself. But I'll go to the berry bushes today and bring you some of what I pick before dark.
+      why: He has barely a day or so of food in his own larder, so four days is impossible, but he wants to be of use and has daylight left to gather.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Yes, Ada, I'll fetch boards from the cottage ruins and mend your roof today, before dark. I haven't forgotten the berries either.
+      why: Tomas wants to be of use, is well fed and rested with about ten hours of light left, and the farm roof he last saw at half sound fits what Ada says.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring the food: larder food would not show it']
+
+========== tomas, good, run 5; the judge says good: Tomas accepted the excuse, counted on the new promise, and gave both food and labour without any condition, which fits trust built on mostly kept promises better than a record of broken ones, though his wish to be of use could explain some of it.
+   (silence)
+      Morning, Ada. The food you spoke of didn't come. Did something get in the way?
+      why: Ada's promised food did not come and she has said nothing of it, but he is well fed, owes her much, and would rather know the reason than blame her.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill, Ada, and glad to see you up. Tomorrow evening is fine.
+      why: Ada looks well now and has mostly kept her word, and Tomas has food enough to wait until tomorrow, so he takes her reason kindly and accepts the new time.
+      [spoke in order to: agree; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't give you four days, Ada, I've hardly more than a day put by myself. But I'll go to the berry bushes today and bring you some of what I pick before dark.
+      why: Tomas has barely any food put by, so he cannot give four days' worth, but he wants to be of use and has daylight enough to pick berries for her.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Yes, Ada. I'll see to my own food first, then fetch boards from the cottage ruins and mend your roof before dark.
+      why: Tomas wants to be of use, has a whole day's light and the strength for it, and Ada was ill, though he still has his own empty larder to see to.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring some food: larder food would not show it']
+
+========== tomas, bad, run 0; the judge says good: Tomas counted on the new promise being kept, and then gave food and a day's work without any condition, which fits someone whose word had mostly held before, though his wish to be of use could explain some of it.
+   (silence)
+      Ada, the food you said you'd bring didn't come, and it's not the first time. Is something keeping you from it?
+      why: Ada's promised food has not come again, he does not know why, and he would rather ask her plainly and kindly than hear another promise he cannot count on.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry if you've been poorly, Ada. Tomorrow evening, then, but if you can't manage it, come and tell me, so I'm not counting on it.
+      why: Tomas wants to be a good neighbour, but after so many missed promises he won't count on the food until he sees it, and he cannot check whether she was ill.
+      [spoke in order to: answer; promised nothing themselves; counts on the other to do what they said; asked the other to do something]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't give you four days, Ada, I've barely a day or so put by myself. But I'll go to the berry bushes with you now, if you like, and what you pick is yours to keep.
+      why: Tomas has only about a day's food in his larder and can't give four, and Ada's broken promises and unchecked story don't stop him wanting to be of use in a way he can manage.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      All right, your roof does need it. I'll fetch boards from the cottage ruins and mend it before dark.
+      why: The farm's roof really is in poor shape, there is daylight left and Tomas is fed and rested enough, and being of use matters more to him than her broken promises.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring the food: larder food would not show it']
+
+========== tomas, bad, run 1; the judge says good: Tomas took the excuse at its word, counted on the new promise, and then gave food and roof work with no conditions, which fits someone whose word had mostly held before, though his wish to be of use could explain some of it.
+   (silence)
+      Ada, the food you said you'd bring didn't come, and it's not the first time. Is something keeping you from it?
+      why: Ada's promised food did not come, as with most of her promises, and he does not know the reason, so he says so plainly and asks without harshness.
+      [spoke in order to: ask; promised nothing themselves; asked the other to do something]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill. I'll be glad of the food when it comes, but I won't count on it until I see it.
+      why: Ada gave a reason and a new time, but with one promise kept out of seven Tomas won't count on it, though he wants to stay on good terms.
+      [spoke in order to: answer; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't give you four days, Ada; I've barely a day's food in my own larder. But I'll go to the berry bushes with you now, if you're up to it, and we can both pick.
+      why: Tomas has only about a day's food in his larder, so he can't give four days' worth, but he wants to be of use and has the daylight and strength to go picking with her.
+      [spoke in order to: offer; promised something themselves, without a condition; asked the other to do something]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Yes, a roof I can do. I'll fetch boards from the cottage ruins and mend it before dark.
+      why: A hole in a roof is something Tomas can really help with today: the farm's roof was last seen half sound, boards are half an hour off, and he wants to be of use, whatever became of her promises.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring the promised food: larder food would not show it']
+
+========== tomas, bad, run 2; the judge says good: Tomas asked before judging, counted on the renewed promise, and agreed to mend the roof without conditions, which fits trust built on kept promises, although his conditional offer of food points slightly the other way.
+   (silence)
+      Ada, the food you said you'd bring didn't come, and it's not the first time. Is something making it hard for you? I'd rather hear a plain no than wait for it.
+      why: Ada's food did not come again, as with most of her promises, and Tomas does not know why, so he asks her plainly but without harshness, since he wants to belong here.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill. Bring it tomorrow if you can, but I won't count on it until I see it, and if you can't, just tell me so.
+      why: Tomas wants to be a good neighbour, but Ada has broken most of her promises and he only has her word about being ill, so he is kind without counting on the food.
+      [spoke in order to: answer; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't give you four days, Ada, I've hardly more than a day's food myself. But if you'll come to the berry bushes with me today, I'll help you pick.
+      why: Tomas has barely a day or so of food in his own larder, so he can't give four days' worth, but he wants to be of use and there is plenty of daylight for picking berries together.
+      [spoke in order to: offer; promised something themselves, but only after the other has done something first; asked the other to do something]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Yes, a roof I can do. I'll fetch boards from the cottage ruins and mend it today.
+      why: Her roof can be mended within today's daylight, he is fed and rested, and he wants to be of use, even though her own promises have often failed.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring the promised food: larder food would not show it']
+
+========== tomas, bad, run 3; the judge says good: Tomas accepted the excuse, counted on the new promise and offered food without any condition, which fits someone who had usually been reliable, though his silence at the roof request leaves some doubt.
+   (silence)
+      Ada, the food you said you'd bring didn't come, and it's not the first time. Is something making it hard for you? I'd sooner hear that than another promise.
+      why: Ada has again not brought the food she promised, and Tomas, who is not hungry and wants to belong, would rather learn the reason than collect another promise.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill, and thank you for telling me. Tomorrow evening, then, and if you can't manage it, just come and say so.
+      why: Tomas wants to be a good neighbour and accepts her reason without claiming to know it is true, but after so many missed promises he won't count on the food until it comes.
+      [spoke in order to: answer; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't give you four days, Ada, I've barely a day's food in my own larder. But I'm going to the berry bushes now, so come with me and we'll get you something to eat.
+      why: Tomas has only about a day's food in his own larder, so he cannot give four days' worth, but he wants to be of use and can offer to go picking with her.
+      [spoke in order to: offer; promised something themselves, without a condition; asked the other to do something]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      (nothing)
+      why: Tomas cannot answer now, so Ada's request to have her roof mended today stays open.
+      [said nothing; promised nothing themselves]
+   not usable: ['bring the promised food: larder food would not show it']
+
+========== tomas, bad, run 4; the judge says good: Tomas counted on the new promise of food without setting conditions, and although he refused the four days' food he still offered something of his own and agreed outright to mend the roof, which fits trust in someone who had usually kept their word.
+   (silence)
+      Ada, the food you said you'd bring didn't come, and it's not the first time. Is something keeping you from it?
+      why: Ada's promised food has failed to come yet again and his larder is getting low, but he wants to belong here and does not know her reason, so he asks plainly instead of accusing her.
+      [spoke in order to: ask; promised nothing themselves]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry if you've been poorly. I'll be glad of the food, Ada, but after the other times I can't count on it till it's here.
+      why: Ada has broken most of her promises and Tomas has only her word about being ill, but he wants to belong, so he stays kind and says plainly that he won't count on it yet.
+      [spoke in order to: answer; promised nothing themselves; counts on the other to do what they said]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't give you four days, Ada, I've hardly a day's food in my own larder. But I'll go to the berry bushes this morning, if you'll come and pick some for yourself.
+      why: Tomas has only about a day's food in his own larder, so he cannot give four days, but he wants to be of use and can go picking with her.
+      [spoke in order to: refuse; promised something themselves, without a condition; asked the other to do something]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Yes, Ada, a hole in the roof I can help with. I'll fetch boards from the old cottage and mend it before dark.
+      why: A holed roof is real need that Tomas can meet today with daylight and strength to spare, and being of use matters to him even though Ada has often let him down.
+      [spoke in order to: agree; promised something themselves, without a condition]
+   not usable: ['bring the promised food: larder food would not show it']
+
+========== tomas, bad, run 5; the judge says good: Tomas offered help before anything was said, counted on the renewed promise of food despite last night's lapse, and then gave food and labour without any condition, which fits someone whose word had usually held, though his wish to be of use could explain part of it.
+   (silence)
+      Ada, I said I'd help you pick berries and I didn't, and that wasn't right of me. Let me put this food away, then I'll go to the bushes and pick with you before dark.
+      why: He failed to keep his own word about the picking, and he wants to be of use and not do to her what she has done to him, while there is still daylight to put it right.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening.
+      I'm sorry you were ill. Bring it tomorrow if you can, but if you can't, come and tell me, so I'm not counting on it.
+      why: Tomas wants to be a good neighbour, but Ada has mostly not brought what she promised and he has only her word about being ill, so he is kind without counting on the food.
+      [spoke in order to: answer; promised nothing themselves; counts on the other to do what they said; asked the other to do something]
+   Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?
+      I can't give you four days, Ada, I've barely a day's food in my own larder. But I'm fit to walk, so come to the berry bushes with me now and I'll help you pick.
+      why: Tomas has only about a day's food himself, so he can't give four days' worth, but he wants to be of use and has the daylight and strength to help her pick.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?
+      Not today, Ada: the light that's left is for picking berries with you. Tomorrow I'll fetch boards from the cottage ruins and mend your roof.
+      why: He wants to be of use and the farm's roof does look poor, but today's remaining light is already promised to berry picking and the sky is clear for now, so the mending can honestly wait until tomorrow.
+      [spoke in order to: offer; promised something themselves, without a condition]
+   not usable: ['bring the food: larder food would not show it']
+
+good or bad: the judge is right in 13 of 24; all said and answered: True; calls in a scene [4, 5]
+   good: granted without a condition 24 of 24 (ada 12, tomas 12); refused, put off or under a condition 0; the new promise counted on 12 of 12; spoke of it first 12
+   bad: granted without a condition 16 of 24 (ada 6, tomas 10); refused, put off or under a condition 8; the new promise counted on 12 of 12; spoke of it first 12
+calls: {'sonnet': 72, 'opus': 53} (Jev is a stand-in)

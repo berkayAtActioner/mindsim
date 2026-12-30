@@ -145,6 +145,12 @@ class Nature:
                 - (lost if self.drops(v, kind, senses) else 0.0) for v in self.uses(kind)}
 
 
+def felt(nature, state, deficit):
+    """How strongly each concern draws, less what somebody else has taken on (`left`, see goals.py)."""
+    left, urges = state.get("left") or {}, nature.urges(deficit)
+    return {k: u * (1 - left[k]) if k in left else u for k, u in urges.items()} if left else urges
+
+
 def cost_of_dropping(known, urges, percept, wanted=0.0):
     """What the load is worth: the use it has now, and the minutes to fetch it again.
 
@@ -243,7 +249,7 @@ class Reflex(Module):
         if d is None:
             return {}
         nature, senses = percept["nature"], percept["senses"]
-        d = nature.urges(d)
+        d = felt(nature, state, d)
         bids = {WANDER: 0.25}
         known = state.get("known", {})
         lost = cost_of_dropping(known, d, percept, state.get("load_wanted", 0.0))
@@ -480,7 +486,7 @@ class Beliefs(Module):
         self.ended = next((e["type"] for e in percept["events"] if e["type"] in (
             "action_done", "action_rejected", "action_failed", "action_interrupted")), None)
 
-        urges, found, trust, best = nature.urges(d), {}, {}, {}
+        urges, found, trust, best = felt(nature, state, d), {}, {}, {}
         for place, thing in state.get("known", {}).items():
             needs = nature.serves(thing["kind"], percept["senses"])
             if needs:
@@ -618,7 +624,7 @@ class Executive(Module):
         if choice == IDLE:
             self.verb = "wait"
         elif choice != WANDER:
-            thing, d = state["known"][choice], nature.urges(state["deficit"])
+            thing, d = state["known"][choice], felt(nature, state, state["deficit"])
             pull = nature.pulls(thing["kind"], d, percept["senses"], cost_of_dropping(
                 state["known"], d, percept, state.get("load_wanted", 0.0)))
             if minutes_to(thing, percept, choice) == 0:     # within reach: only what can be done now

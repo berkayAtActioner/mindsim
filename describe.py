@@ -75,6 +75,8 @@ def tell_test(x):
     one = lambda values: " or ".join({True: "yes", False: "no"}.get(v, str(v)) for v in values)
     if "sense" in x:
         return f"{x['sense'].replace('_', ' ')} is {one(x['is'])}"
+    if "left_to" in x:
+        return f"it is no longer up to {x['left_to']}, who promised it ({x['what']})"
     if "need" in x:
         return f"your {x['need']} is " + " and ".join(f"{k} {x[k]:g}" for k in ("below", "above") if k in x)
     if "at" in x:

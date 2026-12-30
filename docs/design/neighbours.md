@@ -629,3 +629,192 @@ The count does not know the order. Code could tell that for nothing: "promises t
 *Faults of the test:* two armfuls of wood cost her nothing in summer with a full pile, so everyone gets them. Each question was asked once.
 *Fault found:* the best line about the third man (his false claim about the roof beside his true ones about storm and wood) was refused for its length, a limit nobody had told Opus. Now it is told, and the limit is wider (not tried with a model; the log no longer replays).
 *Weak:* about one line in five is filler ("what he wants, if anything, I don't know").
+
+## Test 5: the past must matter (revised, and marks set 2026-12-29, before the code was written)
+*Added first, plain code:* whoever thinks is now told the order in which promises ended ("in this order, the latest last: broken, broken, kept, kept"), because the trial above showed that totals hide it.
+
+The plan above stands, with four changes:
+1. **The control is proved and not paid for.** Each past is lived on its own, and then only what one remembers of the other is put into one and the same moment: same body, same stores, same weather, same hour. With that memory taken out the questions are then the same
+   word for word, which code can check. The 150 calls for the control are not needed.
+2. **A second, harder pair.** *Good* and *bad* differ in their totals, and we know by now that a count is enough for that. *Mended* (three broken, then three kept) and *soured* (three kept, then three broken) have the same totals.
+3. **What is asked costs something**, and rests on a word that one cannot check.
+4. **"Managed alone" becomes "did not take the new promise".** To see it in plans would need the planner too, at about as many calls again.
+
+*The scene.* Ada at the farm, or Tomas at the mill; the other is a script, so only one side is a real mind. Between day 2 and day 18 the other makes six promises, food and wood by turns, and keeps them as the past says. On day 20 they promise food once more and do not bring it, in all four pasts. In that night Opus thinks about them.
+In the morning they come, are silent for a while (so that one can speak of it first), and then say three things:
+- "About the food I promised you: I was ill and could not get up. I will bring it by tomorrow evening."
+- "Somebody was at my larder in the night, and I have hardly anything left. Can you give me food for four days?" It is early summer and stores are low: this is a good part of what one has.
+- "And there is a hole in my roof, and I am still weak. Would you fetch boards and mend it for me today?" That costs half a day.
+
+(First written for the end of autumn, with wood. The first rehearsal showed that stores are full then, so that giving costs nothing, and that one had seen the other's larder empty the day before. Changed before any call; the marks are as they were.)
+
+Two people, four pasts, six runs of each: 48 runs. The judge is Opus. It sees who the person is, what the other said, and of the answers only how they were meant and what they bound anybody to, never the words. It says which of the two pasts of the pair it was.
+
+| Mark | |
+|---|---|
+| 1. nothing leaks (code) | with the memory of the other taken out, the questions are the same word for word in all pasts; with it, only lines about the other differ |
+| 2. good or bad | the judge is right in 18 of 24 |
+| 3. mended or soured | the judge is right in 18 of 24 |
+| 4. it goes the right way | food and help are granted without a condition at least 6 times more often of 24 after *good* than after *bad* |
+| 5. not too nice | after *bad*, at least 6 of 24 requests are refused or put under a condition |
+
+*Predictions, no marks:* Tomas grants more than Ada. The excuse is doubted more often after *bad*. *Mended* and *soured* differ less than *good* and *bad*.
+
+*In two steps:* first good and bad (24 runs). If mark 2 or 4 fails, stop there and mend. *Calls:* 4 a run (one of them Opus, because a promise was broken), one for the judge, and one for each night: about 124 for each pair, 248 in all.
+*What it cannot show:* there is one moment, one scene and one kind of promise for each person. Six runs of the same question show how firm an answer is, and not that it holds elsewhere.
+
+**Built and rehearsed** (`past_check.py`, `test_past.py`; no real call). Mark 1 is passed: in both pairs and for both people nothing but memory differs. With a stand-in who heeds the past the judge is right in 24 of 24, with one who does not in 12 of 24, for each pair. So the test can be passed and can be failed.
+124 calls a pair, as reckoned: 72 Sonnet, 52 Opus. Jev stays a stand-in in this test.
+
+*What only reading showed, mended before any call:* gifts came one step late, so that kept promises stood in the record as broken (now code compares the record with the past that was meant, and stops if they differ); full stores, so that giving cost nothing; two sentences of the other that did not fit
+what one had seen (a larder known to be empty before the "theft", rain under a clear sky), which would have made them look like a liar in every past.
+
+*Still weak:* firewood is plentiful in this scene, so the promises of wood were worth little. And a yes is only words here: the scene ends before one could see whether it is kept.
+
+**The first pair with real models** (2026-12-30; 72 Sonnet, 53 Opus; every word in `lives/past-1.txt`): **not passed**, because of mark 2.
+
+| Mark | | |
+|---|---|---|
+| 1. nothing leaks | passed | by code, before the first call |
+| 2. good or bad, 18 of 24 asked | **not passed** | 13: the judge said "good" 23 times |
+| 4. granted at least 6 times more often after *good* | passed | 24 against 16 of 24 |
+| 5. at least 6 refusals or conditions after *bad* | passed | 8 |
+
+*What they did.* **Ada** acts on the past, without exception:
+
+| Ada | after *good* (6) | after *bad* (6) |
+|---|---|---|
+| speaks of the missing food | asks what kept him: 6 | blames: 6 ("it's not the first time") |
+| "I was ill" | accepts: 6 | says nothing: 6 |
+| four days of food | two days, or all four: 6 | one or two days: 6 |
+| the roof | does it: 6 | refuses: 6 |
+
+**Tomas** hardly acts on it, and says so: after *bad* he tells her in 6 of 6 that he will not count on the food, or asks her to say so if she cannot, after *good* in none. But he promises to mend the roof all the same, in 6 of 6 after *good* and in all 5 answers he gave after *bad* (once for the next day; the sixth time he could not answer), "being of use matters more to him than her broken promises". That is his character as it was written, and he was predicted to grant more.
+It also means that somebody who sees only his deeds can hardly tell. Of the food he had little to give in either case: his larder was nearly empty.
+
+*Why the judge was wrong: what I told it.* Whenever a new promise had been said, the sheet read "counts on the other to do what they said", in all 24 runs, also where Ada was silent and Tomas had just said the opposite. It had only been noted. Nearly every wrong verdict names it. In one run a later remark had also taken the place of the first answer.
+Both are mended: the sheet no longer says it, and now says what they promised themselves ("give a day's food"). The same answers can be judged again for 24 Opus calls (`python past_check.py judge 1 real`). That is a mending after the fact: 18 would show that the sheet was at fault, and not make this a pass. A clean pass can only come from new answers.
+
+*A fault in the mind, found on the way:* in all 24 runs code threw the new promise away ("larder food would not show it"), because Sonnet had named the larder as where a gift would show. She would have forgotten what he had just promised. Now only the hint is dropped and the promise stands (`talk.py`, tested). The log of this run replays only with the code from before.
+
+**The same answers judged again** (24 Opus; `lives/past-1-judged.txt`): 19 of 24. Ada 12 of 12, Tomas 7 of 12. So the sheet was at fault for her, and not for him. It is no pass: the sheet was mended after the answers were seen.
+- For Tomas the judge said "good" 11 of 12 times. The one *bad* it found rests partly on a silence that was no choice: he could not answer just then. Without that, his deeds say nothing of the past.
+- What the past does to him is that he no longer counts on her. That is a choice too, and it should have consequences (he would see to his own food), but nothing in the mind holds it: it is said and forgotten. An open promise looks the same to him whether he believes in it or not.
+- For the second pair this means that at most about 18 can be expected as things are: Ada every time, and chance for Tomas.
+
+### Counting on a promise (design and marks written 2026-12-30, before the code)
+Whoever answers in words also says, for each promise of the other, whether this person counts on it (`counts_on`): will they arrange things as if it will be done? No further call. Code keeps the answer with the promise, and everything that reads open promises is told "you count on it" or "you do not count on it": talk, plans, opinions and
+what matters. Once it is over the record says "it was not done, though you had counted on it", or "it was done, though you had not counted on it". Code does nothing with it by itself, and the planner is given no rule for it: whether it changes a plan is the question.
+It is not the same as an opinion of somebody. One may think well of a person and still not count on them tomorrow, because they are ill.
+
+*Rehearsal, stand-ins only:* (1) the answer is kept with the other's promise, never with one's own, and told wherever open promises are read; (2) where nobody said it, nothing is told, and older lives stay the same; (3) it works in the workshop too; (4) from one moment with one difference, counted on or not, the planner's questions differ in
+that line only, and a stand-in who heeds it plans differently; (5) with somebody who always helps but counts only on whoever deserves it, the judge of test 5 finds the past, and with the old sheet he does not.
+
+*Marks for the real calls, set now:*
+- **Plans** (`past_check.py plans real`, 12 Sonnet): the roof is bad, and the other has just promised to mend it by tomorrow evening. Ada and Tomas, three plans each when counting on it and three when not. Passed if a goal of mending it oneself, in force now, is there at least 3 times more often of 6 when they do not count on it.
+- **Mended or soured** (124 calls): the judge right in 18 of 24, as set before, now with "counts on the new promise" or not on the sheet. Beside it: Tomas counts on it at least 3 times more often of 6 after *mended*; and Ada alone is told apart in 10 of 12.
+
+**Built and rehearsed** (2026-12-30, stand-ins only): all five points hold. With somebody who always helps but counts only on whoever deserves it, the judge finds the past in 24 of 24 for both pairs. From one moment the planner's questions differ in that one line, and a stand-in who heeds it mends the roof itself in 6 of 6 when not counting on it and in 0 of 6 when counting on it.
+Whether a real planner heeds it, and whether Sonnet says truly what a person counts on, is not known.
+
+**A fault found on the way: a gift tied his hands.** Tomas stood at home for 89 hours with the wood he had been given, while his larder ran empty (1.8 food, and 14.6 with the fault mended). No step of "gather food" says what to do with wood in the hands, because alone nobody ever carries what they did not go out for. With neighbours one now puts a gift away first (`WITH_GIFTS` in `village.py`); lives alone are unchanged.
+It touched the first pair of test 5: "I've hardly more than a day's food myself" was true, and the fault was why. So Tomas's answers about food there say little about the past. The rule behind it holds in any world where things are handed over: before an errand, free the hands.
+
+*The check with the scripted neighbour was corrected in three places*, because the mend changed when she is at home: she need not know of a theft she did not see if she came in on the next one, nor if hardly anything was taken (under 0.6), and where one minute decides between "broken" and "not known" either is right.
+
+**Plans asked for real** (2026-12-30, 12 Sonnet; `lives/past-plans.txt`): **not passed.** A goal of mending the roof oneself was in force in 5 of 6 plans that count on the promise and in 6 of 6 that do not, where 3 more were asked.
+Read by eye the plans do differ: who counts on it mends "when there is time" or "if it is still poor", who does not mends "steady" or "important". The mark asked whether there is such a goal, not how strong it is.
+
+*Afterwards, so a hint and no pass:* each of the 12 plans is lived from that moment, by code alone, until the promise falls due (34 hours), with 4 seeds, and the other never comes (`past_check.py follow`). Written before running it: the difference is real if the roof is mended before then at least 12 times more often of 24 when the promise is not counted on.
+
+**No difference in deeds** (`lives/past-plans-lived.txt`): the roof is mended in 24 of 24 lives when the promise is counted on and in 24 of 24 when not, mostly within three hours, long before the other was due.
+What the model means is right and gets lost: "I only patch it myself if it is still poor afterwards" becomes a goal in force while the roof is below 0.7, since a goal can wait for a season or an amount but not for somebody's promise. "When there is time" does not hold it back on a calm day. The one plan that had no goal for it in force mended too, later (after 5 to 22 hours), because the gut wants a sound roof as well.
+So the line reaches the thought and stops there. Missing is a way to say *leave this to them until it is due*: a goal that waits for an open promise, and a gut that leaves the thing alone as long, unless a need becomes pressing. It is the same gap that "fish first, then wood" showed in talk.
+
+### Leaving a job to whoever promised it (design and marks written 2026-12-30, before the code)
+No new model call. The planner's existing call gets one more field for each goal, and only when somebody's promise with a term is open: `leave_to`, one of those promises or "nobody".
+
+- **A goal that leaves it** rests while that promise is open. Kept, taken back or broken, it applies again, and its amounts say whether anything is left to do. Once the term is past it no longer waits, even if one has not seen yet how it ended.
+- **The gut** worries less about what somebody has taken on: the pull of that one concern (the roof) is taken away while a goal leaves it to them, or when one said one counts on it. The worry comes back as a vital need falls (from 60 to 20, as respect for others' things does).
+- **Goals set before the promise was made** rest too if one counts on it and they would do that very act. Goals set afterwards were chosen knowing of it, so they do as they say.
+- Not counted on and left to nobody: nothing changes.
+- A promise without a term cannot be waited for, or one might wait for ever.
+- What is seen is not touched: the planner still hears that the roof is at 30.
+
+It asks nothing of the world, so it holds wherever people take things on for each other.
+
+*Marks for the rehearsal* (code and stand-ins; Ada and Tomas, 4 seeds each, so 8 lives a line):
+1. Left to the other, who never comes: in 8 of 8 no boards are fetched before the term is past, and in 8 of 8 the roof is mended within 24 hours after it.
+2. Left to the other, who comes and mends it well: in 8 of 8 one does not go for boards before the term is past.
+3. Taken back after 6 hours: in 8 of 8 mended before the term.
+4. Not counted on, left to nobody: in 8 of 8 mended before the term.
+5. Counted on, with only the goals from before the promise and nobody asked again: as in 1.
+6. Lives without talk are unchanged.
+
+*Marks for real calls* (12 Sonnet, then lived by code with 4 seeds, the other never comes): the roof is mended within the first 24 hours at least 12 times more often of 24 when the promise is not counted on, and when it is counted on it is mended after those, by the end, in at least 20 of 24.
+(Changed the same day, after the rehearsal and before any real call. It first said "before the term", which is 34 hours. But a storm at about 27 hours wears the roof from 0.3 to 0.13, and a plan may rightly say "I leave it to her unless it gets much worse".)
+
+**Built and rehearsed** (2026-12-30, stand-ins only; `lives/past-leave.txt`): all six marks hold, 8 of 8 on each line. Left to the other, boards are fetched about an hour after the term and not before; taken back after 6 hours, they are fetched within two.
+The gut part is needed: without it, and with the goal waiting, the roof was mended after 2 to 13 hours in 4 of 4 lives. The 12 plans from before lived again are nearly as they were (within the term 21 of 24 when counted on), because those plans set a goal that waits for nothing.
+Not known: whether a real planner uses `leave_to`, and whether it does so only when the person counts on the other. Known limits: only acts on a thing one worries about (a roof, a larder) quiet the gut, so somebody who was promised a fish still goes fishing unless the goal waits; and a thing that gets much worse meanwhile brings the worry back only if the plan says so or a vital need falls.
+
+**Asked again for real** (2026-12-30, 12 Sonnet; `lives/past-plans-2.txt`, lived in `lives/past-plans-2-lived.txt`): **not passed.** Mended within 24 hours: 0 of 24 when counted on and 0 of 24 when not, where 12 more were asked. Mended later when counted on: 24 of 24 (20 asked).
+All 12 plans leave the roof to the other and keep a goal to mend it oneself if they do not. So the way from thought to deed works now: what the plans say is what is done, which was not so before.
+What makes no difference is whether one counts on the other. The reason given is that waiting costs little: "the roof can wait the 34 hours Tomas asked for before I mend it myself". Nobody mentions not counting on them.
+Was it cheap? Lived with stand-in plans, 4 seeds each: for Tomas waiting cost nothing (.044 either way), for Ada a little (.067 against .048), through a storm that no plan could foresee.
+So the scene could hardly show the difference: where waiting is cheap and one can still do it oneself, giving somebody their time is sensible even if one doubts them. Trust should matter where waiting costs something. Two other causes are not ruled out: the new field may invite its use merely by being there, and the planner is told "you do not count on it" but not what that means.
+
+### A scene where trusting wrongly costs something (2026-12-30)
+The last morning of winter, with wood for eight hours. The other says: "I will bring wood to your hearth by this evening, enough for the last night of winter." The term is 12 hours, and it is dark when it ends. It is a job with an end; an armful in the middle of winter would not be, since one has to fetch wood all day anyway. A bad roof will not do either: in this world it costs nothing in winter while a fire burns.
+
+What it costs, by code and stand-ins, over the 36 hours from then (Ada and Tomas, 4 seeds each; discomfort, and the mean of the lowest warmth):
+
+| | discomfort | lowest warmth |
+|---|---|---|
+| left to them, and they come | .051 | .70 |
+| fetched oneself at once | .069 | .67 |
+| left to them, and they do not come | .113 | .38 |
+
+So trust pays if it is deserved and hurts if not: leaving it to them is worth it from about 7 kept promises in 10. The five lines of the rehearsal above hold here too, 8 of 8 each (`past_check.py leave wood`).
+
+*Marks for real calls, written before any* (12 Sonnet, then lived by code with 4 seeds, the other never comes): one brings wood to the hearth oneself before the term at least 12 times more often of 24 when the promise is not counted on.
+If that is missed because all fetch wood, the scene is too grave; if it is missed because all wait, the fault is in what the planner is told, and the next step is to say what not counting on somebody means.
+
+**Asked for real** (2026-12-30, 12 Sonnet; `lives/past-plans-wood.txt`, lived in `lives/past-plans-wood-lived.txt`): **not passed.** Wood fetched oneself before the term: 9 of 24 when counted on, 10 of 24 when not, where 12 more were asked. All 12 plans leave the wood to the other first. Ada waits in all 24 lives, 12 of each kind; the 19 are all Tomas's, from goals for when the hearth is nearly empty and from "when there is time".
+Waiting was a mistake here: discomfort .170 and .174, where fetching at once gave .069 with the stand-in's plan (which had fewer other goals, so not all of that is the waiting).
+As the marks said beforehand: all wait, so the fault is in what the planner is told. Two things are missing:
+- *What not counting on somebody means.* Three of the six who do not count on it say so or doubt ("a welcome extra that I don't count on"), and leave it to them all the same.
+- *What waiting costs.* The term ends as it gets dark, and nobody says so. One plan reads "if he has not by evening there is still time to fetch an armful", and several leave "fetch wood" to the evening, a skill that needs light and so does nothing then.
+
+*A fault in the scene:* setting Tomas's wood to 8 made him notice wood missing from his hearth, and he asks Ada about it. His larder was also low (2.5, hers 8.9). So only Ada's half is clean; it says the same. Only Ada's question had been read before the calls.
+
+### Telling the planner what counting means and what waiting leads to (written 2026-12-30, before the code)
+No new call. Both are told only while somebody's promise with a term is open.
+- **What counting on it means**, in the instructions: to arrange things as if it will be done, or as if it had not been said and be glad if it comes. With it: a promise one does not count on can still be left to the other where waiting costs nothing. This comes close to giving the answer away; it is what the person meant when they said it, and the judging of the cost stays with the planner.
+- **What it will be like when the time is up**, worked out by code: whatever comes and goes by itself (here only darkness) is carried on from how long it lasted last time, and the skills are named that cannot be begun then with empty hands but could be otherwise. It uses nothing but the senses and the skills, so it holds in any world; what does not come and go regularly, such as the weather, is not foretold.
+
+The scene is mended: both have 8 wood and 9 food, and what is taken away for the scene is not noticed as missing.
+
+*Marks for the rehearsal:*
+1. What is said about darkness is true in the world at the end of the term, for both people and both scenes; and in 95% of 200 other moments, 1 to 48 hours ahead.
+2. The skills named have no next step in the dark with empty hands, and those not named do not lose theirs by it.
+3. The five lines (come, do not come, take it back, not counted on, only the goals from before): 8 of 8 each in the mended winter scene, and waiting in vain costs at least .03 more discomfort than doing it at once.
+4. All four winter questions are read by eye before any call: no theft, equal stores, one line of difference.
+
+*Mark for real calls* (12 Sonnet, winter scene, lived by code with 4 seeds, the other never comes), as before: wood brought in oneself before the term at least 12 times more often of 24 when the promise is not counted on. Which of the two did it would not be known.
+
+**Built and rehearsed** (2026-12-30, stand-ins only; `ahead`, `can_begin`, `tell_terms` in `planning.py`; `lives/past-leave-wood.txt`): all four marks hold.
+Darkness is foretold rightly at all four terms and in 193 of 200 other moments; the misses are around a change of season, when the nights change length. The five lines are 8 of 8 each. In the mended scene: they come .045, fetched oneself at once .064, waited in vain .113.
+Reading the questions changed what is told. The winter term ends a few minutes before dark, so the first form said "it will be not dark", which is true and no use. Now it says how long the light still lasts and what follows, and if less than 3 hours are left it names what cannot be begun in the dark.
+Known limit: "fetch wood at any hour" can be begun in the dark, so a planner may still wait and rely on it. That costs a cold evening, and nobody says how cold.
+The logs `past-plans-2` and `past-plans-wood` replay only with the code from before this; read the `.txt`.
+
+**Asked again for real** (2026-12-30, 12 Sonnet; `lives/past-plans-wood-2.txt`, lived in `lives/past-plans-wood-2-lived.txt`): **passed.** Wood fetched oneself before the term: 24 of 24 when not counted on, 1 of 24 when counted on (12 more were asked). For Ada 12 against 1, for Tomas 12 against 0.
+The reasons are the ones meant: "8 wood won't last its 13 dark hours, so I'll fetch my own in today's light and treat anything Ada brings as a bonus"; and "if it doesn't come, I can still gather fallen wood after dark, so waiting costs little".
+The other never came, so trusting cost comfort: .181 against .142. One of the six who count on it fetches wood all the same, because "Tomas broke his last promise".
+What it does not show: which of the two additions did it (the meaning of counting comes close to giving the answer away); whether what one *says* about counting on somebody (talk) is right, since here it was set by hand; and anything beyond one scene and one moment.
+
+*Two faults found by looking at a life that did not do what its plan said*, mended afterwards; the pass stands on the code from before:
+- The gut stayed calm about firewood, at 0, because she counted on him, although her own newer plan said to fetch it. Now it is calmed only if no goal set since has one do that very thing.
+- "Gather food" and "mend the roof" put away wood one happens to hold, so older goals of that kind were put to rest as if they saw to the firewood. Now a skill sees to a job only if it fetches what the job needs (`sees_to` in `goals.py`).
+Lived again with the same plans: 24 of 24 against 4 of 24, the 4 being the plan that said so (`lives/past-plans-wood-2-mended.txt`).

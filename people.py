@@ -335,8 +335,9 @@ def tell_matter(m, clock=None):
            "asked by me": f"you asked {m['with']}"}[m["kind"]]
     if m["state"] in ("open", "due"):
         left = "" if m["by"] is None or clock is None else "; the time is up, and you have not seen whether it was done" if clock > m["by"] else f"; {(m['by'] - clock) / 60:.0f} hours left"
-        return f"{who}: {m['what']}{left}" + (f"; only after this is done: {m['after']}" if m.get("after") else "")
-    return f"{who}: {m['what']}: " + ENDS.get(m["state"], "it did not happen, and they had not said that they would" if m["kind"] == "asked by me" and m["needs"] else "it was not answered in time" if m["kind"].startswith("asked") else "it was not done")
+        return f"{who}: {m['what']}{left}" + ("" if m.get("counts") is None else "; you count on it" if m["counts"] else "; you do not count on it") + (f"; only after this is done: {m['after']}" if m.get("after") else "")
+    return f"{who}: {m['what']}: " + ENDS.get(m["state"], "it did not happen, and they had not said that they would" if m["kind"] == "asked by me" and m["needs"] else "it was not answered in time" if m["kind"].startswith("asked") else "it was not done") \
+        + (", though you had counted on it" if m.get("counts") and m["state"] == "broken" else ", though you had not counted on it" if m.get("counts") is False and m["state"] in ("kept", "kept late") else "")
 
 
 def how_long_ago(minutes):
@@ -360,15 +361,14 @@ def tell_people(state, clock, last=6):
         for d in p["dealings"]:
             if d["how"] not in ("said", "seen"):
                 sums[d["how"]] = sums.get(d["how"], 0) + 1
-        words = {}
-        for m in state.get("settled", ()):
-            if m["with"] == name and m["kind"] == "promised me":
-                words[m["state"]] = words.get(m["state"], 0) + 1
+        ends = [m["state"] for m in sorted(state.get("settled", ()), key=lambda m: m["ended"]) if m["with"] == name and m["kind"] == "promised me"]
+        words = {k: ends.count(k) for k in dict.fromkeys(ends)}
         say = {"helped me": "did something for you or gave you something", "used me": "took or used something of yours",
                "helped them": "you did something for them", "used them": "you took or used something of theirs"}
         out += [f"  {say[k]}: {n} times" for k, n in sums.items()]
         if words:
-            out.append("  promises to you: " + ", ".join(f"{n} {k}" for k, n in words.items()))
+            out.append("  promises to you: " + ", ".join(f"{n} {k}" for k, n in words.items())
+                       + (f" (in this order, the latest last: {', '.join(ends[-12:])})" if len(words) > 1 and len(ends) > 2 else ""))
         out += [f"  - {ago(d['when'])}: {tell_deal(d)}" + " (you have only their word for it)" * bool(d.get("claim"))
                 for d in p["dealings"][-last:]]
     out += [f"open: {tell_matter(m, clock)}" for m in state.get("matters", ())]

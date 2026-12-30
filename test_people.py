@@ -1,4 +1,5 @@
 """python test_people.py     (no network, no subscription use)"""
+import copy
 import json
 import random
 
@@ -43,6 +44,13 @@ def test_acts_are_sorted_by_whose_things_they_touch():
     state = s.tick(RACK, ILSE, events=[saw("take", "my rack", "saw"), saw("oil", "my rack"), saw("give", "you", "saw"), saw("take", "ilse's rack", "saw")])
     assert [d["how"] for d in state["people"]["ilse"]["dealings"]] == ["used me", "helped me", "helped me", "seen"]
     assert state["people"]["ilse"]["seen"]["at"] == ["my rack"]
+
+
+def test_the_order_in_which_promises_ended_is_told():
+    ends = lambda *how: tell_people({"people": {"ilse": {"seen": None, "dealings": []}}, "settled": [{"with": "ilse", "kind": "promised me", "state": h, "ended": i} for i, h in reversed(list(enumerate(how)))]}, 99)[1].strip()
+    assert ends("broken", "broken", "kept") == "promises to you: 2 broken, 1 kept (in this order, the latest last: broken, broken, kept)"
+    assert ends("kept", "broken", "broken") != ends("broken", "broken", "kept").replace("2 broken, 1 kept", "1 kept, 2 broken")
+    assert ends("kept", "kept", "kept") == "promises to you: 3 kept" and ends("kept", "broken") == "promises to you: 1 kept, 1 broken"      # nothing to add
 
 
 def test_a_person_is_never_remembered_like_a_place():
@@ -156,6 +164,47 @@ def test_a_life_with_a_neighbour_saves_and_goes_on():
         assert twin.tick(o["ada"], b)[0] == c
         w.step({"ada": c, "tomas": life.scripts["tomas"].tick(o["tomas"], None)[0]})
     assert save_mind(twin) == save_mind(mind)
+
+
+def test_a_job_is_left_to_whoever_promised_it_until_the_term():
+    """By a goal that says so, or by counting on it; not for ever, and not when life is at stake."""
+    from goals import Goals
+    from mind import felt
+    life = Village(0, seed=1).step(2)
+    mind = life.minds["ada"]
+    p, state = mind.sense(life.world.observe()["ada"], []), mind.state
+    p["seen"]["roof"] = {**state["known"]["roof"], "minutes": 0, "kind": "worn roof", "state": {"sound": 0.3}}
+    goal = {"aim": "a sound roof", "skill": "patch", "while": [{"thing": "roof", "state": "sound", "below": 0.6}], "pull": 0.4}
+    waits = {**goal, "while": [*goal["while"], {"left_to": "tomas", "what": "mend your roof"}]}
+
+    def go(g, counts=None, by=2000, set_at=0, health=0.0, matters=1, **m):
+        x, now = Goals(), copy.copy(p)
+        x.goals, x.set_at, x.clock = [g], set_at, 1000
+        now["deficit"] = {**p["deficit"], "health": health}
+        promise = {"with": "tomas", "kind": "promised me", "what": "mend your roof", "state": "open", "said": 500, "by": by, "counts": counts,
+                   "needs": {"who": "tomas", "did": "mend", "target": "roof"}, **m}
+        out = x.step({**state, "matters": [promise] * matters, "skills": {"patch": [{"if": [], "do": ["mend", "roof"]}]}}, now, None)
+        return out["goals"][0]["step"] is None, felt(p["nature"], out, now["deficit"])["sound roof"] == 0
+
+    assert go(waits) == (True, True)                                # it says so, whatever one thinks of them
+    assert go(goal, counts=True) == (True, True)                    # a goal from before the promise rests as well
+    assert go(goal, counts=True, set_at=700) == (False, False)      # one set since was chosen knowing of it, and the gut goes along
+    assert go({**goal, "while": [{"thing": "roof", "state": "sound", "below": 0.2}]}, counts=True, set_at=700) == (True, True)        # only for when it gets worse
+    assert go(goal, counts=False) == go(goal) == (False, False)
+    assert go(waits, by=900) == go(waits, by=None) == go(waits, matters=0) == (False, False)      # past, without a term, or over
+    assert go(waits, kind="promised by me") == (False, False)
+    assert go(waits, needs=None) == (True, False)                   # nobody knows what act it is: only the goal waits
+    assert go(goal, counts=True, health=0.9) == (False, False)      # and one sees to it oneself when life is at stake
+
+
+def test_a_skill_that_only_puts_a_gift_away_does_not_see_to_that_job():
+    from goals import sees_to
+    from village import WITH_GIFTS
+    mind = Village(0, seed=1).step(2).minds["ada"]
+    for_it = lambda act: {n for n, rules in WITH_GIFTS.items() if sees_to(rules, act, mind.state["known"], mind.nature)}
+    assert for_it(["store", "hearth"]) == {"fetch wood", "fetch wood at any hour"}
+    assert for_it(["mend", "roof"]) == {"mend the roof"}
+    assert for_it(["store", "larder"]) == {"gather food", "farm"}
 
 
 if __name__ == "__main__":

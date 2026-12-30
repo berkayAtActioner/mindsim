@@ -6,7 +6,7 @@ from controller import load_mind, save_mind
 from heed import Heed
 from mind import PERSON, Mind
 from models import FakeClaude, FakeJev, Models
-from people import Matters, People, Restraint, tell_people
+from people import Matters, People, Restraint, tell_matter, tell_people
 from people_check import Tomas
 from talk import BE_THERE, NONE, SYSTEM, Talk
 from talk_check import SILENT, both, just, promises, talks, two
@@ -89,11 +89,36 @@ def test_code_works_out_how_to_keep_a_word():
 
 def test_nonsense_is_refused_and_does_no_harm():
     bad = [entry(what=""), entry(act="give", thing="my rack"), entry(act="oil", thing="ilse"), entry(thing="the moon"), entry(by=-3), entry(start=9, by=2), entry(act="give", thing="ilse"),
-           entry(act=BE_THERE, thing="you"), entry(act="fly", thing="my rack"), entry(act="give", thing="you", loads=["a mountain"]), entry(shows="my rack saws", thing="ilse's rack"), entry(by="soon")]
+           entry(act=BE_THERE, thing="you"), entry(act="fly", thing="my rack"), entry(act="give", thing="you", loads=["a mountain"]), entry(by="soon")]
     s = Shop(lambda p: {"say": "x" * 5000, "opens": bad, "closes": [{"what": "nothing", "how": "taken back"}, {"what": NONE, "how": "answered"}]}, lambda f: P(answer=.9, binds=.9)).ticks(6)
     s.talk.history.clear()
     s.tick(heard("Hm.")).ticks(6)
     assert not s.matters() and len(s.talk.history[0]["refused"]) == len(bad) + 2 and max(map(len, s.spoken)) <= 400
+
+
+def test_a_promise_counts_though_an_amount_would_not_show_it():
+    """In all 24 real mornings "I will bring it" was lost, because what is given to one's hands was said to show in the larder."""
+    s = Shop(lambda p: {"say": "Good.", "opens": [entry(what="give a saw", act="give", thing="you", loads=["saw"], shows="my rack saws")]} if "tomorrow" in just(p) else {}, lambda f: P(answer=.9, binds=.9)).ticks(4)
+    s.tick(heard("I will bring you a saw tomorrow.")).ticks(5)
+    assert s.matters() == [("promised me", "give a saw", "open")] and not s.talk.history[-1]["refused"] and not s.mind.state["matters"][0]["trace"]
+    s.tick(saw("give", "you", "saw")).ticks(2)
+    assert s.matters() == [("promised me", "give a saw", "kept")]
+
+
+def test_whether_one_counts_on_a_promise_is_kept_with_it_and_told():
+    def after(counts, **more):
+        s = Shop(lambda p: {"say": "Good.", "opens": [{**entry(), **({} if counts is None else {"counts_on": counts})}, {**entry("you promise them", "bring a saw", "give", "ilse", ["saw"]), "counts_on": False}]} if "tomorrow" in just(p) else {},
+                 lambda f: P(answer=.9, binds=.9)).ticks(4)
+        s.tick(heard("I will oil your rack tomorrow.")).ticks(5)
+        told = "\n".join(tell_people(s.mind.state, s.t))
+        assert all("counts" not in m for m in s.mind.state["matters"] if m["kind"] == "promised by me")       # one's own word is not a matter of trust
+        done = s.tick(saw("oil", "my rack")).ticks(2).mind.state["settled"]
+        return told, tell_matter(next(m for m in done if m["kind"] == "promised me"))
+    assert "; you count on it" in after(True)[0] and after(True)[1].endswith("it was done")
+    assert "; you do not count on it" in after(False)[0] and after(False)[1].endswith("it was done, though you had not counted on it")
+    assert "count" not in after(None)[0] + after(None)[1]
+    m = {"with": "ilse", "kind": "promised me", "what": "oil the rack", "needs": None, "state": "broken"}
+    assert tell_matter({**m, "counts": True}).endswith("it was not done, though you had counted on it") and tell_matter({**m, "counts": False}).endswith("it was not done")
 
 
 FISH_FIRST = {"say": "Oil it first, then you get a saw.", "opens": [entry("you ask them", "oil the rack first"), entry("you promise them", "give a saw", "give", "ilse", ["saw"], after="oil the rack first")]}

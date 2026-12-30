@@ -48,6 +48,7 @@ something you ask of them that is not over in a minute. Only what was really sai
   `thing` is what it is done to, by the name that this person uses for it. For something given it is the one who gets it, and "you" is the person you speak for. `loads`: what must be carried for it, any of these; empty if nothing.
   `only_after`: for a promise on a condition, on either side ("bring me wood and I will catch you a fish", "fish first, then you get wood"). The condition is an entry of its own: what you ask of them, what you promise, or a matter that is open already. \
 Put the `what` of that entry here, word for word. The promise then counts only once that is done, and falls away if it is not. Empty if there is no condition. If it hangs on something else, such as the weather, say so in `what` and use "none of these" for `act`.
+  `counts_on`: only for a promise of the other's: true if this person will now arrange things as if it will be done, false if they will go on as if it had not been said until they see it. It is what they think, and need not be what they say aloud. True for all other entries.
   `from_hours` and `by_hours`: counted from now; 0 for from_hours means at once, and 0 for by_hours means that no time was said. `shows`: an amount that will have gone up once it is done, if there is one.
 - `closes`: which of the matters open between the two these words end: taken back by the one who promised it, answered, or said anew, which is for a promise that you now replace with a more exact one."""
 
@@ -145,7 +146,8 @@ class Talk(Module):
                 thoughts.append(question)
         if opens or closes:
             self.batch = {"n": self.batch["n"] + 1, "matters": opens, "changes": closes}
-        return {"speech": speech, "understood": self.batch, "stay": self.stay(here, percept), "weighed": self.weighed, "thoughts": thoughts}
+        return {"speech": speech, "understood": self.batch, "stay": self.stay(here, percept), "weighed": self.weighed, "thoughts": thoughts,
+                "comes_and_goes": {k: (v, when, dict(lasted)) for k, (v, when, lasted) in self.since.items() if isinstance(v, bool) and k != "arms_full"}}
 
     def stay(self, here, percept):
         if any(percept["deficit"][n] >= self.URGENT for n in percept["nature"].body):
@@ -323,7 +325,7 @@ class Talk(Module):
             why={"type": "string", "description": "one sentence: what decides what they say"}, say=text, tone=one_of(TONES),
             opens={"type": "array", "items": thing(
                 whose=one_of(KINDS), what=text, act=one_of([*verbs, BE_THERE, NONE]), thing=one_of([*known, who, "you", NONE]),
-                loads={"type": "array", "items": one_of(loads) if loads else text}, from_hours=number, by_hours=number, shows=one_of([NONE, *sorted(amounts)]), only_after=text)},
+                loads={"type": "array", "items": one_of(loads) if loads else text}, from_hours=number, by_hours=number, shows=one_of([NONE, *sorted(amounts)]), only_after=text, counts_on={"type": "boolean"})},
             closes={"type": "array", "items": thing(what=one_of(matters or [NONE]), how=one_of(ENDS))})
 
     # ---- what the words mean
@@ -365,6 +367,8 @@ class Talk(Module):
             raise ValueError("the times make no sense")
         doer = "me" if kind in ("promised by me", "asked me") else who
         m = {"with": who, "kind": kind, "what": what, "from": self.clock + int(60 * start), "by": self.clock + int(60 * end) if end else None, "needs": None}
+        if kind == "promised me" and isinstance(x.get("counts_on"), bool):
+            m["counts"] = x["counts_on"]
         mine = kind == "promised by me"         # only one's own word is something to act on
         if x["act"] == NONE:
             return m
@@ -386,9 +390,8 @@ class Talk(Module):
         m["needs"] = {"who": doer, "did": x["act"], "target": target, **({"what": sorted(set(x["loads"]))} if x["loads"] else {})}
         if x["shows"] != NONE:
             name, _, amount = x["shows"].rpartition(" ")
-            if name != target or amount not in known.get(name, {}).get("state", {}):
-                raise ValueError(f"{x['shows']} would not show it")
-            m["trace"] = [{"thing": name, "state": amount, "more": 0.03}]
+            if name == target and amount in known.get(name, {}).get("state", {}):       # else it would not show there, but the promise stands: one sees it done or not
+                m["trace"] = [{"thing": name, "state": amount, "more": 0.03}]
         if mine:
             m["steps"] = self.steps(x["act"], target, sorted(set(x["loads"])), known, nature)
         return m

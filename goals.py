@@ -24,10 +24,11 @@ All tests in a list must hold. Things are judged by what the actor last saw:
     {"heard": "leaves", "days": 4}                      an event of this type, so recently
     {"after": ["fish", "river"]}                        this act has just been completed
     {"need": "warmth", "below": 40}                     or "above"; from 0 to 100, higher is better
+    {"left_to": "tomas", "what": "mend your roof"}      no longer up to somebody who promised it: that is over, or its time is past
 """
 import copy
 
-from mind import PERSON, Module, cost_of_dropping, minutes_to
+from mind import PERSON, Module, cost_of_dropping, felt, minutes_to
 
 
 def skills_of(state, nature):
@@ -42,6 +43,22 @@ def with_skills(nature, skills):
     return twin
 
 
+def still_theirs(state, clock):
+    """Promises made to one that have a term, and it is not past. Without a term one might wait for ever."""
+    return [m for m in state.get("matters", ()) if m["kind"] == "promised me" and m["by"] is not None and clock <= m["by"]]
+
+
+def sees_to(skill, act, known, nature):
+    """Is a skill for this act? Not if the act only puts away what one happens to hold: then no step of the skill fetches what the act needs."""
+    fetched = set()
+    for r in skill:
+        verb, thing = r["do"]
+        kinds = {known.get(thing, {}).get("kind"), nature.temperament.get("knows", {}).get(thing), *(k for x in r["if"] if x.get("thing") == thing for k in x.get("looks", ()))}
+        fetched |= {load for kind, load in nature.verbs[verb].get("takes", {}).items() if kind in kinds}
+    needs = [[v for x in r["if"] if x.get("sense") == "carrying" for v in x["is"]] for r in skill if r["do"] == act]
+    return any(not loads or fetched & set(loads) for loads in needs)
+
+
 class Conditions:
     """Judges the tests above, and keeps the times that some of them need."""
 
@@ -51,9 +68,11 @@ class Conditions:
         self.last = {}              # "verb thing" -> when it was last done
         self.just = []              # "verb thing" done this very tick
         self.heard = {}             # event type -> when
+        self.theirs = []            # what others have promised and still have time for
 
     def take_note(self, state, percept):
         self.clock += percept["nature"].tick_minutes
+        self.theirs = still_theirs(state, self.clock)
         self.just = []
         for c in state.get("commands", ()):
             if c.get("target") is not None:
@@ -80,6 +99,8 @@ class Conditions:
         if "heard" in test:
             when = self.heard.get(test["heard"])
             return when is not None and self.clock - when <= test["days"] * 1440
+        if "left_to" in test:
+            return not any((m["with"], m["what"]) == (test["left_to"], test["what"]) for m in self.theirs)
         if "need" in test:
             level = 100 * (1 - percept["deficit"][test["need"]])
             return level < test.get("below", 101) and level > test.get("above", -1)
@@ -100,6 +121,7 @@ class Conditions:
 class Goals(Conditions, Module):
     """Works out the next step of each goal and pulls towards it."""
     name = "goals"
+    WORRIES = (0.4, 0.8)        # between these lacks of the worst vital need, the gut takes back what was left to others
 
     def __init__(self, yields=None):
         """`yields`: (from, to). A goal loses its pull as a bodily need goes from the one lack to the other, if
@@ -109,6 +131,7 @@ class Goals(Conditions, Module):
         self.take_nothing_yet()
         self.goals = None           # a list; from the profile at first
         self.version = 0            # of the list, when a model sets it (see planning.py)
+        self.set_at = 0             # when the list was set
         self.since = {}             # (aim, skill) -> when that goal was taken up
         self.done = {}              # "verb thing" -> how often it was done
         self.lack = {}              # (aim, skill) -> since when it is short of something
@@ -129,7 +152,7 @@ class Goals(Conditions, Module):
             self.goals = [dict(g) for g in profile.get("goals", ())]
         new = state.get("new_goals")
         if new and new["n"] != self.version:
-            self.version, self.goals = new["n"], new["goals"]
+            self.version, self.goals, self.set_at = new["n"], new["goals"], self.clock
         goals = state.get("word_given", []) + self.goals
         self.since = {(g["aim"], g["skill"]): self.since.get((g["aim"], g["skill"]), self.clock)
                       for g in goals}
@@ -144,12 +167,13 @@ class Goals(Conditions, Module):
                     was, when = self.rose.get(f"{name} {k}", (v, 0))
                     self.rose[f"{name} {k}"] = (v, self.clock if v > was else when)
         spare, steps, wanted, nature, spoken_for = {}, [], 0.0, percept["nature"], None
+        left, rests = self.leave(known, percept, skills)
         empty = {**percept, "senses": {**percept["senses"], "carrying": "nothing", "arms_full": False}}
         plain, meant = percept, {**percept, "senses": {**percept["senses"], "carrying": "something for somebody"}}
         for g in goals:
             percept = meant if spoken_for and "steps" not in g else plain       # what is meant for somebody is not there for the rest
             step, skill = None, g.get("steps") or skills.get(g["skill"], ())      # it may have been given up
-            if all(self.holds(x, known, percept) for x in g.get("while", ())):
+            if not ("steps" not in g and any(sees_to(skill, act, known, nature) for act in rests)) and all(self.holds(x, known, percept) for x in g.get("while", ())):
                 for thing, firmly in g.get("spare", {}).items():
                     spare[thing] = max(firmly, spare.get(thing, 0.0))
                 step = self.next_step(skill, known, percept)
@@ -161,7 +185,7 @@ class Goals(Conditions, Module):
                 step = ["wait", away[step[1]]] if away[step[1]] in known else None
             steps.append(step)
         percept = plain
-        lost = cost_of_dropping(known, nature.urges(percept["deficit"]), percept, wanted)
+        lost = cost_of_dropping(known, felt(nature, {"left": left}, percept["deficit"]), percept, wanted)
         needy = self.needy(known, {*spare, *state.get("restraint", ())}, percept) if self.yields else {}
         for g, step in zip(goals, steps):
             now.append({"aim": g["aim"], "step": step, "pull": g["pull"], **self.progress(g, profile, known, percept)})
@@ -177,7 +201,29 @@ class Goals(Conditions, Module):
         for thing, firmly in spare.items():             # unless a goal needs it right now
             bids.setdefault(thing, -firmly)
         return {"goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done,
-                "load_wanted": wanted, **({"spoken_for": spoken_for} if "word_given" in state else {})}
+                "load_wanted": wanted, **({"left": left} if self.theirs else {"left": {}} if "left" in state else {}), **({"spoken_for": spoken_for} if "word_given" in state else {})}
+
+    def leave(self, known, percept, skills):
+        """What is left to others who have promised it: ({concern: how firmly}, the acts that goals from before the promise leave too).
+        It is left if a goal says so, or if one counts on it, but not while a goal set since the promise has one do that very thing oneself. The worry comes back as one's life is at stake, as in people.py."""
+        nature, (low, high) = percept["nature"], self.WORRIES
+        firm = 1 - min(1.0, max(0.0, (max((percept["deficit"][k] for k in nature.vital), default=0.0) - low) / (high - low)))
+        if not self.theirs or not firm:
+            return {}, []
+        named = {(x["left_to"], x["what"]) for g in self.goals for x in g.get("while", ()) if "left_to" in x}
+        left, rests = {}, []
+        for m in self.theirs:
+            n = m["needs"] or {}
+            if "did" not in n or not (m.get("counts") or (m["with"], m["what"]) in named):
+                continue
+            act = [n["did"], n["target"]]
+            if self.set_at >= m["said"] and any(sees_to(skills.get(g["skill"], ()), act, known, nature) and all(self.holds(x, known, percept) for x in g.get("while", ()))
+                                                for g in self.goals if not any("left_to" in x for x in g.get("while", ()))):
+                continue
+            left.update({k: firm for k, c in nature.beyond.items() if c.thing == n["target"] and any(h["verb"] == n["did"] for h in c.helps)})
+            if m.get("counts") and self.set_at < m["said"]:
+                rests.append(act)
+        return left, rests
 
     def needy(self, known, spare, percept):
         """Bodily need -> how far goals give way to it, from 0 to 1. Only for needs that can be met now:

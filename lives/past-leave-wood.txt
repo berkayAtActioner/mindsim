@@ -1,0 +1,20 @@
+
+1. left to them, who never come: waited, then done: 8 of 8
+   fetched / done -> at the end, promise:  12.8 / 13.3 -> 28.0, broken | 12.7 / 13.1 -> 28.72, broken | 13.2 / 13.6 -> 32.0, broken | 12.7 / 13.2 -> 24.82, broken | 13.9 / 14.2 -> 24.95, broken | 13.5 / 13.8 -> 32.23, broken | 14.3 / 15.1 -> 32.3, broken | 12.6 / 12.9 -> 35.85, broken
+   discomfort 0.113, lowest warmth 0.19 (mean 0.37)
+
+2. left to them, who come: nothing fetched before the term: 8 of 8
+   fetched / done -> at the end, promise:  13.1 / 14.7 -> 28.0, kept | 13.4 / 13.9 -> 26.72, kept | 16.0 / 17.0 -> 27.83, kept | 13.4 / 13.8 -> 28.0, kept | 12.9 / 13.2 -> 32.0, kept | 14.0 / 14.3 -> 28.0, kept | 14.0 / 14.3 -> 36.0, kept | 14.8 / 15.1 -> 28.0, kept
+   discomfort 0.045, lowest warmth 0.56 (mean 0.70)
+
+3. left to them, taken back after 6 hours: done before the term: 8 of 8
+   fetched / done -> at the end, promise:  7.0 / 8.0 -> 27.75, taken back | 8.0 / 9.1 -> 32.0, taken back | 6.8 / 7.2 -> 28.0, taken back | 6.7 / 7.7 -> 25.53, taken back | 7.2 / 7.4 -> 36.0, taken back | 6.8 / 7.0 -> 28.0, taken back | 6.8 / 7.1 -> 27.83, taken back | 8.0 / 8.2 -> 28.0, taken back
+   discomfort 0.083, lowest warmth 0.58 (mean 0.68)
+
+4. not counted on: done before the term: 8 of 8
+   fetched / done -> at the end, promise:  1.1 / 1.6 -> 28.0, not known | 1.1 / 1.5 -> 27.83, not known | 1.1 / 1.6 -> 26.22, not known | 1.1 / 1.6 -> 27.28, not known | 0.8 / 1.1 -> 28.0, not known | 0.8 / 1.1 -> 32.0, not known | 0.8 / 1.1 -> 40.0, not known | 0.8 / 1.0 -> 39.83, not known
+   discomfort 0.064, lowest warmth 0.56 (mean 0.67)
+
+5. counted on, only the goals from before: waited, then done: 8 of 8
+   fetched / done -> at the end, promise:  12.8 / 14.0 -> 17.03, broken | 13.0 / 13.4 -> 16.0, broken | 13.3 / 14.2 -> 25.23, broken | 13.2 / 14.1 -> 16.33, broken | 13.3 / 13.8 -> 25.52, broken | 13.5 / 14.1 -> 25.37, broken | 13.8 / 14.8 -> 26.13, broken | 12.9 / 13.2 -> 32.0, broken
+   discomfort 0.117, lowest warmth 0.03 (mean 0.28)
