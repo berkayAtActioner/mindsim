@@ -1,7 +1,7 @@
 # The contract between a world and a mind
 
 **Agreed and built 2026-12-26 for stepped worlds.** `contract.py` checks it, `toy.py` is the first
-world behind it. Not built: minds that speak, interviews, real-time worlds. It says what crosses the line between any world and
+world behind it. Not built: interviews, real-time worlds. It says what crosses the line between any world and
 any mind, so one mind can live in a grid, a text world, Minecraft or Unity.
 
 Which model thinks about what is *not* part of the contract. A world cannot tell whether a choice
@@ -90,7 +90,7 @@ importance belongs to the mind; it is the first question the router answers.
 - The world decides who could hear or see it, from physical facts such as distance and walls.
 - `what` is optional: what was carried off, given or put away, such as `"what": "food"`.
 - An act done to the actor has `"target": "you"`: "Tomas gave you wood".
-- A person nearby is also a thing, of kind `person`. Its `state` holds what anyone could see: what they are doing and carrying, how they look.
+- A person nearby is also a thing, of kind `person`. Its `state` holds what anyone could see: what they are doing and carrying, how they look, and `"asleep": true` if so.
 - First sent by `neighbours.py` (2026-12-28).
 - Both report only what was perceptible: the words, a raised voice, an act. Never what was
   meant: "Tomas apologized" is a reading, and belongs to the mind.

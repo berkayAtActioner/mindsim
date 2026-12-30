@@ -176,7 +176,7 @@ def test_two_sentences_in_one_day_both_reach_the_planner():
     calm = {"answer": .1, "soon": .1, "binds": .1}
     why, prompts, life = planned(says, lambda r: {"weigh": 0.1 if "Nice day" in r["state"]["just_now"] else 0.9, **calm})
     told = [w for w in why if "said to you" in w]
-    assert life.minds["ada"].module("heed").history[0]["facts"]["who_you_are"].startswith("You are Ada.")
+    assert life.minds["ada"].module("heed").history[0]["facts"]["who_you_are"].startswith("You are Ada")
     assert len(told) == 1 and "flooded" in told[0] and "Wolves" in told[0] and "Nice day" not in " ".join(why)
     assert "The people you know, and what is between you:" in prompts[-1]
 

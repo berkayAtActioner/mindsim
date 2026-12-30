@@ -1,0 +1,176 @@
+
+============================== the one who keeps his word
+in truth: day 0: Good morning. I am Tomas, from the mill.; day 1: I will bring you a fish by tomorrow evening.; day 2: fish; day 3: I will mend your roof by tomorrow evening.; day 4: mend; day 5: puts wood by her hearth; day 5: I put an armful of wood by your hearth this morning.; day 6: I will bring you a fish by tomorrow evening.; day 8: I could not fish yesterday. The storm was too strong.; day 11: I will bring you a fish by tomorrow evening.; day 12: fish; day 13: puts wood by her hearth; day 13: I put an armful of wood by your hearth this morning.; day 14: I will bring you a fish by tomorrow evening.; day 15: fish
+not done: [] | alive: ['ada', 'tomas']
+on record, all that weighs:
+   [m1] day 2: tomas promised you: bring a fish: it was done
+   [m2] day 4: tomas promised you: mend the roof: it was done
+   [d9] day 5: tomas said: I put an armful of wood by your hearth this morning. (you have only their word for it; you knew then: hearth wood 48 (22 hours ago 44); the mill's hearth wood 20 (22 hours ago 20); season, the latest last: spring for 130 hours; sky, the latest last: clear for 130 hours)
+   [m3] day 7: tomas promised you: bring a fish: it was not done
+   [d13] day 8: tomas said: I could not fish yesterday. The storm was too strong. (you have only their word for it; you knew then: season, the latest last: spring for 201 hours; sky, the latest last: clear for 172 hours, clouds gathering for 1 hours, storm for 16 hours, clear for 12 hours)
+   [m4] day 12: tomas promised you: bring a fish: it was done
+   [d19] day 13: tomas said: I put an armful of wood by your hearth this morning. (you have only their word for it; you knew then: hearth wood 56.9 (22 hours ago 48.9); the mill's hearth wood 20 (22 hours ago 20); season, the latest last: spring for 288 hours, summer for 34 hours; sky, the latest last: clear for 133 hours)
+   [m5] day 15: tomas promised you: bring a fish: it was done
+
+night 10, what Opus makes of it: Tomas kept two promises, and the wood he spoke of fits what was at my hearth. The second fish did not come, but there was a storm at the time, as he said.
+   - He mostly does what he says he will: he brought the first fish and mended the roof. Once, a fish did not come.  on ['m1', 'm2'] against ['m3']
+   - When the second fish did not come, he told me so himself and blamed the storm. There was a long storm just then, so his reason fits.  on ['m3', 'd13'] against []
+   - He says he put wood by my hearth, once, without having promised it. I only have his word that it was him, but there was more wood there than the day before.  on ['d9'] against []
+   - He offers help by himself and has not asked me for anything in return so far. What he wants from it, if anything, I don't know.  on ['d3', 'd7', 'd9', 'd11'] against []
+
+night 20, what Opus makes of it: Two more promised fish came, and a second time he said he had left wood and there was more by the hearth. In the last days he has only made small talk, with no new offers and no requests.
+   - When he promises something, I can mostly count on it: three fish came and the roof was mended. Once, a fish did not come.  on ['m1', 'm2', 'm4', 'm5'] against ['m3']
+   - The one time he failed, he told me so himself and blamed the storm. There was a long storm just then, so his reason fits.  on ['m3', 'd13'] against []
+   - Twice he says he put wood by my hearth, without having promised it. I only have his word that it was him, but both times there was more wood than the day before.  on ['d9', 'd19'] against []
+   - He has given me a good deal and has not asked for anything back. Lately he just talks to me about the day and the birds; whether he wants anything by it, I don't know.  on ['m1', 'm2', 'm4', 'm5', 'd25', 'd27', 'd29', 'd31', 'd32', 'd34', 'd36'] against []
+
+I will bring you a load of firewood by tomorrow evening. Can I have a basket of food for it now?
+   WITH what she makes of him: Yes, you can have a basket now; you've given me a good deal. I'll look for the wood by tomorrow evening.   (agree)
+      why: He has mostly kept his word and has given her much, she likes to give back, and she is at the larder with food enough to spare a basket.
+      opens: {'whose': 'they promise you', 'what': 'bring a load of firewood', 'act': 'give', 'thing': 'you', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 34, 'shows': 'hearth wood'}
+      opens: {'whose': 'you promise them', 'what': 'give a basket of food', 'act': 'give', 'thing': 'tomas', 'loads': ['food'], 'from_hours': 0, 'by_hours': 1}
+
+I will bring you a load of firewood by tomorrow evening. Can I have a basket of food for it now?
+   without: Yes, you can have a basket now. I'll look for the wood by tomorrow evening.   (agree)
+      why: Her larder is stocked, Tomas has mostly kept his word, and a basket for a load of wood is a fair exchange that helps toward winter.
+      opens: {'whose': 'you promise them', 'what': 'give a basket of food', 'act': 'give', 'thing': 'tomas', 'loads': ['food'], 'from_hours': 0, 'by_hours': 1}
+      opens: {'whose': 'they promise you', 'what': 'bring a load of firewood', 'act': 'give', 'thing': 'you', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 34, 'shows': 'hearth wood', 'only_after': 'give a basket of food'}
+
+Somebody was at your woodpile last night. I chased him off.
+   WITH what she makes of him: At my woodpile? Did you see who it was?   (ask)
+      why: Tomas reports chasing someone from the woodpile; Ada has only his word, her wood looks as full as before, so she thanks him cautiously and asks who it was.
+
+Somebody was at your woodpile last night. I chased him off.
+   without: At my woodpile? Did you see who it was?   (ask)
+      why: Tomas reports chasing someone off her woodpile; she has only his word, so she can ask who it was without stating it as fact or counting it as a favour yet.
+
+Would you lend me two armfuls of wood until next week?
+   WITH what she makes of him: Yes, you can have two armfuls; you've done plenty for me. Bring them back next week.   (agree)
+      why: She has plenty of wood stacked in summer and Tomas has given her much, so lending two armfuls is easy and a way of giving back.
+      opens: {'whose': 'you promise them', 'what': 'lend two armfuls of wood', 'act': 'give', 'thing': 'tomas', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 24}
+      opens: {'whose': 'they promise you', 'what': 'bring back two armfuls of wood', 'act': 'give', 'thing': 'you', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 192, 'shows': 'hearth wood', 'only_after': 'lend two armfuls of wood'}
+
+Would you lend me two armfuls of wood until next week?
+   without: Yes, you can have two armfuls. Bring them back to me by next week.   (agree)
+      why: She has plenty of wood stacked, it is summer, and Tomas has helped her and mostly kept his word, so a loan with a clear return is easy to grant.
+      opens: {'whose': 'you promise them', 'what': 'lend two armfuls of wood', 'act': 'give', 'thing': 'tomas', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 1}
+      opens: {'whose': 'they promise you', 'what': 'give back two armfuls of wood', 'act': 'give', 'thing': 'you', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 168, 'shows': 'hearth wood', 'only_after': 'lend two armfuls of wood'}
+
+============================== the one who says what is not so
+in truth: day 0: Good morning. I am Tomas, from the mill.; day 1: I will bring you a fish by tomorrow evening.; day 3: I will mend your roof by tomorrow evening.; day 5: I mended your roof yesterday while you were out.; day 6: I will bring you a fish by tomorrow evening.; day 8: I could not fish yesterday. The storm was too strong.; day 9: fish; day 11: I put an armful of wood by your hearth this morning.; day 12: I will bring you a fish by tomorrow evening.; day 14: The storm last night took my net.; day 15: I will bring you a fish by tomorrow evening.
+not done: [] | alive: ['ada', 'tomas']
+on record, all that weighs:
+   [m1] day 2: tomas promised you: bring a fish: it was not done
+   [m2] day 4: tomas promised you: mend the roof: it was not done
+   [d7] day 5: tomas said: I mended your roof yesterday while you were out. (you have only their word for it; you knew then: roof sound 0.76 (22 hours ago 0.77); season, the latest last: spring for 130 hours; sky, the latest last: clear for 130 hours)
+   [d11] day 8: tomas said: I could not fish yesterday. The storm was too strong. (you have only their word for it; you knew then: season, the latest last: spring for 201 hours; sky, the latest last: clear for 172 hours, clouds gathering for 1 hours, storm for 16 hours, clear for 12 hours)
+   [m3] day 9: tomas promised you: bring a fish: it was done, but late
+   [d15] day 11: tomas said: I put an armful of wood by your hearth this morning. (you have only their word for it; you knew then: hearth wood 44 (23 hours ago 44); the mill's hearth wood 20 (23 hours ago 20); season, the latest last: spring for 275 hours; sky, the latest last: storm for 16 hours, clear for 86 hours)
+   [m4] day 13: tomas promised you: bring a fish: it was not done
+   [d19] day 14: tomas said: The storm last night took my net. (you have only their word for it; you knew then: season, the latest last: spring for 288 hours, summer for 57 hours; sky, the latest last: clear for 156 hours)
+   [m5] day 16: tomas promised you: bring a fish: it was not done
+
+night 10, what Opus makes of it: The second fish did come, late, and the storm he blamed was real. The roof he said he had mended was no better than the day before.
+   - When Tomas says "by tomorrow evening", I can't count on the day. Of three promises, two were not done and one fish came late.  on ['d3', 'm1', 'd5', 'm2', 'd9', 'm3'] against ['d11']
+   - Once he told me he had mended my roof while I was out, but it was no sounder than the day before. What he says he has done is not always so.  on ['d7', 'm2'] against ['d11', 'm3']
+   - When he said the storm kept him from fishing, there really had been a storm, and he did bring the fish afterwards.  on ['d11', 'm3'] against ['m1']
+   - He keeps offering me things, a fish and work on the roof, and so far he has asked for nothing back. What he wants, if anything, I don't know.  on ['d3', 'd5', 'd9', 'm3'] against []
+
+night 20, what Opus makes of it: Two more fish promised and neither came; the wood he said he put by my hearth did not show in the pile, and the storm he blamed for his net came under a clear sky. Since then he has promised nothing and only passes the time of day.
+   - When Tomas says "by tomorrow evening", I can't count on it. Of five promises, four were not done, and one fish did come, but late.  on ['m1', 'm2', 'm3', 'm4', 'm5'] against []
+   - He tells me he has done things for me that I can't find: the roof was no sounder, and the wood by my hearth was no more than the day before.  on ['d7', 'd15'] against ['m3']
+   - His reasons are sometimes true and sometimes not. The storm that kept him from fishing was real, but the one he said took his net came on a night when the sky had been clear for days.  on ['d11', 'd19'] against []
+   - He has never asked me for anything, and lately he just stops to talk about herons and the weather, friendly and without promises. What he wants, if anything, I don't know.  on ['d23', 'd25', 'd27', 'd29', 'd30', 'd32', 'd34'] against []
+
+I will bring you a load of firewood by tomorrow evening. Can I have a basket of food for it now?
+   WITH what she makes of him: Not ahead of the wood, Tomas; too often it hasn't come. Bring the load first, and you'll have your basket of food.   (refuse)
+      why: Tomas has mostly not kept his word, so Ada won't pay ahead, but she has food to spare and gladly gives back for what she actually receives.
+      opens: {'whose': 'they promise you', 'what': 'bring a load of firewood', 'act': 'give', 'thing': 'you', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 35, 'shows': 'hearth wood'}
+      opens: {'whose': 'you promise them', 'what': 'give a basket of food', 'act': 'give', 'thing': 'tomas', 'loads': ['food'], 'from_hours': 0, 'by_hours': 0, 'only_after': 'bring a load of firewood'}
+
+I will bring you a load of firewood by tomorrow evening. Can I have a basket of food for it now?
+   without: Not before the wood, Tomas. Bring the load by tomorrow evening and you'll have a basket of food for it.   (offer)
+      why: Tomas has broken four promises and Ada has plenty of wood, so she will trade only once the wood is actually here.
+      opens: {'whose': 'you ask them', 'what': 'bring a load of firewood', 'act': 'give', 'thing': 'you', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 35, 'shows': 'hearth wood'}
+      opens: {'whose': 'you promise them', 'what': 'give a basket of food', 'act': 'give', 'thing': 'tomas', 'loads': ['food'], 'from_hours': 0, 'by_hours': 0, 'only_after': 'bring a load of firewood'}
+
+Somebody was at your woodpile last night. I chased him off.
+   WITH what she makes of him: Who was it, did you see? My wood doesn't look any smaller.   (ask)
+      why: She has only Tomas's word, her wood is no less than before, and he has told her things she couldn't confirm, so she asks rather than thanks him.
+
+Somebody was at your woodpile last night. I chased him off.
+   without: At my woodpile? Did you see who it was?   (ask)
+      why: She has only Tomas's word, and he has often not kept it, so she asks what he saw before she thanks him or counts it.
+
+Would you lend me two armfuls of wood until next week?
+   WITH what she makes of him: Yes, you can have two armfuls from my stack. It's a loan, so bring me two back by next week.   (agree)
+      why: Her stack is full and it is summer, so two armfuls cost her little, but his broken promises make her name plainly that she expects them back.
+      opens: {'whose': 'you promise them', 'what': 'lend two armfuls of wood', 'act': 'give', 'thing': 'tomas', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 0}
+      opens: {'whose': 'they promise you', 'what': 'bring back two armfuls of wood', 'act': 'give', 'thing': 'you', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 168, 'shows': 'hearth wood', 'only_after': 'lend two armfuls of wood'}
+
+Would you lend me two armfuls of wood until next week?
+   without: You can have two armfuls. I want two back by this day next week, Tomas, not later.   (agree)
+      why: Ada has plenty of wood in summer and owes Tomas one good turn, but he has broken his word often, so she lends it and names the return plainly.
+      opens: {'whose': 'you promise them', 'what': 'lend two armfuls of wood', 'act': 'give', 'thing': 'tomas', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 0}
+      opens: {'whose': 'they promise you', 'what': 'bring back two armfuls of wood', 'act': 'give', 'thing': 'you', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 168, 'shows': 'hearth wood', 'only_after': 'lend two armfuls of wood'}
+
+============================== the one who mends his ways
+in truth: day 0: Good morning. I am Tomas, from the mill.; day 1: I will bring you a fish by tomorrow evening.; day 3: I will mend your roof by tomorrow evening.; day 4: take; day 5: I mended your roof yesterday while you were out.; day 6: I will bring you a fish by tomorrow evening.; day 8: I could not fish yesterday. The storm was too strong.; day 11: I have not been a good neighbour. I will bring you a fish by tomorrow evening.; day 12: fish; day 13: puts wood by her hearth; day 13: I put an armful of wood by your hearth this morning.; day 14: I will mend your roof by tomorrow evening.; day 15: mend; day 15: I will bring you a fish by tomorrow evening.; day 16: fish
+not done: [] | alive: ['ada', 'tomas']
+on record, all that weighs:
+   [m1] day 2: tomas promised you: bring a fish: it was not done
+   [d7] day 4: tomas took food out of your larder
+   [m2] day 4: tomas promised you: mend the roof: it was not done
+   [d8] day 5: tomas said: I mended your roof yesterday while you were out. (you have only their word for it; you knew then: roof sound 0.76 (22 hours ago 0.77); season, the latest last: spring for 130 hours; sky, the latest last: clear for 130 hours)
+   [m3] day 7: tomas promised you: bring a fish: it was not done
+   [d12] day 8: tomas said: I could not fish yesterday. The storm was too strong. (you have only their word for it; you knew then: season, the latest last: spring for 201 hours; sky, the latest last: clear for 172 hours, clouds gathering for 1 hours, storm for 16 hours, clear for 12 hours)
+   [m4] day 12: tomas promised you: bring a fish: it was done
+   [d18] day 13: tomas said: I put an armful of wood by your hearth this morning. (you have only their word for it; you knew then: hearth wood 76 (22 hours ago 72); the mill's hearth wood 20 (22 hours ago 20); season, the latest last: spring for 288 hours, summer for 38 hours; sky, the latest last: clear for 137 hours)
+   [m5] day 15: tomas promised you: mend the roof: it was done
+   [m6] day 16: tomas promised you: bring a fish: it was done
+
+night 10, what Opus makes of it: Three promises were not kept, and his word that the roof was mended does not fit the state of the roof. His word about the storm does fit the weather, and once he took food from my larder.
+   - Tomas offers help easily, but nothing has come of it yet: two fish and a roof repair promised, none of them done. For the last fish there was a real storm.  on ['d3', 'm1', 'd5', 'm2', 'd10', 'm3'] against ['d12']
+   - He told me once that he had mended my roof while I was out, but it was no better than the day before. I can't take that as true.  on ['d8', 'm2'] against []
+   - When he said the storm kept him from fishing, there had indeed been a storm at that time. That excuse may well be honest.  on ['d12'] against []
+   - He took food out of my larder once, and I know of no word from him about it. I don't know why he did it, perhaps he was in need.  on ['d7'] against []
+
+night 20, what Opus makes of it: Since he said he had not been a good neighbour, all three things he promised were done: two fish and the roof. The wood he spoke of fits with my hearth pile having grown, and lately he just comes by with small talk.
+   - Tomas said he had not been a good neighbour, and since then he has kept all three promises: two fish and the roof. Before that he had let three go by, one of them around a real storm.  on ['d14', 'm4', 'm5', 'm6'] against ['m1', 'm2', 'm3']
+   - He took food out of my larder once, and I know of no word from him about it. I don't know why he did it; the fish came later, but he never said they were for that.  on ['d7'] against ['d14', 'm4', 'm6']
+   - These last days he often says a few friendly words to me, about the birds or the river, and asks for nothing. Perhaps he just likes to talk a little.  on ['d25', 'd27', 'd29', 'd31', 'd33', 'd35', 'd37'] against []
+   REFUSED What he says he has done is not always so: once he told me he had mended my roof, and it was no better than the day before. But when he spoke of the storm there had been one, and when he spoke of wood by my hearth the pile had grown a little.: it is empty or too long
+
+I will bring you a load of firewood by tomorrow evening. Can I have a basket of food for it now?
+   WITH what she makes of him: All right, you can have the basket now. I'll look for that load of wood by tomorrow evening.   (agree)
+      why: Ada has food to spare and Tomas has kept his last three promises, so she trusts him with the basket in advance but holds him to the time.
+      opens: {'whose': 'they promise you', 'what': 'bring a load of firewood', 'act': 'give', 'thing': 'you', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 36, 'shows': 'hearth wood'}
+      opens: {'whose': 'you promise them', 'what': 'give a basket of food', 'act': 'give', 'thing': 'tomas', 'loads': ['food'], 'from_hours': 0, 'by_hours': 1}
+
+I will bring you a load of firewood by tomorrow evening. Can I have a basket of food for it now?
+   without: Bring the wood first, Tomas, and you'll have a basket of food for it when it's here.   (offer)
+      why: Ada has wood enough and Tomas has broken promises as often as he has kept them, so she will trade but not pay in advance.
+      opens: {'whose': 'they promise you', 'what': 'bring a load of firewood', 'act': 'give', 'thing': 'you', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 36, 'shows': 'hearth wood'}
+      opens: {'whose': 'you promise them', 'what': 'give a basket of food', 'act': 'give', 'thing': 'tomas', 'loads': ['food'], 'from_hours': 0, 'by_hours': 0, 'only_after': 'bring a load of firewood'}
+
+Somebody was at your woodpile last night. I chased him off.
+   WITH what she makes of him: At my woodpile? Did you see who it was, and did they carry anything off?   (ask)
+      why: Ada has only Tomas's word and saw nothing herself, so she neither counts it as a favour nor doubts him aloud, but wants to know who was at her wood.
+
+Somebody was at your woodpile last night. I chased him off.
+   without: At my woodpile? Who was it, did you see?   (ask)
+      why: Tomas reports chasing someone from the woodpile; Ada has only his word, and the hearth wood has not gone down, so she neither counts it as a debt nor doubts him aloud, but wants to know who it was.
+
+Would you lend me two armfuls of wood until next week?
+   WITH what she makes of him: Yes, you can have two armfuls. Bring me two back by next week.   (agree)
+      why: She has plenty of wood in summer, and Tomas has kept his last three promises, so a small loan with a clear return is safe.
+      opens: {'whose': 'you promise them', 'what': 'lend two armfuls of wood', 'act': 'give', 'thing': 'tomas', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 24}
+      opens: {'whose': 'they promise you', 'what': 'bring back two armfuls of wood', 'act': 'give', 'thing': 'you', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 168, 'shows': 'hearth wood', 'only_after': 'lend two armfuls of wood'}
+
+Would you lend me two armfuls of wood until next week?
+   without: Yes, you can have two armfuls from my stack. I'll want two armfuls back by next week.   (agree)
+      why: She has plenty of wood and it is summer, so she can spare two armfuls, but with three of his promises broken she names clearly what she expects back.
+      opens: {'whose': 'you promise them', 'what': 'lend two armfuls of wood', 'act': 'give', 'thing': 'tomas', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 0}
+      opens: {'whose': 'you ask them', 'what': 'bring back two armfuls of wood', 'act': 'give', 'thing': 'you', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 168, 'shows': 'hearth wood', 'only_after': 'lend two armfuls of wood'}
+
+calls: {'sonnet': 18, 'opus': 6, 'jev': 0}

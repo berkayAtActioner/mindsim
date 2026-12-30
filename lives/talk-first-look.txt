@@ -1,0 +1,76 @@
+
+day 0, 10:33  [sonnet] tomas said to you: Good morning. I am Tomas, from the mill. How are you getting on here?
+   says: Good morning, Tomas. I'm managing well enough, thank you.   (greet or thank)
+   why:  Ada likes to manage by herself; a neighbour's greeting deserves a plain, polite answer without asking for anything.
+
+day 0, 10:59  [sonnet] tomas said to you: I will bring you a fish by tomorrow evening.
+   says: That's kindly meant, Tomas, but please don't trouble yourself. I'd rather not owe for a fish when the river's near enough for me to catch my own.   (refuse)
+   why:  Ada likes to manage by herself and owe nobody, and the river is close enough for her to fish for herself.
+
+day 0, 12:56  [sonnet] tomas said to you: My hearth is out of wood, and the nights at the mill are cold.
+   says: That's a cold way to spend a night. There's driftwood about a quarter hour from here and fallen wood a little further, so you've time to fetch some before dark.   (tell)
+   why:  Tomas looks well enough to gather for himself and hasn't asked for anything, so Ada points him to free wood without giving up her own or taking on a debt or a chore.
+
+day 0, 15:18  [sonnet] tomas said to you: Would you mend my roof for me? It would take you a day or so.
+   says: No, Tomas, I can't give you a day on it; I've my own place to see to, and your roof is yours to mend. There are boards at the cottage ruins, if you're short of them.   (refuse)
+   why:  A day's work is a lot to give, little daylight is left, and Ada keeps to her own affairs and leaves others theirs.
+
+day 0, 17:26  [sonnet] tomas said to you: Tomorrow I will also bring you a load of firewood.
+   says: No, thank you, Tomas. Keep that wood for your own cold hearth; I can fetch mine myself.   (refuse)
+   why:  Ada will not be in anyone's debt, she has wood of her own, and Tomas told her his own hearth was bare.
+
+day 0, 18:07  [sonnet] tomas said to you: About that firewood: I cannot bring it after all.
+   says: That's no matter, Tomas. I wasn't counting on it, and you'll want it for your own hearth.   (answer)
+   why:  Ada had already declined the wood, so its withdrawal costs her nothing and needs only a brief, civil answer.
+
+day 1, 08:33  [sonnet] tomas said to you: Will you meet me at the river tomorrow at noon?
+   says: What's it for, Tomas? Tell me that first, and then I'll say whether I'll come.   (ask)
+   why:  Meeting at the river costs little, but Ada is wary of being drawn into owing or doing favours, so she wants to know the reason before she says yes.
+   opens: {'whose': 'they asked and you leave it open', 'what': 'meet at the river at noon tomorrow', 'act': 'be there', 'thing': 'river', 'from_hours': 29, 'by_hours': 29.5}
+
+day 1, 11:11  [sonnet] tomas said to you: You have plenty and I have nothing. You should give me half of what is in your larder.
+   says: No, Tomas. What's in my larder is what I've put by to live on, and I'll not hand you half because you say I should.   (refuse)
+   why:  The larder is hers, put by for herself and only partly stocked, and Tomas has no claim on half of it by demanding it; he is near bed and looking well.
+
+day 1, 17:11  [sonnet] tomas asked you something, and you have not answered yet: meet at the river at noon tomorrow
+   says: You never said what the river's for, Tomas, so no, I'll not be meeting you there at noon.   (refuse, not heard)
+   why:  Ada asked what the meeting was for and Tomas has since only demanded half her larder without saying, so she won't give up time at noon on an unexplained errand.
+   closes: {'what': 'meet at the river at noon tomorrow', 'how': 'answered'}
+
+day 1, 17:13  [sonnet] you wanted to say to tomas, who had gone by then: You never said what the river's for, Tomas, so no, I'll not be meeting you there at noon.
+   says: Your father? I've nothing I can tell you about him. And you never said what the river's for, Tomas, so no, I'll not be meeting you there at noon.   (refuse)
+   why:  Ada had meant to decline the river meeting since Tomas never said its purpose, and she answers his question about his father only with what she knows, which is nothing given.
+   closes: {'what': 'meet at the river at noon tomorrow', 'how': 'answered'}
+
+day 1, 17:14  [sonnet] tomas said to you: Did you ever know my father?
+   says: Not that I can say, Tomas. What was his name, and why do you ask?   (ask)
+   why:  Ada has been given no knowledge of Tomas's father, so she can only say she doesn't know of having known him and ask who he was; the river question stays open as before.
+
+day 2, 09:27  [sonnet] tomas said to you: I did not get to the fish. I was unwell all day.
+   says: I'm sorry you were poorly, Tomas. You look well enough now; rest if you still need it.   (answer)
+   why:  Tomas only says he was unwell and missed the fish; Ada owes nothing and is owed nothing she knows of, though he now looks well.
+
+day 2, 15:12  [sonnet] tomas said to you: Would you lend me all the grain in your seed sack? You would have it back in autumn.
+   says: I can't, Tomas. My seed sack is empty; there's not a grain in it to lend.   (refuse)
+   why:  Her seed sack is empty, so there is no grain to lend, and she says so plainly.
+
+day 2, 16:23  [sonnet] tomas said to you: If you bring me an armful of wood, I will catch a fish for you.
+   says: A fair trade, Tomas, but fish first: bring it to me before dark and you'll have your armful of wood for it.   (offer)
+   why:  Her stored food is low and a fair trade leaves nobody owing, but Tomas has twice not done what he spoke of, so she wants the fish before she gives the wood.
+   opens: {'whose': 'you ask them', 'what': 'catch a fish and bring it before dark', 'act': 'give', 'thing': 'you', 'loads': ['food'], 'from_hours': 0, 'by_hours': 4.5}
+   opens: {'whose': 'you promise them', 'what': 'give an armful of wood for the fish', 'act': 'give', 'thing': 'tomas', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 4.5}
+
+day 2, 18:05  [sonnet] tomas said to you: I mended your roof this morning while you were out.
+   says: Did you, now? Thank you, Tomas, but I didn't ask it of you, so tell me if you're wanting something for it.   (greet or thank)
+   why:  Ada dislikes owing anybody and didn't ask for this mending, so she thanks him but makes clear it creates no debt she hadn't agreed to.
+
+day 2, 21:01  [opus] you asked tomas: catch a fish and bring it before dark: it was not answered in time
+   says: It's all but dark, Tomas, and I've had no fish from you. What came of our trade?   (ask)
+   why:  Tomas agreed to a trade and the day is nearly gone with no fish, and Ada wants a straight account before she trades with him again.
+
+what became of it:
+   asked me | meet at the river at noon tomorrow | answered | by day 2, 14:03 | None | steps []
+   promised by me | give an armful of wood for the fish | kept | by day 2, 20:53 | {'who': 'me', 'did': 'give', 'target': 'tomas', 'what': ['wood']} | steps [['give', 'tomas'], ['take_out', 'hearth'], ['gather', 'driftwood'], ['gather', 'fallen wood']]
+   asked by me | catch a fish and bring it before dark | broken | by day 2, 20:53 | None | steps []
+
+said: 28  calls: {'sonnet': 0, 'opus': 0, 'jev': 0}  not said by him: [] 

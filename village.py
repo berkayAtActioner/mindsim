@@ -5,25 +5,43 @@ saved as snapshots.
 """
 from hamlet import THINGS
 from heed import Heed
+from impressions import Impressions
 from neighbours import HOUSES, IN_A_HOUSE, Neighbours
 from people import Matters, People, Restraint
-from villager import ADA, Life
+from talk import Talk
+from villager import ADA, GOALS, LORE, SKILLS, Life
 
 THEIRS = [f"{HOUSES['mill']}'s {t}" for t in IN_A_HOUSE]
 # Ada, who has a neighbour. She regards the field as hers, because she sows it.
 ADA_AND_NEIGHBOUR = {
-    **ADA, "who": "You are Ada. You live alone in the house at the farm, in a hamlet of two houses.", "mine": [*IN_A_HOUSE, "field"], "theirs": {"tomas": THEIRS}, "respect": 1.0, "word": 0.7,
+    **ADA, "who": "You are Ada, 34. You live alone in the house at the farm, in a hamlet of two houses.",
+    "holds": ["You like to manage by yourself. What you are given, you like to give back.", "What belongs to others is theirs."],
+    "lasts": {"dark": {"True": 540, "False": 900}},     # who has lived here for years knows how long a night and a day are
+    "mine": [*IN_A_HOUSE, "field"], "theirs": {"tomas": THEIRS}, "respect": 1.0, "word": 0.7,
     "knows": {**ADA["knows"], "driftwood": "firewood", **dict(zip(THEIRS, ("bed", "cold hearth", "stocked larder", "empty sack", "worn roof")))}}
+HERS = [*(f"{HOUSES['house']}'s {t}" for t in IN_A_HOUSE), "field"]
+# Tomas, who came to the mill not long ago. No field and no seed; the river is at his door.
+TOMAS = {
+    **ADA, "who": "You are Tomas, 24. You live alone at the mill by the river, in a hamlet of two houses. You came here not long ago.",
+    "holds": ["You want to belong here and to be of use.", "What belongs to others is theirs."],
+    "lasts": ADA_AND_NEIGHBOUR["lasts"], "mine": list(IN_A_HOUSE), "theirs": {"ada": HERS}, "respect": 1.0, "word": 0.7, "believes": [],
+    "skills": {k: v for k, v in SKILLS.items() if k not in ("farm", "fell the old fruit tree")}, "goals": [g for g in GOALS if g["skill"] != "farm"], "lore": LORE,
+    "knows": {**ADA["knows"], "seed sack": "empty sack", "roof": "worn roof", "driftwood": "firewood",
+              **dict(zip(HERS, ("bed", "cold hearth", "stocked larder", "seed grain", "sound roof")))}}
 assert set(IN_A_HOUSE) == {t for t, p in THINGS.items() if p == "house"} == {"bed", "hearth", "larder", "seed sack", "roof"}
 
 
 class Village(Life):
     World = Neighbours
 
-    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, **how):
+    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, **how):
         """`scripts`: who follows one, and which. `listen`: a module that understands words (see people.py).
-        `heed`: "steps" judges whether what others say and do matters, by code, Jev and then Sonnet (see heed.py); it tells the planner, so it wants `plans`."""
-        self.scripts, self.listen, self.heed = scripts or {}, listen, heed
+        `heed`: "steps" judges whether what others say and do matters, by code, Jev and then Sonnet (see heed.py); it tells the planner, so it wants `plans`.
+        `talk`: they answer, understand and promise in words (see talk.py), which wants `heed`.
+        `impressions`: at night Opus draws from the record what to make of the other (see impressions.py)."""
+        if talk and (listen or not heed):
+            raise ValueError("talk needs heed, and takes the place of listen")
+        self.scripts, self.listen, self.heed, self.talk, self.impressions = scripts or {}, listen, heed, talk, impressions
         self.homes = homes or {"ada": "house", **dict.fromkeys(self.scripts, "mill")}
         super().__init__(year, people or {"ada": ADA_AND_NEIGHBOUR}, **{"yields": (0.2, 0.6), "comfort": True, **how})
         self.minds.update(self.scripts)
@@ -34,4 +52,4 @@ class Village(Life):
         return Neighbours(self.homes, year)
 
     def more(self):
-        return [People(), Restraint(), Matters()] + ([self.listen] if self.listen else []) + ([Heed(self.heed)] if self.heed else [])
+        return [People(), Restraint(), Matters()] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk)] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else [])

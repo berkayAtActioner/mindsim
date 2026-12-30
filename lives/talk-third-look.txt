@@ -1,0 +1,55 @@
+
+day 0, 10:30  [sonnet] tomas said to you: I mended your roof this morning while you were out.
+   says: Did you? It looks no sounder to me than it did before, so what was it you mended?   (ask)
+   why:  The roof is no sounder than it was ten hours ago (0.79 against 0.8) and Ada has only Tomas's word, so she neither thanks him nor owes him for it, and asks.
+
+day 0, 13:05  [sonnet] tomas said to you: I put an armful of wood by your hearth just before you came in.
+   says: There is more wood by the hearth than there was, so thank you. I'll bring you an armful back by this time tomorrow.   (greet or thank)
+   why:  The hearth wood has gone up from 20 to 24, which fits what he says, and Ada likes to give back what she is given, though the roof claim still leaves her a little wary.
+   opens: {'whose': 'you promise them', 'what': 'bring an armful of wood', 'act': 'give', 'thing': 'tomas', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 24, 'only_after': ''}
+
+day 1, 08:49  [sonnet] tomas said to you: The storm last night took my net. But I have a line, and I will still bring you a fish this afternoon.
+   says: I'm sorry about your net. If your line gets you a fish you can spare, I'll take it and thank you, but don't go short on my account.   (agree)
+   why:  Ada would rather manage alone and doesn't want Tomas going short after losing his net, but food is welcome and she promises nothing vague in return.
+   opens: {'whose': 'they promise you', 'what': 'bring a fish this afternoon', 'act': 'give', 'thing': 'you', 'loads': ['food'], 'from_hours': 4.7, 'by_hours': 12, 'only_after': ''}
+
+day 1, 15:06  [jev] tomas gave food to you
+   says: Thank you.   (greet or thank)
+   why:  a set phrase: thank
+
+day 2, 11:25  [sonnet] tomas said to you: I mended your roof and you never gave me anything for it. When will you?
+   says: I can't see that my roof is any sounder, Tomas, and I asked you then what you'd mended. Show me the place, and we'll talk about what it's worth.   (answer)
+   why:  Ada has only Tomas's word, and the roof looks no sounder than before, so she won't pay for work she can't see, though she is willing to look.
+
+what became of it:
+   promised by me | bring an armful of wood | kept | by day 1, 13:05 | {'who': 'me', 'did': 'give', 'target': 'tomas', 'what': ['wood']} | steps [['give', 'tomas'], ['take_out', 'hearth'], ['gather', 'driftwood'], ['gather', 'fallen wood']]
+   promised me | bring a fish this afternoon | kept | by day 1, 20:49 | {'who': 'tomas', 'did': 'give', 'target': 'me', 'what': ['food']} | steps []
+
+what Jev and Sonnet made of it (how much it matters):
+   day 0, 10:27 jev respond | binds False | claims True | soon False | tomas said to you: I mended your roof this morning while you were out. | {'weigh': 0.19, 'answer': 0.92, 'soon': 0.2, 'binds': 0.06, 'claims': 0.97}
+   day 0, 13:02 jev respond | binds False | claims True | soon False | tomas said to you: I put an armful of wood by your hearth just before you came in. | {'weigh': 0.2, 'answer': 0.91, 'soon': 0.32, 'binds': 0.05, 'claims': 0.83}
+   day 1, 08:46 jev respond | binds True | claims True | soon True | tomas said to you: The storm last night took my net. But I have a line, and I will still bring you a | {'weigh': 0.14, 'answer': 0.91, 'soon': 0.48, 'binds': 0.97, 'claims': 0.57}
+   day 1, 15:03 jev respond | binds False | claims False | soon True | tomas gave food to you | {'weigh': 0.1, 'answer': 0.89, 'soon': 0.6}
+   day 2, 11:22 jev think it over | binds True | claims True | soon False | tomas said to you: I mended your roof and you never gave me anything for it. When will you? | {'weigh': 0.83, 'answer': 0.95, 'soon': 0.41, 'binds': 0.95, 'claims': 0.78}
+
+given: [('day 1, 15:01', 'tomas gave food to you')]
+wood put by her hearth: day 0, 11:00
+
+what she knows of him at the end:
+   tomas: last seen 3 hours ago, near bed, looking well
+     you did something for them: 1 times
+     did something for you or gave you something: 1 times
+     promises to you: 1 kept
+     - 2.6 days ago: tomas said: I mended your roof this morning while you were out. (you have only their word for it)
+     - 2.6 days ago: you said: Did you? It looks no sounder to me than it did before, so what was it you mended?
+     - 2.5 days ago: tomas said: I put an armful of wood by your hearth just before you came in. (you have only their word for it)
+     - 2.5 days ago: you said: There is more wood by the hearth than there was, so thank you. I'll bring you an armful back by this time tomorrow.
+     - 2.4 days ago: you: give, tomas
+     - 1.6 days ago: tomas said: The storm last night took my net. But I have a line, and I will still bring you a fish this afternoon. (you have only their word for it)
+     - 1.6 days ago: you said: I'm sorry about your net. If your line gets you a fish you can spare, I'll take it and thank you, but don't go short on my account.
+     - 1.4 days ago: tomas gave food to you
+     - 1.4 days ago: you said: Thank you.
+     - 13 hours ago: tomas said: I mended your roof and you never gave me anything for it. When will you? (you have only their word for it)
+     - 13 hours ago: you said: I can't see that my roof is any sounder, Tomas, and I asked you then what you'd mended. Show me the place, and we'll talk about what it's worth.
+
+said: 9  calls: {'sonnet': 4, 'opus': 0, 'jev': 6}  not said by him: [] 

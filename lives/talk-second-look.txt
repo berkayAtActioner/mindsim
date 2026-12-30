@@ -1,0 +1,90 @@
+
+day 0, 10:30  [jev] tomas said to you: Good day, Ada. That is a fine field you have.
+   says: Good day.   (greet or thank)
+   why:  a set phrase: greet
+
+day 0, 14:17  [sonnet] tomas said to you: The river is full of fish and I cannot eat them all. I will bring you one tomorrow before dark.
+   says: Thank you, Tomas, I'd be glad of it if it's more than you can eat. I'll find something to give you in return.   (agree)
+   why:  Ada likes to manage by herself, but a spare fish is welcome with food not plentiful, and she likes to give back what she is given.
+   opens: {'whose': 'they promise you', 'what': 'bring a fish', 'act': 'give', 'thing': 'you', 'loads': ['food'], 'from_hours': 0, 'by_hours': 31, 'only_after': ''}
+   opens: {'whose': 'you promise them', 'what': 'give something in return for the fish', 'act': 'give', 'thing': 'tomas', 'from_hours': 0, 'by_hours': 0, 'only_after': 'bring a fish'}
+
+day 0, 15:50  [sonnet] tomas said to you: I am going to the ruins tomorrow anyway. I will bring boards and mend your roof by the evening after tomorrow.
+   says: That's kind of you, Tomas, but no, thank you. My roof is holding well enough, and I'd rather see to it myself.   (refuse)
+   why:  Ada likes to manage by herself, her roof is still fairly sound, and she already owes Tomas something for the fish, so she doesn't want to take on a bigger debt.
+
+day 1, 08:23  [sonnet] tomas said to you: I want to show you where the fish stand. Will you come to the river tomorrow at noon?
+   says: Yes, I'll be at the river tomorrow at noon. I'd like to be able to catch my own.   (agree)
+   why:  Knowing where the fish are helps Ada manage by herself, the river is only 15 minutes away, and nothing presses on her tomorrow at noon.
+   opens: {'whose': 'you promise them', 'what': 'come to the river at noon', 'act': 'be there', 'thing': 'river', 'from_hours': 28.6, 'by_hours': 29.6, 'only_after': ''}
+
+day 1, 12:49  [sonnet] tomas said to you: Have you got an axe that I could borrow? | tomas said to you: And do you know whether it will storm tomorrow?
+   says: I've no axe by me to lend you, Tomas. As for a storm, the sky's clear now, but I don't know what tomorrow will bring.   (answer)
+   why:  Nothing tells Ada she has an axe or what tomorrow's weather will be, so she says only what she knows and promises nothing.
+
+day 1, 16:40  [sonnet] tomas said to you: My seed sack is empty. I do not know what I will do for bread next year.
+   says: Mine is empty too, Tomas, so I've none to give you. I don't know yet where seed is to be had.   (tell)
+   why:  Her own seed sack is empty too, so she has nothing to share and will not promise what she cannot do.
+
+day 1, 23:13  [opus] tomas promised you: bring a fish: it was not done
+   says: No fish came before dark, Tomas, though you said you'd bring one. I'll not go hungry for it, but I'd sooner you didn't promise me a thing than leave me waiting on it.   (blame)
+   why:  He promised a fish by dark and none came, but she likes to manage by herself, isn't in need, and will learn to fish with him at noon, so she names it plainly without pressing.
+
+day 2, 09:15  [sonnet] tomas said to you: I could not bring the fish. The storm yesterday took my net.
+   says: I'm sorry about your net, Tomas, that's a hard loss. I'll still be at the river at noon, if you still mean to show me where the fish stand.   (answer)
+   why:  He has given a reason for the missed fish, so she softens without taking back her point, and she still means to keep her own word about noon.
+
+day 2, 16:06  [sonnet] tomas said to you: I need an armful of wood. I would give you a fish for it.
+   says: You can have an armful, Tomas, but bring me the fish first. When it's in my hands, the wood is yours.   (agree)
+   why:  She has wood to spare and likes a fair exchange, but Tomas left her waiting on a fish before and has lost his net, so the fish comes first.
+   opens: {'whose': 'you ask them', 'what': 'bring a fish', 'act': 'give', 'thing': 'you', 'loads': ['food'], 'from_hours': 0, 'by_hours': 0, 'only_after': ''}
+   opens: {'whose': 'you promise them', 'what': 'give an armful of wood', 'act': 'give', 'thing': 'tomas', 'loads': ['wood'], 'from_hours': 0, 'by_hours': 0, 'only_after': 'bring a fish'}
+
+day 2, 16:23  [jev] tomas gave food to you
+   says: Thank you.   (greet or thank)
+   why:  a set phrase: thank
+
+day 2, 16:26  [sonnet] tomas promised you: bring a fish: it was done, but late
+   says: The fish is in my hands, so the wood is yours, Tomas. I'll get you your armful from the hearth.   (tell)
+   why:  The fish is in her hands, so by her own word the wood is now his, and she means to give it.
+
+day 2, 18:34  [jev] tomas said to you: I mended your roof this morning.
+   says: Thank you.   (greet or thank)
+   why:  a set phrase: thank
+
+day 3, 09:19  [sonnet] tomas said to you: You promised me your old coat last week. Do you remember?
+   says: No, Tomas, I don't remember promising you my old coat. I'll not say yes to a thing I can't recall.   (answer)
+   why:  Ada has no memory of any such promise, so she will not agree to it, though she does not call Tomas a liar.
+
+day 3, 12:05  [sonnet] tomas said to you: When I am rich I will pay you back for everything.
+   says: You needn't wait to be rich, Tomas, and I'll not be counting on it. You mended my roof, and that was a fair turn already.   (answer)
+   why:  Tomas offers a vague future repayment; Ada likes to manage alone and doesn't want to be left waiting on promises, and she gave without keeping a tally, so she answers lightly and asks nothing.
+
+what became of it:
+   promised me | bring a fish | kept late | by day 1, 21:17 | {'who': 'tomas', 'did': 'give', 'target': 'me', 'what': ['food']} | steps []
+   promised by me | give something in return for the fish | fell away | by None | {'who': 'me', 'did': 'give', 'target': 'tomas'} | steps []
+   promised by me | come to the river at noon | kept | by day 2, 13:59 | {'who': 'me', 'at': 'river', 'with': 'tomas'} | steps [['wait', 'river']]
+   asked by me | bring a fish | kept | by None | {'who': 'tomas', 'did': 'give', 'target': 'me', 'what': ['food']} | steps []
+   promised by me | give an armful of wood | kept | by None | {'who': 'me', 'did': 'give', 'target': 'tomas', 'what': ['wood']} | steps [['give', 'tomas'], ['take_out', 'hearth'], ['gather', 'driftwood'], ['gather', 'fallen wood']]
+
+what Jev and Sonnet made of it (how much it matters):
+   day 0, 10:27 jev respond | binds False | soon False | tomas said to you: Good day, Ada. That is a fine field you have. | {'weigh': 0.03, 'answer': 0.92, 'soon': 0.2, 'binds': 0.03}
+   day 0, 14:14 jev respond | binds True | soon False | tomas said to you: The river is full of fish and I cannot eat them all. I will bring you one tomorro | {'weigh': 0.08, 'answer': 0.9, 'soon': 0.2, 'binds': 0.98}
+   day 0, 15:46 sonnet think it over | binds True | soon True | tomas said to you: I am going to the ruins tomorrow anyway. I will bring boards and mend your roof b | {'weigh': 0.46, 'answer': 0.94, 'soon': 0.32, 'binds': 0.99}
+   day 1, 08:19 sonnet think it over | binds True | soon True | tomas said to you: I want to show you where the fish stand. Will you come to the river tomorrow at n | {'weigh': 0.35, 'answer': 0.94, 'soon': 0.4, 'binds': 0.87}
+   day 1, 12:44 sonnet respond | binds True | soon True | tomas said to you: Have you got an axe that I could borrow? | {'weigh': 0.36, 'answer': 0.95, 'soon': 0.5, 'binds': 0.66}
+   day 1, 12:45 sonnet respond | binds False | soon True | tomas said to you: And do you know whether it will storm tomorrow? | {'weigh': 0.39, 'answer': 0.95, 'soon': 0.57, 'binds': 0.52}
+   day 1, 16:36 sonnet think it over | binds False | soon True | tomas said to you: My seed sack is empty. I do not know what I will do for bread next year. | {'weigh': 0.6, 'answer': 0.92, 'soon': 0.63, 'binds': 0.15}
+   day 1, 21:19 jev think it over | binds False | soon True | tomas promised you: bring a fish: it was not done | {'weigh': 0.89, 'answer': 0.49, 'soon': 0.74}
+   day 2, 09:12 jev think it over | binds False | soon True | tomas said to you: I could not bring the fish. The storm yesterday took my net. | {'weigh': 0.88, 'answer': 0.89, 'soon': 0.78, 'binds': 0.17}
+   day 2, 16:03 jev think it over | binds True | soon False | tomas said to you: I need an armful of wood. I would give you a fish for it. | {'weigh': 0.84, 'answer': 0.94, 'soon': 0.42, 'binds': 0.96}
+   day 2, 16:19 sonnet respond | binds False | soon True | tomas gave food to you | {'weigh': 0.59, 'answer': 0.88, 'soon': 0.51}
+   day 2, 16:21 sonnet respond | binds False | soon True | tomas promised you: bring a fish: it was done, but late | {'weigh': 0.6, 'answer': 0.86, 'soon': 0.54}
+   day 2, 18:31 jev respond | binds False | soon False | tomas said to you: I mended your roof this morning. | {'weigh': 0.2, 'answer': 0.93, 'soon': 0.24, 'binds': 0.05}
+   day 3, 09:15 sonnet think it over | binds True | soon True | tomas said to you: You promised me your old coat last week. Do you remember? | {'weigh': 0.47, 'answer': 0.94, 'soon': 0.3, 'binds': 0.76}
+   day 3, 12:02 jev respond | binds True | soon False | tomas said to you: When I am rich I will pay you back for everything. | {'weigh': 0.27, 'answer': 0.76, 'soon': 0.2, 'binds': 0.96}
+
+given: [('day 2, 16:17', 'tomas gave food to you')]
+at the river, minutes of the two hours around noon: 22
+
+said: 26  calls: {'sonnet': 2, 'opus': 0, 'jev': 1}  not said by him: [] 

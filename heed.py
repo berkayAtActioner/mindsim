@@ -5,9 +5,9 @@
     Sonnet  the same facts when Jev is unsure, not told what Jev thought
 
 Each thing is judged by itself, so one sentence does not silence the next. What is to be thought over reaches the planner (planning.py).
-What asks for an answer is only marked: nothing here speaks. Nothing here knows which world it is in. docs/design/neighbours.md says why.
+What asks for an answer is only marked: talk.py speaks. Nothing here knows which world it is in. docs/design/neighbours.md says why.
 
-Published for one tick each: state["heeded"] = [{"n", "minute", "level", "text", "by", "soon", "binds", "why", "who_judged"}, ...]
+Published for one tick each: state["heeded"] = [{"n", "minute", "level", "text", "by", "soon", "binds", "why", "who_judged", "how", "facts"}, ...]
     level: one of LEVELS    soon: something is lost if nobody thinks of it until tomorrow    binds: words that leave something open between the two
 
 Not in MODULES: pass it as an extra, together with people.py (`Village(plans=True, heed="steps")`).
@@ -37,17 +37,21 @@ of their time or lies on their way, even when it is for later or helps with a pl
                   "The speaker promises the person something, asks something of them that is not over in a minute, agrees to or refuses what they asked, or takes such words back.",
                   "It is a greeting, thanks, news, a joke, a remark, a question that a word answers, a hand needed only this minute, or something between others."),
 }
+# Only for a mind that talks: what somebody says they did is not yet so.
+CLAIMS = _ask("Does the speaker in `just_now` say that something was done or has happened which the person did not see for themselves?",
+              "The speaker says what they or somebody else did, what happened to them, or what was agreed in the past; the person has only their word for it.",
+              "It is about the present or the future, a wish, a question, a greeting, an opinion, or something the person saw or did themselves.")
 SOON, BINDS = 0.45, 0.3     # they count from here: a miss costs more than a false alarm
 
 
-def questions(facts):
+def questions(facts, talks=False):
     """Only words said to one can leave something open between the two."""
-    return QUESTIONS if facts["how_they_know"].startswith("said to them") else {k: v for k, v in QUESTIONS.items() if k != "binds"}
+    return {**QUESTIONS, **({"claims": CLAIMS} if talks else {})} if facts["how_they_know"].startswith("said to them") else {k: v for k, v in QUESTIONS.items() if k != "binds"}
 
 
 def also(facts, answer):
     """The two lesser answers, from Jev (probabilities) or Sonnet (yes or no)."""
-    return {"soon": answer["soon"] >= SOON, "binds": facts["how_they_know"].startswith("said to them") and answer["binds"] >= BINDS}
+    return {"soon": answer["soon"] >= SOON, "binds": facts["how_they_know"].startswith("said to them") and answer["binds"] >= BINDS, **({"claims": answer["claims"] >= BINDS} if "claims" in answer else {})}
 
 
 SYSTEM = """Someone in some world has just heard, seen or found out something. You get the facts as they know them. Say what a sensible person in their place would do with it:
@@ -63,6 +67,11 @@ ANSWER = {"type": "object", "additionalProperties": False, "required": ["why", "
     "answer": {"type": "string", "enum": list(LEVELS)},
     "soon": {"type": "boolean", "description": "true if something would be lost by giving it no thought until this time tomorrow"},
     "binds": {"type": "boolean", "description": "true if the words leave something to be done later between the speaker and the person: a promise, a request that is not over in a minute, a yes or no to what was asked, or the taking back of one"}}}
+
+TALKS = {**ANSWER, "required": [*ANSWER["required"], "claims"], "properties": {**ANSWER["properties"],
+    "soon": {"type": "boolean", "description": "counting the hours, does a danger, a loss, a departure or a deadline come before this time tomorrow, so that thinking of it then would be too late? \
+That somebody stands there and waits for an answer is not meant: false for a question, an offer, thanks or an excuse that could be answered tomorrow as well"},
+    "claims": {"type": "boolean", "description": "true if the speaker says that something was done or has happened which the person did not see for themselves"}}}
 
 
 def level(p):
@@ -98,10 +107,10 @@ class Heed(Module):
     BEFORE = 10         # minutes that count as "just before"
     LOOKS = 360         # minutes before the same look of the same person is looked at again
 
-    def __init__(self, ask="steps"):
+    def __init__(self, ask="steps", talks=False):
         if ask not in ("steps", "jev", "sonnet", "rule", "nobody"):       # nobody: takes down what it would ask
             raise ValueError(ask)
-        self.ask = ask
+        self.ask, self.talks = ask, talks        # `talks`: also asked whether something is only said to be so
         self.clock, self.count, self.missed = 0, 0, 0
         self.queue = []             # noticed, not asked yet
         self.asking = {}            # question id -> what it is about
@@ -150,20 +159,21 @@ class Heed(Module):
                 thoughts.append(self.up({**x, "jev": {}}, nature))
             else:
                 self.asking[f"h{x['n']}"] = x
-                thoughts.append({"id": f"h{x['n']}", "cost_ticks": nature.ticks(1 / 60), "model": "jev", "request": jev_request(x["facts"], questions(x["facts"]))})
-        return {"thoughts": thoughts, "heeded": done}
+                thoughts.append({"id": f"h{x['n']}", "cost_ticks": nature.ticks(1 / 60), "model": "jev", "request": jev_request(x["facts"], questions(x["facts"], self.talks))})
+        judging = {x["by"] for x in [*self.queue, *self.asking.values()] if x["by"] and x["to_me"]}
+        return {"thoughts": thoughts, "heeded": done, "judging": sorted(judging)}
 
     def up(self, x, nature):
         self.asking[f"h{x['n']}+"] = x
         return {"id": f"h{x['n']}+", "cost_ticks": nature.ticks(0.2), "model": "sonnet",
-                "request": claude_request("sonnet", SYSTEM, json.dumps(x["facts"], indent=1), ANSWER)}
+                "request": claude_request("sonnet", SYSTEM, json.dumps(x["facts"], indent=1), TALKS if self.talks else ANSWER)}
 
     def verdict(self, x, what, more, who):
         if who != "code" and x["key"]:
-            self.usual[x["key"]] = [*self.usual.get(x["key"], []), None if more["binds"] else what][-self.USUAL:]      # what leaves something open is never routine
+            self.usual[x["key"]] = [*self.usual.get(x["key"], []), None if more["binds"] or more.get("claims") else what][-self.USUAL:]      # what leaves something open is never routine
         out = {"n": x["n"], "minute": x["minute"], "level": what, "text": x["text"], "by": x["by"], "to_me": x["to_me"],
-               "soon": more["soon"], "binds": more["binds"], "why": more["why"], "who_judged": who}
-        self.history.append({**out, "decided": self.clock, "jev": x.get("jev"), "facts": x["facts"]})
+               "soon": more["soon"], "binds": more["binds"], "why": more["why"], "who_judged": who, "how": x["how"], "facts": x["facts"], **({"claims": more.get("claims", False)} if self.talks else {})}
+        self.history.append({**out, "decided": self.clock, "jev": x.get("jev")})
         return out
 
     def habit(self, x, state):
@@ -211,7 +221,7 @@ class Heed(Module):
         for e in state.get("own_events", ()):
             just = [d for d in state.get("people", {}).get(e["with"], {}).get("dealings", ())[-5:] if d["how"] != "said" and d["when"] >= self.clock - 3]
             # What was just seen being done, or said, or done by oneself, is one thing and not two.
-            if not (e["how"] == "kept" and (just or e["kind"] == "promised by me") or e["how"] in ("taken back", "answered")):
+            if not (e["how"] in ("kept", "kept late") and (just or e["kind"] == "promised by me") or e["how"] in ("taken back", "answered", "fell away", "said anew")):
                 see(e["text"], "found out", e["with"])
         lost = state.get("missing", ())
         new, self.lost = lost[self.lost:], len(lost)
@@ -223,7 +233,7 @@ class Heed(Module):
     def facts(self, x, state, percept):
         people = {n: p for n, p in state.get("people", {}).items() if n in x["who"]}
         matters = [tell_matter(m, self.clock) for m in state.get("matters", ()) if m["with"] in x["who"]]
-        about = [line.strip(" -") for line in tell_people({"people": people, "settled": state.get("settled", ())}, self.clock, last=5)]
+        about = [line.strip(" -") for line in tell_people({"people": people, "settled": state.get("settled", ()), "impressions": state.get("impressions", {})}, self.clock, last=5)]
         before = [t for w, t in self.recent if self.clock - w <= self.BEFORE][-5:]
         self.recent.append([self.clock, x["text"]])
         thing, verb = state.get("intention"), state.get("errand")

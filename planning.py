@@ -63,6 +63,11 @@ sentences what is missing and what the person would do if they knew how. Someone
 is rare and costly, so mostly leave it empty. A skill marked NEW was worked out this way: give it a goal if it is of use, and \
 judge it by its record, by the hours it takes and by what it uses up."""
 
+TELL = """
+
+Also give `tell`: at most two things that the person should raise with somebody they know when the two next meet, such as asking for help, \
+offering something, or saying what was not right. Say whom, and what about, with what is wanted. Leave it empty if there is nothing; it replaces what you said here last time."""
+
 # What the words mean to the gut. Models gave numbers at first, and gave them too high (README).
 # Chosen on years 32 to 39, and on year 17 where weaker ones cost lives.
 STRENGTHS = {"when there is time": 0.25, "steady": 0.35, "important": 0.45, "urgent": 1.0}
@@ -76,10 +81,12 @@ class Planner(Module):
     DAY = 1440
     SOON = 60                       # minutes between thoughts when something said or done cannot wait
 
-    def __init__(self, gap=1440, again=4 * 1440, stuck=2 * 1440, danger=0.4, expecting=False, learning=False):
+    def __init__(self, gap=1440, again=4 * 1440, stuck=2 * 1440, danger=0.4, expecting=False, learning=False, talking=False):
         self.expecting = expecting      # say what a plan should bring, and wait for reflection
         self.learning = learning        # say which skill is missing, and hear of new ones
         self.wish = {"n": 0, "text": ""}
+        self.talking = talking          # say what to raise with whom (see talk.py)
+        self.to_raise = {"n": 0, "items": []}
         self.felt = 0                   # the last unease looked at
         self.heard_of = set()           # learned skills already looked at, and "gone ..." for those given up
         self.expected = []              # {what, is, level, day}
@@ -130,7 +137,7 @@ class Planner(Module):
                     if k.startswith(("stuck ", "again ")):
                         self.told[k[6:]] = (self.told.get(k[6:], (0, 0))[0] + 1, self.clock)
                 self.reasons = {}
-        return {"thoughts": thoughts, **({"wish": self.wish} if self.learning else {}), **({"expected": self.expected} if self.expecting else {}), "new_goals": {"n": self.version, "goals": self.goals},
+        return {"thoughts": thoughts, **({"wish": self.wish} if self.learning else {}), **({"to_raise": self.to_raise} if self.talking else {}), **({"expected": self.expected} if self.expecting else {}), "new_goals": {"n": self.version, "goals": self.goals},
                 "choosing_goals": self.waiting and self.waiting["reason"]}
 
     def note_sparing(self, state, percept):
@@ -231,7 +238,7 @@ class Planner(Module):
             if new:
                 self.words[sense] = sorted({*self.words.get(sense, ()), *new})
 
-    def schema(self, amounts, known, skills):
+    def schema(self, amounts, known, skills, people=()):
         def thing(**fields):
             return {"type": "object", "additionalProperties": False,
                     "required": list(fields), "properties": fields}
@@ -257,7 +264,8 @@ class Planner(Module):
                 what={"type": "string", "enum": sorted(amounts)},
                 **{"is": {"type": "string", "enum": ["below", "above"]}}, level=number, in_days=number),
                 "at most three")} if self.expecting else {}),
-            **({"wish": {"type": "string", "description": "mostly empty"}} if self.learning else {}))
+            **({"wish": {"type": "string", "description": "mostly empty"}} if self.learning else {}),
+            **({"tell": many(thing(person={"type": "string", "enum": sorted(people)}, about=text), "at most two, mostly none")} if self.talking and people else {}))
 
     def think(self, reason, tier, state, percept, proposal=None):
         nature, amounts = percept["nature"], self.amounts(state, percept)
@@ -332,7 +340,8 @@ class Planner(Module):
                          "costs": state.get("costs")}
         return {"id": self.waiting["id"], "cost_ticks": nature.ticks(self.MINUTES[tier]),
                 "model": tier, "request": claude_request(
-                    tier, SYSTEM + EXPECT * self.expecting + WISH * self.learning, "\n".join(lines), self.schema(amounts, state["known"], skills))}
+                    tier, SYSTEM + EXPECT * self.expecting + WISH * self.learning + TELL * bool(self.talking and state.get("people")), "\n".join(lines),
+                    self.schema(amounts, state["known"], skills, state.get("people", ())))}
 
     def standing(self, g):
         """How a goal is doing, in a few words."""
@@ -394,6 +403,8 @@ class Planner(Module):
             self.expect(answer.get("expect", ()), state, percept)
             if self.learning:
                 self.wish = {"n": self.version, "text": answer["wish"]}
+            if self.talking:
+                self.to_raise = {"n": self.version, "items": [x for x in answer.get("tell", ())[:2] if x["person"] in state.get("people", {})]}
         self.history.append({"minute": asked["minute"], "reason": asked["reason"],
                              "tier": asked["tier"], "thought": answer["thought"],
                              "goals": good, "held": bool(held), "refused": self.refused})

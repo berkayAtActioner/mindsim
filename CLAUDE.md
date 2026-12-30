@@ -52,8 +52,7 @@ happens, look inside a mind, snapshot to disk and branch, with several actors at
 down a whole mind at every tick, and `view.html` shows it.
 
 Against the architecture:
-- Actors share a world but cannot perceive or affect each other yet. The contract has `heard` and
-  `saw` events for it, but no world sends them and there is no way to speak.
+- Actors perceive and affect each other, and speak, only in the hamlet with two houses (`neighbours.py`), not in the toy world.
 - Concerns (2026-12-27): bodily needs are now one kind of concern (`Concern` in `mind.py`), and a
   profile can add others. One exists, food stored at home, with an optional larder in the toy world.
   Alone it kills some actors in ordinary times (3 of 20), who work at the thornbush until they die.
@@ -171,13 +170,28 @@ Against the architecture:
   kept, late, broken, taken back or "you do not know". Test 3 with a scripted Tomas passed in the end (72 of 72 lives, years 40 to 75, all used now), after four faults that only new years showed. A phrase book stands in for understanding words. Not built: asking a model
   when tempted, leave to take, telling the planner about people. The unease sheet now keeps the last outcome of things not done for 4 days, so `unease-famine-2` and `unease-lived-3` replay only at `eb5180e`.
 - Does it matter? (`heed.py`, `Village(plans=True, heed="steps")`, 2026-12-29, off by default): all that others say and do, and what ends between them, is let pass, marked for an answer, or thought over: code for what came three times before, then
-  Jev, then Sonnet when Jev is unsure. This ends the deafness. Rehearsed: 1.7 Jev and 0.8 Sonnet calls a day. The planner is now told of people. She still does not speak.
+  Jev, then Sonnet when Jev is unsure. This ends the deafness. Rehearsed: 1.7 Jev and 0.8 Sonnet calls a day. The planner is now told of people.
   **Test 4 passed** (105 calls): of 40 moments by Opus Jev with Sonnet had 39 right (Sonnet asked 16 times, the most allowed), Jev alone 29, a plain rule 15, Sonnet alone 40; of 12 from her life 11. Jev sure: wrong 1 of 24; unsure: 10 of 16. It never let pass
   what mattered. Weak: Jev misses that something cannot wait (3 of 11), and its answer on whether a promise is in it was useless as asked.
   A first mending of both was checked on 40 new moments (88 calls) and **not passed**: promises mended, but Jev was sure (.71 to .85) that small favours need thought. The fault was in what it was sent: "touches something they need" fits any gift, and nobody told it who "you" is.
   Now the question says what counts, and the facts begin with who one is (`who` in the profile). **Passed** on 40 more moments (122 calls with the tuning): 39 right with 1 Sonnet call, nothing that mattered let pass, urgency 0 missed and 1 false alarm, promises no mistake. But the
   request for the moments used nearly the words of the question, so expect less in life. Doubt .3 to .7, urgency from .45, promises from .3. Lesson: before moving a bar, read what was sent. `heed-40` and `heed-lived` replay only at `80baecc`; `heed-again` only at `bf36c19`.
-- Next for the mind: talk (step 4 of `docs/design/neighbours.md`), rehearsed with stand-ins, then test 5, the main one (about 300 calls; ask first). The same step up later for other people's words. Then ask for another real year.
+- Talk (`talk.py`, `Village(plans=True, heed="steps", talk=True)`, 2026-12-29, off by default): Jev picks a set phrase for thanks and greetings, Sonnet writes everything else, one call per utterance from one mind only, Opus when something was broken or taken. The same call says what the words
+  commit both to, and code checks it, turns it into open matters and works out the steps for keeping one's word. One's own words bind only once heard. What was found out waits for the next meeting; the planner can send two things to raise. **Rehearsed with stand-ins only** (`talk_check.py`): test 3 right in 12 of 12 lives,
+  1.9 Jev, 1.1 Sonnet and 0.2 Opus calls a day; two who never stop talking about 20 and 20 for both. Lesson: answers take three minutes, so people must stand still for them (`stay` in `mind.py`). Tomas has a profile now.
+- A first look at real words (`talk_check.py look`, 2026-12-29, 15 Sonnet and 1 Opus call, a stand-in for Jev): thirteen sentences to Ada. She talks sense and refuses readily. What fails is behind the words: "fish first, then wood" became a plain promise and code gave the wood away; what she asks of others can never be seen as
+  done; one thing answered up to three times; and "you do not like to owe anybody" decided nearly everything. Its log no longer replays; read `lives/talk-first-look.txt`.
+- Mended (`only_after` in `talk.py` and `after` in `people.py`, requests one can see done, midday told, one answer to two sentences, amounts of a day ago, a softer line for Ada) and a second look with all models real (18 Sonnet, 1 Opus, 19 Jev; `lives/talk-second-look.txt`): she accepts a fish, meets him at noon, blames him when no fish comes,
+  asks for the fish first and then gives the wood, and denies a promise she never made. New faults: Jev thanked him for a roof he had not mended, and from then on she held it for true and let it settle a debt; one fish settled two matters and was thanked for twice; a storm that never was is believed; Jev was unsure on 8 of 15, far more than in
+  test 4, and Sonnet then always says "cannot wait". The middle of the light in this world is 13:30, not 12:00.
+- Mended (2026-12-29): what somebody only says stays "their word", with what she has seen beside it (`claims` in `heed.py`, `evidence` in `talk.py`); the sky of the last days is told; one act settles one matter; vague promises come back to be said exactly. A third look (4 Sonnet, 6 Jev; `lives/talk-third-look.txt`): a roof he had not mended was
+  doubted both times, wood he had really brought was believed and paid back; a storm that never was is still believed. The logs of all three looks replay only with the code of their hour; read the `.txt`.
+- Memory of a person is a record (words, deeds, promises, last seen), written by code the minute it happens; models see only the last 14 lines.
+- What one thinks of a person (`impressions.py`, `Village(..., impressions=True)`, 2026-12-29, off by default): code picks the night, Opus draws at most four lines from the whole record, each with the entries for and against it, code refuses what rests on nothing or only on one's own words; talk, plans and heed read them. The record is never changed.
+  **Rehearsed with stand-ins only** (`impressions_check.py`): all six marks, 8 or 9 Opus calls in 20 days. Not known: whether Opus judges fairly and whether it changes what she says. Lesson: read one whole question by eye; a kept promise and its gift counted twice, which no count showed.
+- Opus as judge of three neighbours (`impressions_trial.py`, 6 Opus and 18 Sonnet calls; `lives/impressions-trial.txt`): fair in all 23 lines, sees false claims, accepts a true excuse, changes its mind when the man does. But what Ada *says* to the honest man and the liar differed no more with these lines than without (1 of 3 sentences, 2 asked): the
+  plain count of broken promises is enough for that. It mattered for the man who had mended his ways. Lesson: always ask what the free count already does, and ask for something that costs her.
+- Next for the mind: tell the order in which promises ended (code), then test 5, the main one (about 300 calls; ask first for both). The same step up later for other people's words. Then ask for another real year.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.
@@ -187,7 +201,7 @@ Against the architecture:
   yet. This world may be too simple to need it: the lowest need alone tells crisis from calm.
 - Opus is used when a mistake would be grave.
 - Jev does not choose actions yet.
-- No sleep, sense of self, other minds or speech.
+- No sleep or sense of self.
 
 Known failure: when the orchard goes empty, every actor starves (10 of 10, in 1.1 to 1.7 days),
 although a hand-written policy lives 60 days on the other food by resting more. Keep this as a

@@ -221,7 +221,7 @@ def guesses(request):
     x = facts["just_now"]
     grave, said = any(w in x for w in GRAVE), facts["how_they_know"] == "said to them"
     doubt = "do not know" in x or "father" in x
-    return {"weigh": .5 if doubt else .9 if grave else .1, "answer": .9 if said or "to you" in x or "your" in x else .1, "soon": .9 if "took" in x else .1, "binds": .9 if said else .1}
+    return {"weigh": .5 if doubt else .9 if grave else .1, "answer": .9 if said or "to you" in x or "your" in x else .1, "soon": .9 if "took" in x else .1, "binds": .9 if said else .1, "claims": .1}
 
 
 def stands_in(plan):

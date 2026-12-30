@@ -14,8 +14,9 @@ What words mean is not worked out here. Whoever understands them publishes, one 
     state["understood"] = {"n": 1, "matters": [matter, ...], "changes": [{"with", "what", "to": outcome}, ...]}
     matter: {"with": person, "kind": one of KINDS, "what": text, "from": minute, "by": minute or None,
              "needs": what would settle it (or None), "trace": tests that show it later (optional, see goals.py),
-             "steps": a skill that keeps one's own word (optional)}
-    needs:  {"who": person or "me", "did": verb, "target": thing or "me" or person, "what": what was carried (optional)}
+             "steps": a skill that keeps one's own word (optional),
+             "after": the `what` of another matter with the same person (optional): this one counts only once that is done, and falls away if it is not}
+    needs:  {"who": person or "me", "did": verb, "target": thing or "me" or person, "what": what was carried, or a list of what will do (optional)}
         or  {"who": person or "me", "at": thing}            to be there, in that time; one's own is kept by meeting `with`, or by waiting half the time
     A test in `trace` may also say {"thing", "state", "more": 0.1}: since the words were said it rose so much between two looks.
 Minutes are counted from the start of this mind's life.
@@ -74,6 +75,7 @@ class People(Hands, Module):
 
     def __init__(self):
         self.clock = 0
+        self.noted = 0
         self.met = {}           # person -> {"seen": where and how last, "dealings": [...], "vain": {thing: when}}
         self.own = {}           # "thing state" -> [value, when last seen, share usually lost in an hour, most ever]
         self.spent = set()      # what an act of one's own elsewhere has used from
@@ -85,7 +87,8 @@ class People(Hands, Module):
 
     def note(self, who, **deal):
         p = self.person(who)
-        p["dealings"].append({"when": self.clock, **deal})
+        self.noted += 1
+        p["dealings"].append({"id": f"d{self.noted}", "when": self.clock, **deal})
         light = [d for d in p["dealings"] if d["how"] in ("said", "seen")]
         if len(light) > self.KEEP:
             p["dealings"].remove(light[0])
@@ -102,7 +105,7 @@ class People(Hands, Module):
             how = "seen" if not touches else ("used " if uses_up(nature, verb) else "helped ") + ("me" if by != "me" else "them")
             x = {"by": by, "did": verb, "target": target, "what": what, "how": how, "text": text}
             self.note(who, **x)
-            dealt.append({"who": who, **x})
+            dealt.append({"who": who, "id": f"d{self.noted}", **x})
 
         for name, x in percept["seen"].items():
             if x["kind"] == PERSON:
@@ -125,6 +128,13 @@ class People(Hands, Module):
         for to, words in said:
             for who in to or [n for n, x in percept["seen"].items() if x["kind"] == PERSON]:
                 self.note(who, by="me", how="said", to=[who], text=words)
+        for h in state.get("heeded", ()):               # what somebody only says stays something they say (see heed.py)
+            if h.get("claims") and h["by"] in self.met:
+                for d in [d for d in self.met[h["by"]]["dealings"][-20:] if d["how"] == "said" and d["by"] == h["by"] and h["text"].endswith(d["text"])][-1:]:
+                    d["claim"] = True
+        for x in state.get("weighed", ()):              # and what one knew at that time (see talk.py)
+            for d in [d for d in self.met.get(x["by"], {"dealings": ()})["dealings"][-20:] if d.get("claim") and x["text"].endswith(d["text"])][-1:]:
+                d["beside"] = x["beside"]
         self.look_after(nature, percept, mine, here, acts, dealt)
         return {"people": self.met, "dealt": dealt, "missing": self.missing, "whereabouts": {
             n: self.where(n, profile, percept) for n in {*self.met, *profile.get("theirs", {})} if n not in percept["seen"]}}
@@ -182,15 +192,17 @@ class Matters(Conditions, Module):
     """What is unfinished between two people. Each matter ends once: kept, kept late, broken, taken back, or not known."""
     name = "matters"
     LATE = 3 * 1440         # so long after the time it can still be made good
+    WAITS = 10              # minutes for what another matter hangs on to be opened: one's own words count only once heard
     THERE = 0.9             # one can say that nothing happened only after being there for this share of the time
 
     def __init__(self):
         self.take_nothing_yet()
         self.open, self.over, self.heard_of, self.count = [], [], 0, 0
+        self.counted = []       # what was done just now and has settled something: one gift does not keep two promises
 
     def step(self, state, percept, rng):
         self.take_note(state, percept)          # moves the clock
-        new, events = state.get("understood") or {"n": 0}, []
+        new, events, self.counted = state.get("understood") or {"n": 0}, [], []
         if new["n"] != self.heard_of:
             self.heard_of = new["n"]
             for m in new.get("matters", ()):
@@ -201,14 +213,47 @@ class Matters(Conditions, Module):
             for c in new.get("changes", ()):
                 for m in [m for m in self.open if (m["with"], m["what"]) == (c["with"], c["what"])][:1]:
                     self.settle(m, c["to"], events)
+        for m in [m for m in self.open if m["kind"] == "promised me"]:        # a yes to what one asked for: from now on it is a promise
+            for q in [q for q in self.open if q["kind"] == "asked by me" and q["with"] == m["with"] and q["needs"] and self.same(q["needs"], m["needs"])]:
+                self.settle(q, "answered", events)
         for m in list(self.open):
-            self.look(m, state, percept, events)
+            if not self.hangs(m, state, percept, events):
+                self.look(m, state, percept, events)
         for m in self.over:
             if m["state"] == "broken" and "did" in (m["needs"] or {}) and self.clock <= m["ended"] + self.LATE and self.met(m, state, percept):
+                self.count_it(m, state)
                 self.settle(m, "kept late", events)
+                for x in [x for x in self.over if x["state"] == "fell away" and x["with"] == m["with"] and x.get("hung") == m["what"]]:
+                    self.over.remove(x)         # one owes it after all, but how is to be thought about again
+                    self.open.append({**x, "state": "open", "steps": None, "from": self.clock, "by": None})
         return {"matters": self.open, "settled": self.over, "own_events": events, "word_given": [
             {"aim": f"keep your word to {m['with']}: {m['what']}", "skill": m["id"], "steps": m["steps"], "pull": percept["nature"].temperament.get("word", 0.7)}
-            for m in self.open if m["kind"] == "promised by me" and m["steps"] and m["state"] == "open" and self.clock >= m["from"] - self.way(m, percept)]}
+            for m in self.open if m["kind"] == "promised by me" and m["steps"] and m["state"] == "open" and not m.get("after") and self.clock >= m["from"] - self.way(m, percept)]}
+
+    @staticmethod
+    def same(a, b):
+        return all((a or {}).get(k) == (b or {}).get(k) for k in ("who", "did", "target", "at"))
+
+    def hangs(self, m, state, percept, events):
+        """Does this still wait for something else to be done first?"""
+        if not m.get("after"):
+            return False
+        if self.met(m, state, percept):         # done all the same
+            return False
+        them = [x for x in self.open + self.over if x is not m and x["with"] == m["with"] and x["what"] == m["after"] and x.get("ended", self.clock) >= m["said"]]
+        if any(x in self.open for x in them) or not them and self.clock - m["said"] <= self.WAITS:
+            return True
+        if any(x["state"] in ("kept", "kept late") for x in them):
+            span = m["by"] and min(m["by"] - m["said"], 1440)
+            m.update({"after": None, "from": max(m["from"], self.clock), "by": m["by"] and max(m["by"], self.clock + span)})
+            return False
+        yes = [x for x in self.open if them and x["kind"] == "promised me" and x["with"] == m["with"] and self.same(x["needs"], them[-1]["needs"]) and x["needs"]]
+        if yes:                                 # they said yes to what one asked for, in words of their own
+            m["after"] = yes[0]["what"]
+            return True
+        m["hung"] = m["after"]
+        self.settle(m, "fell away", events)
+        return True
 
     @staticmethod
     def way(m, percept):
@@ -222,12 +267,21 @@ class Matters(Conditions, Module):
             return False
         if "at" in n:
             return n["at"] in near(percept) and (n["with"] if n["who"] == "me" else n["who"]) in percept["seen"]
-        return any(d["by"] == n["who"] and d["did"] == n["did"] and d["target"] == n["target"] and n.get("what") in (None, d["what"])
-                   for d in state.get("dealt", ()))
+        return self.doing_it(n, state) is not None
+
+    def count_it(self, m, state):
+        if "did" in (m["needs"] or {}):
+            i = self.doing_it(m["needs"], state)
+            self.counted.append(i)
+            m["deed"] = state["dealt"][i].get("id")         # the promise and what kept it are one thing
+
+    def doing_it(self, n, state):
+        return next((i for i, d in enumerate(state.get("dealt", ())) if i not in self.counted and d["by"] == n["who"] and d["did"] == n["did"] and d["target"] == n["target"] and (n.get("what") is None or d["what"] in (n["what"] if isinstance(n["what"], list) else [n["what"]]))), None)
 
     def look(self, m, state, percept, events):
         n = m["needs"] or {}
         if self.met(m, state, percept):
+            self.count_it(m, state)
             return self.settle(m, "kept", events)
         place = n.get("at") or n.get("target")
         if self.clock >= m["from"]:
@@ -243,6 +297,8 @@ class Matters(Conditions, Module):
         m["own"] |= any(d == f"{n.get('did')} {place}" for d in self.just)      # then what shows proves nothing about them
         if m["by"] is None or self.clock <= m["by"]:
             return
+        if not n and m["kind"].startswith("promised"):       # a promise nobody can see kept or broken
+            return self.settle(m, "not known", events)
         if "at" in n and n["who"] == "me":
             return self.settle(m, "kept" if m["there"] >= 0.5 * m["minutes"] else "broken", events)
         sure = n.get("who", "me") == "me" or place == "me" or m["there"] >= self.THERE * m["minutes"]
@@ -271,7 +327,7 @@ class Matters(Conditions, Module):
 
 
 ENDS = {"kept": "it was done", "kept late": "it was done, but late", "taken back": "it was taken back", "answered": "it was answered",
-        "not known": "you do not know whether it was done"}
+        "not known": "you do not know whether it was done", "fell away": "nothing came of it, because what it hung on was not done", "said anew": "you agreed on something more exact"}
 
 
 def tell_matter(m, clock=None):
@@ -279,17 +335,27 @@ def tell_matter(m, clock=None):
            "asked by me": f"you asked {m['with']}"}[m["kind"]]
     if m["state"] in ("open", "due"):
         left = "" if m["by"] is None or clock is None else "; the time is up, and you have not seen whether it was done" if clock > m["by"] else f"; {(m['by'] - clock) / 60:.0f} hours left"
-        return f"{who}: {m['what']}{left}"
-    return f"{who}: {m['what']}: " + ENDS.get(m["state"], "it was not answered in time" if m["kind"].startswith("asked") else "it was not done")
+        return f"{who}: {m['what']}{left}" + (f"; only after this is done: {m['after']}" if m.get("after") else "")
+    return f"{who}: {m['what']}: " + ENDS.get(m["state"], "it did not happen, and they had not said that they would" if m["kind"] == "asked by me" and m["needs"] else "it was not answered in time" if m["kind"].startswith("asked") else "it was not done")
+
+
+def how_long_ago(minutes):
+    return "just now" if minutes < 5 else f"{minutes} minutes ago" if minutes < 90 else f"{minutes / 60:.0f} hours ago" if minutes < 1440 else f"{minutes / 1440:.1f} days ago"
+
+
+def tell_deal(d):
+    return f"{'you' if d['by'] == 'me' else d['by']} said: {d['text']}" if d["how"] == "said" else d["text"]
 
 
 def tell_people(state, clock, last=6):
     """What is known of each person, for whoever thinks. Facts only."""
     out = []
-    ago = lambda t: "just now" if clock - t < 5 else f"{clock - t} minutes ago" if clock - t < 90 else f"{(clock - t) / 60:.0f} hours ago" if clock - t < 1440 else f"{(clock - t) / 1440:.1f} days ago"
+    ago = lambda t: how_long_ago(clock - t)
     for name, p in sorted(state.get("people", {}).items()):
         s = p["seen"]
         out.append(f"{name}: " + (f"last seen {ago(s['when'])}, {'near ' + s['at'][0] if s['at'] else 'on the way'}, looking {s.get('looks', 'as usual')}" if s else "not seen here yet"))
+        for x in state.get("impressions", {}).get(name, {"lines": ()})["lines"]:
+            out.append(f"  what you make of {name}: {x['so']} (rests on {len(x['on'])} {'thing' if len(x['on']) == 1 else 'things'} between you" + (f", {len(x['against'])} against it" if x["against"] else "") + ")")
         sums = {}
         for d in p["dealings"]:
             if d["how"] not in ("said", "seen"):
@@ -303,7 +369,7 @@ def tell_people(state, clock, last=6):
         out += [f"  {say[k]}: {n} times" for k, n in sums.items()]
         if words:
             out.append("  promises to you: " + ", ".join(f"{n} {k}" for k, n in words.items()))
-        out += [f"  - {ago(d['when'])}: " + (f"{'you' if d['by'] == 'me' else d['by']} said: {d['text']}" if d["how"] == "said" else d["text"])
+        out += [f"  - {ago(d['when'])}: {tell_deal(d)}" + " (you have only their word for it)" * bool(d.get("claim"))
                 for d in p["dealings"][-last:]]
     out += [f"open: {tell_matter(m, clock)}" for m in state.get("matters", ())]
     out += [f"missing: {ago(x['when'])} there was less {x['what']} in your {x['thing']} than you had left ({x['was']:g}, now {x['is']:g}); you did not see why"

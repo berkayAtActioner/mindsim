@@ -145,7 +145,7 @@ class Neighbours(Hamlet):
         things = [{"id": self.name(b, t), "kind": self.kind(t), "minutes_away": 0, **({"state": s} if (s := self.state(t)) else {})} for t in here]
         others = [] if b.asleep else self.together(b)
         things += [{"id": o.name, "kind": "person", "minutes_away": 0,
-                    "state": {"doing": self.busy(b, o), "carrying": o.carrying, "looks": self.looks(o)}} for o in others]
+                    "state": {"doing": self.busy(b, o), "carrying": o.carrying, "looks": self.looks(o), **({"asleep": True} if o.asleep else {})}} for o in others]
         return {"tick": self.t, "body": b.needs(),
                 "senses": {"dark": self.dark(), "season": self.season(), "sky": sky, "carrying": b.carrying,
                            "arms_full": b.carrying != "nothing" and b.amount > ARMFUL[b.carrying] - 0.1},

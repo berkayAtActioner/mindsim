@@ -61,6 +61,13 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python heed_check.py tune LOG                   # all 80 by Jev alone, to choose wording and bars. CALLS JEV
     python heed_check.py write3 LOG                 # 40 more, of all kinds. USES THE SUBSCRIPTION: one Opus call
     python heed_check.py fresh LOG --new MOMENTS3   # Jev, then Sonnet on those. CALLS JEV AND SONNET
+    python talk_check.py promises [LIVES [FROM]]    # do words arrive and bind? beside the scripted neighbour, stand-ins only
+    python talk_check.py two [LIVES [FROM]]         # two minds who never stop talking: limits, leaks and calls; stand-ins only
+    python talk_check.py look [real]                # a few sentences said to Ada, and what came of them; `real` replays its log
+    python impressions_check.py lives [LIVES [FROM]]    # what one comes to think of a person, at night; stand-ins only (also `two`, `days YEAR`)
+    python impressions_trial.py [real]              # three different neighbours judged by Opus; stand-ins without `real`. Its log no longer replays: read lives/impressions-trial.txt
+    python test_impressions.py                      # checks for it; no network
+    python test_talk.py                             # checks for it; no network (about a minute)
     python test_heed.py                             # checks for it; no network
     python test_neighbours.py                     # checks for the world with two houses; no network
     python test_unease.py                         # checks for that; no network

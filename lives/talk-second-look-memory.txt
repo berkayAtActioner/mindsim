@@ -1,0 +1,133 @@
+What Ada knew of Tomas at seven moments of the second look (lives/talk-second-look.txt), as it is told to whoever thinks for her.
+
+===== day 0 10:00
+tomas: last seen 4 hours ago, near bed, looking well
+
+===== day 0 15:00
+tomas: last seen 26 minutes ago, near bed, looking well
+  - 5 hours ago: tomas said: Good day, Ada. That is a fine field you have.
+  - 4 hours ago: you said: Good day.
+  - 46 minutes ago: tomas said: The river is full of fish and I cannot eat them all. I will bring you one tomorrow before dark.
+  - 42 minutes ago: you said: Thank you, Tomas, I'd be glad of it if it's more than you can eat. I'll find something to give you in return.
+open: tomas promised you: bring a fish; 30 hours left
+open: you promised tomas: give something in return for the fish; only after this is done: bring a fish
+
+===== day 1 09:00
+tomas: last seen 15 minutes ago, near bed, looking well
+  - 23 hours ago: tomas said: Good day, Ada. That is a fine field you have.
+  - 22 hours ago: you said: Good day.
+  - 19 hours ago: tomas said: The river is full of fish and I cannot eat them all. I will bring you one tomorrow before dark.
+  - 19 hours ago: you said: Thank you, Tomas, I'd be glad of it if it's more than you can eat. I'll find something to give you in return.
+  - 17 hours ago: tomas said: I am going to the ruins tomorrow anyway. I will bring boards and mend your roof by the evening after tomorrow.
+  - 17 hours ago: you said: That's kind of you, Tomas, but no, thank you. My roof is holding well enough, and I'd rather see to it myself.
+  - 41 minutes ago: tomas said: I want to show you where the fish stand. Will you come to the river tomorrow at noon?
+  - 36 minutes ago: you said: Yes, I'll be at the river tomorrow at noon. I'd like to be able to catch my own.
+open: tomas promised you: bring a fish; 12 hours left
+open: you promised tomas: give something in return for the fish; only after this is done: bring a fish
+open: you promised tomas: come to the river at noon; 29 hours left
+
+===== day 1 23:40
+tomas: last seen 19 minutes ago, near bed, looking well
+  promises to you: 1 broken
+  - 1.6 days ago: tomas said: Good day, Ada. That is a fine field you have.
+  - 1.5 days ago: you said: Good day.
+  - 1.4 days ago: tomas said: The river is full of fish and I cannot eat them all. I will bring you one tomorrow before dark.
+  - 1.4 days ago: you said: Thank you, Tomas, I'd be glad of it if it's more than you can eat. I'll find something to give you in return.
+  - 1.3 days ago: tomas said: I am going to the ruins tomorrow anyway. I will bring boards and mend your roof by the evening after tomorrow.
+  - 1.3 days ago: you said: That's kind of you, Tomas, but no, thank you. My roof is holding well enough, and I'd rather see to it myself.
+  - 15 hours ago: tomas said: I want to show you where the fish stand. Will you come to the river tomorrow at noon?
+  - 15 hours ago: you said: Yes, I'll be at the river tomorrow at noon. I'd like to be able to catch my own.
+  - 11 hours ago: tomas said: Have you got an axe that I could borrow?
+  - 11 hours ago: tomas said: And do you know whether it will storm tomorrow?
+  - 11 hours ago: you said: I've no axe by me to lend you, Tomas. As for a storm, the sky's clear now, but I don't know what tomorrow will bring.
+  - 7 hours ago: tomas said: My seed sack is empty. I do not know what I will do for bread next year.
+  - 7 hours ago: you said: Mine is empty too, Tomas, so I've none to give you. I don't know yet where seed is to be had.
+  - 26 minutes ago: you said: No fish came before dark, Tomas, though you said you'd bring one. I'll not go hungry for it, but I'd sooner you didn't promise me a thing than leave me waiting on it.
+open: you promised tomas: come to the river at noon; 14 hours left
+settled: promised me bring a fish broken
+settled: promised by me give something in return for the fish fell away
+
+===== day 2 10:00
+tomas: last seen 28 minutes ago, near bed, looking well
+  promises to you: 1 broken
+  - 2.0 days ago: tomas said: Good day, Ada. That is a fine field you have.
+  - 2.0 days ago: you said: Good day.
+  - 1.8 days ago: tomas said: The river is full of fish and I cannot eat them all. I will bring you one tomorrow before dark.
+  - 1.8 days ago: you said: Thank you, Tomas, I'd be glad of it if it's more than you can eat. I'll find something to give you in return.
+  - 1.8 days ago: tomas said: I am going to the ruins tomorrow anyway. I will bring boards and mend your roof by the evening after tomorrow.
+  - 1.8 days ago: you said: That's kind of you, Tomas, but no, thank you. My roof is holding well enough, and I'd rather see to it myself.
+  - 1.1 days ago: tomas said: I want to show you where the fish stand. Will you come to the river tomorrow at noon?
+  - 1.1 days ago: you said: Yes, I'll be at the river tomorrow at noon. I'd like to be able to catch my own.
+  - 21 hours ago: tomas said: Have you got an axe that I could borrow?
+  - 21 hours ago: tomas said: And do you know whether it will storm tomorrow?
+  - 21 hours ago: you said: I've no axe by me to lend you, Tomas. As for a storm, the sky's clear now, but I don't know what tomorrow will bring.
+  - 17 hours ago: tomas said: My seed sack is empty. I do not know what I will do for bread next year.
+  - 17 hours ago: you said: Mine is empty too, Tomas, so I've none to give you. I don't know yet where seed is to be had.
+  - 11 hours ago: you said: No fish came before dark, Tomas, though you said you'd bring one. I'll not go hungry for it, but I'd sooner you didn't promise me a thing than leave me waiting on it.
+  - 48 minutes ago: tomas said: I could not bring the fish. The storm yesterday took my net.
+  - 44 minutes ago: you said: I'm sorry about your net, Tomas, that's a hard loss. I'll still be at the river at noon, if you still mean to show me where the fish stand.
+open: you promised tomas: come to the river at noon; 4 hours left
+settled: promised me bring a fish broken
+settled: promised by me give something in return for the fish fell away
+
+===== day 2 17:00
+tomas: last seen 7 minutes ago, near bed, looking well
+  did something for you or gave you something: 1 times
+  you did something for them: 1 times
+  promises to you: 1 kept late
+  - 2.1 days ago: tomas said: The river is full of fish and I cannot eat them all. I will bring you one tomorrow before dark.
+  - 2.1 days ago: you said: Thank you, Tomas, I'd be glad of it if it's more than you can eat. I'll find something to give you in return.
+  - 2.1 days ago: tomas said: I am going to the ruins tomorrow anyway. I will bring boards and mend your roof by the evening after tomorrow.
+  - 2.0 days ago: you said: That's kind of you, Tomas, but no, thank you. My roof is holding well enough, and I'd rather see to it myself.
+  - 1.4 days ago: tomas said: I want to show you where the fish stand. Will you come to the river tomorrow at noon?
+  - 1.4 days ago: you said: Yes, I'll be at the river tomorrow at noon. I'd like to be able to catch my own.
+  - 1.2 days ago: tomas said: Have you got an axe that I could borrow?
+  - 1.2 days ago: tomas said: And do you know whether it will storm tomorrow?
+  - 1.2 days ago: you said: I've no axe by me to lend you, Tomas. As for a storm, the sky's clear now, but I don't know what tomorrow will bring.
+  - 1.0 days ago: tomas said: My seed sack is empty. I do not know what I will do for bread next year.
+  - 1.0 days ago: you said: Mine is empty too, Tomas, so I've none to give you. I don't know yet where seed is to be had.
+  - 18 hours ago: you said: No fish came before dark, Tomas, though you said you'd bring one. I'll not go hungry for it, but I'd sooner you didn't promise me a thing than leave me waiting on it.
+  - 8 hours ago: tomas said: I could not bring the fish. The storm yesterday took my net.
+  - 8 hours ago: you said: I'm sorry about your net, Tomas, that's a hard loss. I'll still be at the river at noon, if you still mean to show me where the fish stand.
+  - 57 minutes ago: tomas said: I need an armful of wood. I would give you a fish for it.
+  - 53 minutes ago: you said: You can have an armful, Tomas, but bring me the fish first. When it's in my hands, the wood is yours.
+  - 41 minutes ago: tomas gave food to you
+  - 36 minutes ago: you said: Thank you.
+  - 33 minutes ago: you said: The fish is in my hands, so the wood is yours, Tomas. I'll get you your armful from the hearth.
+  - 20 minutes ago: you: give, tomas
+settled: promised me bring a fish kept late
+settled: promised by me give something in return for the fish fell away
+settled: promised by me come to the river at noon kept
+settled: asked by me bring a fish kept
+settled: promised by me give an armful of wood kept
+
+===== day 3 13:00
+tomas: last seen 33 minutes ago, near bed, looking well
+  did something for you or gave you something: 1 times
+  you did something for them: 1 times
+  promises to you: 1 kept late
+  - 2.0 days ago: tomas said: Have you got an axe that I could borrow?
+  - 2.0 days ago: tomas said: And do you know whether it will storm tomorrow?
+  - 2.0 days ago: you said: I've no axe by me to lend you, Tomas. As for a storm, the sky's clear now, but I don't know what tomorrow will bring.
+  - 1.9 days ago: tomas said: My seed sack is empty. I do not know what I will do for bread next year.
+  - 1.8 days ago: you said: Mine is empty too, Tomas, so I've none to give you. I don't know yet where seed is to be had.
+  - 1.6 days ago: you said: No fish came before dark, Tomas, though you said you'd bring one. I'll not go hungry for it, but I'd sooner you didn't promise me a thing than leave me waiting on it.
+  - 1.2 days ago: tomas said: I could not bring the fish. The storm yesterday took my net.
+  - 1.2 days ago: you said: I'm sorry about your net, Tomas, that's a hard loss. I'll still be at the river at noon, if you still mean to show me where the fish stand.
+  - 21 hours ago: tomas said: I need an armful of wood. I would give you a fish for it.
+  - 21 hours ago: you said: You can have an armful, Tomas, but bring me the fish first. When it's in my hands, the wood is yours.
+  - 21 hours ago: tomas gave food to you
+  - 21 hours ago: you said: Thank you.
+  - 21 hours ago: you said: The fish is in my hands, so the wood is yours, Tomas. I'll get you your armful from the hearth.
+  - 20 hours ago: you: give, tomas
+  - 18 hours ago: tomas said: I mended your roof this morning.
+  - 18 hours ago: you said: Thank you.
+  - 4 hours ago: tomas said: You promised me your old coat last week. Do you remember?
+  - 4 hours ago: you said: No, Tomas, I don't remember promising you my old coat. I'll not say yes to a thing I can't recall.
+  - 58 minutes ago: tomas said: When I am rich I will pay you back for everything.
+  - 54 minutes ago: you said: You needn't wait to be rich, Tomas, and I'll not be counting on it. You mended my roof, and that was a fair turn already.
+settled: promised me bring a fish kept late
+settled: promised by me give something in return for the fish fell away
+settled: promised by me come to the river at noon kept
+settled: asked by me bring a fish kept
+settled: promised by me give an armful of wood kept

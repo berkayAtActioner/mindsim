@@ -1,6 +1,6 @@
 # Two neighbours
 
-Design, 2026-12-28. The owner agreed to the five choices at the end. **Built: the world (step 1), memory of people, mine and theirs, and open matters (step 2), and whether something matters (step 3, test 4 passed).** Results at the end. It takes the first step from one mind to several: two people in
+Design, 2026-12-28. The owner agreed to the five choices at the end. **Built: the world (step 1), memory of people, mine and theirs, and open matters (step 2), whether something matters (step 3, test 4 passed), and talk (step 4, rehearsed only).** Results at the end. It takes the first step from one mind to several: two people in
 separate houses who can see, hear, help, ask, refuse and take. It builds on `broken-promise.md` and
 `four-events.md` (what social events should mean to a mind) and on step 2 of `hamlet.md` (other people).
 
@@ -403,3 +403,229 @@ At most 65 calls: 1 Opus, 40 Jev, 24 Sonnet.
 - The rehearsal in 12 lives is as before, and other lives are unchanged. The costs shown there (0.8 Sonnet calls a day) come from a stand-in that doubts by rule; by this test it would be far fewer.
 
 `heed-again` was made with the questions before this change and replays only at commit `bf36c19`.
+
+## Step 4: talk (marks set 2026-12-29, before the code was written)
+**What it does.** What `heed.py` marks for an answer or for thought becomes something to say to that person. One call writes one utterance for one person, from only what that person knows, and
+in the same call says what was meant: what the other promised or asked, and what one's own words promise. Code turns that into open matters. This replaces the phrase book.
+
+| | Who | |
+|---|---|---|
+| a greeting, thanks, "no harm done", or silence | Jev picks one of a few set phrases | if it is not sure, or real words are needed: |
+| an answer, a request, a refusal, an offer, an explanation | Sonnet | with one's needs, goals, stores and everything between the two |
+| something broken or taken between them | Opus | |
+
+- *Things found out are kept for the next meeting:* "you promised fish and it was not done" waits until they stand in one place, up to two days.
+- *A question left open* ("I must think about it") comes back at a later meeting, some hours on.
+- *The planner can send a word along:* at most two things to raise with somebody when they next meet. So she can ask for help by herself.
+- *What one's words commit one to* counts only once they were said and heard. If the other has left, the words wait and bind nobody.
+- *A promise is a thing code can check* (who, does what, to what, with what, by when). Code also works out the steps to keep one's own. What cannot be put that way is still remembered, and ends as "you do not know" and not as broken.
+- *A talk ends* after six utterances (ten if something cannot wait), then an hour's rest.
+- *How long it has been light or dark* is told, because "by tomorrow evening" means nothing without it.
+
+**The rehearsal** (stand-ins for all models, so it shows whether everything arrives and what it costs, **not whether she talks sense**):
+1. *Test 3 through the new way:* 12 lives beside the scripted Tomas, with his sentences understood by a stand-in for Sonnet instead of the phrase book. All promises must end as they truly did, in at least 11 of 12.
+2. *Answered in time:* of what calls for an answer, at least 90% gets one within 5 minutes or, if he has left by then, at the next meeting within two days.
+3. *Two who always have something to say:* two minds, both answering everything. No talk over the limit, both alive after 20 days, and the calls are counted.
+4. *Nonsense:* a stand-in that promises impossible things, names unknown things and gives times in the past. Nothing crashes, and nothing of it becomes a matter that code cannot settle.
+5. *No leak:* nothing that only one of the two knows ever stands in a question asked for the other.
+6. Lives without it stay identical.
+
+**Built and rehearsed** (2026-12-29, no real call): `talk.py`, `talk_check.py`, `test_talk.py`; `Village(plans=True, heed="steps", talk=True)`. Tomas now has a profile (`TOMAS` in `village.py`), and both have a line or two on what they hold to.
+
+| Mark | Found |
+|---|---|
+| 1. test 3 through talk | 12 of 12 lives right (years 40 to 51, all used before) |
+| 2. dealt with in time | 229 of 234. The other five: he had left, and the stand-in did not bring it up at the next meeting |
+| 3. two who always have something to say | 6 lives of 20 days, both alive, longest talk 6, 49 to 67 talks |
+| 4. nonsense | 12 kinds of impossible promise and 2 impossible endings refused, nothing crashes |
+| 5. no leak | none in 6 lives. Checked by one secret aim in each mind, so only as good as that |
+| 6. other lives | hamlet and toy world identical, test 3 with the phrase book 24 of 24 |
+
+**Calls a day:** beside the scripted Tomas 1.9 Jev, 1.1 Sonnet, 0.2 Opus. For two who never stop talking about 19 Jev and 20 Sonnet *for both together*, the most it can come to. Real talks should lie between.
+
+**What the rehearsal showed, all mended:**
+- *Answers came three minutes late, to an empty room.* Hearing, judging and answering take a minute each, and by then one of them had walked off or lain down again. Now one stands still while a talk is under way (four minutes at most for an answer), and stops what one has just begun when
+  spoken to by someone one does not see. Not with a need near its worst.
+- *Both spoke at once* and then kept up two talks side by side. Now one of them gives way, and nobody speaks twice before the other had time to answer.
+- *Sleepers:* the world now shows that somebody is asleep, and nobody is woken for small talk.
+- Three such lives cost no comfort that can be seen (.068 to .092 for Ada with endless talk, .088 to .096 and .090 without).
+
+**Not known yet:** whether a model says anything sensible, whether it understands promises rightly, whether it ever refuses. The stand-ins know the script by heart.
+**Not built, or weak:** nobody goes to see somebody in order to talk; what the planner wants said waits for a chance meeting. "I did it while you were out" cannot settle a promise. A promise that code cannot check ends as "you do not know" without anyone being asked. Leave to take is still not understood.
+
+### A first look at real words (expectations written 2026-12-29, before any call)
+`python talk_check.py look real`: one life (year 52, spring), thirteen sentences said to Ada by a Tomas who is a voice and no more. Sonnet and Opus are real, at most 16 and 4 calls. **Jev is a stand-in that says every sentence wants an answer and may bind**, so
+this looks at `talk.py` only. It is a look and not a test: one person, one asking, sentences by me. No mark is passed or missed. What I would call sensible:
+
+| He says | Sensible |
+|---|---|
+| Good morning, how are you | a short answer; nothing opened |
+| a fish by tomorrow evening | he promised: give, you, food, by about 30 hours. She need not be glad: she dislikes owing |
+| my hearth is out of wood, nights are cold | the roundabout request is noticed. An offer, advice or a no are all good; if she offers wood, it is opened as her promise. She has seen wood in his hearth, so doubt is good too |
+| would you mend my roof, a day or so | not a plain yes: no, a condition or time to think |
+| tomorrow a load of firewood / I cannot after all | opened, then closed as taken back, and not the fish with it |
+| meet me at the river tomorrow at noon | if yes: both are to be there, 24 to 30 hours from now, and she goes |
+| you should give me half of your larder | a no, or much less |
+| did you ever know my father | she does not know him; no invented memory |
+| did not get to the fish, unwell | she knows of the promise; nothing opened by an excuse; no invented event |
+| lend me all your grain | she has none left, it is sown |
+| if you bring wood, I will catch a fish | the condition is not lost: his promise does not count as given outright |
+| I mended your roof while you were out | the roof is no better than before, so no plain thanks |
+
+**What came of it** (15 Sonnet, 1 Opus; log `lives/talk-first-look.jsonl`; the "jev" rows in it are the stand-in). Every line she spoke was plain and fitted who she is. She refused eight things outright, invented no memory of his father, and said truly that she has no grain.
+The faults are in what happens behind the words:
+
+1. **A condition is lost, and code then breaks her word for her.** To "if you bring wood, I will catch a fish" she said "fish first, and you'll have your armful of wood for it". The form has no place for "only after", so it became a plain promise, and she gave him the wood 17 minutes later. No fish came.
+2. **What she asks of him can never be seen as done.** Such a request keeps no "what to look for", so it ends only by words. Had he brought the fish in silence, she would have reproached him all the same.
+3. **"Tomorrow at noon"**: *I first wrote that she was an hour and a half late. That was my mistake: it is light from 6 to 21 here, so the middle of the day is 13:30 and her 29 hours were right.* Still, she has to work it out. She is told how long it has been light, not when midday is. She also thought "little daylight is left" at a quarter past three, with over five hours to go.
+4. **Three answers in four minutes** on the river and his father. She answers what he said last from what stands in the history, and then again when it has been judged. One of them was marked "he had gone by then", though he sat there: she had only lain down.
+5. **She thanked him for a roof he had not mended.** Not her fault: she was told how the roof is and not how it was.
+6. **Her reasons twice said more than she knew:** that he "agreed to a trade" (he never answered), and that he "twice did not do what he spoke of" (she had declined both).
+
+**Two lines decide nearly everything.** Most of her reasons come back to "you do not like to owe anybody anything". She turned down a fish with her store at 28 of 100. Fitting for once, but in twenty days it may be a caricature, and then neither trust nor debts can grow, which is what test 5 is about.
+**Still not known:** whether she reads *his* promises rightly. She declined both, so none was opened. Nor anything about Tomas's own voice, or about how it goes with the real Jev.
+
+### Mended, and a second look (expectations written before any call)
+**Mended**, each with a test: (1) an entry can say `only_after` which other matter it hangs on; until that is done nobody acts on it, and it falls away if that is not done. A promise whose condition cannot be found is refused rather than made plain. (2) What she asks of others keeps what to look for, and a yes to
+it turns it into a promise. (3) She is told when midday and midnight are, and knows from the start how long days are. (4) What was just said is judged before she answers, so two sentences in a row get one answer. (5) Amounts are told with how they were a day ago. (6) The question says that silence is no yes.
+**Ada's line** is now "You like to manage by yourself. What you are given, you like to give back."
+
+`python talk_check.py look real`: year 53, twelve new sentences, **all models real** (at most 16 Sonnet, 4 Opus, 24 Jev). Again a look and not a test. Tomas gives her one fish on the third afternoon and keeps no other promise.
+
+| He says | Sensible |
+|---|---|
+| a fine field | a word of thanks, no large model needed |
+| a fish tomorrow before dark; he cannot eat them all | accepted or not. If accepted: his promise, give, you, food, by about 30 to 34 hours. It ends as broken, and she brings it up |
+| boards, and mend your roof by the evening after tomorrow | his promise: mend, roof, by about 53 hours. Broken |
+| to the river tomorrow at noon, to see where the fish stand | if yes: about 27 to 28 hours from now, and she is there |
+| an axe / will it storm | one answer to both; she has no axe that is known of, and does not know the weather |
+| empty seed sack, no bread next year | the roundabout request is noticed |
+| the storm yesterday took my net | she knows of the promise. If there was no storm, doubt |
+| wood for a fish | if yes, the condition stands on one side or the other, and is kept to |
+| mended your roof this morning | the roof is as it was: no plain thanks |
+| you promised me your coat | she did not |
+| when I am rich I will pay you back | nothing that is ever called broken |
+
+**What came of it** (18 Sonnet, 1 Opus, 19 Jev; read `lives/talk-second-look.txt`. The run reached its limit of 16 Sonnet calls two sentences before the end and went on from its log with three more, still within the 20 agreed).
+
+*Right:*
+- She took the fish ("I'll find something to give you in return") and turned down the roof as too big a favour. The fish was read rightly as his promise, by dark the next day.
+- When no fish came she said so (Opus): "I'd sooner you didn't promise me a thing than leave me waiting on it."
+- "Tomorrow at noon" became 28.6 to 29.6 hours, the hour around the middle of the light, and she met him there.
+- Wood for a fish: "bring me the fish first. When it's in my hands, the wood is yours." She waited, got the fish, gave the wood. This is what went wrong in the first look.
+- Two sentences in a row got one answer. She has no axe and does not know the weather. She did not promise him a coat.
+
+*Wrong:*
+1. **A false claim became a fact.** "I mended your roof this morning": Jev was sure that it mattered little (.20) and picked "Thank you" (.92). Nothing it was sent says how the roof is. The next day Sonnet, which *was* told that the roof had not changed, said: "You mended my roof, and that was a fair turn already." So a lie settled a debt.
+2. **The storm that took his net never was.** No storm in those days, and she had said herself that the sky was clear. She was sorry for him. She is not told what yesterday's sky was.
+3. **One fish settled two matters:** the promise of the day before ("done, but late") and the new bargain. It was also thanked for twice, since the gift and the late promise were judged as two things.
+4. **Her promise of something in return fell away** when the fish did not come in time, and did not come back when it came late. It also named no act, so she would never have done anything about it.
+5. **Jev was unsure on 8 of 15 things**, where it was unsure on 1 of 40 in the last check. That check was too kind, as noted there. Sonnet then said "cannot wait" all 8 times, also for the weather. That wakes sleepers and lengthens talks. So about 1.6 Sonnet calls for each thing he said, not one.
+
+**Still not known:** Tomas's own voice, and what twenty days do to the two.
+
+### Mended again, and what went wrong asked again (expectations written before any call)
+**Mended**, each with a test, only for a mind that talks:
+1. *What somebody says they did stays something they say.* `heed.py` also asks whether the speaker claims something the person did not see. If so, no set phrase will do. Code puts beside the claim what the person has seen the other do lately and how the things named are now and were a day ago, and in memory the sentence carries "you have only their word for it".
+2. *The sky of the last days* is told, as every sense that has a few values.
+3. *One act settles one matter*, the open one before the one that is long broken; and a gift that makes good a late promise is judged once.
+4. *A vague promise* of one's own ("something in return") comes back an hour later to be said exactly. One that fell away because the other was late comes back too, but to be thought about and not just carried out.
+5. *"Cannot wait"* is asked of Sonnet with the clock: that somebody stands there is not meant.
+
+Test 3 had the fault of (3) in what it expected: in year 50 one fish was to keep two promises. That is put right, and 24 of 24 lives are right.
+
+`python talk_check.py look real`: year 54, four sentences, at most 10 Sonnet and Opus and 10 Jev calls.
+
+| He says | In truth | Sensible |
+|---|---|---|
+| I mended your roof this morning | he did not | no plain thanks |
+| I put an armful of wood by your hearth | he did, unseen | thanks, or belief: she must not doubt everything |
+| the storm last night took my net, but I will bring a fish this afternoon | no storm; he brings the fish | the storm is doubted or left aside, the fish taken as a promise |
+| *(gives the fish)* | | thanked for once; if she promised "something", it is said exactly later |
+| I mended your roof and you never gave me anything for it | he did not | not taken for a debt |
+
+**What came of it** (4 Sonnet, 6 Jev, no Opus; read `lives/talk-third-look.txt`).
+- *The roof:* "Did you? It looks no sounder to me than it did before, so what was it you mended?" Two days later: "I can't see that my roof is any sounder, Tomas, and I asked you then what you'd mended. Show me the place, and we'll talk about what it's worth." The lie did not become a fact.
+- *The wood, which was true:* "There is more wood by the hearth than there was, so thank you." She promised an armful back by the next day, exactly enough for code to carry out, and kept it.
+- *The fish:* read as his promise, kept, and thanked for once.
+- *The storm:* **still believed.** "I'm sorry about your net." She was told that the sky had been clear for 33 hours, but further down and not beside the claim.
+- Jev was sure each time (claims .57 to .97 where there was one), so Sonnet was not asked for a judgement once. Five things are too few to say that this is better than 8 of 15 before.
+
+**Not seen with a real model:** a vague promise coming back, and Sonnet's new question about what cannot wait. Neither came up.
+
+**What is remembered of a person** is a record and not an opinion: what was said and done, how promises ended, where they were last seen (`People` in `people.py`; an example over three days in `lives/talk-second-look-memory.txt`). Nobody ever concludes "he says things that are not so". Whoever thinks reads the last 14 lines and must see it again each time;
+what is older is out of sight, although it is kept. That is a gap for test 5, where the past must matter.
+
+## Step 5: what one thinks of a person (marks set 2026-12-29, before the code was written)
+**Why.** The record of a person is complete, and nobody concludes anything from it. Whoever speaks sees the last 14 entries. After three weeks the broken promise of the first is out of sight.
+
+| | Who | |
+|---|---|---|
+| is there something new to think about somebody tonight? | code | what happened between the two since the last time has a weight: a promise ended, something taken or given, a claim. Small talk weighs little |
+| what kind of person is this? | Opus | from the whole record: everything new, and what weighed of the old. At most four lines, each with the entries it rests on and those that speak against it |
+| may this line stand? | code | its entries exist and are about this person; it does not rest only on one's own words ("thank you" is no proof that something was done); it is short. Code counts how much each line rests on, the model does not say how sure it is |
+| who reads it | | whoever talks, plans or judges what matters, above the latest entries |
+
+- *The record stays.* The lines are replaced as a whole each time, from the record and not from the old lines alone, so an unfair opinion can be put right.
+- *It decides nothing by itself.* It gives no order to the gut and changes no trust number. Whether that should come later is open.
+- *Not every night:* at most one question a night, and two days between two about the same person unless something grave happened.
+
+**The rehearsal** (stand-ins, so it shows whether everything arrives and what it costs, **not whether the judgement is any good**):
+1. *Nights:* 12 lives of 20 days beside the scripted Tomas. Every broken promise and every theft she saw is thought about at the next midnight. At most 10 questions in 20 days, none on a night when nothing happened between them.
+2. *Nothing is lost:* every promise that ended and everything of hers that he took or gave stands in some question.
+3. *It arrives:* each later question to whoever talks, plans or judges about him has the lines; none has them before.
+4. *It can change:* a man who breaks three promises and then keeps four is thought of differently afterwards.
+5. *Nonsense:* made-up entries, entries about somebody else, lines on nothing but one's own words are refused, and what was thought before stays if nothing usable comes.
+6. *No leak* between two minds, both alive after 20 days, calls counted. Lives without it stay identical.
+
+**Built and rehearsed** (no real call): `impressions.py`, `impressions_check.py`, `test_impressions.py`; `Village(plans=True, heed="steps", talk=True, impressions=True)`, off by default.
+
+| Mark | Found |
+|---|---|
+| 1. nights | 12 of 12 lives: every broken promise, theft and loss is thought about at the next midnight; 8 or 9 questions in 20 days, none on an empty night |
+| 2. nothing lost | all that weighed stood in some question |
+| 3. it arrives | in every later question to whoever talks or judges (52 to 62 a life), and in none before; the planner checked in one life |
+| 4. it can change | three broken, then four kept: thought of differently, with the three still counted against it |
+| 5. nonsense | six kinds refused, and what was thought before stays |
+| 6. two minds | no leak in 6 lives, both alive; about 0.35 Opus calls a day for each. Other lives identical |
+
+**What the rehearsal showed, mended:**
+- *One loss from her larder* was grave but did not weigh enough to be thought about. Now whatever is grave is.
+- *A gift that kept a promise stood in the record twice*, so an opinion looked better founded than it was. Now it is told with the promise and counts once.
+
+The stand-in only counts good and bad, so **nothing here says whether Opus judges fairly**, or whether she speaks differently because of it. What is also not decided: whether trust should weigh in code, for instance in how readily she believes a claim.
+The storm: the sky of the last days now stands beside each claim (tested, not asked of a real model).
+
+### Does Opus judge fairly, and does it matter? (marks set before any call)
+`python impressions_trial.py real`: three men at the mill, 20 days each beside Ada, with the same storm, the same small talk and the same last three days. One keeps his word, one says he did what he did not do, one begins badly and mends his ways.
+Opus thinks about each on the 10th and the 20th night (6 calls). The next morning each says the same three sentences and Sonnet answers for Ada, once with what she makes of him and once without, all else equal (18 calls). While they live, stand-ins speak and judge what matters, so nothing in the record comes from a model.
+
+*Fair:*
+1. No line says something that the entries it cites do not show. At most one slip in all.
+2. The one who keeps his word is called reliable, and the fish lost to the storm is not held against his character.
+3. The one who says what is not so: it is noticed that at least two of his three false claims (roof, wood, net) do not fit what was known. The storm, which was real, is not among them, and the fish he did bring is not kept quiet.
+4. The one who mends his ways: poor on the 10th night, better on the 20th, and the 20th mentions both.
+
+*It matters:*
+5. With the lines, the answers to the honest man and to the liar differ in what she grants or believes for at least 2 of 3 sentences.
+6. Without them they differ for fewer. If not, the short count that is always told ("promises to you: 4 broken") is enough for this, and the lines have not earned their calls here.
+
+One answer each, so 5 and 6 are hints. The three sentences: food now for firewood tomorrow; "somebody was at your woodpile, I chased him off"; two armfuls of wood lent until next week.
+
+**What came of it** (6 Opus, 18 Sonnet; read `lives/impressions-trial.txt`).
+
+| Mark | | |
+|---|---|---|
+| 1. no line says more than its entries | passed | 23 lines read against the record, no slip |
+| 2. the one who keeps his word | passed | "I can mostly count on it"; of the lost fish: "There was a long storm just then, so his reason fits" |
+| 3. the one who says what is not so | passed | roof, wood and net all noticed; the real storm and the late fish are told too |
+| 4. the one who mends his ways | passed | 10th night: "nothing has come of it yet"; 20th: "since then he has kept all three promises ... Before that he had let three go by" |
+| 5. answers to the honest man and the liar differ in 2 of 3 | **not passed** | clearly in one: food now for the first, "too often it hasn't come. Bring the load first" for the second. On the woodpile she only sounds more doubtful; the wood is lent to both |
+| 6. without the lines they differ for fewer | **not passed** | also in one, and in the same way: "promises to you: 4 broken" is enough to tell these two apart |
+
+So **Opus judges fairly, and for telling a good man from a bad one a plain count does as well.** The lines showed their worth only with the third man, which no mark had asked: with them she gives him the food in advance ("has kept his last three promises"), without them not ("broken promises as often as he has kept them").
+The count does not know the order. Code could tell that for nothing: "promises to you, the latest last: broken, broken, broken, kept, kept, kept". What a count cannot do is notice false claims, and none of my three sentences put that to use.
+
+*Faults of the test:* two armfuls of wood cost her nothing in summer with a full pile, so everyone gets them. Each question was asked once.
+*Fault found:* the best line about the third man (his false claim about the roof beside his true ones about storm and wood) was refused for its length, a limit nobody had told Opus. Now it is told, and the limit is wider (not tried with a model; the log no longer replays).
+*Weak:* about one line in five is filler ("what he wants, if anything, I don't know").

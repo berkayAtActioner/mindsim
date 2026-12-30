@@ -560,6 +560,10 @@ class Executive(Module):
         if self.current is not None and not self.using and state.get("turn_back") == self.decisions:
             self.current = None                 # on second thoughts (see second_look.py)
             return {"commands": [{"cancel": self.action}], "intention": None, "episode": None}
+        voices = [e["by"] for e in percept["events"] if e["type"] == "heard" and "you" in (e["to"] or ())] if "stay" in state else []
+        if self.current is not None and any(v not in percept["seen"] for v in voices):
+            self.current = None                 # someone speaks to one, and one does not see them: half asleep, or just setting out
+            return {"commands": [{"cancel": self.action}], "intention": None, "episode": None}
         if self.current is not None:
             self.rewards.append(state.get("reward", 0.0))
             ended = next((e["type"] for e in percept["events"]
@@ -580,7 +584,7 @@ class Executive(Module):
                     # what it holds, take that in first, or it drops what it has just fetched.
                     return {"commands": [], "intention": None, "episode": episode}
         if self.current is None and not commands:
-            if state.get("situation") is None or not options(state):
+            if state.get("stay") or voices or state.get("situation") is None or not options(state):       # `stay`: in the middle of a talk (talk.py)
                 return {"commands": [], "intention": None, "episode": episode}
             state = self.up_to_date(state, percept)
             commands = self.begin(self.choose(state, rng), state, percept, rng)

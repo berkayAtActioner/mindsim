@@ -210,7 +210,7 @@ class Life(Controller):
         world = self.make_world(people, year)
         super().__init__(world, {
             a: Mind(world.manifest(), profile, extra=(
-                [Costs(), Planner(expecting=reflect, learning=learn)] if plans
+                [Costs(), Planner(expecting=reflect, learning=learn, talking=getattr(self, "talk", False))] if plans
                 else slow_modules(router, rules) if models and not (second_look or unease or getattr(self, "heed", None)) else [])
                  + ([Diary(), Lessons(profile.get("lessons", ())), Reflection()] if plans and reflect else [])
                  + [Learning()] * learn + self.more()

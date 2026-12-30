@@ -1,0 +1,411 @@
+"""Talk: what one says to somebody, and what words between two people commit them to.
+
+    code    keeps what there is to say to each person until they are in the same place, and ends a talk that goes on too long
+    Jev     picks a set phrase where a greeting or thanks is all that is due
+    Sonnet  writes one utterance for one person, from only what that person knows, and says what the words on both sides mean
+    Opus    the same, when something between the two was broken or taken
+
+What there is to say comes from heed.py (what others said and did, promises that ended), from the planner (`to_raise`), and from
+questions one left open. What words mean becomes open matters (people.py): code checks each before it counts, works out the
+steps for keeping one's own word, and lets one's own words bind only once they were heard. Nothing here knows which world it is in.
+docs/design/neighbours.md says why.
+
+Published: state["speech"], state["understood"], and state["stay"]: in the middle of a talk one does not walk off, unless a need is urgent.
+
+Not in MODULES: pass it as an extra, together with people.py and heed.py (`Village(plans=True, heed="steps", talk=True)`).
+"""
+from describe import describe
+from mind import PERSON, Module
+from models import claude_request, jev_request
+from people import tell_matter, tell_people
+
+PHRASES = {"greet": "Good day.", "thank": "Thank you.", "no harm": "No harm done.", "nothing": "", "own words": None}
+WHICH = {"action": {
+    "type": "choice",
+    "instructions": "Something small calls for a word from the person who is called `you` in the facts. What do they say?",
+    "criteria": {"greet": "A greeting is returned, and that is all.", "thank": "Thanks for something given or done, and that is all.",
+                 "no harm": "The other said sorry for a trifle.", "nothing": "Nothing needs to be said, or it has been said already.",
+                 "own words": "Anything else: a question to answer, a yes or a no, a request, an offer, something that wants an explanation."}}}
+KINDS = {"they promise you": "promised me", "you promise them": "promised by me", "they asked and you leave it open": "asked me", "you ask them": "asked by me"}
+ENDS = {"taken back": "taken back", "answered": "answered", "said anew": "said anew"}
+TONES = ["greet or thank", "answer", "ask", "agree", "refuse", "put off", "offer", "take back", "blame", "explain", "tell", "say nothing"]
+BE_THERE, NONE = "be there", "none of these"
+
+SYSTEM = """You speak for one person in some world. You get what this person knows and nothing else. Say what they would say now to the one who stands before them, and what the words between the two commit them to.
+
+What to say:
+- One or two short sentences, spoken aloud, in plain words. Leave `say` empty if silence is better: not everything wants an answer, and a talk may end.
+- Speak from what this person is, holds to, needs and is out to do. It is their life and not yours: they may refuse, bargain, ask for something in return, be short with somebody, or say that something was not right.
+- A yes costs hours. Look at what they already have to do and at how they are before they promise anything, and do not promise what they cannot do. "No" and "not now" are good answers. If they need to think first, let them say so.
+- What was between the two counts: who gave what, who kept their word and who did not.
+- Never let them say things as facts that are not given here. If they do not know, they do not know, or they ask. What somebody did not answer, they did not agree to. What somebody says they did or what befell them is not yet so. Look at what this person has seen: does it fit? If it does not, they may say so, ask, or keep their doubt to themselves, but they do not thank for it or count it.
+- A definite promise is better than "something": say what, or say nothing of it.
+
+What it means:
+- `opens`: what is left to be done after these words, on either side. The other's words: a promise to you, or a question or request that you leave open for now (not one that you answer here). Your own words in `say`: a promise, or \
+something you ask of them that is not over in a minute. Only what was really said. Empty for greetings, news, thanks and small talk, and for an offer that you turn down.
+  `what`: in a few words, without names, as in "bring some fish". `act`, `thing` and `loads` say how one could see that it was done: "bring me fish" is give, you, food. "meet me at the bridge" is be there, bridge. Use "none of these" if no act fits.
+  `thing` is what it is done to, by the name that this person uses for it. For something given it is the one who gets it, and "you" is the person you speak for. `loads`: what must be carried for it, any of these; empty if nothing.
+  `only_after`: for a promise on a condition, on either side ("bring me wood and I will catch you a fish", "fish first, then you get wood"). The condition is an entry of its own: what you ask of them, what you promise, or a matter that is open already. \
+Put the `what` of that entry here, word for word. The promise then counts only once that is done, and falls away if it is not. Empty if there is no condition. If it hangs on something else, such as the weather, say so in `what` and use "none of these" for `act`.
+  `from_hours` and `by_hours`: counted from now; 0 for from_hours means at once, and 0 for by_hours means that no time was said. `shows`: an amount that will have gone up once it is done, if there is one.
+- `closes`: which of the matters open between the two these words end: taken back by the one who promised it, answered, or said anew, which is for a promise that you now replace with a more exact one."""
+
+
+class Talk(Module):
+    name = "talk"
+    SURE = 0.7          # below this Jev's choice of a phrase goes to Sonnet
+    MOST, LONGEST = 6, 10       # utterances in one talk, both sides counted; the second if something cannot wait
+    QUIET = 20          # minutes without a word, and it is another talk
+    REST = 60           # after a talk that was cut off
+    WAITS = 4           # minutes one stands still for an answer, one's own or the other's
+    URGENT = 0.8        # not with a bodily need this far gone
+    WORDS = 30          # minutes for which small talk still wants an answer
+    KEEPS = 2 * 1440    # and everything else, for when the two next meet
+    VAGUE = 60          # and before a promise of one's own that says nothing definite is thought of again
+    LATER = 360         # minutes before a question left open is taken up again
+
+    def __init__(self):
+        self.clock, self.count, self.said = 0, 0, 0
+        self.items = {}         # person -> [what there is to say to them, or to understand]
+        self.asking = {}        # question id -> {"with", "items", "tier"}
+        self.speaking = {}      # id of the words -> what they commit one to, until they were heard
+        self.talks = {}         # person -> [utterances, when the last one was]
+        self.called = -9        # when somebody last spoke to one
+        self.gives_way = {}     # person -> until when one lets them speak first
+        self.weighed = []
+        self.batch = {"n": 0}
+        self.raised = 0         # the last of the planner's lists that was read
+        self.taken_up = {}      # matter id -> when a question left open last came to mind
+        self.levels = {}        # amount -> [[minute, how much], ...], to tell how it was a day ago
+        self.runs = {}          # sense -> [[value, since when], ...], for the last days
+        self.since = {}         # sense -> [value, since when, {value: how long it lasted last time}]
+        self.history = []
+
+    def step(self, state, percept, rng):
+        nature, thoughts, speech = percept["nature"], [], []
+        self.clock += nature.tick_minutes
+        self.weighed = []       # what stood beside what somebody said, for the record of them (people.py)
+        here = {n for n, x in percept["seen"].items() if x["kind"] == PERSON}
+        self.keep_time(percept["senses"], nature.temperament.get("lasts", {}))
+        self.keep_levels(state, percept)
+        opens, closes, heard, spoke = [], [], set(), set()
+        for e in percept["events"]:
+            if e["type"] == "heard" and e.get("by") and "you" in (e["to"] or ()):
+                self.uttered(e["by"])
+                self.called = self.clock
+                heard.add(e["by"])
+            elif e.get("action") in self.speaking and e["type"] != "action_started":
+                x = self.speaking.pop(e["action"])
+                if e["type"] == "action_done":
+                    opens += x["opens"]
+                    closes += x["closes"]
+                    self.uttered(x["with"])
+                    spoke.add(x["with"])
+                    self.gives_way[x["with"]] = max(self.gives_way.get(x["with"], 0), self.clock + self.WAITS)      # their turn
+                else:
+                    self.keep_for_later(x)
+        for who in heard - spoke:
+            self.gives_way.pop(who, None)
+        for who in sorted(heard & spoke):       # both spoke at once: one of them gives way, or it goes on as two talks
+            if rng.random() < 0.5:
+                self.gives_way[who] = self.clock + self.WAITS + 1
+            else:
+                self.gives_way.pop(who, None)
+        for a in percept["answers"]:
+            x = self.asking.pop(a["id"], None)
+            if x is None:
+                continue
+            if "action" in a["answer"]:
+                pick = a["answer"]["action"]
+                if pick["choice"] == "own words" or pick["probabilities"][pick["choice"]] < self.SURE:
+                    thoughts.append(self.ask(x["with"], x["items"], state, percept, "sonnet"))
+                    continue
+                answer = {"why": f"a set phrase: {pick['choice']}", "say": PHRASES[pick["choice"]], "tone": "say nothing" if pick["choice"] == "nothing" else "greet or thank", "opens": [], "closes": []}
+            else:
+                answer = a["answer"]
+            theirs, mine, refused = self.meaning(answer, x, state, nature)
+            opens += theirs["opens"]
+            closes += theirs["closes"]
+            words = answer["say"].strip()[:400]
+            out = {**x, "words": words, "opens": mine["opens"], "closes": mine["closes"]}
+            if words and x["with"] in here and self.may_speak(x["with"], x["items"]):
+                self.said += 1
+                out["id"] = f"w{self.said}s"
+                self.speaking[out["id"]] = out
+                speech.append({"do": "say", "to": [x["with"]], "words": words, "id": out["id"]})
+            elif words:
+                self.keep_for_later(out)
+            self.history.append({"minute": self.clock, "with": x["with"], "about": [i["text"] for i in x["items"]], "asked": min((i["when"] for i in x["items"]), default=self.clock), "tier": x["tier"], "words": words,
+                                 "spoken": bool(speech and speech[-1]["id"] == out.get("id")), "tone": answer["tone"], "why": answer["why"], "refused": refused})
+        self.gather(state)
+        for who in sorted(set(self.items) - heard - set(state.get("judging", ()))):       # what they just said is taken in first, or it is answered twice
+            question = self.turn(who, who in here, state, percept, percept["seen"].get(who, {}).get("state", {}).get("asleep", False))
+            if question:
+                thoughts.append(question)
+        if opens or closes:
+            self.batch = {"n": self.batch["n"] + 1, "matters": opens, "changes": closes}
+        return {"speech": speech, "understood": self.batch, "stay": self.stay(here, percept), "weighed": self.weighed, "thoughts": thoughts}
+
+    def stay(self, here, percept):
+        if any(percept["deficit"][n] >= self.URGENT for n in percept["nature"].body):
+            return False
+        if self.clock - self.called <= 1:           # one may have to look up first to see who it is
+            return True
+        return any(self.clock - last <= self.WAITS and n < self.MOST for who, (n, last) in self.talks.items() if who in here) or any(x["with"] in here and x["speak"] for x in self.asking.values())
+
+    # ---- what there is to say
+
+    def gather(self, state):
+        def add(who, text, words, soon=False, binds=False, level="respond", grave=False, facts=None, key=None, claims=False):
+            self.items.setdefault(who, []).append({"text": text, "when": self.clock, "words": words, "soon": soon, "binds": binds, "level": level, "grave": grave, "facts": facts, "key": key, "claims": claims})
+        for h in state.get("heeded", ()):
+            if h["by"] and (h["level"] != "let it pass" or h["binds"] or h.get("claims")):
+                found = h["how"] == "found out"
+                add(h["by"], h["text"], h["how"] not in ("found out", "seen"), h["soon"], h["binds"], h["level"], found and h["level"] == "think it over", h["facts"], claims=h.get("claims", False))
+        new = state.get("to_raise") or {"n": 0}
+        if new["n"] != self.raised:
+            self.raised = new["n"]
+            for who in list(self.items):                # a newer plan replaces what the last one wanted said
+                self.items[who] = [i for i in self.items[who] if i["key"] != "raise"]
+            for x in new["items"]:
+                add(x["person"], f"you meant to speak to {x['person']}: {x['about']}", False, key="raise")
+        for m in state.get("matters", ()):
+            if m["kind"] == "asked me" and self.clock - m["said"] >= self.LATER and not any(i["key"] == m["id"] for i in self.items.get(m["with"], ())) \
+                    and not any(i["key"] == m["id"] for x in self.asking.values() for i in x["items"]) and self.clock - self.taken_up.get(m["id"], -self.LATER) >= self.LATER:
+                self.taken_up[m["id"]] = self.clock
+                add(m["with"], f"{m['with']} asked you something, and you have not answered yet: {m['what']}", False, key=m["id"])
+            elif m["kind"] == "promised by me" and not m["steps"] and not m.get("after") and self.clock - max(m["said"], m["from"]) >= self.VAGUE and self.clock - self.taken_up.get(m["id"], -self.KEEPS) >= self.KEEPS:
+                self.taken_up[m["id"]] = self.clock
+                add(m["with"], f"you promised {m['with']}: {m['what']}. It has not been settled what exactly, so nothing has come of it yet", False, key=m["id"])
+
+    def keep_for_later(self, x):
+        """The words were not heard. They bind nobody, and are weighed again when the two next meet."""
+        self.items.setdefault(x["with"], []).append({"text": f"you wanted to say to {x['with']}, who did not hear it: {x['words']}", "when": self.clock, "words": False, "soon": False, "binds": False,
+                                                     "level": "respond", "grave": False, "facts": None, "key": None})
+
+    def uttered(self, who):
+        n, last = self.talks.get(who, (0, -self.QUIET - 1))
+        self.talks[who] = [1 if self.clock - last > (self.REST if n >= self.MOST else self.QUIET) else n + 1, self.clock]
+
+    def may_speak(self, who, items):
+        n, last = self.talks.get(who, (0, -self.REST))
+        if self.clock - last > (self.REST if n >= self.MOST else self.QUIET):
+            return True
+        return n < (self.LONGEST if any(i["soon"] for i in items) else self.MOST)
+
+    def turn(self, who, present, state, percept, asleep=False):
+        """The next question about this person, if it is time for one. Several things at once get one answer."""
+        items = self.items[who] = [i for i in self.items[who] if self.clock - i["when"] <= (self.WORDS if i["words"] and not i["binds"] and i["level"] == "respond" else self.KEEPS)]
+        if not items:
+            del self.items[who]
+            return None
+        if any(x["with"] == who for x in self.asking.values()) or present and self.clock < self.gives_way.get(who, 0) and not any(i["soon"] for i in items):
+            return None
+        speak = present and self.may_speak(who, items) and (not asleep or any(i["soon"] for i in items))      # nobody is woken for small talk
+        if not speak:
+            items = [i for i in items if i["binds"]]            # what was said must be understood all the same
+            if not items:
+                return None
+        self.items[who] = [i for i in self.items[who] if i not in items]
+        small = len(items) == 1 and not items[0]["grave"] and items[0]["level"] == "respond" and not items[0]["binds"] and not items[0].get("claims") and items[0]["facts"]
+        if small:
+            self.count += 1
+            self.asking[f"w{self.count}"] = {"with": who, "items": items, "tier": "jev", "speak": True}
+            return {"id": f"w{self.count}", "cost_ticks": percept["nature"].ticks(1 / 60), "model": "jev", "request": jev_request(items[0]["facts"], WHICH)}
+        return self.ask(who, items, state, percept, "opus" if speak and any(i["grave"] for i in items) else "sonnet", speak)
+
+    # ---- asking
+
+    def keep_levels(self, state, percept):
+        for k, v in self.amounts(state, percept).items():
+            was = self.levels.setdefault(k, [])
+            if not was or self.clock - was[-1][0] >= 240:
+                was.append([self.clock, v])
+                del was[:-8]
+
+    def tell_level(self, k, v):
+        """How much there is, and how much there was about a day ago: only so can one tell what has changed."""
+        old = [x for x in self.levels.get(k, ()) if self.clock - x[0] >= 240]
+        old = [x for x in old if self.clock - x[0] >= 1260][-1:] or old[:1]
+        return f"{k} {v:.3g}" + (f" ({(self.clock - old[0][0]) / 60:.0f} hours ago {old[0][1]:.3g})" if old else "")
+
+    def keep_time(self, senses, lasts):
+        for k, v in senses.items():
+            if isinstance(v, str) and k != "carrying":
+                runs = self.runs.setdefault(k, [])
+                if not runs or runs[-1][0] != v:
+                    runs.append([v, self.clock])
+                    del runs[:-6]
+            if isinstance(v, (bool, str)) and k != "carrying":
+                was = self.since.get(k)
+                if was is None:
+                    self.since[k] = [v, None, dict(lasts.get(k, {}))]
+                elif was[0] != v:
+                    if was[1] is not None:
+                        was[2][str(was[0])] = self.clock - was[1]
+                    self.since[k] = [v, self.clock, was[2]]
+
+    def tell_time(self):
+        """How long things have been as they are, and how long that lasted last time."""
+        out = []
+        for k, (v, when, lasted) in sorted(self.since.items()):
+            if when is not None and isinstance(v, bool) and k != "arms_full":
+                name = lambda x: k if x else f"not {k}"
+                out.append(f"It has been {name(v)} for {(self.clock - when) / 60:.1f} hours." + "".join(
+                    f" Last time it was {name(x)} for {lasted[str(x)] / 60:.0f} hours." for x in (v, not v) if str(x) in lasted))
+                if len(lasted) == 2:                # it comes and goes, so one can say when the middle of it will be, as "at noon" asks
+                    t, on, off = self.clock - when, lasted[str(v)], lasted[str(not v)]
+                    for x, first in ((v, on / 2), (not v, on + off / 2)):
+                        times = [first + i * (on + off) - t for i in range(3)]
+                        out.append(f"The middle of the time when it is {name(x)}: " + ", ".join(f"in {m / 60:.1f} hours" if m >= 0 else f"{-m / 60:.1f} hours ago" for m in times) + ".")
+        return out + [line + "." for _, line in self.tell_runs()]
+
+    def tell_runs(self):
+        """So that one can tell whether "last night's storm" can be true."""
+        out = []
+        for k, runs in sorted(self.runs.items()):
+            ends = [*(t for _, t in runs[1:]), self.clock]
+            out.append((k, f"{k}, the latest last: " + ", ".join(f"{v} for {(b - t) / 60:.0f} hours" for (v, t), b in zip(runs, ends) if self.clock - b < 4 * 1440)))
+        return out
+
+    def evidence(self, who, text, state, amounts):
+        """What one has seen oneself that bears on what they say: what they were seen doing, and the things they name."""
+        did = [d["text"] for d in state.get("people", {}).get(who, {}).get("dealings", ()) if d["how"] != "said" and d["by"] == who and self.clock - d["when"] < 2 * 1440]
+        words = set("".join(c if c.isalpha() else " " for c in text.split(": ", 1)[-1].lower()).split())
+        named = [self.tell_level(k, v) for k, v in sorted(amounts.items()) if k.lower().rpartition(" ")[0].split()[-1] in words or k.lower().split()[-1] in words]
+        named += [line for _, line in self.tell_runs()]
+        self.weighed.append({"by": who, "text": text, "beside": "; ".join(named)})
+        return (f" (You have only {who}'s word for this. What you saw {who} do in the last two days: {'; '.join(did) or 'nothing'}"
+                + (f". What you know that may bear on it: {'; '.join(named)}" if named else "") + ".)")
+
+    def ask(self, who, items, state, percept, tier, speak=True):
+        nature, profile = percept["nature"], percept["nature"].temperament
+        self.count += 1
+        self.asking[f"w{self.count}"] = {"with": who, "items": items, "tier": tier, "speak": speak}
+        known, amounts = self.things(state, percept), self.amounts(state, percept)
+        between = {"people": {who: state["people"][who]} if who in state.get("people", {}) else {}, "settled": state.get("settled", ()),
+                   "matters": [m for m in state.get("matters", ()) if m["with"] == who], "missing": state.get("missing", ()), "impressions": state.get("impressions", {})}
+        others = [m for m in state.get("matters", ()) if m["with"] != who and m["kind"] == "promised by me"]
+        lines = [f"Who you are: {profile['who']}"] if profile.get("who") else []
+        lines += [f"What you hold to: {x}" for x in profile.get("holds", ())]
+        lines += ["", f"What there is to answer or to say to {who}:"] + [f"- {i['text']}" + (self.evidence(who, i["text"], state, amounts) if i.get("claims") else "") for i in items]
+        if not speak:
+            lines += ["", f"You cannot answer {who} now. Leave `say` empty, and only say what the words mean."]
+        lines += ["", f"{who}, and what is between you, the latest last:"] + [f"- {x.strip(' -')}" for x in tell_people(between, self.clock, last=14)]
+        lines += [f"- you also promised somebody else: {tell_matter(m, self.clock)}" for m in others]
+        if (t := self.tell_time()):
+            lines += [""] + t
+        lines += ["", describe(state, percept), "", "Amounts, as last seen: " + (", ".join(self.tell_level(k, v) for k, v in sorted(amounts.items())) or "none known")]
+        matters = [m["what"] for m in between["matters"]]
+        return {"id": f"w{self.count}", "cost_ticks": nature.ticks(1), "model": tier,
+                "request": claude_request(tier, SYSTEM, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state))}
+
+    @staticmethod
+    def things(state, percept):
+        return sorted({n for n, x in {**state.get("known", {}), **percept["seen"]}.items() if x["kind"] != PERSON} | set(percept.get("paths", ())))
+
+    @staticmethod
+    def amounts(state, percept):
+        return {f"{n} {k}": v for n, x in {**state.get("known", {}), **percept["seen"]}.items() if x["kind"] != PERSON
+                for k, v in x.get("state", {}).items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+
+    @staticmethod
+    def loads(nature):
+        return sorted({x for how in nature.verbs.values() for t in [how.get("takes")] if t for x in (t.values() if isinstance(t, dict) else [t])})
+
+    def schema(self, who, nature, known, amounts, matters, state):
+        thing = lambda **p: {"type": "object", "additionalProperties": False, "required": list(p), "properties": p}
+        text, number, one_of = {"type": "string"}, {"type": "number"}, lambda x: {"type": "string", "enum": list(dict.fromkeys(x))}
+        verbs = [v for v, how in nature.verbs.items() if how.get("on") and v != "look"]
+        loads = self.loads(nature)
+        return thing(
+            why={"type": "string", "description": "one sentence: what decides what they say"}, say=text, tone=one_of(TONES),
+            opens={"type": "array", "items": thing(
+                whose=one_of(KINDS), what=text, act=one_of([*verbs, BE_THERE, NONE]), thing=one_of([*known, who, "you", NONE]),
+                loads={"type": "array", "items": one_of(loads) if loads else text}, from_hours=number, by_hours=number, shows=one_of([NONE, *sorted(amounts)]), only_after=text)},
+            closes={"type": "array", "items": thing(what=one_of(matters or [NONE]), how=one_of(ENDS))})
+
+    # ---- what the words mean
+
+    def meaning(self, answer, asked, state, nature):
+        """(what the other's words did, what one's own will do once heard, what could not be used and why)"""
+        theirs, mine, refused, who = {"opens": [], "closes": []}, {"opens": [], "closes": []}, [], asked["with"]
+        hangs = {str(x.get("what", "")).strip()[:120]: str(x.get("only_after") or "").strip()[:120] for x in answer["opens"]}
+        hangs.update({m["what"]: m.get("after") for m in state.get("matters", ()) if m["with"] == who and m["what"] not in hangs})
+        for x in answer["opens"]:
+            try:
+                m = self.matter(x, who, state, nature)
+                m["after"] = hangs[m["what"]] or None
+                if m["after"] and (m["after"] not in hangs or m["after"] == m["what"] or hangs[m["after"]] == m["what"]):
+                    raise ValueError(f"it hangs on nothing that is open: {m['after']}")          # better no promise than one without its condition
+            except (ValueError, TypeError, KeyError) as e:
+                refused.append(f"{x.get('what')}: {e}")
+                continue
+            (mine if m["kind"].endswith("by me") else theirs)["opens"].append(m)
+        between = {m["what"]: m for m in state.get("matters", ()) if m["with"] == who}
+        for x in answer["closes"]:
+            m = between.get(x["what"])
+            if m is None or x["how"] not in ENDS or (x["how"] == "answered") != m["kind"].startswith("asked") or x["how"] == "said anew" and m["kind"] != "promised by me":
+                refused.append(f"cannot end as {x['how']}: {x['what']}")
+                continue
+            # One's own promise is taken back, and a question to oneself answered, by one's own words.
+            by_me = m["kind"] in ("promised by me", "asked me")
+            (mine if by_me else theirs)["closes"].append({"with": who, "what": m["what"], "to": ENDS[x["how"]]})
+        return theirs, mine, refused
+
+    def matter(self, x, who, state, nature):
+        kind, what = KINDS[x["whose"]], str(x["what"]).strip()[:120]
+        if not what:
+            raise ValueError("it does not say what")
+        if any((m["with"], m["what"], m["kind"]) == (who, what, kind) for m in state.get("matters", ())):
+            raise ValueError("that is open already")
+        start, end = float(x["from_hours"]), float(x["by_hours"])
+        if not (0 <= start <= 24 * 60 and 0 <= end <= 24 * 60) or end and end <= start:
+            raise ValueError("the times make no sense")
+        doer = "me" if kind in ("promised by me", "asked me") else who
+        m = {"with": who, "kind": kind, "what": what, "from": self.clock + int(60 * start), "by": self.clock + int(60 * end) if end else None, "needs": None}
+        mine = kind == "promised by me"         # only one's own word is something to act on
+        if x["act"] == NONE:
+            return m
+        known, target = {**state.get("known", {})}, {"you": "me"}.get(x["thing"], x["thing"])
+        there = {*known, *nature.temperament.get("mine", ()), *(t for ts in nature.temperament.get("theirs", {}).values() for t in ts), *nature.temperament.get("knows", {})}
+        if target not in there and target not in ("me", who):
+            raise ValueError(f"\"{x['thing']}\" is nothing one could do that to")
+        if x["act"] == BE_THERE:
+            if target in ("me", who):
+                raise ValueError("it names no place")
+            return {**m, "needs": {"who": doer, "at": target, **({"with": who} if doer == "me" else {})}, **({"steps": [{"if": [], "do": ["wait", target]}]} if mine else {})}
+        how = nature.verbs.get(x["act"])
+        if how is None or (target in ("me", who)) != (PERSON in how.get("on", ())):
+            raise ValueError(f"one cannot {x['act']} {x['thing']}")
+        if target == doer or target == who and doer == who:
+            raise ValueError("nobody does that to themselves")
+        if set(x["loads"]) - set(self.loads(nature)):
+            raise ValueError("nobody can carry that")
+        m["needs"] = {"who": doer, "did": x["act"], "target": target, **({"what": sorted(set(x["loads"]))} if x["loads"] else {})}
+        if x["shows"] != NONE:
+            name, _, amount = x["shows"].rpartition(" ")
+            if name != target or amount not in known.get(name, {}).get("state", {}):
+                raise ValueError(f"{x['shows']} would not show it")
+            m["trace"] = [{"thing": name, "state": amount, "more": 0.03}]
+        if mine:
+            m["steps"] = self.steps(x["act"], target, sorted(set(x["loads"])), known, nature)
+        return m
+
+    @staticmethod
+    def steps(verb, target, loads, known, nature):
+        """How one keeps such a word, from what the world says acts do: fetch what is needed, one's own first, then do it."""
+        if not loads:
+            return None if PERSON in nature.verbs[verb].get("on", ()) else [{"if": [], "do": [verb, target]}]
+        profile = nature.temperament
+        mine, theirs = set(profile.get("mine", ())), {t for ts in profile.get("theirs", {}).values() for t in ts}
+        found = []
+        for v, how in nature.verbs.items():
+            takes = how.get("takes") or {}
+            kinds = [k for k in how.get("on", ()) if (takes.get(k) if isinstance(takes, dict) else takes) in loads]
+            found += [(t not in mine, t, v, kinds) for t in sorted({*known, *profile.get("knows", {})} - theirs) if kinds
+                      and {known.get(t, {}).get("kind"), profile.get("knows", {}).get(t)} & set(kinds)]
+        # A full store at home first; then whatever lies about.
+        fetch = [{"if": [{"thing": t, "looks": kinds}], "do": [v, t]} for _, t, v, kinds in sorted(found, key=lambda x: (x[0], x[1], x[2])) if [v, t] != [verb, target]]
+        return [{"if": [{"sense": "carrying", "is": loads}], "do": [verb, target]}, *fetch]

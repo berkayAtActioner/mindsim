@@ -175,8 +175,14 @@ class Truth:
                               "what": None if hands == "nothing" else hands})
 
 
-def expected(m, truth):
-    """How this matter should have ended, and when she could know it."""
+def loads(n, what):
+    """Is this what had to be carried?"""
+    w = n.get("what")
+    return w is None or what in (w if isinstance(w, list) else [w])
+
+
+def expected(m, truth, used):
+    """How this matter should have ended, and when she could know it. `used`: what has settled another matter already; one gift does not keep two promises."""
     n, rows, start, by = m["needs"], truth.rows, m["from"], m["by"]
     if n is None:
         return "broken", by
@@ -188,7 +194,8 @@ def expected(m, truth):
         return ("kept" if there >= 0.5 else "broken") if n["who"] == "me" else ("broken" if there >= 0.9 else "not known"), by
     if n["who"] == "me":
         return None
-    did = [a["when"] for a in truth.acts if (a["did"], a["target"]) == (n["did"], n["target"]) and n.get("what") in (None, a["what"]) and a["when"] >= start and (a["seen"] or a["parting"])]
+    did = [a["when"] for a in truth.acts if (a["did"], a["target"]) == (n["did"], n["target"]) and loads(n, a["what"]) and a["when"] >= start and (a["seen"] or a["parting"]) and a["when"] not in used]
+    used.update(did[:1] if did and did[0] <= by + 3 * DAY * (n["target"] == "me") else ())
     if did and did[0] <= by:
         return "kept", did[0]
     if n["target"] == "me":
@@ -202,9 +209,11 @@ def expected(m, truth):
     return ("broken" if there >= 0.9 else "not known"), by
 
 
-def live(job):
+def live(job, more=None):
+    """`more`(tomas) -> the life, if another way of understanding words is to be tried."""
     year, thefts, days = job
-    life = Village(year, scripts={"tomas": (tomas := Tomas(thefts))}, listen=PhraseBook(), seed=year)
+    tomas = Tomas(thefts)
+    life = more(year, tomas) if more else Village(year, scripts={"tomas": tomas}, listen=PhraseBook(), seed=year)
     truth = Truth(life.world, tomas)
     wrong, mind = [], life.minds["ada"]
     for _ in range(days * DAY):
@@ -223,10 +232,10 @@ def live(job):
     if len(kept) != len(set(kept)):
         wrong.append("something is remembered twice")
     # 2. promises
-    ends = {}
+    ends, used = {}, set()
     for m in s["settled"] + s["matters"]:
         ends[m["what"]] = m["state"]
-        want = ("taken back", None) if m["state"] == "taken back" and "feast" in m["what"] else expected(m, truth)
+        want = ("taken back", None) if m["state"] == "taken back" and "feast" in m["what"] else expected(m, truth, used)
         if want is None:            # her own act: she knows it best, and the world shows whether he got it
             want = (m["state"], None) if m["state"] in ("kept", "broken", "kept late") else ("kept or broken", None)
         if m["state"] != want[0] or want[1] and abs(m["ended"] - want[1]) > 2:
@@ -243,7 +252,7 @@ def live(job):
     sure = [a for a in stolen if not a["parting"]]
     if not sum(a["seen"] for a in sure) <= len(named) <= sum(a["seen"] or a["parting"] for a in stolen) or not any(not a["seen"] for a in sure) <= len(s["missing"]) <= sum(not a["seen"] for a in stolen) or "tomas" in str([{k: v for k, v in x.items() if k != "about"} for x in s["missing"]]):
         wrong.append(f"thefts {stolen}, named {named}, missing {s['missing']}")
-    return {"year": year, "wrong": wrong, "script": script, "ends": ends, "n": len(true), "unseen": len(truth.acts) - len(true), "state": s, "clock": mind.module("people").clock}
+    return {"year": year, "wrong": wrong, "script": script, "ends": ends, "n": len(true), "unseen": len(truth.acts) - len(true), "state": s, "clock": mind.module("people").clock, "life": life if more else None}
 
 
 PROPERTY = {"mill empty": (0.0, {}), "mill full": (200.0, {}), "gut only, mill full": (200.0, {"goals": []}),
