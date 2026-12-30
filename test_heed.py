@@ -4,7 +4,7 @@ import random
 
 from controller import load_mind, save_mind
 from heed import LEVELS, Heed, level, unsure
-from heed_check import compare, moments
+from heed_check import again, compare, moments
 from learning_check import NOTHING, stand_in
 from mind import PERSON, Mind
 from models import FakeClaude, FakeJev, Models
@@ -71,6 +71,26 @@ def test_what_was_worth_thinking_over_never_becomes_a_habit():
     assert len(s.asked) == 5 and {x["level"] for x in s.done if "take" in x["text"]} == {THINK}
 
 
+def test_words_that_leave_something_open_never_become_a_habit():
+    s = Shop(lambda f: P(answer=0.9, binds=0.4)).met()
+    for _ in range(5):
+        s.tick(heard("Can you help me tomorrow?")).tick()
+    assert len(s.asked) == 5 and all(x["binds"] for x in s.done)
+
+
+def test_only_words_said_to_one_can_leave_something_open():
+    s = Shop(lambda f: P(weigh=0.9, binds=0.9)).met()
+    s.tick(saw("oil", "my rack"), heard("Lend me your saw.", to=("karl",)), heard("Lend me your saw.")).tick()
+    assert ["binds" in x["request"]["questions"] for x in s.asked] == [True, False, False]        # what was said to one comes first
+    assert [(x["text"].endswith("to you: Lend me your saw."), x["binds"]) for x in s.done] == [(True, True), (False, False), (False, False)]
+
+
+def test_what_may_not_wait_counts_from_a_lower_bar():
+    s = Shop(lambda f: P(weigh=0.9, soon=0.35 if "tonight" in f["just_now"] else 0.2)).met()
+    s.tick(heard("The bridge goes up tonight."), heard("The bridge needs paint.")).tick()
+    assert [x["soon"] for x in s.done] == [True, False]
+
+
 def test_doubt_goes_up_and_sonnet_is_not_told_what_jev_thought():
     s = Shop(lambda f: P(weigh=0.5), sonnet=lambda f: {"why": "she jokes", "answer": PASS, "soon": False, "binds": False}).met()
     s.tick(heard("Must be nice, having all those saws.")).tick().tick()
@@ -107,7 +127,7 @@ def test_the_facts_hold_what_went_before_and_nothing_of_other_minds():
     s.tick(heard("Can I ask you something?"), understood=promise(by=500)).tick(heard("It is about the saw."))
     f = s.asked[-1]["request"]["state"]
     assert f["in_the_minutes_before"][1:] == ["ilse said to you: Can I ask you something?"]
-    assert f["how_they_know"] == "said to them" and "oil the rack" in f["unfinished_between_them"][0]
+    assert f["now"] == "carrying: nothing" and f["how_they_know"] == "said to them" and "oil the rack" in f["unfinished_between_them"][0]
 
 
 def test_in_a_crowd_what_is_said_to_one_comes_first():
@@ -177,6 +197,15 @@ def test_the_moments_asked_of_opus_go_through_every_judge():
     found = compare(None, those, True, 9, jev=FakeJev(lambda r: {"weigh": .5, "answer": .9, "soon": .1, "binds": .1}),
                     claude=FakeClaude(lambda r: {"why": "", "answer": RESPOND, "soon": False, "binds": False}))
     assert [rows[0][1] for rows in found.values()] == [RESPOND, THINK, RESPOND, RESPOND]
+
+
+def test_the_second_check_counts_each_kind_of_mistake():
+    one = lambda text, how, answer, soon, opens: {"world": "a lighthouse", "just_now": text, "now": "Monday, noon", "how_they_know": how, "it_touches": [], "before": [], "about_the_other": [], "unfinished": [], "doing": "", "out_to_do": [],
+                                                  "body": {"food": 70, "rest": 60, "warmth": 80, "health": 100}, "right": {"why": "", "answer": answer, "cannot_wait": soon, "leaves_something_open": opens}}
+    those = moments(None, second=True, claude=FakeClaude(lambda r: {"moments": [one("fog tonight", "found out", THINK, True, False), one("I will come on Friday", "said to them", RESPOND, False, True)]}))
+    right = lambda r: {"weigh": .9 if "fog" in str(r) else .1, "answer": .9, "soon": .4 if "fog" in str(r) else .1, "binds": .1 if "fog" in str(r) else .4}
+    assert set(again(None, those, True, 9, jev=FakeJev(right)).values()) == {True}
+    assert again(None, those, True, 9, jev=FakeJev(lambda r: {**right(r), "soon": .2, "binds": .2})) == {"cannot wait": False, "left open": False, "answers": True}
 
 
 if __name__ == "__main__":

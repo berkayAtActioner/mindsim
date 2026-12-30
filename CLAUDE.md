@@ -173,8 +173,10 @@ Against the architecture:
 - Does it matter? (`heed.py`, `Village(plans=True, heed="steps")`, 2026-12-29, off by default): all that others say and do, and what ends between them, is let pass, marked for an answer, or thought over: code for what came three times before, then
   Jev, then Sonnet when Jev is unsure. This ends the deafness. Rehearsed: 1.7 Jev and 0.8 Sonnet calls a day. The planner is now told of people. She still does not speak.
   **Test 4 passed** (105 calls): of 40 moments by Opus Jev with Sonnet had 39 right (Sonnet asked 16 times, the most allowed), Jev alone 29, a plain rule 15, Sonnet alone 40; of 12 from her life 11. Jev sure: wrong 1 of 24; unsure: 10 of 16. It never let pass
-  what mattered. Weak: Jev misses that something cannot wait (3 of 11), and its answer on whether a promise is in it is useless as asked. Mend both before step 4 relies on them.
-- Next for the mind: talk (step 4 of `docs/design/neighbours.md`), rehearsed with stand-ins, then test 5, the main one (about 300 calls; ask first). The same step up later for other people's words. Then ask for another real year.
+  what mattered. Weak: Jev misses that something cannot wait (3 of 11), and its answer on whether a promise is in it was useless as asked.
+  Both were reworded and checked on 40 new moments (88 calls): promises mended (missed 1 of 10, 1 false alarm in 30), urgency nearly (missed 1 of 10, 4 false alarms in 13, because the bar was lowered to .3: with the new words .45 would do). **Not passed**: 30 of 40 answers
+  right where 34 were asked. Jev is sure (.71 to .85) that small favours need thought. Nothing that mattered was let pass. Proposed, not built: doubt up to .85, urgency from .45, tested on new moments (65 calls). `heed-40` and `heed-lived` replay only at `80baecc`.
+- Next for the mind: those two bars, then talk (step 4 of `docs/design/neighbours.md`), rehearsed with stand-ins, then test 5, the main one (about 300 calls; ask first). The same step up later for other people's words. Then ask for another real year.
 - The mind keeps time in minutes, whatever the tick (2026-12-27). Still assumed: where a world gives
   positions, one unit of distance is one minute's walk (`minutes_to` in `mind.py`).
 - Interviewing a copy of a mind is not built.

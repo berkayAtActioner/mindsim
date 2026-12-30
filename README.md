@@ -56,6 +56,8 @@ Needs Python 3.9+. Only `charts.py` needs matplotlib.
     python heed_check.py lived [LOG]                # 12 moments from her own life by a plain rule; WITH LOG IT CALLS JEV AND SONNET
     python heed_check.py write LOG                  # 40 moments from other worlds. USES THE SUBSCRIPTION: one Opus call
     python heed_check.py compare LOG --new MOMENTS  # four judges on the same 40. CALLS JEV AND SONNET
+    python heed_check.py write2 LOG                 # 40 more, for what cannot wait and what words leave open. USES THE SUBSCRIPTION: one Opus call
+    python heed_check.py again LOG --new MOMENTS2   # Jev and Sonnet on those, Jev on the first 40. CALLS JEV AND SONNET
     python test_heed.py                             # checks for it; no network
     python test_neighbours.py                     # checks for the world with two houses; no network
     python test_unease.py                         # checks for that; no network

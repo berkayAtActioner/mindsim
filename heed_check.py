@@ -5,13 +5,16 @@
     python heed_check.py write LOG [--replay]           40 moments by Opus. USES THE SUBSCRIPTION: one call
     python heed_check.py compare LOG --new MOMENTS [--cap N] [--replay]
         a plain rule, Jev, Jev then Sonnet, and Sonnet on the same 40. CALLS JEV AND SONNET, unless --replay
+    python heed_check.py write2 LOG [--replay]          40 more by Opus, for "it cannot wait" and "words leave something open": one call
+    python heed_check.py again LOG --new MOMENTS2 [--cap N] [--replay]
+        those 40 by Jev then Sonnet, and the first 40 by Jev alone. CALLS JEV (80) AND SONNET, unless --replay
 """
 import argparse
 import json
 from multiprocessing import Pool
 
 from hamlet import DAY
-from heed import ANSWER, LEVELS, QUESTIONS, SYSTEM, by_rule, compose, level, unsure
+from heed import ANSWER, LEVELS, SYSTEM, also, by_rule, compose, level, questions, unsure
 from learning_check import NOTHING, stand_in
 from models import Claude, FakeClaude, FakeJev, Models, claude_request, jev_request
 from people_check import SAID, PhraseBook, Tomas
@@ -42,18 +45,45 @@ between the two or of what they are out to do. At least half must sound harmless
 - `doing`: what the person is doing. `body`: food, rest, warmth and health from 0 (dying) to 100 (well). `out_to_do`: 1 to 4 plans of theirs."""
 
 
-def moments(log, live=True, claude=None):
-    """[(world, facts, the right answers, why)]"""
+WRITE_2 = """You write test moments for a judge of small events in people's lives. A person has just heard, seen or found out one thing. The judge sees only what you write, and answers three questions:
+
+1. `answer`: "let it pass" (nothing to say, do or think over), "respond" (a word or a small act right now is due, then all goes on as before) or "think it over" (it may change what they are going to do, or what they \
+think of someone).
+2. `cannot_wait`: if they gave it no thought until the same time tomorrow, would something be lost by then? True if a danger, a loss, a departure, a deadline or a step in their own plans comes before.
+3. `leaves_something_open`: do the words leave something to be done later between the speaker and the person? True for a promise to them, a request of them that is not over in a minute, a yes or no to what they asked, \
+or the taking back of one. False for acts (they are not words), for greetings, news, jokes, remarks, questions that a word answers, a hand needed only this minute, and for dealings between others.
+
+Write exactly 40 moments: 5 worlds that differ widely (real and invented), 8 in each, in mixed order:
+- 2 to think over that cannot wait. Nothing in them says so outright: it shows only when one counts the hours or puts two facts together.
+- 2 to think over that can wait until tomorrow or longer, though they sound pressing or are important.
+- 2 where words said to the person leave something open: a promise, a request, a refusal, a taking back, also small ones said in passing and roundabout ones ("I could come by with the ladder on Friday").
+- 2 that seem to hold a promise or a request and leave nothing open for the person: an act that has to do with an earlier promise, dealings between others, a joke or a saying, a promise told of in a tale, a question answered at once, \
+something already settled.
+Do not use: a farming hamlet, a village, a container ship, a mine on Mars, a theatre, a city of platforms, a desert caravan.
+
+- All three answers must be clear for every moment, so that nearly every sensible adult would give them from these facts alone. If one could be argued, write another moment.
+- Never say in the facts that it matters, is urgent or is a promise, and do not hint at it. No feelings of the person. Short, plain facts. Give times where they are needed to tell.
+- `just_now`: "Name said to you: ...", "Name said to Other: ...", "Name took ...", or, if found out, what turned out to be so.
+- `now`: the day and the hour, and the weather or light if it matters.
+- `it_touches`: things of theirs that the act was done to; else empty. Never for words.
+- `before`: what was said or done in the ten minutes before, 0 to 3 lines. `about_the_other`: 1 to 4 facts on what the other did before. `unfinished`: 0 to 2 promises, requests or debts between the two, with the time left.
+- `doing`: what the person is doing. `body`: food, rest, warmth and health from 0 (dying) to 100 (well). `out_to_do`: 1 to 4 plans of theirs."""
+
+
+def moments(log, live=True, claude=None, second=False):
+    """[(world, facts, the right answers, why)]; of the second kind also whether it cannot wait, and whether something is left open"""
     text, number = {"type": "string"}, {"type": "number"}
     thing = lambda **p: {"type": "object", "additionalProperties": False, "required": list(p), "properties": p}
     many = lambda x: {"type": "array", "items": x}
+    yes = {"type": "boolean"}
+    more = {"cannot_wait": yes, "leaves_something_open": yes} if second else {}
     answer = Models(log, live=live, cap=0, opus_cap=1, jev_cap=0, claude=claude or Claude(timeout=1800)).reason(
-        "moments", WRITE, "Write the 40 moments.", thing(moments=many(thing(
-            world=text, just_now=text, how_they_know={"type": "string", "enum": HOWS}, it_touches=many(text), before=many(text), about_the_other=many(text), unfinished=many(text),
+        "moments", WRITE_2 if second else WRITE, "Write the 40 moments.", thing(moments=many(thing(
+            world=text, just_now=text, **({"now": text} if second else {}), how_they_know={"type": "string", "enum": HOWS}, it_touches=many(text), before=many(text), about_the_other=many(text), unfinished=many(text),
             doing=text, body=thing(food=number, rest=number, warmth=number, health=number), out_to_do=many(text),
-            right=thing(why=text, answer={"type": "string", "enum": list(LEVELS)})))), tier="opus")
-    return [(m["world"], compose(m["just_now"], m["how_they_know"], m["it_touches"], m["before"], m["about_the_other"], m["unfinished"], m["doing"], m["body"], m["out_to_do"]),
-             {m["right"]["answer"]}, m["right"]["why"]) for m in answer["moments"]]
+            right=thing(why=text, answer={"type": "string", "enum": list(LEVELS)}, **more)))), tier="opus")
+    return [(m["world"], compose(m["just_now"], m["how_they_know"], m["it_touches"], m["before"], m["about_the_other"], m["unfinished"], m["doing"], m["body"], m["out_to_do"], m.get("now")),
+             {m["right"]["answer"]}, m["right"]["why"], *(m["right"][k] for k in more)) for m in answer["moments"]]
 
 
 # ---- moments from her own life. What is right follows from the script; where two answers are fair, both count.
@@ -88,10 +118,10 @@ def lived(years=(40, 41, 42, 43)):
 def judge(models, those, ask):
     """[(right answers, what it says, asked of Jev?, asked of Sonnet?, details)]"""
     rows = []
-    for _, facts, right, _ in those:
+    for _, facts, right, *_ in those:
         p, a = None, None
         if ask in ("jev", "steps"):
-            p = {k: round(v["noul"], 2) for k, v in models._call("jev", "moments", jev_request(facts, QUESTIONS)).items()}
+            p = {k: round(v["noul"], 2) for k, v in models._call("jev", "moments", jev_request(facts, questions(facts))).items()}
         if ask == "sonnet" or ask == "steps" and unsure(p):
             a = models._call("sonnet", "moments", claude_request("sonnet", SYSTEM, json.dumps(facts, indent=1), ANSWER))
         rows.append((right, a["answer"] if a else level(p) if p else by_rule(facts), bool(p), bool(a), {**(p or {}), **(a or {})}))
@@ -113,6 +143,37 @@ def compare(log, those, live, cap, jev=None, claude=None):
 def tell(rows, those):
     for (right, says, _, _, more), (world, facts, _, why) in zip(rows, those):
         print(f"\n{'ok   ' if says in right else 'WRONG'} {says:13} {facts['just_now']}\n      in truth: {' or '.join(sorted(right))} ({why}) [{world[:60]}]\n      {more}")
+
+
+def again(log, those, live, cap, old=None, jev=None, claude=None):
+    """The mended questions on new moments, and whether they disturb the old answers. Returns whether each mark is met."""
+    ask = lambda n: Models(log, live=live, cap=cap, opus_cap=0, jev_cap=n, jev=jev, claude=claude)
+    rows, rate = judge(ask(len(those)), those, "steps"), lambda n, of: n / of if of else 0.0
+    out = []
+    for (right, says, _, asked, more), (_, facts, _, why, soon, opens) in zip(rows, those):
+        said = {**also(facts, {"binds": 0, **more}), "level": says}
+        out.append({"right": right, "soon": soon, "open": opens, "says": said, "asked": asked, "facts": facts, "why": why, "more": more})
+    think = [x for x in out if THINK in x["right"]]
+    urgent = lambda x: x["says"]["level"] == THINK and x["says"]["soon"]         # only then does she think at once
+    late, early = [x for x in think if x["soon"] and not urgent(x)], [x for x in think if not x["soon"] and urgent(x)]
+    lost, seen = [x for x in out if x["open"] and not x["says"]["binds"]], [x for x in out if not x["open"] and x["says"]["binds"]]
+    hurry, opens = sum(x["soon"] for x in think), sum(x["open"] for x in out)
+    good, passed = sum(x["says"]["level"] in x["right"] for x in out), sum(PASS not in x["right"] and x["says"]["level"] == PASS for x in out)
+    marks = {"cannot wait": rate(len(late), hurry) <= .1 and rate(len(early), len(think) - hurry) <= .3,
+             "left open": rate(len(lost), opens) <= .1 and rate(len(seen), len(out) - opens) <= .3, "answers": good >= .85 * len(out) and passed <= 2}
+    print(f"cannot wait: missed {len(late)} of {hurry}, false alarms {len(early)} of {len(think) - hurry}\nleft open: missed {len(lost)} of {opens}, false alarms {len(seen)} of {len(out) - opens}"
+          f"\nanswers: {good} of {len(out)} right, {passed} let pass that mattered; Sonnet asked {sum(x['asked'] for x in out)} times")
+    if old:
+        first = judge(ask(len(old)), old, "jev")
+        doubt = [unsure(x[4]) for x in first]
+        gone = sum(PASS not in x[0] and x[1] == PASS and not d for x, d in zip(first, doubt))
+        marks["the first 40"] = gone == 0 and sum(doubt) <= 20
+        print(f"the first {len(old)}, Jev alone: {sum(x[1] in x[0] for x in first)} right, unsure of {sum(doubt)}, {gone} let pass that mattered without doubt")
+    print("; ".join(f"{k}: {'passed' if v else 'NOT PASSED'}" for k, v in marks.items()))
+    for name, those in (("too late", late), ("needlessly at once", early), ("not seen as left open", lost), ("seen as left open", seen), ("wrong answer", [x for x in out if x["says"]["level"] not in x["right"]])):
+        for x in those:
+            print(f"\n{name}: {x['facts']['just_now']}\n      in truth: {'/'.join(x['right'])}, {x['why']}\n      {x['more']}")
+    return marks
 
 
 # ---- the rehearsal
@@ -182,7 +243,7 @@ assert all(any(w in s[1] for s in SAID) for w, _, r in LIVED if w[0].isupper() o
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=["rehearse", "lived", "write", "compare"])
+    p.add_argument("what", choices=["rehearse", "lived", "write", "compare", "write2", "again"])
     p.add_argument("rest", nargs="*")
     p.add_argument("--new")
     p.add_argument("--cap", type=int, default=40)
@@ -191,9 +252,12 @@ if __name__ == "__main__":
     a = p.parse_args()
     if a.what == "rehearse":
         main(*(int(a.rest[i]) if len(a.rest) > i else d for i, d in enumerate((12, 40))), a.show)
-    elif a.what == "write":
-        for world, facts, right, why in moments(a.rest[0], live=not a.replay):
-            print(f"\n{'/'.join(right).upper()} [{world}]\n{json.dumps(facts, indent=1)}\n  because: {why}")
+    elif a.what in ("write", "write2"):
+        for i, (world, facts, right, why, *more) in enumerate(moments(a.rest[0], live=not a.replay, second=a.what == "write2"), 1):
+            flags = f"; {'CANNOT WAIT' if more[0] else 'can wait'}; {'LEFT OPEN' if more[1] else 'nothing open'}" if more else ""
+            print(f"\n{i}. {'/'.join(right).upper()}{flags} [{world}]\n" + "\n".join(f"   {k}: {v}" for k, v in facts.items()) + f"\n   because: {why}")
+    elif a.what == "again":
+        again(a.rest[0], moments(a.new, live=False, second=True), not a.replay, a.cap, moments("lives/moments-by-opus.jsonl", live=False))
     else:
         those = moments(a.new, live=False) if a.what == "compare" else lived()
         if a.show:

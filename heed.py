@@ -8,7 +8,7 @@ Each thing is judged by itself, so one sentence does not silence the next. What 
 What asks for an answer is only marked: nothing here speaks. Nothing here knows which world it is in. docs/design/neighbours.md says why.
 
 Published for one tick each: state["heeded"] = [{"n", "minute", "level", "text", "by", "soon", "binds", "why", "who_judged"}, ...]
-    level: one of LEVELS    soon: it cannot wait until tomorrow    binds: a promise, a request, a refusal or a taking back is in it
+    level: one of LEVELS    soon: something is lost if nobody thinks of it until tomorrow    binds: words that leave something open between the two
 
 Not in MODULES: pass it as an extra, together with people.py (`Village(plans=True, heed="steps")`).
 """
@@ -27,13 +27,26 @@ QUESTIONS = {
     "answer": _ask("Would a considerate person in their place say or do some small thing right away because of it?",
                    "They were spoken to and an answer, a greeting or thanks is due, or a small helpful act is called for.",
                    "It was not meant for them, or it needs no answer, or everything has been said."),
-    "soon": _ask("Would it be too late to see to it tomorrow?",
-                 "Someone is in danger, or the chance or the harm comes within hours.",
-                 "It can wait until tomorrow without loss, or there is nothing to see to."),
-    "binds": _ask("Does it contain a promise, a request, a refusal, or the taking back of one of these?",
-                  "Someone says they will do something, asks for something to be done, says no, or takes such words back.",
-                  "It is news, small talk, a feeling, or something done and not said."),
+    "soon": _ask("Suppose they gave this no thought until the same time tomorrow. Would something be lost by then?",
+                 "Counting the hours, a danger, a loss, a departure, a deadline or a step in their own plans comes before then, and by then it would be too late or much harder.",
+                 "Everything could still be done as well then as now, however important it is, or there is nothing to do."),
+    "binds": _ask("Do the words in `just_now` leave something to be done later between the speaker and the person?",
+                  "The speaker promises the person something, asks something of them that is not over in a minute, agrees to or refuses what they asked, or takes such words back.",
+                  "It is a greeting, thanks, news, a joke, a remark, a question that a word answers, a hand needed only this minute, or something between others."),
 }
+WAKES = 0.3     # `soon` and `binds` count from here: a miss costs more than a false alarm
+
+
+def questions(facts):
+    """Only words said to one can leave something open between the two."""
+    return QUESTIONS if facts["how_they_know"].startswith("said to them") else {k: v for k, v in QUESTIONS.items() if k != "binds"}
+
+
+def also(facts, answer):
+    """The two lesser answers, from Jev (probabilities) or Sonnet (yes or no)."""
+    return {"soon": answer["soon"] >= WAKES, "binds": facts["how_they_know"].startswith("said to them") and answer["binds"] >= WAKES}
+
+
 SYSTEM = """Someone in some world has just heard, seen or found out something. You get the facts as they know them. Say what a sensible person in their place would do with it:
 
 - "let it pass": nothing to say, to do or to think over. Most of what people around one say and do is like this: small talk between others, everyday work, things already settled.
@@ -45,8 +58,8 @@ Look at what is between the two and at what they are out to do: the same words c
 ANSWER = {"type": "object", "additionalProperties": False, "required": ["why", "answer", "soon", "binds"], "properties": {
     "why": {"type": "string", "description": "one sentence: the fact that decides it"},
     "answer": {"type": "string", "enum": list(LEVELS)},
-    "soon": {"type": "boolean", "description": "true if tomorrow would be too late to see to it"},
-    "binds": {"type": "boolean", "description": "true if it contains a promise, a request, a refusal, or the taking back of one"}}}
+    "soon": {"type": "boolean", "description": "true if something would be lost by giving it no thought until this time tomorrow"},
+    "binds": {"type": "boolean", "description": "true if the words leave something to be done later between the speaker and the person: a promise, a request that is not over in a minute, a yes or no to what was asked, or the taking back of one"}}}
 
 
 def level(p):
@@ -66,9 +79,9 @@ def by_rule(facts):
     return LEVELS[2] if how == "found out" or facts["it_touches"] else LEVELS[0]
 
 
-def compose(just_now, how, touches, before, about, unfinished, doing, body, aims):
+def compose(just_now, how, touches, before, about, unfinished, doing, body, aims, now=None):
     """The facts as models read them. Also used for moments from other worlds (heed_check.py)."""
-    return {"just_now": just_now, "how_they_know": how, "it_touches": touches or [],
+    return {"just_now": just_now, **({"now": now} if now else {}), "how_they_know": how, "it_touches": touches or [],
             "in_the_minutes_before": before or ["nothing said or done"], "what_they_know_of_the_other": about or ["nothing yet"],
             "unfinished_between_them": unfinished or ["nothing"], "what_they_are_doing": doing,
             "body_0_to_100": body, "what_they_are_out_to_do": aims or ["no plans"]}
@@ -104,13 +117,13 @@ class Heed(Module):
             if x is None:
                 continue
             if "answer" in a["answer"] and isinstance(a["answer"]["answer"], str):
-                done.append(self.verdict(x, a["answer"]["answer"], a["answer"], "sonnet"))
+                done.append(self.verdict(x, a["answer"]["answer"], {**also(x["facts"], a["answer"]), "why": a["answer"]["why"]}, "sonnet"))
                 continue
             p = {k: v["noul"] for k, v in a["answer"].items()}
             if self.ask == "steps" and unsure(p):
                 thoughts.append(self.up({**x, "jev": p}, nature))
             else:
-                done.append(self.verdict({**x, "jev": p}, level(p), {"soon": p["soon"] >= 0.5, "binds": p["binds"] >= 0.5, "why": ""}, "jev"))
+                done.append(self.verdict({**x, "jev": p}, level(p), {**also(x["facts"], p), "why": ""}, "jev"))
         for x in self.notice(state, percept):
             self.count += 1
             x = {**x, "n": self.count, "minute": self.clock}
@@ -134,7 +147,7 @@ class Heed(Module):
                 thoughts.append(self.up({**x, "jev": {}}, nature))
             else:
                 self.asking[f"h{x['n']}"] = x
-                thoughts.append({"id": f"h{x['n']}", "cost_ticks": nature.ticks(1 / 60), "model": "jev", "request": jev_request(x["facts"], QUESTIONS)})
+                thoughts.append({"id": f"h{x['n']}", "cost_ticks": nature.ticks(1 / 60), "model": "jev", "request": jev_request(x["facts"], questions(x["facts"]))})
         return {"thoughts": thoughts, "heeded": done}
 
     def up(self, x, nature):
@@ -144,9 +157,9 @@ class Heed(Module):
 
     def verdict(self, x, what, more, who):
         if who != "code" and x["key"]:
-            self.usual[x["key"]] = [*self.usual.get(x["key"], []), what][-self.USUAL:]
+            self.usual[x["key"]] = [*self.usual.get(x["key"], []), None if more["binds"] else what][-self.USUAL:]      # what leaves something open is never routine
         out = {"n": x["n"], "minute": x["minute"], "level": what, "text": x["text"], "by": x["by"], "to_me": x["to_me"],
-               "soon": bool(more["soon"]), "binds": bool(more["binds"]), "why": more["why"], "who_judged": who}
+               "soon": more["soon"], "binds": more["binds"], "why": more["why"], "who_judged": who}
         self.history.append({**out, "decided": self.clock, "jev": x.get("jev"), "facts": x["facts"]})
         return out
 
@@ -154,7 +167,7 @@ class Heed(Module):
         """What came of the same thing from the same person before. While something is unfinished between them, words may mean
         more than they did, and so may an act that has to do with it."""
         was = self.usual.get(x["key"], []) if x["key"] else []
-        if len(was) < self.USUAL or len(set(was)) > 1 or was[0] == LEVELS[2]:
+        if len(was) < self.USUAL or len(set(was)) > 1 or was[0] in (None, LEVELS[2]):
             return None
         for m in state.get("matters", ()):
             n = m["needs"] or {}
@@ -212,5 +225,6 @@ class Heed(Module):
         self.recent.append([self.clock, x["text"]])
         thing, verb = state.get("intention"), state.get("errand")
         doing = "nothing in particular" if thing in (None, IDLE) else "strolling about" if thing == WANDER else f"{(verb or 'going to').replace('_', ' ')}, {thing}"
+        now = "; ".join(k if v is True else f"not {k}" if v is False else f"{k}: {v}" for k, v in sorted(percept["senses"].items()) if isinstance(v, (bool, str)) and k != "arms_full")
         return compose(x["text"], x["how"], x["touches"], before, about, matters, doing,
-                       {n: round(100 * (1 - percept["deficit"][n])) for n in percept["nature"].body}, [g["aim"] for g in state.get("goals", ()) or ()])
+                       {n: round(100 * (1 - percept["deficit"][n])) for n in percept["nature"].body}, [g["aim"] for g in state.get("goals", ()) or ()], now)

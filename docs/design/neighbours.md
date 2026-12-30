@@ -327,3 +327,42 @@ until step 4 noticing changes little in what she does with others.
 - **"It cannot wait" is too timid in Jev.** Of the 15 to think over, Sonnet called 11 urgent and Jev 8. The three it missed: a lock changed when she needs the room at five tomorrow (.45), her bed given away tonight (.41), a dry well two days
   ahead (.29). The first two would have reached the planner too late, since what can wait may wait a day. A bar of .4 instead of .5 would have caught both with no false alarm among these 15, but that is chosen after seeing them. Not changed.
 - **"There is a promise in it" cannot be used yet.** Jev says yes 18 times, Sonnet 7. Jev says it of acts that have to do with a promise, such as someone loading a camel. Nothing uses it so far. Before step 4 it must be asked of words only, and tested.
+
+### The two weak spots, mended (marks set 2026-12-29, before any new moment was written)
+**What was wrong.** Both questions were asked loosely, and both were cut at .5 as if the two kinds of mistake cost the same. They do not:
+- *It cannot wait:* a miss means she thinks about it when it is too late. A false alarm means one plan some hours early, at most one an hour.
+- *Words leave something open:* a miss means a promise is never written down. A false alarm means one more question to Sonnet (step 4), who can answer "nothing".
+
+**What changed.** The questions now ask for what the answer is used for: "if they gave it no thought until this time tomorrow, would something be lost?" and "do these words leave something to be done later between the two?" Both count from .3.
+The second is asked only of words said to her: code knows that an act is not a word, and that others' dealings are not hers. Words that leave something open never become a habit, or the fourth "can you help me tomorrow?" would be lost.
+
+**The check:** 40 new moments by Opus from five other worlds, each labelled for all three answers: about 10 to think over that cannot wait and 10 that can but sound urgent, 10 whose words leave something open and 10 that only sound so. Passed if Jev with Sonnet
+1. misses at most 1 in 10 of what cannot wait, and calls at most 3 in 10 of the rest of what is to be thought over urgent;
+2. misses at most 1 in 10 of the words that leave something open, and sees it in at most 3 in 10 of the other moments;
+3. still has at least 34 of the 40 answers right and lets at most 2 pass that mattered.
+
+And the 40 old moments once more by Jev alone, since new questions beside them might change the old answers: nothing that mattered is let pass without doubt, and it is unsure of at most 20.
+At most 101 calls: 1 Opus, 80 Jev, 20 Sonnet.
+
+**Built, not asked yet.** `heed_check.py write2` and `again`; the plan is one call to Opus, all labels read by eye, then the judges. Whoever judges is now also told what it is like *now* (dark, season, weather), without which nobody could count the hours.
+The questions have changed, so `heed-40` and `heed-lived` replay only at commit `80baecc`. The moments themselves (`moments-by-opus`) still load.
+
+**Result of the check: not passed, two of four marks** (2026-12-29; 88 calls: 1 Opus, 80 Jev, 7 Sonnet). Logs: `lives/moments-by-opus-2.jsonl`, `lives/heed-again.jsonl`. All 40 labels were read first; none dropped or changed.
+
+| | Asked | Found | |
+|---|---|---|---|
+| cannot wait | miss at most 1 of 10, false alarms at most 3 in 10 | missed 1 of 10, false alarms 4 of 13 | missed, by one |
+| words leave something open | the same | missed 1 of 10, false alarms 1 of 30 | **passed** |
+| the three answers | 34 right, at most 2 let pass that mattered | 30 right, 0 let pass | missed |
+| the first 40 by Jev alone | nothing important let pass without doubt, unsure of at most 20 | 0, and 16 (31 right, before 29) | **passed** |
+
+- **The question on promises is mended.** Nine of ten were given .95 or more. The one it missed took back a promise in a roundabout way ("she has let it to a lacemaker", .24).
+- **The question on urgency is better, and my lower bar spoiled it.** With the new wording what cannot wait lies at .56 and above (but for one at .22), and what can at .38 and below (but for one at .53). At .5 it would have been 1 missed and 1 false alarm.
+  The one it missed took two steps: the street closes, and your own van stands in it.
+- **"When Jev is sure it is right" does not hold for "think it over".** Of 33 it was sure of, 8 were wrong, all too much made of something. Six were small favours and offers ("you'll have a piece of leather next week"), which the first 40 hardly had.
+  But it still ranks well: small things lie at .71 to .85, what matters nearly always at .87 or more. Doubt up to .85 instead of .7 would have left 1 sure mistake here and none in the first 40, for 17 and 19 questions to Sonnet out of 40 instead of 7 and 16.
+  What Sonnet would have said to those is not known.
+- Two of the ten wrong answers were Sonnet's: it wanted a kind word for a tale and for a saying, where Opus let them pass. Hardly a fault.
+- *What the mistakes cost:* never anything lost. Small things reach the planner needlessly, mostly with the next plan.
+
+**Proposed, both chosen after seeing these answers and so to be tested on new moments:** doubt for "think it over" up to .85, and "it cannot wait" from .45. The code still has .7 and .3. The test: 40 moments of both kinds mixed, at most 65 calls (1 Opus, 40 Jev, 24 Sonnet).
