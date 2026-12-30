@@ -12,7 +12,7 @@ from villager import ADA, Life
 THEIRS = [f"{HOUSES['mill']}'s {t}" for t in IN_A_HOUSE]
 # Ada, who has a neighbour. She regards the field as hers, because she sows it.
 ADA_AND_NEIGHBOUR = {
-    **ADA, "mine": [*IN_A_HOUSE, "field"], "theirs": {"tomas": THEIRS}, "respect": 1.0, "word": 0.7,
+    **ADA, "who": "You are Ada. You live alone in the house at the farm, in a hamlet of two houses.", "mine": [*IN_A_HOUSE, "field"], "theirs": {"tomas": THEIRS}, "respect": 1.0, "word": 0.7,
     "knows": {**ADA["knows"], "driftwood": "firewood", **dict(zip(THEIRS, ("bed", "cold hearth", "stocked larder", "empty sack", "worn roof")))}}
 assert set(IN_A_HOUSE) == {t for t, p in THINGS.items() if p == "house"} == {"bed", "hearth", "larder", "seed sack", "roof"}
 

@@ -21,9 +21,12 @@ from people import tell_matter, tell_people
 LEVELS = ("let it pass", "respond", "think it over")
 _ask = lambda text, yes, no: {"type": "noul", "instructions": text, "criteria": {"true": yes, "false": no}}
 QUESTIONS = {
-    "weigh": _ask("Someone has just heard, seen or found out what `just_now` says. Does it give them reason to stop and think over what they are going to do, or what to make of someone?",
-                  "It may change their plans, or it touches something they own, need, promised or count on, or it shows someone in a new light.",
-                  "It is ordinary, or no concern of theirs, or a word in reply settles it and everything goes on as before."),
+    "weigh": _ask("The facts are told to one person, who is called `you` in them; `who_you_are` says who that is. After what `just_now` says, is there something this person must weigh up: \
+change a plan, decide about something that costs them, or think differently of someone?",
+                  "A plan of theirs no longer works or needs another way; or they are asked for or offered something that would cost them much time, money or comfort, or change how they live; or something of theirs is lost, \
+taken or in danger; or someone turns out to have wronged or deceived them, or to be other than they thought.",
+                  "Their plans stand and they think of everyone as before: ordinary talk or work, a matter between others, or something settled or going as expected. Also a small favour, gift or offer that takes little \
+of their time or lies on their way, even when it is for later or helps with a plan: a yes or a thank you is enough."),
     "answer": _ask("Would a considerate person in their place say or do some small thing right away because of it?",
                    "They were spoken to and an answer, a greeting or thanks is due, or a small helpful act is called for.",
                    "It was not meant for them, or it needs no answer, or everything has been said."),
@@ -34,7 +37,7 @@ QUESTIONS = {
                   "The speaker promises the person something, asks something of them that is not over in a minute, agrees to or refuses what they asked, or takes such words back.",
                   "It is a greeting, thanks, news, a joke, a remark, a question that a word answers, a hand needed only this minute, or something between others."),
 }
-WAKES = 0.3     # `soon` and `binds` count from here: a miss costs more than a false alarm
+SOON, BINDS = 0.45, 0.3     # they count from here: a miss costs more than a false alarm
 
 
 def questions(facts):
@@ -44,7 +47,7 @@ def questions(facts):
 
 def also(facts, answer):
     """The two lesser answers, from Jev (probabilities) or Sonnet (yes or no)."""
-    return {"soon": answer["soon"] >= WAKES, "binds": facts["how_they_know"].startswith("said to them") and answer["binds"] >= WAKES}
+    return {"soon": answer["soon"] >= SOON, "binds": facts["how_they_know"].startswith("said to them") and answer["binds"] >= BINDS}
 
 
 SYSTEM = """Someone in some world has just heard, seen or found out something. You get the facts as they know them. Say what a sensible person in their place would do with it:
@@ -79,9 +82,9 @@ def by_rule(facts):
     return LEVELS[2] if how == "found out" or facts["it_touches"] else LEVELS[0]
 
 
-def compose(just_now, how, touches, before, about, unfinished, doing, body, aims, now=None):
+def compose(just_now, how, touches, before, about, unfinished, doing, body, aims, now=None, who=None):
     """The facts as models read them. Also used for moments from other worlds (heed_check.py)."""
-    return {"just_now": just_now, **({"now": now} if now else {}), "how_they_know": how, "it_touches": touches or [],
+    return {**({"who_you_are": who} if who else {}), "just_now": just_now, **({"now": now} if now else {}), "how_they_know": how, "it_touches": touches or [],
             "in_the_minutes_before": before or ["nothing said or done"], "what_they_know_of_the_other": about or ["nothing yet"],
             "unfinished_between_them": unfinished or ["nothing"], "what_they_are_doing": doing,
             "body_0_to_100": body, "what_they_are_out_to_do": aims or ["no plans"]}
@@ -227,4 +230,5 @@ class Heed(Module):
         doing = "nothing in particular" if thing in (None, IDLE) else "strolling about" if thing == WANDER else f"{(verb or 'going to').replace('_', ' ')}, {thing}"
         now = "; ".join(k if v is True else f"not {k}" if v is False else f"{k}: {v}" for k, v in sorted(percept["senses"].items()) if isinstance(v, (bool, str)) and k != "arms_full")
         return compose(x["text"], x["how"], x["touches"], before, about, matters, doing,
-                       {n: round(100 * (1 - percept["deficit"][n])) for n in percept["nature"].body}, [g["aim"] for g in state.get("goals", ()) or ()], now)
+                       {n: round(100 * (1 - percept["deficit"][n])) for n in percept["nature"].body}, [g["aim"] for g in state.get("goals", ()) or ()], now,
+                       percept["nature"].temperament.get("who"))

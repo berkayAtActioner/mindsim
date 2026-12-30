@@ -365,4 +365,41 @@ The questions have changed, so `heed-40` and `heed-lived` replay only at commit 
 - Two of the ten wrong answers were Sonnet's: it wanted a kind word for a tale and for a saying, where Opus let them pass. Hardly a fault.
 - *What the mistakes cost:* never anything lost. Small things reach the planner needlessly, mostly with the next plan.
 
-**Proposed, both chosen after seeing these answers and so to be tested on new moments:** doubt for "think it over" up to .85, and "it cannot wait" from .45. The code still has .7 and .3. The test: 40 moments of both kinds mixed, at most 65 calls (1 Opus, 40 Jev, 24 Sonnet).
+**Proposed then:** doubt up to .85 and urgency from .45. Looking at what was sent to Jev showed something better, below.
+
+### The question reworded (marks set 2026-12-29, before any new moment was written)
+**What was wrong with what Jev was sent.**
+- "Yes" to "is there reason to think it over?" covered anything that "touches something they need". A piece of leather for an apron does, and "no" (a word in reply settles it) was true as well. So a high answer was a fair reading.
+- Nobody told Jev who the person is. "Jan's three stuivers came this morning" was about the person, and the facts did not say that the person is Jan. The description of the world, which Opus wrote and which names him, was never sent.
+
+**What changed.** The question now asks whether a plan must change, whether something costly must be decided, or whether someone looks different than before, and says that small favours and offers are settled by a yes or a thank you.
+The facts begin with who one is (`who` in the profile). Sonnet gets that too. The other three questions are as they were.
+
+**On the 80 moments already seen, Jev alone** (80 calls, `heed_check.py tune lives/heed-tune.jsonl`): 70 right, before 57. All 19 small things to answer lie at .25 or below, before up to .81. Nothing that mattered lies below .37. The wording was written with these moments known, so this proves little.
+Bars chosen from it: doubt stays at .3 to .7, "it cannot wait" counts from .45, "leaves something open" stays at .3.
+
+**The test:** 40 new moments by Opus from five other worlds, all kinds mixed: per world 4 to think over (2 cannot wait, 1 can, 1 that sounds small and costs much), 2 to respond to, 2 to let pass that look as if they mattered. All labels are read first. Passed if Jev with Sonnet
+1. misses at most 1 in 10 of what cannot wait, and calls at most 3 in 10 of the rest of what is to be thought over urgent;
+2. misses at most 1 in 10 of the words that leave something open, and sees it in at most 3 in 10 of the other moments;
+3. has at least 34 of 40 answers right and lets at most 2 pass that mattered;
+4. asks Sonnet at most 16 times.
+
+At most 65 calls: 1 Opus, 40 Jev, 24 Sonnet.
+
+**Result: passed on all four** (2026-12-29; 42 calls: 1 Opus, 40 Jev, 1 Sonnet). Logs: `lives/moments-by-opus-3.jsonl`, `lives/heed-fresh.jsonl`. All 40 labels were read first; none dropped or changed.
+
+| | Asked | Found |
+|---|---|---|
+| cannot wait | miss at most 1 of 10, false alarms at most 3 of 10 | missed 0, false alarms 1 |
+| words leave something open | miss at most 1 of 14, false alarms at most 7 of 26 | missed 0, false alarms 0 |
+| the three answers | 34 right, at most 2 let pass that mattered | 39 right, 0 let pass |
+| asked of Sonnet | at most 16 | 1 |
+
+- Jev was unsure once, and rightly: the lock pump breaks while the person's wife is outside with thirty hours of air (.45). Nobody says that she is in danger, one has to work it out. Sonnet did.
+- The one wrong answer: a kind word to the gas man where Opus let it pass. The one false alarm: a request for keys on Saturday, urgency at .46, just over the bar.
+- What sounds small and costs much was seen every time: a day off (.88), watering plants for three months with a bad hip (.82), a colleague's comb (.94).
+- *How much this proves.* The new question and the request to Opus describe small favours in nearly the same words ("a yes or a thank you is enough"), both written by me on the same day. So the moments fit the question better than life will.
+  The old question was not asked of the new moments, so how much of the gain is the question, how much the name and how much easier moments is not known. Her own 12 moments (`heed-lived`) have not been asked again.
+- The rehearsal in 12 lives is as before, and other lives are unchanged. The costs shown there (0.8 Sonnet calls a day) come from a stand-in that doubts by rule; by this test it would be far fewer.
+
+`heed-again` was made with the questions before this change and replays only at commit `bf36c19`.

@@ -8,9 +8,14 @@
     python heed_check.py write2 LOG [--replay]          40 more by Opus, for "it cannot wait" and "words leave something open": one call
     python heed_check.py again LOG --new MOMENTS2 [--cap N] [--replay]
         those 40 by Jev then Sonnet, and the first 40 by Jev alone. CALLS JEV (80) AND SONNET, unless --replay
+    python heed_check.py tune LOG [--replay]            all 80 by Jev alone, to choose wording and bars. CALLS JEV (80)
+    python heed_check.py write3 LOG [--replay]          40 more by Opus, of all kinds mixed: one call
+    python heed_check.py fresh LOG --new MOMENTS3 [--cap N] [--replay]
+        those 40 by Jev then Sonnet. CALLS JEV (40) AND SONNET, unless --replay
 """
 import argparse
 import json
+from concurrent.futures import ThreadPoolExecutor
 from multiprocessing import Pool
 
 from hamlet import DAY
@@ -70,7 +75,7 @@ Do not use: a farming hamlet, a village, a container ship, a mine on Mars, a the
 - `doing`: what the person is doing. `body`: food, rest, warmth and health from 0 (dying) to 100 (well). `out_to_do`: 1 to 4 plans of theirs."""
 
 
-def moments(log, live=True, claude=None, second=False):
+def moments(log, live=True, claude=None, second=False, ask=None):
     """[(world, facts, the right answers, why)]; of the second kind also whether it cannot wait, and whether something is left open"""
     text, number = {"type": "string"}, {"type": "number"}
     thing = lambda **p: {"type": "object", "additionalProperties": False, "required": list(p), "properties": p}
@@ -78,12 +83,26 @@ def moments(log, live=True, claude=None, second=False):
     yes = {"type": "boolean"}
     more = {"cannot_wait": yes, "leaves_something_open": yes} if second else {}
     answer = Models(log, live=live, cap=0, opus_cap=1, jev_cap=0, claude=claude or Claude(timeout=1800)).reason(
-        "moments", WRITE_2 if second else WRITE, "Write the 40 moments.", thing(moments=many(thing(
+        "moments", ask or (WRITE_2 if second else WRITE), "Write the 40 moments.", thing(moments=many(thing(
             world=text, just_now=text, **({"now": text} if second else {}), how_they_know={"type": "string", "enum": HOWS}, it_touches=many(text), before=many(text), about_the_other=many(text), unfinished=many(text),
             doing=text, body=thing(food=number, rest=number, warmth=number, health=number), out_to_do=many(text),
             right=thing(why=text, answer={"type": "string", "enum": list(LEVELS)}, **more)))), tier="opus")
-    return [(m["world"], compose(m["just_now"], m["how_they_know"], m["it_touches"], m["before"], m["about_the_other"], m["unfinished"], m["doing"], m["body"], m["out_to_do"], m.get("now")),
+    return [(m["world"], compose(m["just_now"], m["how_they_know"], m["it_touches"], m["before"], m["about_the_other"], m["unfinished"], m["doing"], m["body"], m["out_to_do"], m.get("now"), m["world"]),
              {m["right"]["answer"]}, m["right"]["why"], *(m["right"][k] for k in more)) for m in answer["moments"]]
+
+
+WRITE_3 = WRITE_2[:WRITE_2.index("Write exactly 40")] + """Write exactly 40 moments: 5 worlds that differ widely (real and invented), 8 in each, in mixed order:
+- 1 to think over that cannot wait and shows it only when one counts the hours or puts two facts together, and 1 that cannot wait for a plainer reason.
+- 1 to think over that can wait until tomorrow or longer, though it sounds pressing or is important.
+- 1 request, offer or remark to think over that sounds small when the words are read alone, and costs the person much, or shows someone in a new light, because of the other facts.
+- 2 to respond to: small favours asked, small gifts or offers, a yes to what the person asked, a question, thanks due. They may be for later, or help with something the person is out to do, and still a yes, \
+an answer or a thank you is all there is to it.
+- 2 to let pass that look as if they mattered: they name the person or touch something of theirs, or sound alarming, or tell of money, promises or quarrels, and yet all is settled, as expected, or between others.
+About 12 to 16 of the 40 should be words that leave something open between the speaker and the person.
+Do not use: a farming hamlet, a village, a container ship, a mine on Mars, a theatre, a city of platforms, a desert caravan, a printing house, a bicycle shop, an island of glassmakers, a post station of flying riders, a polar station.
+
+- `world`: one or two sentences: the place and time, then who the person is, by name ("You are ..."). The same words for all 8 moments of a world. If others speak of the person, they use that name.
+""" + WRITE_2[WRITE_2.index("- All three answers must"):]
 
 
 # ---- moments from her own life. What is right follows from the script; where two answers are fair, both count.
@@ -117,15 +136,16 @@ def lived(years=(40, 41, 42, 43)):
 
 def judge(models, those, ask):
     """[(right answers, what it says, asked of Jev?, asked of Sonnet?, details)]"""
-    rows = []
-    for _, facts, right, *_ in those:
+    def one(x):
+        _, facts, right, *_ = x
         p, a = None, None
         if ask in ("jev", "steps"):
             p = {k: round(v["noul"], 2) for k, v in models._call("jev", "moments", jev_request(facts, questions(facts))).items()}
         if ask == "sonnet" or ask == "steps" and unsure(p):
             a = models._call("sonnet", "moments", claude_request("sonnet", SYSTEM, json.dumps(facts, indent=1), ANSWER))
-        rows.append((right, a["answer"] if a else level(p) if p else by_rule(facts), bool(p), bool(a), {**(p or {}), **(a or {})}))
-    return rows
+        return right, a["answer"] if a else level(p) if p else by_rule(facts), bool(p), bool(a), {**(p or {}), **(a or {})}
+    with ThreadPoolExecutor(6) as side_by_side:
+        return list(side_by_side.map(one, those))
 
 
 def compare(log, those, live, cap, jev=None, claude=None):
@@ -143,6 +163,19 @@ def compare(log, those, live, cap, jev=None, claude=None):
 def tell(rows, those):
     for (right, says, _, _, more), (world, facts, _, why) in zip(rows, those):
         print(f"\n{'ok   ' if says in right else 'WRONG'} {says:13} {facts['just_now']}\n      in truth: {' or '.join(sorted(right))} ({why}) [{world[:60]}]\n      {more}")
+
+
+def tune(log, those, live, jev=None):
+    """Jev alone on moments already seen, to choose a wording and the bars. Proves nothing by itself."""
+    models = Models(log, live=live, cap=0, opus_cap=0, jev_cap=len(those), jev=jev)
+    rows = judge(models, those, "jev")
+    for (right, _, _, _, p), (_, facts, *_) in sorted(zip(rows, those), key=lambda x: -x[0][4]["weigh"]):
+        print(f"{'/'.join(right):13} weigh {p['weigh']:.2f}  answer {p['answer']:.2f}  soon {p['soon']:.2f}  {facts['just_now'][:110]}")
+    print("doubt from-to: verdicts right, wrong while sure, let pass that mattered while sure, asked of Sonnet")
+    for high in (.5, .6, .7, .75, .8, .85, .9):
+        sure = [r for r in rows if not unsure(r[4], high=high)]
+        print(f"  .3-{high}: {sum(r[1] in r[0] for r in rows)}, {sum(r[1] not in r[0] for r in sure)}, {sum(r[1] == PASS and PASS not in r[0] for r in sure)}, {len(rows) - len(sure)}")
+    return rows
 
 
 def again(log, those, live, cap, old=None, jev=None, claude=None):
@@ -163,6 +196,7 @@ def again(log, those, live, cap, old=None, jev=None, claude=None):
              "left open": rate(len(lost), opens) <= .1 and rate(len(seen), len(out) - opens) <= .3, "answers": good >= .85 * len(out) and passed <= 2}
     print(f"cannot wait: missed {len(late)} of {hurry}, false alarms {len(early)} of {len(think) - hurry}\nleft open: missed {len(lost)} of {opens}, false alarms {len(seen)} of {len(out) - opens}"
           f"\nanswers: {good} of {len(out)} right, {passed} let pass that mattered; Sonnet asked {sum(x['asked'] for x in out)} times")
+    marks["asked of Sonnet"] = sum(x["asked"] for x in out) <= .4 * len(out)
     if old:
         first = judge(ask(len(old)), old, "jev")
         doubt = [unsure(x[4]) for x in first]
@@ -243,7 +277,7 @@ assert all(any(w in s[1] for s in SAID) for w, _, r in LIVED if w[0].isupper() o
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=["rehearse", "lived", "write", "compare", "write2", "again"])
+    p.add_argument("what", choices=["rehearse", "lived", "write", "compare", "write2", "again", "tune", "write3", "fresh"])
     p.add_argument("rest", nargs="*")
     p.add_argument("--new")
     p.add_argument("--cap", type=int, default=40)
@@ -252,8 +286,12 @@ if __name__ == "__main__":
     a = p.parse_args()
     if a.what == "rehearse":
         main(*(int(a.rest[i]) if len(a.rest) > i else d for i, d in enumerate((12, 40))), a.show)
-    elif a.what in ("write", "write2"):
-        for i, (world, facts, right, why, *more) in enumerate(moments(a.rest[0], live=not a.replay, second=a.what == "write2"), 1):
+    elif a.what == "tune":
+        tune(a.rest[0], [*moments("lives/moments-by-opus.jsonl", live=False), *moments("lives/moments-by-opus-2.jsonl", live=False, second=True)], not a.replay)
+    elif a.what == "fresh":
+        again(a.rest[0], moments(a.new, live=False, second=True, ask=WRITE_3), not a.replay, a.cap)
+    elif a.what in ("write", "write2", "write3"):
+        for i, (world, facts, right, why, *more) in enumerate(moments(a.rest[0], live=not a.replay, second=a.what != "write", ask=WRITE_3 if a.what == "write3" else None), 1):
             flags = f"; {'CANNOT WAIT' if more[0] else 'can wait'}; {'LEFT OPEN' if more[1] else 'nothing open'}" if more else ""
             print(f"\n{i}. {'/'.join(right).upper()}{flags} [{world}]\n" + "\n".join(f"   {k}: {v}" for k, v in facts.items()) + f"\n   because: {why}")
     elif a.what == "again":
