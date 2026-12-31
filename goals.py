@@ -133,6 +133,8 @@ class Goals(Conditions, Module):
     wholly = False              # for lives saved before there was a choice
     WORRIES = (0.4, 0.8)        # between these lacks of the worst vital need, the gut takes back what was left to others
 
+    puts_away = False           # does it still put away what it holds of a thing that somebody else is to bring? (older lives did not)
+
     def __init__(self, yields=None, wholly=False):
         """`yields`: (from, to). A goal loses its pull as a bodily need goes from the one lack to the other, if
         something known can meet that need. None: goals pull the same however hungry one is.
@@ -178,7 +180,7 @@ class Goals(Conditions, Module):
                     was, when = self.rose.get(f"{name} {k}", (v, 0))
                     self.rose[f"{name} {k}"] = (v, self.clock if v > was else when)
         spare, steps, wanted, nature, spoken_for = {}, [], 0.0, percept["nature"], None
-        left, rests = self.leave(known, percept, skills)
+        left, rests = self.leave(known, percept, skills, state)
         empty = {**percept, "senses": {**percept["senses"], "carrying": "nothing", "arms_full": False}}
         plain, meant = percept, {**percept, "senses": {**percept["senses"], "carrying": "something for somebody"}}
         for g in goals:
@@ -215,7 +217,7 @@ class Goals(Conditions, Module):
         return {"goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done,
                 "load_wanted": wanted, **({"left": left} if self.theirs else {"left": {}} if "left" in state else {}), **({"spoken_for": spoken_for} if "word_given" in state else {})}
 
-    def leave(self, known, percept, skills):
+    def leave(self, known, percept, skills, state):
         """What is left to others who have promised it: ({concern: how firmly}, the acts that goals from before the promise leave too).
         It is left if a goal says so, or if one counts on it, but not while a goal set since the promise has one do that very thing oneself. The worry comes back as one's life is at stake, as in people.py."""
         nature, (low, high) = percept["nature"], self.WORRIES
@@ -223,6 +225,9 @@ class Goals(Conditions, Module):
         if not self.theirs or not firm:
             return {}, []
         named = {(x["left_to"], x["what"]) for g in self.goals for x in g.get("while", ()) if "left_to" in x}
+        # Somebody bringing more is no reason to stand about with what one holds: it still wants putting away. Not if it is meant for somebody.
+        held = percept["senses"].get("carrying") if self.puts_away else None
+        held = None if held == state.get("spoken_for") else held
         left, rests = {}, []
         for m in self.theirs:
             if not (m.get("counts") or (m["with"], m["what"]) in named):
@@ -231,7 +236,9 @@ class Goals(Conditions, Module):
                 if self.set_at >= m["said"] and any(sees_to(skills.get(g["skill"], ()), act, known, nature) and all(self.holds(x, known, percept) for x in g.get("while", ()))
                                                     for g in self.goals if not any("left_to" in x for x in g.get("while", ()))):
                     continue
-                left.update({k: firm for k, c in nature.beyond.items() if c.thing == act[1] and any(h["verb"] == act[0] for h in c.helps)})
+                mine = m["needs"]["target"] == "me" and held in nature.will_do(m["needs"].get("what") or ())       # they bring some, and I hold some
+                left.update({k: firm for k, c in nature.beyond.items() if c.thing == act[1] and any(h["verb"] == act[0] for h in c.helps)
+                             and not (mine and any(h["verb"] == act[0] and h.get("if", {}).get("carrying") == held for h in c.helps))})
                 if m.get("counts") and self.set_at < m["said"]:
                     rests.append(act)
         return left, rests

@@ -387,7 +387,7 @@ class Talk(Module):
             raise ValueError("nobody does that to themselves")
         if set(x["loads"]) - set(self.loads(nature)):
             raise ValueError("nobody can carry that")
-        m["needs"] = {"who": doer, "did": x["act"], "target": target, **({"what": sorted(set(x["loads"]))} if x["loads"] else {})}
+        m["needs"] = {"who": doer, "did": x["act"], "target": target, **({"what": nature.will_do(x["loads"])} if x["loads"] else {})}
         if x["shows"] != NONE:
             name, _, amount = x["shows"].rpartition(" ")
             if name == target and amount in known.get(name, {}).get("state", {}):       # else it would not show there, but the promise stands: one sees it done or not
@@ -411,4 +411,5 @@ class Talk(Module):
                       and {known.get(t, {}).get("kind"), profile.get("knows", {}).get(t)} & set(kinds)]
         # A full store at home first; then whatever lies about.
         fetch = [{"if": [{"thing": t, "looks": kinds}], "do": [v, t]} for _, t, v, kinds in sorted(found, key=lambda x: (x[0], x[1], x[2])) if [v, t] != [verb, target]]
-        return [{"if": [{"sense": "carrying", "is": loads}], "do": [verb, target]}, *fetch]
+        # Whatever will do may be handed over, but only what was named is fetched: nobody gives away the seed to keep a word about food.
+        return [{"if": [{"sense": "carrying", "is": nature.will_do(loads)}], "do": [verb, target]}, *fetch]

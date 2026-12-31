@@ -45,6 +45,9 @@ Where hands hold one kind of thing at a time, a verb says what it puts in them, 
 `"takes": {"firewood": "wood", "well": "water"}`. The sense `carrying` then names what they hold, or `"nothing"`, and
 `arms_full` whether more fits. Taking something else drops the load, and the mind weighs that. All optional.
 
+Where one load will also do for another, the world says so once: `"counts_as": {"grain": "food"}` in the manifest. Then a promise of food is kept with grain,
+but one of grain not with fish. Needed wherever an act can put something else in the hands than its `takes` says, such as a larder with only grain in it.
+
 A verb may name what it uses of the actor's own from afar: `"spends": ["seed sack"]` for sowing. Otherwise an empty sack at home looks like a theft.
 
 A verb marked `"forever": true` does something that cannot be undone. A mind should think harder first.

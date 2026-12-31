@@ -138,6 +138,9 @@ class Neighbours(Hamlet):
                 "light": lambda: h.pile > 0, "sow": lambda: self.houses[b.home].seed > 0.5,
                 "take_out": lambda: t != "hearth" or h.pile >= 1, "mend": lambda: b.carrying == "boards"}.get(verb, lambda: True)()
 
+    def manifest(self):
+        return {**super().manifest(), "counts_as": {"grain": "food"}}       # a larder gives food, and where only grain is left, that
+
     def _observe(self, b):
         far_sight = b.to is None and b.place == "hill"
         sky = "storm" if self.storm() else "clouds gathering" if self.storm(10 * 60 if far_sight else 60) else "clear"

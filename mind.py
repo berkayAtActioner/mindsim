@@ -139,6 +139,10 @@ class Nature:
         takes = self.verbs[verb].get("takes", {}).get(kind)
         return takes is not None and senses.get("carrying", takes) not in (takes, "nothing")
 
+    def will_do(self, loads):
+        """Everything that will do where one of these is wanted: grain, where it is food."""
+        return sorted({*loads, *(x for x, of in self.manifest.get("counts_as", {}).items() if of in loads)})
+
     own_use = False     # what is in hand is worth what it can do for one's own things (older lives: for anybody's)
 
     def pulls(self, kind, urges, senses, lost=0.0):

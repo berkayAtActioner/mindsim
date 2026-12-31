@@ -1052,5 +1052,17 @@ No plan was asked for by the test. People planned 3 to 7 times a winter: when th
 
 *More calls than reckoned:* Sonnet 152 instead of about 80 (limit 170). 83 were talk, 41 plans, 28 for `heed` when Jev was unsure. The neighbour is a script and never answers a question, so people ask again, and Opus notes that "straight questions get no straight answer". A neighbour with a mind would likely end that. For one person and day: 1.6 Sonnet, 0.6 Opus, 1.5 Jev.
 
-*A fault of the mind, not mended yet:* Ada promised Tomas fish twice and broke it twice, beside a larder with 9 to 15 food (beside wood, winter 1). Only grain was left there. The steps for keeping one's word take something out of the larder and give it if it is "food". Grain is called "grain", so she put it back and took it out again, for more than a day.
-Mending it changes these lives, so this log will then replay only with the code of this day.
+*A fault of the mind (mended below):* Ada promised Tomas fish twice and broke it twice, beside a larder with 9 to 15 food (beside wood, winter 1). Only grain was left there. The steps for keeping one's word take something out of the larder and give it if it is "food". Grain is called "grain", so she put it back and took it out again, for more than a day.
+Mending it changes these lives, so this log is sure to replay only with commit `84d6b46`.
+
+### Grain is food (2026-12-30, plain code, no model called)
+The world now says which load will do for another (`"counts_as": {"grain": "food"}`, see `CONTRACT.md`), and a promise of food is kept, and seen as kept, with grain. The reverse does not hold: a promise of grain is not kept with fish. Only what was named is fetched, so nobody goes to the seed sack to keep a word about food.
+`test_grain.py` lives it: with only grain in the larder the promise is kept with at most two trips to the larder; without the world saying so it is broken. Hamlet, toy world and the rehearsal of the ordinary winter come out as before, since no stand-in there promises food.
+Not checked: the real winter lived on with the mending, and whether the logs of the chain and of the ordinary winter still replay.
+
+### Trust does not tie one's hands (2026-12-30, plain code, no model called)
+Whoever counted on somebody's food stopped worrying about the larder, and with that about putting away what was in his own arms. In one scene Tomas held his own fish for 34 hours, and since full arms take no other load, she could not hand him the grain in time.
+Now (`puts_away`, in `CARE`) trust calms the wish to fetch, but not the wish to put away what one already holds of that thing. It stays calmed if the load is meant for somebody else, or if the other has promised to do the job itself, such as mending the roof. In that scene: 34 hours to about 4, and her promise is kept in time (`test_grain.py`).
+
+*The measure was wrong, and the mending showed it.* "Fetched oneself" counted every armful put by the hearth after the promise, also one picked up before it. With the mending two of the five stand-ins failed for that reason: all 6 armfuls counted against people who trust had been picked up earlier. Now only what was picked up after the promise counts, and all five are as they should be, more sharply than before.
+Comfort is the same (.042). The measure was changed after seeing the failure. The real winter was judged the old way and passed; its two misfits were of just this kind. It was not judged again.

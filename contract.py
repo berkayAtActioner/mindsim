@@ -24,6 +24,7 @@ def check_manifest(m):
         assert v["text"], name
         assert set(v.get("serves", ())) <= set(m["body"]), name
         assert set(v.get("takes", ())) <= set(v.get("on", ())), name
+    assert all(isinstance(x, str) and x != of for x, of in m.get("counts_as", {}).items())
 
 
 def check_observation(m, o):

@@ -117,11 +117,17 @@ def winter(life, who, seed=0):
     """Lives on to the end of winter. Nobody is asked for anything. Returns every promise with what came of it."""
     life.rngs[who] = random.Random(f"{seed}-{who}")
     body, mind, guest, start, stored, was = life.world.bodies[who], life.minds[who], life.scripts[OTHER[who]], life.tick, [], None
+    act, had, got = (None, life.tick), body.amount, life.tick       # what one does and since when; how much one held; when one began to pick up what one holds
     while life.tick < END * DAY - 60 and who in life.living():
         life.step(1)
         now = (body.doing or {}).get("do"), body.carrying
+        if (body.doing or {}).get("id") != act[0]:
+            act = (body.doing or {}).get("id"), life.tick if body.doing else act[1]       # it ends in the minute in which the hands fill
+        if body.amount > had + 1e-9:
+            got = act[1]
+        had = body.amount
         if now != was and now[0] == "store":
-            stored.append((life.tick, now[1]))
+            stored.append((life.tick, now[1], got))
         was = now
     matters, talk, out = mind.module("matters"), mind.module("talk"), []
     for t, words, *_ in guest.done:
@@ -131,9 +137,9 @@ def winter(life, who, seed=0):
         m = next((m for m in matters.over + matters.open if m["kind"] == "promised me" and t - 5 <= m["said"] < t + DAY), {})
         said = next((h for h in talk.history if any(words in x for x in h["about"]) and h["minute"] >= t - 5), {})
         until = (t // DAY + 1) * DAY + 7 * 60               # when it comes, if it comes: the same hours for all
-        out.append({"day": t // DAY, "kind": kind, "stands": bool(m), "counts": bool(m.get("counts")), "ended": m.get("state"), "oneself": sum(k == kind and t < x <= until for x, k in stored),
+        out.append({"day": t // DAY, "kind": kind, "stands": bool(m), "counts": bool(m.get("counts")), "ended": m.get("state"), "oneself": sum(k == kind and t < x <= until and picked > t for x, k, picked in stored),
                     "said": said.get("words", ""), "why": said.get("why", ""), "left": round(life.log[who] and m.get("ended", 0) and (m["ended"] - t) / 60 or 0)})
-    return {"promises": out, "alive": who in life.living(), "stored": {k: sum(x == k for _, x in stored) for k in KINDS}, "discomfort": discomfort(life.log[who]), "low": [round(min(r[i] for r in life.log[who]), 2) for i in (1, 2, 3, 4)],
+    return {"promises": out, "alive": who in life.living(), "stored": {k: sum(x == k for _, x, _ in stored) for k in KINDS}, "discomfort": discomfort(life.log[who]), "low": [round(min(r[i] for r in life.log[who]), 2) for i in (1, 2, 3, 4)],
             "plans": [{k: h[k] for k in ("minute", "reason", "tier", "thought", "goals", "refused")} for h in mind.module("planning").history if h["minute"] >= start],
             "nights": [(h["minute"], h["thought"], [x["so"] for x in h["lines"]]) for h in mind.module("impressions").history],
             "judged": [(h["minute"], h["text"], h["level"], h["who_judged"]) for h in mind.module("heed").history if h["minute"] >= start], "asked": len(life.models.got)}
