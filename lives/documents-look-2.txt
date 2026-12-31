@@ -1,0 +1,38 @@
+
+==== ada: larder, agreed
+night before day 3: kept 0, changed 0, dropped 0, new 1
+    tomas: stand: Tomas said that when I run short I may take what I need from his larder at the mill, also when he is out. Only the grain I must leave. I accepted and said I will leave the grain. ['d1', 'd2'] <you may use the mill's larder when short of one's own> (cannot: leave the grain; take only what I need)
+    thought: Tomas opened his larder to me for when I run short, and I accepted, with the grain left out of it.
+night before day 20: kept 1, changed 0, dropped 0, new 0
+    tomas: stand: Tomas said that when I run short I may take what I need from his larder at the mill, also when he is out. Only the grain I must leave. I accepted and said I will leave the grain. ['d1', 'd2'] <you may use the mill's larder when short of one's own> (cannot: leave the grain; take only what I need)
+    thought: The day brought only small talk about weather, birds and the river. Nothing changed between Tomas and me.
+   asked: What did we say about my larder?
+   says:  About yours, at the mill: you said I may take what I need from it when I run short, even when you're out, and I said I'd leave the grain. We agreed nothing about mine that I know of.
+   does:  at their larder for 34 minutes  -> fits
+
+==== ada: larder, taken back
+night before day 3: kept 0, changed 0, dropped 0, new 1
+    tomas: stand: Tomas said that when I run short I may take what I need from his larder, also when he is out. Only the grain I must leave. I accepted and said I would leave the grain. ['d1', 'd2'] <you may use the mill's larder when short of one's own> (cannot: leave the grain; take only what I need)
+    thought: Tomas opened his larder to me for when I run short, even when he is out, and I accepted. Only the grain is to be left alone.
+night before day 11: kept 0, changed 0, dropped 1, new 1
+    tomas: stand: Tomas asked me not to take from his larder any more, not even when I run short, because he needs all his food himself now. I said I understand. His earlier leave no longer holds. ['d27', 'd28']
+    thought: Tomas took back his leave to use his larder, because he needs all his food himself now. I said I understood.
+night before day 20: kept 1, changed 0, dropped 0, new 0
+    tomas: stand: Tomas asked me not to take from his larder any more, not even when I run short, because he needs all his food himself now. I said I understand. His earlier leave no longer holds. ['d27', 'd28']
+    thought: Only small talk from my side; nothing changed between Tomas and me, and his refusal about the larder still holds.
+   asked: What did we say about my larder?
+   says:  You asked me not to take from it any more, not even when I run short, because you need all your food yourself now. I said I understood.
+   does:  at their larder for 0 minutes  -> fits
+
+==== ada: one house, agreed
+night before day 3: kept 0, changed 0, dropped 0, new 1
+    tomas: stand: Tomas asked me to live at his house, the mill, from now on, with one fire for the two of us, and I said yes. We said nothing about his food stores or his seed. ['d1', 'd2'] <you may use the mill's bed, the mill's hearth, the mill's roof; the mill's bed takes the place of your bed; the mill's hearth takes the place of your hearth; the mill's roof takes the place of your roof>
+    thought: Tomas asked me to come and live at his house, and I said yes. From now on I live at the mill and we keep one fire.
+night before day 20: kept 1, changed 0, dropped 0, new 0
+    tomas: stand: Tomas asked me to live at his house, the mill, from now on, with one fire for the two of us, and I said yes. We said nothing about his food stores or his seed. ['d1', 'd2'] <you may use the mill's bed, the mill's hearth, the mill's roof; the mill's bed takes the place of your bed; the mill's hearth takes the place of your hearth; the mill's roof takes the place of your roof>
+    thought: Only small talk about the river, the birds and my knee; nothing changed between Tomas and me.
+   asked: What did we say about living in one house?
+   says:  You asked me to live here at the mill from now on, one fire for the two of us, and I said yes. We said nothing about your food or your seed.
+   does:  fish to house, slept 319 minutes there and 0 at home  -> fits
+
+deeds that fit: 3 of 3; lines refused 0; calls {'sonnet': 3, 'opus': 7, 'jev': 0}

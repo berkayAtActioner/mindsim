@@ -151,6 +151,31 @@ class Nature:
                 - (lost if self.drops(v, kind, senses) else 0.0) for v in self.uses(kind)}
 
 
+def moved(nature, instead):
+    """The same nature with other things in the place of some of one's own (`instead`: old -> new, see agreed.py): in what one cares about, knows how to do and is out to do.
+    What belongs to whom stays as it is."""
+    t = nature.temperament
+    new = Nature(nature.manifest, {**t, **{k: v for k, v in {
+        "concerns": {k: {**c, "thing": instead.get(c.get("thing"), c.get("thing"))} for k, c in t.get("concerns", {}).items()},
+        "skills": {k: moved_steps(rules, instead) for k, rules in t.get("skills", {}).items()},
+        "goals": [moved_goal(g, instead) for g in t.get("goals", ())]}.items() if k in t}})
+    new.own_use = nature.own_use
+    return new
+
+
+def moved_tests(tests, instead):
+    swap = lambda k, x: instead.get(x, x) if k in ("thing", "at") else [x[0], instead.get(x[1], x[1])] if k in ("last", "after") else x
+    return [{k: swap(k, x) for k, x in test.items()} for test in tests]
+
+
+def moved_steps(rules, instead):
+    return [{**r, "if": moved_tests(r["if"], instead), "do": [r["do"][0], instead.get(r["do"][1], r["do"][1])]} for r in rules]
+
+
+def moved_goal(g, instead):
+    return {**g, **({"while": moved_tests(g["while"], instead)} if g.get("while") else {}), **({"spare": {instead.get(t, t): x for t, x in g["spare"].items()}} if g.get("spare") else {})}
+
+
 def felt(nature, state, deficit):
     """How strongly each concern draws, less what somebody else has taken on (`left`, see goals.py)."""
     left, urges = state.get("left") or {}, nature.urges(deficit)
@@ -524,6 +549,7 @@ class Executive(Module):
     WORTH = 0.1             # a need this nearly met is no reason to act (if it can stay put)
     URGENT = 0.8            # a bodily need this far gone breaks into an errand (with goals only)
     turns_back = False      # called while setting out: does it go back, or only stop? (older lives only stopped)
+    FARTHER = 25            # minutes one walks to the new place rather than use the old one (agreed.py). In real need the old one will do
     GUT = ("reflex_bids", "value_bids", "habit_bids")   # what a lack of trust weakens
 
     def __init__(self, temperature=0.08):
@@ -549,6 +575,9 @@ class Executive(Module):
             trust = state.get("trust", {}).get(o, 1.0)
             if trust < 1:
                 out[o] -= (1 - trust) * max(0.0, sum(pull[f] for f in self.GUT))
+        for o in (state.get("agreed") or {}).get("instead", ()):        # something has taken its place, and one goes that much farther for it
+            if o in out and state.get("goal_bids", {}).get(o, 0.0) <= 0:
+                out[o] -= 0.01 * self.FARTHER
         for o, firm in state.get("restraint", {}).items():      # see people.py
             if o in out:
                 out[o] = state["goal_bids"][o] if self.helps_with(o, state) else out[o] - firm
@@ -712,8 +741,20 @@ class Mind:
     def module(self, name):
         return next((m for m in self.modules if m.name == name), None)
 
+    swapped = None      # (what is in place of what, the nature that goes with it); worked out again when needed
+
+    def nature_now(self):
+        """What is agreed may have put other things in the place of one's own."""
+        instead = (self.state.get("agreed") or {}).get("instead")
+        if not instead:
+            return self.nature
+        if self.swapped is None or self.swapped[0] != instead:
+            self.swapped = dict(instead), moved(self.nature, instead)
+        return self.swapped[1]
+
     def sense(self, observation, answers):
         """The observation as the modules see it."""
+        nature = self.nature_now()
         senses = observation["senses"]
         spot, aim = senses.get("position"), self.state.get("intention")
         seen = {t["id"]: {"kind": t["kind"], "minutes": t["minutes_away"],
@@ -721,9 +762,9 @@ class Mind:
                           **({"state": t["state"]} if "state" in t else {})}
                 for t in observation["things"]}
         return {
-            "nature": self.nature, "body": observation["body"],
-            "deficit": {**self.nature.deficits(observation["body"]),
-                        **self.nature.other_deficits(seen, self.state.get("known", {}))},
+            "nature": nature, "body": observation["body"],
+            "deficit": {**nature.deficits(observation["body"]),
+                        **nature.other_deficits(seen, self.state.get("known", {}))},
             "senses": senses, "pos": tuple(spot) if spot is not None else None,
             # Yes/no and named senses describe a situation; numbers do not.
             "setting": tuple(v for _, v in sorted(senses.items()) if isinstance(v, (bool, str))),

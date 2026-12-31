@@ -39,6 +39,9 @@ def near(percept):
     return sorted(n for n, x in percept["seen"].items() if x["minutes"] == 0 and x["kind"] != PERSON)
 
 
+import agreed      # noqa: E402  (it needs uses_up)
+
+
 class Hands:
     """What one was doing with what, until it ends."""
 
@@ -97,13 +100,16 @@ class People(Hands, Module):
         nature, profile = percept["nature"], percept["nature"].temperament
         self.clock += nature.tick_minutes
         mine, theirs = set(profile.get("mine", ())), {t: o for o, ts in profile.get("theirs", {}).items() for t in ts}
-        here, dealt = near(percept), []
+        here, dealt, holds = near(percept), [], state.get("agreed") or {}
+        may, lets = holds.get("may", {}), holds.get("lets", {})
 
         def deal(who, by, verb, target, what, text):
             owner = "me" if target in ("me", *mine) else theirs.get(target) or (target if target in self.met else None)
             touches = owner == "me" if by != "me" else owner == who
             how = "seen" if not touches else ("used " if uses_up(nature, verb) else "helped ") + ("me" if by != "me" else "them")
             x = {"by": by, "did": verb, "target": target, "what": what, "how": how, "text": text}
+            if how == "used me" and who in lets.get(target, ()) or how == "used them" and target in may:
+                x.update(leave=True, text=f"{text} (as agreed)")
             self.note(who, **x)
             dealt.append({"who": who, "id": f"d{self.noted}", **x})
 
@@ -135,7 +141,7 @@ class People(Hands, Module):
         for x in state.get("weighed", ()):              # and what one knew at that time (see talk.py)
             for d in [d for d in self.met.get(x["by"], {"dealings": ()})["dealings"][-20:] if d.get("claim") and x["text"].endswith(d["text"])][-1:]:
                 d["beside"] = x["beside"]
-        self.look_after(nature, percept, mine, here, acts, dealt)
+        self.look_after(nature, percept, mine, here, acts, dealt, lets)
         return {"people": self.met, "dealt": dealt, "missing": self.missing, "whereabouts": {
             n: self.where(n, profile, percept) for n in {*self.met, *profile.get("theirs", {})} if n not in percept["seen"]}}
 
@@ -147,7 +153,7 @@ class People(Hands, Module):
             guesses.insert(0 if self.clock - last["when"] < self.SOON else 1, last["at"][0])
         return next((g for g in guesses if g not in p["vain"] and (g in percept.get("paths", {}) or g in percept["seen"])), None)
 
-    def look_after(self, nature, percept, mine, here, acts, dealt):
+    def look_after(self, nature, percept, mine, here, acts, dealt, lets):
         """Has something of one's own become less than it should be? Only what can be taken counts."""
         touched = {t for _, t, _ in acts} | {t for _, t in self.doing.values()} | {d["target"] for d in dealt}
         self.spent |= {t for v, _, _ in acts for t in nature.verbs[v].get("spends", ())}    # used up from afar: known when next seen
@@ -162,7 +168,7 @@ class People(Hands, Module):
                 hours, lost = (self.clock - when) / 60, was - v
                 if self.takable(nature, t) and t not in touched | self.spent and lost > 0.05 * most + 3 * usual * hours * was:
                     self.missing.append({"when": self.clock, "thing": t, "what": k, "was": was, "is": v, "since": when, "about": sorted(
-                        n for n, p in self.met.items() if p["seen"] and p["seen"]["when"] >= when - self.LATELY)})
+                        n for n, p in self.met.items() if p["seen"] and p["seen"]["when"] >= when - self.LATELY), **({"may": lets[t]} if t in lets else {})})
                 elif t not in touched and hours >= 1 and was > 0:
                     usual += 0.3 * (max(0.0, lost) / was / hours - usual)
                 self.own[key] = [v, self.clock, usual, max(most, v)]
@@ -184,7 +190,8 @@ class Restraint(Module):
         nature, profile = percept["nature"], percept["nature"].temperament
         worst, (low, high) = max((percept["deficit"][k] for k in nature.vital), default=0.0), self.GIVES
         firm = profile.get("respect", 1.0) * (1 - min(1.0, max(0.0, (worst - low) / (high - low))))
-        return {"restraint": {t: firm for ts in profile.get("theirs", {}).values() for t in ts},
+        free = {t for t in (state.get("agreed") or {}).get("may", ()) if agreed.allowed(t, state, nature, {**state.get("known", {}), **percept["seen"]})}
+        return {"restraint": {t: firm for ts in profile.get("theirs", {}).values() for t in ts if t not in free},
                 "harmless": [v for v in nature.verbs if not uses_up(nature, v)]}
 
 
@@ -348,8 +355,46 @@ def tell_deal(d):
     return f"{'you' if d['by'] == 'me' else d['by']} said: {d['text']}" if d["how"] == "said" else d["text"]
 
 
-def tell_people(state, clock, last=6):
-    """What is known of each person, for whoever thinks. Facts only."""
+# The sections of what one remembers of a person (see documents.py)
+SECTIONS = {"who": "who they are", "think": "what you think of them", "like": "what they like, dislike and need", "stand": "how things stand between you",
+            "moments": "moments that mattered", "open": "open between you"}
+
+
+def tell_promises(state, name, clock):
+    """How promises ended, by what was promised and in order. Counted by code, both ways."""
+    out = []
+    for kind, whose in (("promised me", f"{name} to you"), ("promised by me", f"you to {name}")):
+        ends = {}
+        for m in sorted(state.get("settled", ()), key=lambda m: m["ended"]):
+            if m["with"] == name and m["kind"] == kind and m["state"] != "said anew":
+                n = m["needs"] or {}
+                what = f"{n['did'].replace('_', ' ')} {' or '.join([n['what']] if isinstance(n.get('what'), str) else n.get('what') or [n['target']])}" if "did" in n else f"be at {n['at']}" if "at" in n else m["what"]
+                ends.setdefault(what, []).append(m["state"])
+        out += [f"{whose}: {what}: {sum(x in ('kept', 'kept late') for x in xs)} of {len(xs)} kept" + (f" (in this order, the latest last: {', '.join(xs[-12:])})" if len(set(xs)) > 1 else "") for what, xs in ends.items()]
+    return out
+
+
+def tell_document(state, name, clock, sections, ids):
+    doc, out = state["documents"].get(name, {"lines": {}}), []
+    for s in sections or SECTIONS:
+        rows = [(i, x) for i, x in doc["lines"].items() if x["section"] == s]
+        out += [f"  {SECTIONS[s]}:"] * bool(rows) + [f"  - {f'[{i}] ' * ids}{x['so']} (since {how_long_ago(clock - x['since'])}{'; only you have said this' if x['own'] else ''}{''.join('; ' + y for y in agreed.tell_switches(x, name))})" for i, x in rows]
+    return out + [f"  promises, {x}" for x in tell_promises(state, name, clock)]
+
+
+def since_then(dealings, doc, last):
+    """What is not in the document yet, and always the last few: one goes on from where one was."""
+    new = [d for d in dealings if doc and d["when"] > doc["minute"]]
+    return dealings[-(max(4, min(40, len(new))) if doc and doc["minute"] >= 0 else last):]
+
+
+def tell_may(x):
+    return f"; {' and '.join(x['may'])} may use it" if x.get("may") else ""
+
+
+def tell_people(state, clock, last=6, sections=None, ids=False):
+    """What is known of each person, for whoever thinks. Facts only, and what one made of them.
+    Whoever keeps documents (documents.py) gets that one, or some `sections` of it, and then all that came after it."""
     out = []
     ago = lambda t: how_long_ago(clock - t)
     for name, p in sorted(state.get("people", {}).items()):
@@ -360,18 +405,22 @@ def tell_people(state, clock, last=6):
         sums = {}
         for d in p["dealings"]:
             if d["how"] not in ("said", "seen"):
-                sums[d["how"]] = sums.get(d["how"], 0) + 1
-        ends = [m["state"] for m in sorted(state.get("settled", ()), key=lambda m: m["ended"]) if m["with"] == name and m["kind"] == "promised me"]
+                how = d["how"] + ", as agreed" * bool(d.get("leave"))
+                sums[how] = sums.get(how, 0) + 1
+        written = "documents" in state
+        if written:
+            out += tell_document(state, name, clock, sections, ids)
+        ends = [m["state"] for m in sorted(state.get("settled", ()), key=lambda m: m["ended"]) if not written and m["with"] == name and m["kind"] == "promised me"]
         words = {k: ends.count(k) for k in dict.fromkeys(ends)}
         say = {"helped me": "did something for you or gave you something", "used me": "took or used something of yours",
                "helped them": "you did something for them", "used them": "you took or used something of theirs"}
-        out += [f"  {say[k]}: {n} times" for k, n in sums.items()]
+        out += [f"  {say[k.split(', ')[0]]}{', as agreed' * (', ' in k)}: {n} times" for k, n in sums.items()]
         if words:
             out.append("  promises to you: " + ", ".join(f"{n} {k}" for k, n in words.items())
                        + (f" (in this order, the latest last: {', '.join(ends[-12:])})" if len(words) > 1 and len(ends) > 2 else ""))
         out += [f"  - {ago(d['when'])}: {tell_deal(d)}" + " (you have only their word for it)" * bool(d.get("claim"))
-                for d in p["dealings"][-last:]]
+                for d in (p["dealings"][-last:] if not written else since_then(p["dealings"], state["documents"].get(name), last))]
     out += [f"open: {tell_matter(m, clock)}" for m in state.get("matters", ())]
-    out += [f"missing: {ago(x['when'])} there was less {x['what']} in your {x['thing']} than you had left ({x['was']:g}, now {x['is']:g}); you did not see why"
+    out += [f"missing: {ago(x['when'])} there was less {x['what']} in your {x['thing']} than you had left ({x['was']:g}, now {x['is']:g}); you did not see why" + tell_may(x)
             for x in state.get("missing", ())[-3:]]
     return out

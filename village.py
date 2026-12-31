@@ -5,6 +5,7 @@ saved as snapshots.
 """
 from hamlet import THINGS
 from heed import Heed
+from documents import Documents
 from impressions import Impressions
 from neighbours import HOUSES, IN_A_HOUSE, Neighbours
 from people import Matters, People, Restraint
@@ -38,11 +39,15 @@ assert set(IN_A_HOUSE) == {t for t, p in THINGS.items() if p == "house"} == {"be
 class Village(Life):
     World = Neighbours
 
-    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, **how):
+    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, **how):
         """`scripts`: who follows one, and which. `listen`: a module that understands words (see people.py).
         `heed`: "steps" judges whether what others say and do matters, by code, Jev and then Sonnet (see heed.py); it tells the planner, so it wants `plans`.
         `talk`: they answer, understand and promise in words (see talk.py), which wants `heed`.
-        `impressions`: at night Opus draws from the record what to make of the other (see impressions.py)."""
+        `impressions`: at night Opus draws from the record what to make of the other (see impressions.py).
+        `documents`: in place of that, a memory document about each person, rewritten every night (see documents.py)."""
+        if documents and impressions:
+            raise ValueError("documents take the place of impressions")
+        self.documents = documents
         if talk and (listen or not heed):
             raise ValueError("talk needs heed, and takes the place of listen")
         self.scripts, self.listen, self.heed, self.talk, self.impressions = scripts or {}, listen, heed, talk, impressions
@@ -56,4 +61,4 @@ class Village(Life):
         return Neighbours(self.homes, year)
 
     def more(self):
-        return [People(), Restraint(), Matters()] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk)] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else [])
+        return [People(), Restraint(), Matters()] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk, lasting=self.documents)] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else []) + ([Documents()] if self.documents else [])

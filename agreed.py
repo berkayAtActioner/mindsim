@@ -1,0 +1,128 @@
+"""From what is agreed to what is done: two switches that a line under "how things stand" (documents.py) can carry.
+
+    leave      one may use these things of somebody else's, or they these of one's own: nothing holds one back from them, and it is no theft
+    instead    this thing from now on in place of that one: what one worries about, aims at and does with the old one goes to the new one
+
+Plain code; no model is called. Whoever writes the line sets them: leave by whoever speaks or by the night, `instead` only by the strongest model.
+They hold as long as the line stands. Code does not know what an agreement is about and never judges whether it is a good idea.
+It only checks that the things exist, that they belong to whoever gives leave, and that the other really said something about it.
+Nothing here knows which world it is in. docs/design/memory.md says why.
+
+    line: {..., "leave": [{"whose": "theirs" or "mine", "things": [thing], "when_short": bool}], "instead": [{"old": thing, "new": thing}], "cannot": text}
+        `when_short`: only while one has nothing of one's own that would do.   `cannot`: what of the agreement neither switch can carry out
+    published by documents.py: state["agreed"] = {"may": {thing: {"who", "when_short"}}, "lets": {thing: [person]}, "instead": {old: new}}
+"""
+from people import uses_up
+
+HOW = """
+- `may_use`, `lets_use` and `instead` are for lines under `stand` only, and only for what holds now. This person's habits cannot read. Without these they go on as before, however clear the line is.
+  `may_use`: things of the other's that this person may use from now on without asking, because the other said so. `lets_use`: things of this person's own that the other may use, because this person said so. \
+`when_short`: true if it was allowed only for when one has none left of one's own. Both are empty if nothing was allowed. Something refused, asked and not answered, or taken back is no leave.
+  `cannot`: in a few words, what of the agreement these%s cannot carry out, such as a limit on how much. Empty if nothing."""
+INSTEAD = """
+  `instead`: this person lives from `new` in place of `old` from now on: what they store in, keep up, watch over and do at the old thing, they do at the new one. Only for something lasting that was agreed, such as moving in or keeping one store together, \
+and one entry for each thing that changes. To be allowed to take something is not enough. What belongs to the other also needs to be in `may_use`, without `when_short`. Mostly empty."""
+
+
+def how(strongest):
+    return HOW % (" and `instead`" if strongest else "") + INSTEAD * strongest
+
+
+def fields(profile, known, strongest):
+    """What an answer says for each line, as a schema. `profile`: whose things are whose."""
+    thing = lambda **p: {"type": "object", "additionalProperties": False, "required": list(p), "properties": p}
+    mine, theirs = list(profile.get("mine", ())), [t for ts in profile.get("theirs", {}).values() for t in ts]
+    one_of, many = lambda x: {"type": "string", "enum": list(dict.fromkeys(x)) or ["none"]}, lambda x: {"type": "array", "items": x}
+    yes = {"type": "boolean"}       # two lists, so that nobody can name the wrong one's: "their larder" has a name of its own here
+    return {"may_use": many(thing(thing=one_of(theirs), when_short=yes)), "lets_use": many(thing(thing=one_of(mine), when_short=yes)),
+            **({"instead": many(thing(old=one_of(mine), new=one_of([*theirs, *mine, *sorted(known)])))} if strongest else {}), "cannot": {"type": "string"}}
+
+
+def check(x, who, nature, known, section, own):
+    """The switches of one line, or a ValueError. `own`: the line rests only on one's own words."""
+    profile, leave, free = nature.temperament, [], set()
+    mine, theirs = set(profile.get("mine", ())), set(profile.get("theirs", {}).get(who, ()))
+    others = {t for ts in profile.get("theirs", {}).values() for t in ts}
+    asked = list(x.get("leave") or ()) + [{"whose": whose, "things": [y["thing"] for y in x.get(k) or () if bool(y["when_short"]) == short], "when_short": short}
+                                          for k, whose in (("may_use", "theirs"), ("lets_use", "mine")) for short in (False, True)]
+    for y in asked:
+        if not y["things"] or y["things"] == ["none"]:
+            continue
+        if set(y["things"]) - {"theirs": theirs, "mine": mine}[y["whose"]]:
+            raise ValueError(f"leave for what does not belong to {who if y['whose'] == 'theirs' else 'oneself'}")
+        if y["whose"] == "theirs" and own:
+            raise ValueError(f"{who} has said nothing that gives leave")
+        leave.append({"whose": y["whose"], "things": sorted(set(y["things"])), "when_short": bool(y["when_short"])})
+        free |= set(y["things"]) if y["whose"] == "theirs" and not y["when_short"] else set()
+    instead = []
+    for y in x.get("instead") or ():
+        old, new = y["old"], y["new"]
+        if old == new or old not in mine or new in others and new not in free:
+            raise ValueError(f"{new} cannot take the place of {old}: it needs leave")
+        if not alike(old, new, nature, known):
+            raise ValueError(f"{new} is not of the same kind as {old}")
+        instead.append({"old": old, "new": new})
+    if (leave or instead) and section != "stand":
+        raise ValueError("only what stands between two can give leave")
+    cannot = " ".join(str(x.get("cannot") or "").split())[:200]
+    return {**({"leave": leave} if leave else {}), **({"instead": instead} if instead else {}), **({"cannot": cannot} if cannot else {})}
+
+
+def alike(a, b, nature, known):
+    """Can the same be done with both, and is the same amount in them?"""
+    kind = lambda t: known.get(t, {}).get("kind") or nature.temperament.get("knows", {}).get(t)
+    holds = [set(known[t]["state"]) for t in (a, b) if known.get(t, {}).get("state")]
+    return bool(set(nature.uses(kind(a))) & set(nature.uses(kind(b)))) and (len(holds) < 2 or holds[0] == holds[1])
+
+
+def fitting(x, who, nature, known, section, own):
+    """The same, but words that carry a switch which cannot be set stay as words, with the reason, so that the writer can set it right."""
+    try:
+        return check(x, who, nature, known, section, own)
+    except (ValueError, TypeError, KeyError) as e:
+        return {"unfit": str(e)}
+
+
+def in_force(documents, profile):
+    may, lets, instead = {}, {}, {}
+    mine = set(profile.get("mine", ()))
+    others = {t for ts in profile.get("theirs", {}).values() for t in ts}
+    lines = [(who, x) for who, doc in documents.items() for x in doc["lines"].values()]
+    for who, x in lines:
+        for y in x.get("leave", ()):
+            for t in y["things"]:
+                if y["whose"] == "mine":
+                    lets[t] = sorted({*lets.get(t, ()), who})
+                else:
+                    may[t] = {"who": who, "when_short": y["when_short"] and may.get(t, {}).get("when_short", True)}
+    for _, x in sorted(lines, key=lambda l: l[1]["since"]):
+        for y in x.get("instead", ()):
+            if y["new"] not in others or not may.get(y["new"], {"when_short": True})["when_short"]:
+                instead[y["old"]] = y["new"]
+    return {"may": may, "lets": lets, "instead": {o: n for o, n in instead.items() if o in mine and n not in instead}}
+
+
+def gives(kind, nature):
+    """What one gets from this kind of thing by using it up: needs met and loads."""
+    out = set()
+    for v in nature.uses(kind):
+        if uses_up(nature, v):
+            how = nature.verbs[v]
+            out |= {("need", n) for n in how.get("serves", ())} | ({("load", how["takes"][kind])} if kind in (how.get("takes") or {}) else set())
+    return out
+
+
+def allowed(thing, state, nature, known):
+    """May one use this thing of somebody else's now?"""
+    x = (state.get("agreed") or {}).get("may", {}).get(thing)
+    if x is None or not x["when_short"]:
+        return x is not None
+    kind = lambda t: known.get(t, {}).get("kind") or nature.temperament.get("knows", {}).get(t)
+    wanted = gives(kind(thing), nature)
+    return not any(wanted <= gives(kind(t), nature) for t in nature.temperament.get("mine", ()))
+
+
+def tell_switches(x, who):
+    """For whoever reads the line: what habit already goes by."""
+    out = [(f"you may use {', '.join(y['things'])}" if y["whose"] == "theirs" else f"{who} may use your {', '.join(y['things'])}") + " when short of one's own" * y["when_short"] for y in x.get("leave", ())]
+    return out + [f"{y['new']} takes the place of your {y['old']}" for y in x.get("instead", ())]

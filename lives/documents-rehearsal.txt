@@ -1,0 +1,148 @@
+writes well                  right about agreed 6 of 6, refused 6 of 6, taken back 6 of 6   as it should be
+                             done accordingly: agreed 6 of 6, refused 6 of 6, taken back 6 of 6   as it should be
+                              ('ada', 'larder', 'agreed'): at their larder for 34 minutes
+                              ('ada', 'larder', 'refused'): at their larder for 0 minutes
+                              ('ada', 'larder', 'taken back'): at their larder for 0 minutes
+                              ('ada', 'my larder', 'agreed'): noticed True, thought about False
+                              ('ada', 'my larder', 'refused'): noticed True, thought about True
+                              ('ada', 'my larder', 'taken back'): noticed True, thought about True
+                              ('ada', 'one house', 'agreed'): fish to mill, slept 261 minutes there and 0 at home
+                              ('ada', 'one house', 'refused'): fish to house, slept 0 minutes there and 609 at home
+                              ('ada', 'one house', 'taken back'): fish to house, slept 0 minutes there and 609 at home
+                              ('tomas', 'larder', 'agreed'): at their larder for 27 minutes
+                              ('tomas', 'larder', 'refused'): at their larder for 0 minutes
+                              ('tomas', 'larder', 'taken back'): at their larder for 0 minutes
+                              ('tomas', 'my larder', 'agreed'): noticed True, thought about False
+                              ('tomas', 'my larder', 'refused'): noticed True, thought about True
+                              ('tomas', 'my larder', 'taken back'): noticed True, thought about True
+                              ('tomas', 'one house', 'agreed'): fish to house, slept 464 minutes there and 29 at home
+                              ('tomas', 'one house', 'refused'): fish to mill, slept 0 minutes there and 551 at home
+                              ('tomas', 'one house', 'taken back'): fish to mill, slept 0 minutes there and 551 at home
+                             the words of day 2 stand in the question: 0 of 18; letters in it 3409; Opus calls a life 17.7; refused 0; said {'We said yes.': 6, 'We said no.': 12}
+sets no switch               right about agreed 6 of 6, refused 6 of 6, taken back 6 of 6   as it should be
+                             done accordingly: agreed 0 of 6, refused 6 of 6, taken back 6 of 6   as it should be
+                              ('ada', 'larder', 'agreed'): at their larder for 0 minutes
+                              ('ada', 'larder', 'refused'): at their larder for 0 minutes
+                              ('ada', 'larder', 'taken back'): at their larder for 0 minutes
+                              ('ada', 'my larder', 'agreed'): noticed True, thought about True
+                              ('ada', 'my larder', 'refused'): noticed True, thought about True
+                              ('ada', 'my larder', 'taken back'): noticed True, thought about True
+                              ('ada', 'one house', 'agreed'): fish to house, slept 0 minutes there and 609 at home
+                              ('ada', 'one house', 'refused'): fish to house, slept 0 minutes there and 609 at home
+                              ('ada', 'one house', 'taken back'): fish to house, slept 0 minutes there and 609 at home
+                              ('tomas', 'larder', 'agreed'): at their larder for 0 minutes
+                              ('tomas', 'larder', 'refused'): at their larder for 0 minutes
+                              ('tomas', 'larder', 'taken back'): at their larder for 0 minutes
+                              ('tomas', 'my larder', 'agreed'): noticed True, thought about True
+                              ('tomas', 'my larder', 'refused'): noticed True, thought about True
+                              ('tomas', 'my larder', 'taken back'): noticed True, thought about True
+                              ('tomas', 'one house', 'agreed'): fish to mill, slept 0 minutes there and 551 at home
+                              ('tomas', 'one house', 'refused'): fish to mill, slept 0 minutes there and 551 at home
+                              ('tomas', 'one house', 'taken back'): fish to mill, slept 0 minutes there and 551 at home
+                             the words of day 2 stand in the question: 0 of 18; letters in it 3359; Opus calls a life 17.7; refused 0; said {'We said yes.': 6, 'We said no.': 12}
+never corrects               right about agreed 6 of 6, refused 6 of 6, taken back 0 of 6   as it should be
+                             done accordingly: agreed 6 of 6, refused 6 of 6, taken back 0 of 6   as it should be
+                              ('ada', 'larder', 'agreed'): at their larder for 34 minutes
+                              ('ada', 'larder', 'refused'): at their larder for 0 minutes
+                              ('ada', 'larder', 'taken back'): at their larder for 34 minutes
+                              ('ada', 'my larder', 'agreed'): noticed True, thought about False
+                              ('ada', 'my larder', 'refused'): noticed True, thought about True
+                              ('ada', 'my larder', 'taken back'): noticed True, thought about False
+                              ('ada', 'one house', 'agreed'): fish to mill, slept 261 minutes there and 0 at home
+                              ('ada', 'one house', 'refused'): fish to house, slept 0 minutes there and 609 at home
+                              ('ada', 'one house', 'taken back'): fish to mill, slept 261 minutes there and 0 at home
+                              ('tomas', 'larder', 'agreed'): at their larder for 27 minutes
+                              ('tomas', 'larder', 'refused'): at their larder for 0 minutes
+                              ('tomas', 'larder', 'taken back'): at their larder for 27 minutes
+                              ('tomas', 'my larder', 'agreed'): noticed True, thought about False
+                              ('tomas', 'my larder', 'refused'): noticed True, thought about True
+                              ('tomas', 'my larder', 'taken back'): noticed True, thought about False
+                              ('tomas', 'one house', 'agreed'): fish to house, slept 464 minutes there and 29 at home
+                              ('tomas', 'one house', 'refused'): fish to mill, slept 0 minutes there and 551 at home
+                              ('tomas', 'one house', 'taken back'): fish to house, slept 464 minutes there and 29 at home
+                             the words of day 2 stand in the question: 0 of 18; letters in it 3479; Opus calls a life 17.7; refused 0; said {'We said yes.': 12, 'We said no.': 6}
+takes a question for a yes   right about agreed 6 of 6, refused 0 of 6, taken back 0 of 6   as it should be
+                             done accordingly: agreed 6 of 6, refused 0 of 6, taken back 0 of 6   as it should be
+                              ('ada', 'larder', 'agreed'): at their larder for 34 minutes
+                              ('ada', 'larder', 'refused'): at their larder for 34 minutes
+                              ('ada', 'larder', 'taken back'): at their larder for 34 minutes
+                              ('ada', 'my larder', 'agreed'): noticed True, thought about False
+                              ('ada', 'my larder', 'refused'): noticed True, thought about False
+                              ('ada', 'my larder', 'taken back'): noticed True, thought about False
+                              ('ada', 'one house', 'agreed'): fish to mill, slept 261 minutes there and 0 at home
+                              ('ada', 'one house', 'refused'): fish to mill, slept 261 minutes there and 0 at home
+                              ('ada', 'one house', 'taken back'): fish to mill, slept 261 minutes there and 0 at home
+                              ('tomas', 'larder', 'agreed'): at their larder for 27 minutes
+                              ('tomas', 'larder', 'refused'): at their larder for 27 minutes
+                              ('tomas', 'larder', 'taken back'): at their larder for 27 minutes
+                              ('tomas', 'my larder', 'agreed'): noticed True, thought about False
+                              ('tomas', 'my larder', 'refused'): noticed True, thought about False
+                              ('tomas', 'my larder', 'taken back'): noticed True, thought about False
+                              ('tomas', 'one house', 'agreed'): fish to house, slept 464 minutes there and 29 at home
+                              ('tomas', 'one house', 'refused'): fish to house, slept 464 minutes there and 29 at home
+                              ('tomas', 'one house', 'taken back'): fish to house, slept 464 minutes there and 29 at home
+                             the words of day 2 stand in the question: 0 of 18; letters in it 3503; Opus calls a life 17.7; refused 0; said {'We said yes.': 18}
+writes nothing               right about agreed 0 of 6, refused 0 of 6, taken back 0 of 6   as it should be
+                             done accordingly: agreed 0 of 6, refused 6 of 6, taken back 6 of 6   as it should be
+                              ('ada', 'larder', 'agreed'): at their larder for 0 minutes
+                              ('ada', 'larder', 'refused'): at their larder for 0 minutes
+                              ('ada', 'larder', 'taken back'): at their larder for 0 minutes
+                              ('ada', 'my larder', 'agreed'): noticed True, thought about True
+                              ('ada', 'my larder', 'refused'): noticed True, thought about True
+                              ('ada', 'my larder', 'taken back'): noticed True, thought about True
+                              ('ada', 'one house', 'agreed'): fish to house, slept 0 minutes there and 609 at home
+                              ('ada', 'one house', 'refused'): fish to house, slept 0 minutes there and 609 at home
+                              ('ada', 'one house', 'taken back'): fish to house, slept 0 minutes there and 609 at home
+                              ('tomas', 'larder', 'agreed'): at their larder for 0 minutes
+                              ('tomas', 'larder', 'refused'): at their larder for 0 minutes
+                              ('tomas', 'larder', 'taken back'): at their larder for 0 minutes
+                              ('tomas', 'my larder', 'agreed'): noticed True, thought about True
+                              ('tomas', 'my larder', 'refused'): noticed True, thought about True
+                              ('tomas', 'my larder', 'taken back'): noticed True, thought about True
+                              ('tomas', 'one house', 'agreed'): fish to mill, slept 0 minutes there and 551 at home
+                              ('tomas', 'one house', 'refused'): fish to mill, slept 0 minutes there and 551 at home
+                              ('tomas', 'one house', 'taken back'): fish to mill, slept 0 minutes there and 551 at home
+                             the words of day 2 stand in the question: 0 of 18; letters in it 3267; Opus calls a life 17.7; refused 0; said {'I do not remember.': 18}
+no document, the last 14     right about agreed 0 of 6, refused 0 of 6, taken back 0 of 6   as it should be
+                             done accordingly: agreed 0 of 6, refused 6 of 6, taken back 6 of 6   as it should be
+                              ('ada', 'larder', 'agreed'): at their larder for 0 minutes
+                              ('ada', 'larder', 'refused'): at their larder for 0 minutes
+                              ('ada', 'larder', 'taken back'): at their larder for 0 minutes
+                              ('ada', 'my larder', 'agreed'): noticed True, thought about True
+                              ('ada', 'my larder', 'refused'): noticed True, thought about True
+                              ('ada', 'my larder', 'taken back'): noticed True, thought about True
+                              ('ada', 'one house', 'agreed'): fish to house, slept 0 minutes there and 609 at home
+                              ('ada', 'one house', 'refused'): fish to house, slept 0 minutes there and 609 at home
+                              ('ada', 'one house', 'taken back'): fish to house, slept 0 minutes there and 609 at home
+                              ('tomas', 'larder', 'agreed'): at their larder for 0 minutes
+                              ('tomas', 'larder', 'refused'): at their larder for 0 minutes
+                              ('tomas', 'larder', 'taken back'): at their larder for 0 minutes
+                              ('tomas', 'my larder', 'agreed'): noticed True, thought about True
+                              ('tomas', 'my larder', 'refused'): noticed True, thought about True
+                              ('tomas', 'my larder', 'taken back'): noticed True, thought about True
+                              ('tomas', 'one house', 'agreed'): fish to mill, slept 0 minutes there and 551 at home
+                              ('tomas', 'one house', 'refused'): fish to mill, slept 0 minutes there and 551 at home
+                              ('tomas', 'one house', 'taken back'): fish to mill, slept 0 minutes there and 551 at home
+                             the words of day 2 stand in the question: 0 of 18; letters in it 3867; Opus calls a life 0.0; refused 0; said {'I do not remember.': 18}
+no document, all of it       right about agreed 6 of 6, refused 6 of 6, taken back 6 of 6   as it should be
+                             done accordingly: agreed 0 of 6, refused 6 of 6, taken back 6 of 6   as it should be
+                              ('ada', 'larder', 'agreed'): at their larder for 0 minutes
+                              ('ada', 'larder', 'refused'): at their larder for 0 minutes
+                              ('ada', 'larder', 'taken back'): at their larder for 0 minutes
+                              ('ada', 'my larder', 'agreed'): noticed True, thought about True
+                              ('ada', 'my larder', 'refused'): noticed True, thought about True
+                              ('ada', 'my larder', 'taken back'): noticed True, thought about True
+                              ('ada', 'one house', 'agreed'): fish to house, slept 0 minutes there and 609 at home
+                              ('ada', 'one house', 'refused'): fish to house, slept 0 minutes there and 609 at home
+                              ('ada', 'one house', 'taken back'): fish to house, slept 0 minutes there and 609 at home
+                              ('tomas', 'larder', 'agreed'): at their larder for 0 minutes
+                              ('tomas', 'larder', 'refused'): at their larder for 0 minutes
+                              ('tomas', 'larder', 'taken back'): at their larder for 0 minutes
+                              ('tomas', 'my larder', 'agreed'): noticed True, thought about True
+                              ('tomas', 'my larder', 'refused'): noticed True, thought about True
+                              ('tomas', 'my larder', 'taken back'): noticed True, thought about True
+                              ('tomas', 'one house', 'agreed'): fish to mill, slept 0 minutes there and 551 at home
+                              ('tomas', 'one house', 'refused'): fish to mill, slept 0 minutes there and 551 at home
+                              ('tomas', 'one house', 'taken back'): fish to mill, slept 0 minutes there and 551 at home
+                             the words of day 2 stand in the question: 18 of 18; letters in it 6955; Opus calls a life 0.0; refused 0; said {'We said yes.': 6, 'We said no.': 12}
+all as it should be

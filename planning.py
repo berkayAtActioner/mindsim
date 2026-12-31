@@ -307,7 +307,7 @@ class Planner(Module):
             lines += ["", "What the days here have taught you, and how often it held since:"] + [
                 f"- {tell_lesson(x)}" for x in state["lessons"].values()]
         if state.get("people"):
-            lines += ["", "The people you know, and what is between you:"] + [f"- {x.strip(' -')}" for x in tell_people(state, self.clock)]
+            lines += ["", "The people you know, and what is between you:"] + [f"- {x.strip(' -')}" for x in tell_people(state, self.clock, sections=("think", "stand", "open"))]
             lines += self.tell_terms(promises, state, percept, skills)
         lines += ["", describe(state, percept, goals=False), "", "Amounts, as last seen:"]
         before = then["amounts"] if then else {}

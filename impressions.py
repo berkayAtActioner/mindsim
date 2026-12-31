@@ -13,7 +13,7 @@ Not in MODULES: pass it as an extra, together with people.py (`Village(..., impr
 """
 from mind import Module
 from models import claude_request
-from people import how_long_ago, tell_deal, tell_matter
+from people import how_long_ago, tell_deal, tell_matter, tell_may
 
 SYSTEM = """It is night, and a person thinks about somebody they know. From the record of what was between the two you say what they make of the other: what this one is like to deal with, what can be relied on, what this one seems to want. \
 They will read your lines for weeks before they speak with the other, promise something or believe something. An unfair line does harm, and so does a blind one.
@@ -69,14 +69,15 @@ class Impressions(Module):
             how, theirs = d["how"], d["by"] == who
             weight = {"used me": 3, "helped me": 2, "helped them": .5, "used them": .5, "seen": 0}.get(how, 2 if d.get("claim") else .2 if theirs else 0)
             beside = f" (you have only their word for it{'; you knew then: ' + d['beside'] if d.get('beside') else ''})" if d.get("claim") else ""
-            out.append((d["id"], d["when"], weight, how == "used me", d["by"], how == "said", tell_deal(d) + beside))
+            weight = .5 if d.get("leave") else weight
+            out.append((d["id"], d["when"], weight, how == "used me" and not d.get("leave"), d["by"], how == "said", tell_deal(d) + beside))
         for m in state.get("settled", ()):
             if m["with"] == who and (m["state"] not in ("answered", "said anew") or m.get("deed")):
                 promised = m["kind"] == "promised me"
                 out.append((m["id"], m["ended"], 3 if promised and m["state"] != "taken back" else 1, promised and m["state"] == "broken", None, False, tell_matter(m)))
         for i, x in enumerate(state.get("missing", ())):
             if who in x["about"]:
-                out.append((f"x{i + 1}", x["when"], 2, True, None, False, f"there was less {x['what']} in your {x['thing']} than you had left, and you did not see why; seen near in the hours before: {', '.join(x['about'])}"))
+                out.append((f"x{i + 1}", x["when"], .5 if x.get("may") else 2, not x.get("may"), None, False, f"there was less {x['what']} in your {x['thing']} than you had left, and you did not see why; seen near in the hours before: {', '.join(x['about'])}{tell_may(x)}"))
         return sorted(out, key=lambda e: e[1])
 
     def news(self, who, state):

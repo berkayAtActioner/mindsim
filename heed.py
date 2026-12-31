@@ -16,7 +16,7 @@ import json
 
 from mind import IDLE, PERSON, WANDER, Module
 from models import claude_request, jev_request
-from people import tell_matter, tell_people
+from people import tell_matter, tell_may, tell_people
 
 LEVELS = ("let it pass", "respond", "think it over")
 _ask = lambda text, yes, no: {"type": "noul", "instructions": text, "criteria": {"true": yes, "false": no}}
@@ -41,17 +41,21 @@ of their time or lies on their way, even when it is for later or helps with a pl
 CLAIMS = _ask("Does the speaker in `just_now` say that something was done or has happened which the person did not see for themselves?",
               "The speaker says what they or somebody else did, what happened to them, or what was agreed in the past; the person has only their word for it.",
               "It is about the present or the future, a wish, a question, a greeting, an opinion, or something the person saw or did themselves.")
+# Only for a mind that keeps documents: such things are for the strongest model.
+LASTING = _ask("Does the speaker in `just_now` ask, offer, decide or end something that would change how the person lives from now on?",
+               "It would last, and touch most of their days: where or with whom they live, what they live from, sharing or giving up for good something they depend on, leaving, or the end of such an arrangement.",
+               "It is over with one act or in a few days: a gift, a favour, a task, a visit, a promise with a term, a single use of something. Or it is news, small talk, or a question about something already settled.")
 SOON, BINDS = 0.45, 0.3     # they count from here: a miss costs more than a false alarm
 
 
-def questions(facts, talks=False):
+def questions(facts, talks=False, lasting=False):
     """Only words said to one can leave something open between the two."""
-    return {**QUESTIONS, **({"claims": CLAIMS} if talks else {})} if facts["how_they_know"].startswith("said to them") else {k: v for k, v in QUESTIONS.items() if k != "binds"}
+    return {**QUESTIONS, **({"claims": CLAIMS} if talks else {}), **({"lasting": LASTING} if lasting else {})} if facts["how_they_know"].startswith("said to them") else {k: v for k, v in QUESTIONS.items() if k != "binds"}
 
 
 def also(facts, answer):
     """The two lesser answers, from Jev (probabilities) or Sonnet (yes or no)."""
-    return {"soon": answer["soon"] >= SOON, "binds": facts["how_they_know"].startswith("said to them") and answer["binds"] >= BINDS, **({"claims": answer["claims"] >= BINDS} if "claims" in answer else {})}
+    return {"soon": answer["soon"] >= SOON, "binds": facts["how_they_know"].startswith("said to them") and answer["binds"] >= BINDS, **{k: answer[k] >= BINDS for k in ("claims", "lasting") if k in answer}}
 
 
 SYSTEM = """Someone in some world has just heard, seen or found out something. You get the facts as they know them. Say what a sensible person in their place would do with it:
@@ -72,6 +76,11 @@ TALKS = {**ANSWER, "required": [*ANSWER["required"], "claims"], "properties": {*
     "soon": {"type": "boolean", "description": "counting the hours, does a danger, a loss, a departure or a deadline come before this time tomorrow, so that thinking of it then would be too late? \
 That somebody stands there and waits for an answer is not meant: false for a question, an offer, thanks or an excuse that could be answered tomorrow as well"},
     "claims": {"type": "boolean", "description": "true if the speaker says that something was done or has happened which the person did not see for themselves"}}}
+
+
+LASTS = {**TALKS, "required": [*TALKS["required"], "lasting"], "properties": {**TALKS["properties"],
+    "lasting": {"type": "boolean", "description": "true if the speaker asks, offers, decides or ends something that would change how the person lives from now on, for most of their days: where or with whom they live, what they live from, \
+sharing or giving up for good something they depend on. False for gifts, favours, tasks and promises with a term"}}}
 
 
 def level(p):
@@ -107,10 +116,12 @@ class Heed(Module):
     BEFORE = 10         # minutes that count as "just before"
     LOOKS = 360         # minutes before the same look of the same person is looked at again
 
-    def __init__(self, ask="steps", talks=False):
+    lasting = False     # also asked whether it would change how one lives from now on
+
+    def __init__(self, ask="steps", talks=False, lasting=False):
         if ask not in ("steps", "jev", "sonnet", "rule", "nobody"):       # nobody: takes down what it would ask
             raise ValueError(ask)
-        self.ask, self.talks = ask, talks        # `talks`: also asked whether something is only said to be so
+        self.ask, self.talks, self.lasting = ask, talks, lasting        # `talks`: also asked whether something is only said to be so
         self.clock, self.count, self.missed = 0, 0, 0
         self.queue = []             # noticed, not asked yet
         self.asking = {}            # question id -> what it is about
@@ -159,20 +170,20 @@ class Heed(Module):
                 thoughts.append(self.up({**x, "jev": {}}, nature))
             else:
                 self.asking[f"h{x['n']}"] = x
-                thoughts.append({"id": f"h{x['n']}", "cost_ticks": nature.ticks(1 / 60), "model": "jev", "request": jev_request(x["facts"], questions(x["facts"], self.talks))})
+                thoughts.append({"id": f"h{x['n']}", "cost_ticks": nature.ticks(1 / 60), "model": "jev", "request": jev_request(x["facts"], questions(x["facts"], self.talks, self.lasting))})
         judging = {x["by"] for x in [*self.queue, *self.asking.values()] if x["by"] and x["to_me"]}
         return {"thoughts": thoughts, "heeded": done, "judging": sorted(judging)}
 
     def up(self, x, nature):
         self.asking[f"h{x['n']}+"] = x
         return {"id": f"h{x['n']}+", "cost_ticks": nature.ticks(0.2), "model": "sonnet",
-                "request": claude_request("sonnet", SYSTEM, json.dumps(x["facts"], indent=1), TALKS if self.talks else ANSWER)}
+                "request": claude_request("sonnet", SYSTEM, json.dumps(x["facts"], indent=1), LASTS if self.lasting else TALKS if self.talks else ANSWER)}
 
     def verdict(self, x, what, more, who):
         if who != "code" and x["key"]:
-            self.usual[x["key"]] = [*self.usual.get(x["key"], []), None if more["binds"] or more.get("claims") else what][-self.USUAL:]      # what leaves something open is never routine
+            self.usual[x["key"]] = [*self.usual.get(x["key"], []), None if more["binds"] or more.get("claims") or more.get("lasting") else what][-self.USUAL:]      # what leaves something open is never routine
         out = {"n": x["n"], "minute": x["minute"], "level": what, "text": x["text"], "by": x["by"], "to_me": x["to_me"],
-               "soon": more["soon"], "binds": more["binds"], "why": more["why"], "who_judged": who, "how": x["how"], "facts": x["facts"], **({"claims": more.get("claims", False)} if self.talks else {})}
+               "soon": more["soon"], "binds": more["binds"], "why": more["why"], "who_judged": who, "how": x["how"], "facts": x["facts"], **({"claims": more.get("claims", False)} if self.talks else {}), **({"lasting": True} if more.get("lasting") else {})}
         self.history.append({**out, "decided": self.clock, "jev": x.get("jev")})
         return out
 
@@ -192,7 +203,7 @@ class Heed(Module):
 
     def notice(self, state, percept):
         profile, out = percept["nature"].temperament, []
-        mine = set(profile.get("mine", ()))
+        mine, lets = set(profile.get("mine", ())), (state.get("agreed") or {}).get("lets", {})
         def see(text, how, by=None, to_me=False, key=None, touches=(), who=None, act=None):
             out.append({"text": text, "how": how, "by": by, "to_me": to_me, "key": key, "touches": list(touches), "who": [by] if who is None and by else who or [], "act": act})
         said = [c["words"] for c in state.get("speech", ())]
@@ -217,7 +228,8 @@ class Heed(Module):
             elif e["type"] == "saw":
                 target = e.get("target")
                 touches = ["themselves"] if target == "you" else [f"their {target}"] if target in mine else []
-                see(e["text"], "seen", e.get("by"), target == "you", f"{e.get('by')} {e['did']} {target} {e.get('what')}", touches, act=[e["did"], "me" if target == "you" else target])
+                agreed = target in lets and e.get("by") in lets[target]
+                see(e["text"] + " (as agreed)" * agreed, "seen", e.get("by"), target == "you", f"{e.get('by')} {e['did']} {target} {e.get('what')}", touches, act=[e["did"], "me" if target == "you" else target])
         for e in state.get("own_events", ()):
             just = [d for d in state.get("people", {}).get(e["with"], {}).get("dealings", ())[-5:] if d["how"] != "said" and d["when"] >= self.clock - 3]
             # What was just seen being done, or said, or done by oneself, is one thing and not two.
@@ -226,14 +238,16 @@ class Heed(Module):
         lost = state.get("missing", ())
         new, self.lost = lost[self.lost:], len(lost)
         for x in new:
-            see(f"there is less {x['what']} in your {x['thing']} than you had left ({x['was']:.3g}, now {x['is']:.3g}); you did not see why"
+            if set(x["about"]) <= set(x.get("may", ())) and x.get("may") and x["is"] >= x["was"] / 2:
+                continue            # whoever may use it has used it. If most of it is gone, that is news all the same
+            see(f"there is less {x['what']} in your {x['thing']} than you had left ({x['was']:.3g}, now {x['is']:.3g}); you did not see why{tell_may(x)}"
                 + (f". Seen near in the hours before: {', '.join(x['about'])}" if x["about"] else ""), "found out", touches=[f"their {x['thing']}"], who=x["about"])
         return out
 
     def facts(self, x, state, percept):
         people = {n: p for n, p in state.get("people", {}).items() if n in x["who"]}
         matters = [tell_matter(m, self.clock) for m in state.get("matters", ()) if m["with"] in x["who"]]
-        about = [line.strip(" -") for line in tell_people({"people": people, "settled": state.get("settled", ()), "impressions": state.get("impressions", {})}, self.clock, last=5)]
+        about = [line.strip(" -") for line in tell_people({"people": people, "settled": state.get("settled", ()), "impressions": state.get("impressions", {}), **({"documents": state["documents"]} if "documents" in state else {})}, self.clock, last=5, sections=("stand", "open"))]
         before = [t for w, t in self.recent if self.clock - w <= self.BEFORE][-5:]
         self.recent.append([self.clock, x["text"]])
         thing, verb = state.get("intention"), state.get("errand")

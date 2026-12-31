@@ -28,7 +28,7 @@ All tests in a list must hold. Things are judged by what the actor last saw:
 """
 import copy
 
-from mind import PERSON, Module, cost_of_dropping, felt, minutes_to
+from mind import PERSON, Module, cost_of_dropping, felt, minutes_to, moved_goal, moved_steps
 
 
 def skills_of(state, nature):
@@ -166,7 +166,10 @@ class Goals(Conditions, Module):
         new = state.get("new_goals")
         if new and new["n"] != self.version:
             self.version, self.goals, self.set_at = new["n"], new["goals"], self.clock
-        goals = state.get("word_given", []) + self.goals
+        instead, own = (state.get("agreed") or {}).get("instead"), self.goals
+        if instead:             # they may speak of things that others have taken the place of (agreed.py)
+            own, skills = [moved_goal(g, instead) for g in own], {k: moved_steps(x, instead) for k, x in skills.items()}
+        goals = state.get("word_given", []) + own
         self.since = {(g["aim"], g["skill"]): self.since.get((g["aim"], g["skill"]), self.clock)
                       for g in goals}
 
@@ -180,7 +183,7 @@ class Goals(Conditions, Module):
                     was, when = self.rose.get(f"{name} {k}", (v, 0))
                     self.rose[f"{name} {k}"] = (v, self.clock if v > was else when)
         spare, steps, wanted, nature, spoken_for = {}, [], 0.0, percept["nature"], None
-        left, rests = self.leave(known, percept, skills, state)
+        left, rests = self.leave(known, percept, skills, state, own)
         empty = {**percept, "senses": {**percept["senses"], "carrying": "nothing", "arms_full": False}}
         plain, meant = percept, {**percept, "senses": {**percept["senses"], "carrying": "something for somebody"}}
         for g in goals:
@@ -217,14 +220,14 @@ class Goals(Conditions, Module):
         return {"goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done,
                 "load_wanted": wanted, **({"left": left} if self.theirs else {"left": {}} if "left" in state else {}), **({"spoken_for": spoken_for} if "word_given" in state else {})}
 
-    def leave(self, known, percept, skills, state):
+    def leave(self, known, percept, skills, state, own=None):
         """What is left to others who have promised it: ({concern: how firmly}, the acts that goals from before the promise leave too).
         It is left if a goal says so, or if one counts on it, but not while a goal set since the promise has one do that very thing oneself. The worry comes back as one's life is at stake, as in people.py."""
-        nature, (low, high) = percept["nature"], self.WORRIES
+        nature, (low, high), own = percept["nature"], self.WORRIES, self.goals if own is None else own
         firm = 1 - min(1.0, max(0.0, (max((percept["deficit"][k] for k in nature.vital), default=0.0) - low) / (high - low)))
         if not self.theirs or not firm:
             return {}, []
-        named = {(x["left_to"], x["what"]) for g in self.goals for x in g.get("while", ()) if "left_to" in x}
+        named = {(x["left_to"], x["what"]) for g in own for x in g.get("while", ()) if "left_to" in x}
         # Somebody bringing more is no reason to stand about with what one holds: it still wants putting away. Not if it is meant for somebody.
         held = percept["senses"].get("carrying") if self.puts_away else None
         held = None if held == state.get("spoken_for") else held
@@ -234,7 +237,7 @@ class Goals(Conditions, Module):
                 continue
             for act in takes_on(m["needs"] or {}, nature):
                 if self.set_at >= m["said"] and any(sees_to(skills.get(g["skill"], ()), act, known, nature) and all(self.holds(x, known, percept) for x in g.get("while", ()))
-                                                    for g in self.goals if not any("left_to" in x for x in g.get("while", ()))):
+                                                    for g in own if not any("left_to" in x for x in g.get("while", ()))):
                     continue
                 mine = m["needs"]["target"] == "me" and held in nature.will_do(m["needs"].get("what") or ())       # they bring some, and I hold some
                 left.update({k: firm for k, c in nature.beyond.items() if c.thing == act[1] and any(h["verb"] == act[0] for h in c.helps)
