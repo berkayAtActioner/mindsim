@@ -29,11 +29,11 @@ def how(strongest):
     return HOW % (" and `instead`" if strongest else "") + INSTEAD * strongest
 
 
-def fields(nature, known, strongest):
-    """What an answer says for each line, as a schema."""
+def fields(nature, known, strongest, who=None):
+    """What an answer says for each line, as a schema. `who`: speaking with this person, who can give leave only for what is theirs."""
     profile, loads = nature.temperament, sorted({x for how in nature.verbs.values() for x in (how.get("takes") or {}).values()})
     thing = lambda **p: {"type": "object", "additionalProperties": False, "required": list(p), "properties": p}
-    mine, theirs = list(profile.get("mine", ())), [t for ts in profile.get("theirs", {}).values() for t in ts]
+    mine, theirs = list(profile.get("mine", ())), [t for o, ts in profile.get("theirs", {}).items() for t in ts if who in (None, o)]
     one_of, many = lambda x: {"type": "string", "enum": list(dict.fromkeys(x)) or ["none"]}, lambda x: {"type": "array", "items": x}
     yes = {"type": "boolean"}       # two lists, so that nobody can name the wrong one's: "their larder" has a name of its own here
     use = lambda whose: many(thing(thing=one_of(whose), when_short=yes, for_days={"type": "number"}, leave_there=many(thing(what=one_of(loads), at_least={"type": "number"}))))

@@ -1,12 +1,13 @@
-"""Two houses in the hamlet, and people who can see, hear, help and rob each other. Plain code, no model.
+"""Two or more houses in the hamlet, and people who can see, hear, help and rob each other. Plain code, no model.
 
 The farm is Ada's house in the hamlet. The mill stands by the river. Field, wood, river, well, hill and
-cottage are for whoever comes. The world knows nothing of promises, property or friendship: it carries out
+cottage are for whoever comes. More houses stand ready in SITES, lived in or empty. The world knows nothing of promises, property or friendship: it carries out
 what is done and tells whoever is in the same place. docs/design/neighbours.md says why.
 
 Each person's own things have their short names ("larder"). Others' are named by the house they are in ("the
 mill's larder"), which says where they are and not that they are forbidden.
 """
+import copy
 import random
 from dataclasses import asdict, dataclass, field
 
@@ -36,9 +37,24 @@ class House:
     roof: float = 0.8
 
 
+# Houses there can be besides the farm and the mill: what they are called, the ways to them, and what is in them when somebody lives there.
+# `brings`: wood that lies near them, as much as the driftwood by the mill. The forest does not keep three houses warm. And for each household more there are
+# as many more boards in the ruins as two have each: with twelve for three, every roof had fallen in by winter.
+SITES = {
+    "hut": {"name": "the hut", "where": "the hut by the wood", "ways": {"wood": 4, "field": 12}, "brings": {"brushwood": "wood"}, "start": {"larder": {"fresh": 2.0, "grain": 0.0}, "seed": 0.0, "roof": 0.6}},
+    "forge": {"name": "the old forge", "where": "the old forge, close to the farm", "ways": {"house": 4, "well": 5}, "brings": {"old hedge": "field"}, "start": {"larder": {"fresh": 2.0, "grain": 0.0}, "seed": 0.0, "roof": 0.6}},
+    "fold": {"name": "the fold", "where": "the shepherd's fold on the hill", "ways": {"hill": 3}, "brings": {"scrub": "hill"}, "start": {"larder": {"fresh": 2.0, "grain": 0.0}, "seed": 0.0, "roof": 0.6}},
+}
+WHERE = {"house": "the farm", "mill": "the mill by the river", **{h: x["where"] for h, x in SITES.items()}}
+BOARDS = 6
+EMPTY = {"larder": {"fresh": 0.0, "grain": 0.0}, "seed": 0.0, "pile": 0.0, "roof": 0.4}
+
+
 class Neighbours(Hamlet):
+    HOUSES = HOUSES
     PLACES = (*PLACES, "mill")
-    FAR = distances({**PATHS, ("mill", "river"): 3, ("mill", "wood"): 12}, PLACES)      # shortens no old way
+    WAYS = {("mill", "river"): 3, ("mill", "wood"): 12}
+    FAR = distances({**PATHS, **WAYS}, PLACES)      # shortens no old way
     THINGS = {**{f"{h} {t}": h for h in HOUSES for t in IN_A_HOUSE},
               **{t: p for t, p in THINGS.items() if p != "house"}, "driftwood": "river"}
     DRIFT = (60.0, 4.0, 8.0, 120.0)      # at first, each day, more after a storm, at most
@@ -53,8 +69,8 @@ class Neighbours(Hamlet):
 
     shows_grain = False     # does one see how much of what is in a larder is grain? (older lives did not)
 
-    def __init__(self, homes=None, year=0):
-        """`homes`: who lives where, such as {"ada": "house", "tomas": "mill"}."""
+    def __init__(self, homes=None, year=0, empty=()):
+        """`homes`: who lives where, such as {"ada": "house", "tomas": "mill"}. `empty`: further houses in which nobody lives."""
         homes = {"ada": "house", "tomas": "mill"} if homes is None else homes
         super().__init__((), year)
         del self.larder, self.seed, self.pile, self.fire, self.roof         # each house has its own
@@ -62,16 +78,38 @@ class Neighbours(Hamlet):
         self.bodies = {a: Person(place=h, name=a, home=h, salt="" if a == farmer else f" {a}") for a, h in homes.items()}
         self.houses = {"house": House(), "mill": House({"fresh": 2.0, "grain": 0.0}, seed=0.0, roof=0.6)}
         self.stock["driftwood"] = self.DRIFT[0]
+        self.more = [h for h in SITES if h in empty or h in homes.values()]     # in this order, however people are listed
+        for h in self.more:
+            self.stock.update(dict.fromkeys(SITES[h].get("brings", {}), self.DRIFT[0]))
+            self.houses[h] = House(**copy.deepcopy(SITES[h]["start"] if h in homes.values() else EMPTY))
+        self.stock["cottage ruins"] += BOARDS * len(set(self.more) & set(homes.values()))
+        self._lay_out()
         self.fishing = []       # who was at it when this minute began
+
+    def _brought(self):
+        return {t: p for h in self.more for t, p in SITES[h].get("brings", {}).items()}
+
+    def indoors(self):
+        """What there is in every house."""
+        return IN_A_HOUSE
+
+    def _lay_out(self):
+        """The map with the further houses on it. With none, that of the class."""
+        if self.more:
+            ways = {(h, p): n for h in self.more for p, n in SITES[h]["ways"].items()}
+            self.HOUSES = {**HOUSES, **{h: SITES[h]["name"] for h in self.more}}
+            self.PLACES = (*type(self).PLACES, *self.more)
+            self.FAR = distances({**PATHS, **self.WAYS, **ways}, self.PLACES)
+            self.THINGS = {**{f"{h} {t}": h for h in self.HOUSES for t in self.indoors()}, **{t: p for t, p in type(self).THINGS.items() if p not in HOUSES}, **self._brought()}
 
     # ---- names
 
     def name(self, b, thing):
         """What this person calls it."""
         house, _, t = thing.partition(" ")
-        if thing not in self.THINGS or house not in HOUSES:
+        if thing not in self.THINGS or house not in self.HOUSES:
             return thing
-        return t if house == b.home else f"{HOUSES[house]}'s {t}"
+        return t if house == b.home else f"{self.HOUSES[house]}'s {t}"
 
     def real(self, b, name):
         return next((t for t in self.THINGS if self.name(b, t) == name), name)
@@ -79,7 +117,7 @@ class Neighbours(Hamlet):
     def part(self, thing):
         """(the house it is in or None, what it is there)"""
         house, _, t = thing.partition(" ")
-        return (self.houses[house], t) if thing in self.THINGS and house in HOUSES else (None, thing)
+        return (self.houses[house], t) if thing in self.THINGS and house in self.HOUSES else (None, thing)
 
     # ---- how things are
 
@@ -95,9 +133,12 @@ class Neighbours(Hamlet):
             cold -= 0.4 + 0.8 * self.storm()
         return cold
 
+    def drifts(self):
+        return ["driftwood", *(self._brought() if self.more else ())]
+
     def kind(self, thing):
         h, t = self.part(thing)
-        if thing == "driftwood":
+        if thing in self.drifts():
             return "firewood" if self.stock[thing] > 0.2 else "forest floor"      # cleared ground, as in the wood
         if h is None:
             return super().kind(thing) if thing in self.THINGS else "person"
@@ -114,6 +155,20 @@ class Neighbours(Hamlet):
     def together(self, b):
         """Who else is in the same place. On the way somewhere nobody meets."""
         return [o for _, o in sorted(self.bodies.items()) if o is not b and o.alive and b.to is None and o.to is None and o.place == b.place]
+
+    def noticed(self, b):
+        """What there is to call those whom this person is aware of."""
+        return {o.name for o in self.together(b)}
+
+    def watching(self, b, thing):
+        """Who sees what this person has just done: [(who, what they would call them)]. Being handed something is noticed even asleep."""
+        return [(o, b.name) for o in self.together(b) if not o.asleep or o.name == thing]
+
+    def hearing(self, b):
+        return self.together(b)
+
+    def _notice(self, living, walking=False):
+        """In worlds where being seen is not certain (doors.py)."""
 
     @staticmethod
     def looks(o):
@@ -158,8 +213,8 @@ class Neighbours(Hamlet):
                 "paths": {self.name(b, t): self.minutes(b, p) for t, p in self.THINGS.items()},
                 "affordances": [{"verb": "go_to", "target": "any"}, {"verb": "wait", "target": None}, {"verb": "wander", "target": None}]
                 + [{"verb": "say", "target": None}] * bool(others)
-                + [{"verb": v, "target": self.name(b, t), "minutes": d["minutes"]} for t in here
-                   for v, d in self.VERBS.items() if "on" in d and self.can(b, v, t)]
+                + [{"verb": v, "target": self.name(b, t), "minutes": d["minutes"]} for t in here for kind in [self.kind(t)]
+                   for v, d in self.VERBS.items() if kind in d.get("on", ()) and self.can(b, v, t)]
                 + [{"verb": "give", "target": o.name, "minutes": 1} for o in others if self.can(b, "give", o.name)],
                 "events": list(b.events)}
 
@@ -169,7 +224,7 @@ class Neighbours(Hamlet):
         """One minute. All commands are heard first; then everyone acts, in an order drawn by lot, so that how
         people are listed never matters and nobody is always first."""
         living = [b for _, b in sorted(self.bodies.items()) if b.alive]
-        before = {b.name: {o.name for o in self.together(b)} if not b.asleep else set() for b in living}
+        before = {b.name: self.noticed(b) if not b.asleep else set() for b in living}
         for b in living:
             b.events = []
         said = [(b, c) for b in living for c in commands.get(b.name, ()) if c.get("do") == "say"]
@@ -179,6 +234,7 @@ class Neighbours(Hamlet):
             for c in commands.get(b.name, ()):
                 if c.get("do") != "say":
                     self._command(b, {**c, "target": self.real(b, c["target"])} if c.get("target") else c)
+        self._notice(living)
         self.fishing = [b.name for b in living if b.to is None and b.doing and b.doing["do"] == "fish"]
         random.Random(f"{self.number} {self.t} lot").shuffle(living)
         for b in living:
@@ -186,16 +242,17 @@ class Neighbours(Hamlet):
         self._nature(living)
         for b in living:
             self._live(b)
+        self._notice(living, walking=True)
         self.t += 1
         for b in (b for b in living if b.alive):
-            now = {o.name for o in self.together(b)} if not b.asleep else before[b.name]
+            now = self.noticed(b) if not b.asleep else before[b.name]
             for who in sorted(now - before[b.name]):
                 self._tell(b, "appeared", f"{who} is here", thing=who)
             for who in sorted(before[b.name] - now):
                 self._tell(b, "vanished", f"{who} is no longer here", thing=who)
 
     def _say(self, b, c):
-        words, near = str(c.get("words") or "").strip(), self.together(b)
+        words, near = str(c.get("words") or "").strip(), self.hearing(b)
         if not words or not near:
             self._tell(b, "action_rejected", "nobody is here to hear it" if words else "you said nothing", action=c["id"])
             return
@@ -242,15 +299,14 @@ class Neighbours(Hamlet):
             return
         self._stop(b, "action_done", text or "you finished")
         if verb in PAST or verb == "give":
-            for o in self.together(b):
-                if not o.asleep or o.name == thing:         # being handed something is noticed
-                    self._seen(b, o, verb, thing, held if verb in ("store", "give") else b.carrying)
+            for o, name in self.watching(b, thing):
+                self._seen(name, o, verb, thing, held if verb in ("store", "give") else b.carrying)
 
-    def _seen(self, b, o, verb, thing, what):
-        """Tell `o` what `b` has just done."""
+    def _seen(self, name, o, verb, thing, what):
+        """Tell `o` what somebody has just done. `name`: None if `o` cannot tell who it was."""
         target = "you" if thing == o.name else thing if verb == "give" else self.name(o, thing)
         text = f"gave {what} to {target}" if verb == "give" else f"{PAST[verb].format(what)} {'' if target.startswith('the ') else 'your ' if self.part(thing)[0] else 'the '}{target}"
-        self._tell(o, "saw", f"{b.name} {text}", by=b.name, did=verb, target=target, what=what if what != "nothing" and (verb in ("store", "give") or "takes" in self.VERBS[verb]) else None)
+        self._tell(o, "saw", f"{name or 'somebody'} {text}", by=name, did=verb, target=target, what=what if what != "nothing" and (verb in ("store", "give") or "takes" in self.VERBS[verb]) else None)
 
     def _eat(self, b, thing):
         h, t = self.part(thing)
@@ -296,7 +352,7 @@ class Neighbours(Hamlet):
             home.seed = 0.0
         elif verb == "mend":
             h.roof, b.amount = min(1.0, h.roof + 0.2), b.amount - 1
-        elif thing == "driftwood":
+        elif thing in self.drifts():
             self.stock[thing] -= self._take(b, "wood", min(4, self.stock[thing]))
             return "you carry wood"
         elif verb == "fish":
@@ -331,13 +387,15 @@ class Neighbours(Hamlet):
                 h.roof = max(0.0, h.roof - 0.006)
         if new_day:
             _, daily, storm, most = self.DRIFT
-            self.stock["driftwood"] = min(self.stock["driftwood"] + daily + storm * storming, most)
+            for thing in self.drifts():
+                self.stock[thing] = min(self.stock[thing] + daily + storm * storming, most)
             self._new_day(living, storming)
 
     # ---- snapshots
 
     def save(self):
-        return {**super().save(), "houses": {k: asdict(h) for k, h in self.houses.items()}}
+        kept = {k: v for k, v in super().save().items() if k not in ("HOUSES", "PLACES", "FAR", "THINGS")}        # worked out anew from `more`
+        return {**kept, "houses": {k: asdict(h) for k, h in self.houses.items()}}
 
     @classmethod
     def load(cls, data):
@@ -345,4 +403,5 @@ class Neighbours(Hamlet):
         vars(new).update(data)
         new.bodies = {a: Person(**b) for a, b in data["bodies"].items()}
         new.houses = {k: House(**h) for k, h in data["houses"].items()}
+        new._lay_out()
         return new

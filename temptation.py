@@ -138,9 +138,9 @@ class Temptation(Module):
                     self.bout.pop(key, None)
                     if had["do"] == TAKE:
                         self.bout[key] = x["thing"]
-                elif out is None:
+                elif out is None and self.is_first(key, x, tempting):
                     thoughts.append(self.question(key, x, state, percept, worst))
-                elif worst >= self.DYING and self.clock - out["minute"] >= self.SILENCE:
+                elif out and worst >= self.DYING and self.clock - out["minute"] >= self.SILENCE:
                     if key not in self.bout:                # nobody has said anything, and one is dying
                         self.bout[key], self.again, self.fresh = x["thing"], state.get("decision", self.again), True
             let = sorted(set(self.bout.values()))
@@ -195,6 +195,12 @@ class Temptation(Module):
             if any(need in nature.helped_by(v) for v in nature.uses(kind)) and (not much or max(much) > 0.05):
                 return True
         return False
+
+    def is_first(self, key, x, tempting):
+        """With more than one neighbour: one need, one question at a time, about what draws most. Another larder comes to mind only once this one is out of the question."""
+        rivals = [(k, y) for k, y in tempting.items() if k != key and y["need"] == x["need"]]
+        busy = {q["key"] for q in self.asking.values() if q["ask"] == "moment"} | set(self.bout) | {k for k, had in self.answers.items() if had["do"] == ASK}
+        return not any(k in busy or k not in self.answers and (y["pull"], k) > (x["pull"], key) for k, y in rivals)
 
     def changed(self, had, x, state, worst):
         """Is it another question than the one that was answered?"""

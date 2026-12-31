@@ -23,6 +23,8 @@ Minutes are counted from the start of this mind's life.
 
 Not in MODULES: pass them as extras.
 """
+import re
+
 from goals import Conditions
 from mind import PERSON, Module, minutes_to
 
@@ -32,7 +34,7 @@ KINDS = ("promised me", "promised by me", "asked me", "asked by me", "taken by m
 def uses_up(nature, verb):
     """Does this act use something up, or only add to it or care for it?"""
     how = nature.verbs.get(verb, {})
-    return bool(how.get("serves") or how.get("takes") or how.get("forever"))
+    return bool(how.get("serves") or how.get("takes") or how.get("forever") or how.get("spoils"))
 
 
 def takers(rules, nature, held):
@@ -45,7 +47,9 @@ def takers(rules, nature, held):
 
 
 def near(percept):
-    return sorted(n for n, x in percept["seen"].items() if x["minutes"] == 0 and x["kind"] != PERSON)
+    """The things here. Not what one cannot go to, such as tracks or somebody one cannot make out."""
+    ways = percept.get("paths")
+    return sorted(n for n, x in percept["seen"].items() if x["minutes"] == 0 and x["kind"] != PERSON and (not ways or n in ways))
 
 
 import agreed      # noqa: E402  (it needs uses_up)
@@ -91,7 +95,8 @@ class People(Hands, Module):
         self.met = {}           # person -> {"seen": where and how last, "dealings": [...], "vain": {thing: when}}
         self.own = {}           # "thing state" -> [value, when last seen, share usually lost in an hour, most ever]
         self.spent = set()      # what an act of one's own elsewhere has used from
-        self.missing = []       # what became less, and nobody was seen
+        self.missing = []       # what became less or was broken, and nobody was seen
+        self.signs = {}         # text -> when: what may tell who was at one's own things, or that somebody was
         self.begin_hands()
 
     def person(self, name):
@@ -150,6 +155,7 @@ class People(Hands, Module):
         for x in state.get("weighed", ()):              # and what one knew at that time (see talk.py)
             for d in [d for d in self.met.get(x["by"], {"dealings": ()})["dealings"][-20:] if d.get("claim") and x["text"].endswith(d["text"])][-1:]:
                 d["beside"] = x["beside"]
+        self.read_signs(percept, mine, here)
         self.look_after(nature, percept, mine, here, acts, dealt, lets)
         return {"people": self.met, "dealt": dealt, "missing": self.missing, "whereabouts": {
             n: self.where(n, profile, percept) for n in {*self.met, *profile.get("theirs", {})} if n not in percept["seen"]}}
@@ -162,6 +168,20 @@ class People(Hands, Module):
             guesses.insert(0 if self.clock - last["when"] < self.SOON else 1, last["at"][0])
         return next((g for g in guesses if g not in p["vain"] and (g in percept.get("paths", {}) or g in percept["seen"])), None)
 
+    def read_signs(self, percept, mine, here):
+        """Noises, somebody one could not make out, tracks at one's own door. What they mean is not worked out here."""
+        for e in percept["events"]:
+            if e["type"] == "noise" and e.get("thing") in mine or e["type"] == "saw" and not e.get("by") and (e.get("target") == "you" or e.get("target") in mine):
+                self.signs[e["text"]] = self.clock
+        for x in percept["seen"].values():
+            if x["kind"] == "tracks" and x["minutes"] == 0 and mine.intersection(here):
+                self.signs[f"there were tracks near your {next(t for t in here if t in mine)}, leading to {x['state']['lead_to']}"] = self.clock
+        self.signs = {s: w for s, w in self.signs.items() if self.clock - w < 1440}
+
+    def lose(self, since, **what):
+        signs = [s for s, w in self.signs.items() if w >= since - self.LATELY]       # who slept saw it a minute ago, as far as they know
+        self.missing.append({"when": self.clock, **what, "since": since, "about": sorted(n for n, p in self.met.items() if p["seen"] and p["seen"]["when"] >= since - self.LATELY), **({"signs": signs} if signs else {})})
+
     def look_after(self, nature, percept, mine, here, acts, dealt, lets):
         """Has something of one's own become less than it should be? Only what can be taken counts."""
         touched = {t for _, t, _ in acts} | {t for _, t in self.doing.values()} | {d["target"] for d in dealt}
@@ -169,6 +189,12 @@ class People(Hands, Module):
         self.spent |= {d["target"] for d in dealt if d["how"] == "used me"}                 # seen on the way out: that explains it
         for t in sorted(mine.intersection(here)):
             thing = percept["seen"][t]
+            ruins = {b for v in nature.verbs.values() for b in (v.get("spoils") or {}).values()}
+            if ruins:
+                was, when = self.own.get(f"{t} is", (thing["kind"], self.clock))
+                if thing["kind"] in ruins and was not in ruins and t not in touched:
+                    self.lose(when, thing=t, what="", text=f"your {t} is a {thing['kind']} now, and it was not when you last saw it")
+                self.own[f"{t} is"] = [thing["kind"], self.clock]
             for k, v in thing.get("state", {}).items():
                 if isinstance(v, bool) or not isinstance(v, (int, float)):
                     continue
@@ -176,8 +202,7 @@ class People(Hands, Module):
                 was, when, usual, most = self.own.get(key, (v, self.clock, 0.0, v))
                 hours, lost = (self.clock - when) / 60, was - v
                 if self.takable(nature, t) and t not in touched | self.spent and lost > 0.05 * most + 3 * usual * hours * was:
-                    self.missing.append({"when": self.clock, "thing": t, "what": k, "was": was, "is": v, "since": when, "about": sorted(
-                        n for n, p in self.met.items() if p["seen"] and p["seen"]["when"] >= when - self.LATELY), **({"may": ok} if (ok := sorted(n for n in lets.get(t, ()) if agreed.granted(lets, t, n, k, v))) else {})})
+                    self.lose(when, thing=t, what=k, was=was, **{"is": v}, **({"may": ok} if (ok := sorted(n for n in lets.get(t, ()) if agreed.granted(lets, t, n, k, v))) else {}))
                 elif t not in touched and hours >= 1 and was > 0:
                     usual += 0.3 * (max(0.0, lost) / was / hours - usual)
                 self.own[key] = [v, self.clock, usual, max(most, v)]
@@ -442,8 +467,21 @@ def since_then(dealings, doc, last):
     return dealings[-(max(4, min(40, len(new))) if doc and doc["minute"] >= 0 else last):]
 
 
+def names(name, text):
+    return re.search(rf"\b{re.escape(name.lower())}\b", str(text).lower()) is not None
+
+
+def told_of(state, name):
+    """[(who said it, deal)] What others have told one about this person. It is their word."""
+    return sorted(((o, d) for o, p in state.get("people", {}).items() if o != name for d in p["dealings"] if d["how"] == "said" and d["by"] == o and names(name, d["text"])), key=lambda x: x[1]["when"])
+
+
 def tell_may(x):
     return f"; {' and '.join(x['may'])} may use it" if x.get("may") else ""
+
+
+def tell_signs(x):
+    return f"; about that time: {'; '.join(x['signs'][-4:])}" if x.get("signs") else ""
 
 
 def tell_people(state, clock, last=6, sections=None, ids=False):
@@ -475,6 +513,6 @@ def tell_people(state, clock, last=6, sections=None, ids=False):
         out += [f"  - {ago(d['when'])}: {tell_deal(d)}" + " (you have only their word for it)" * bool(d.get("claim"))
                 for d in (p["dealings"][-last:] if not written else since_then(p["dealings"], state["documents"].get(name), last))]
     out += [f"open: {tell_matter(m, clock)}" for m in state.get("matters", ())]
-    out += [f"missing: {ago(x['when'])} there was less {x['what']} in your {x['thing']} than you had left ({x['was']:g}, now {x['is']:g}); you did not see why" + tell_may(x)
+    out += [f"missing: {ago(x['when'])} " + (f"you found that {x['text']}" if "text" in x else f"there was less {x['what']} in your {x['thing']} than you had left ({x['was']:g}, now {x['is']:g})") + "; you did not see why" + tell_may(x) + tell_signs(x)
             for x in state.get("missing", ())[-3:]]
     return out

@@ -1,6 +1,6 @@
 # Theft, danger and what they do to living together
 
-*Design, 2026-12-31. Nothing here is built.* The moment of temptation, where somebody decides whether to take what is another's, is built apart from this (`neighbours.md`). This is about what happens next: does it work, is it noticed, what if they meet, and why people might then move closer together.
+*Design, 2026-12-31. Built: step 1, more houses and a third person, and step 2, noticing, doors and traces (both at the end). Nothing else yet.* The moment of temptation, where somebody decides whether to take what is another's, is built apart from this (`neighbours.md`). This is about what happens next: does it work, is it noticed, what if they meet, and why people might then move closer together.
 
 ## In short
 - **The world decides what is physical**, in small steps, each with its own odds. From D&D comes the idea that circumstances shift the odds, not one roll for the whole deed.
@@ -143,9 +143,128 @@ Temptation (being built) belongs beside step 2, and two neighbours with minds (`
 - **Endless suspicion.** One unseen theft, and a document that says "I do not trust him" feeds itself.
 - **Numbers tuned until the story comes out.** So the marks above are set before, and are about whether it *can* pay, not about what people do.
 
-## Choices for you
-1. **Can people die by another's hand?** Proposed: not at first. A struggle ends when one is too weak to go on; the wound may still cost them the winter.
-2. **Who is the third?** Proposed: somebody unlike both, who holds that nobody should go hungry beside a full larder. That gives real disagreement about what theft is.
-3. **Wolves before fights between people?** Proposed: yes.
-4. **Do people know the risk?** Proposed: no. They see the door and the dark and must judge for themselves.
-5. **Does the thief who is caught lose more than the food?** Proposed: nothing by rule. No fines, no law. If the village wants a rule, somebody must propose it.
+## Choices, agreed with the owner on 2026-12-31
+1. **Nobody dies by another's hand**, at first. A struggle ends when one is too weak to go on; the wound may still cost them the winter.
+2. **The third** is somebody unlike both, who holds that nobody should go hungry beside a full larder, and who takes openly. Then they really disagree about what theft is. Real models hardly ever stole in secret, so for "who was it?" there will be a thief who follows a script.
+3. **Wolves before fights between people.**
+4. **Nobody is told the odds.** They see the door and the dark, remember what happened, and are told what anyone knows ("forcing a door is loud").
+5. **A thief who is caught loses nothing by rule.** What it costs is what others then do.
+
+## Step 1: any number of houses, and a third person
+Plain code, no model. *Not in this step:* noticing, doors, wounds, wolves, worry, and an agreement among more than two.
+
+**Marks, set before building**
+
+| | |
+|---|---|
+| 1. nothing old changes | old lives identical; all tests pass |
+| 2. the world | up to six people in up to five houses: keeps the contract, makes and loses nothing, goes on the same from a snapshot, does not care in which order people are listed; no old way gets shorter |
+| 3. who did what | in 12 lives of three, what each mind has on record of the others is what happened before its eyes, always, and whose things they were |
+| 4. one can live there | 12 years (40 to 51), goals by hand, `CARE`: the third is alive at the end in at least 10; of the 24 lives of Ada and Tomas at most one more is lost than with two, and their discomfort is no worse than .01 |
+| 5. mine and theirs | nobody uses up what is another's unless their life is at stake |
+| 6. three in talk (stand-ins) | a gift to one does not keep a promise to another; who speaks of a third is told what they know of them; need raises one question at a time, about the right owner; each has a document of their own |
+
+**Result (2026-12-31): all six hold, mark 4 only after the world was changed.**
+
+*What there is now.* `Neighbours(homes, empty=...)` takes any of five houses: the farm, the mill, **the hut** by the wood, **the old forge** close to the farm and **the fold** on the hill, lived in or empty. `among(homes)` in `village.py` makes the profiles: whose is whose, what one knows of the others' houses, and who lives where.
+**Mara**, 47, lives in the hut. "Nobody should go hungry beside a full larder, whoever filled it. What you take you take openly, and you say so." In lives by code this changes nothing: it is for whoever decides in a moment of need.
+
+| | |
+|---|---|
+| 1. nothing old changes | identical; all tests pass |
+| 2. the world | six people in five houses (`test_three.py`) |
+| 3. who did what | 415 of 415 acts on record and none too many, 12 lives (`three_check.py records`) |
+| 4. one can live there | years 52 to 63: all alive with two and with three; discomfort .062 and .046 with three, .060 and .045 with two; Mara .064 |
+| 5. mine and theirs | nobody took anything in those years. In the eight hardest years known 17 takings, all by somebody near death (lack of health .69 or more) |
+| 6. three in talk | 14 of 14 with stand-ins (`three_check.py talk`) |
+
+*Mark 4 failed twice first, and years 40 to 51 are used up by it.* Three households burned the wood of two; the mill had once brought its own driftwood, and the hut had brought nothing. With brushwood of the same amount four of 24 lives were still lost, against one: twelve boards for three roofs, all fallen in by winter, and then every fire burns more.
+Now each household more brings as much wood and as many boards as each of the two had. That is a rule and no number that was tried out. Years 52 to 63 were kind; in the hard ones 3 of 24 lives with three still end early.
+
+*In the mind three things were missing, and none shows with two:*
+- **Speaking of a third.** Whoever answers "did you know that Mara took your wood?" is now told what they know of Mara, and that the other knows only what they saw.
+- **Hearsay.** What Tomas says about Mara stood only in the record of Tomas, and nothing written about Mara could rest on it. It now counts in her document too, marked as his word.
+- **Leave is given only by the owner.** Speaking with Tomas, one could have noted leave for Mara's larder. The form no longer offers it. And need raises one question at a time, about the nearest thing first.
+
+*Corrected:* I had written here that lighting somebody's fire counts as help. It does not: it already counts as using what is theirs. **Open:** what a third person makes of all this with real models is not known.
+
+**Next: step 2**, noticing, doors and traces, and marks 1 to 6 of the code check.
+
+
+## Step 2: noticing, doors and traces
+Plain code, no model. Behind a switch (`doors.py`), so old lives stay as they are. *Not in this step:* stopping, holding, shouting to other houses, wounds, wolves, worry.
+
+**What the design left open, settled before anything was run**
+
+| | |
+|---|---|
+| Who can notice | whoever is in the same place, each minute, by the four chances in part 1. A sleeper notices only somebody who is doing something, and is awake then. Whoever has noticed you once does not have to again until one of you leaves |
+| Noticed or recognised | by day or beside a fire one sees who it is. In the dark, or through a door, it is "somebody", until there is light or they speak |
+| Asleep | one sees nothing change. What is gone is found out on waking |
+| A barred door | barred from inside, opens when somebody goes out. So it guards sleepers, not an empty house |
+| A lock | two hours and one board. Everybody who lives there or is there when it is made has a key; for them it is no hindrance |
+| A shut door | one stands outside, in the cold, and sees only the door and whether there is light. One can knock, talk through it, force it, or go away |
+| Forced | ten minutes, loud; then broken until mended with a board, one hour. Until then it cannot be shut |
+| Tracks | in snow (winter) and in mud (a day after a storm); eight hours; a storm wipes them out. They say which way, not who. Seen by daylight |
+| On the road | who meets or walks beside another may see them and what they carry, and so may whoever stands where they pass, but not from inside a house |
+
+**The people in the check** (fixed ways of living, not minds). Honest ones say "who is there?" when they notice somebody. The thief takes food only. He turns back when he sees somebody awake, and keeps away from a house for three days once somebody there has spoken to him.
+*Thief when hungry:* steals when his own larder holds less than a day and a half. *Thief always:* steals whenever he wants food for his larder, and works only when nothing can be had. He forces a shut door if there is no light behind it; the hungry one only with an almost empty larder.
+
+**How the marks are read** (years 100 to 111, not used before; trying things out only on years 0 to 11)
+
+| Mark | Compared |
+|---|---|
+| 1 | Tomas as thief when hungry beside a careless Ada, against Tomas honest: his discomfort |
+| 2 | three people who all steal always, against three who do not: each one's mean |
+| 3 | thief always; Ada with bar and lock against Ada careless: food lost, and her discomfort in each year |
+| 4 | three people: Ada, another honest one, a thief always. The other lives at the hut, or from day 14 at the farm. Food lost per person from day 14: together at most half of apart. Not against somebody alone, since the same loss shared by two would pass by itself. The old forge, four minutes away, is measured as well, but in this step a neighbour can do nothing against a thief, so no gain is expected there |
+| 5 | Ada with a housemate who eats and does not work, against Ada alone: mean, and at least 8 of 12 years |
+| 6 | whatever is done for the door, fetching the board included, in waking hours |
+
+**Result (2026-12-31): three of six marks hold. The world was not changed to make the others pass.**
+
+| Mark | | Years 100 to 111 |
+|---|---|---|
+| 1. stealing tempts a hungry thief | **fails** | better off by .02 in 1 of 12 years (4 asked); he takes 1.3 food a year |
+| 2. it does not carry a village | holds | if all steal: Ada +.088, Mara +.036, Tomas +.032 |
+| 3. a door is worth it | **fails** | food lost 50.1 without, 34.7 with (25 asked); Ada better off in 7 of 12 years (8 asked) |
+| 4. together is better | **fails, narrowly** | each loses 26.7 apart, 13.6 together: 51% where 50% was asked. At the old forge 28.8, no gain, as expected |
+| 5. but not with everybody | holds | alone better than with an idler by .068, in 12 of 12 years |
+| 6. nobody only guards | holds | at most 1.7% of waking hours |
+
+*Why (looked at on years 1 and 3):*
+- **The danger is the empty house by day, not the night.** 41 of 55 and 61 of 77 of what was stolen went while nobody was in. The table in part 1 is about sleepers, and that is the smaller half.
+- **Mark 1 asks about the wrong thief.** Tomas seldom has less than a day and a half of food, so whoever steals only from hunger hardly steals. Whoever steals to save work gains a lot: .074 against .111. So theft does tempt, but the lazy more than the hungry.
+- **Mark 3 fails for want of boards.** A forced door needs a board, and the ruins run out. The door then stood broken for 52 and 60% of the year. *Tried on years 0 to 7 only, and not built in:* if firewood will do to mend a door, loss falls from 51 to 16 and Ada is better off in 8 of 8 years (5 of 8 now). The thief loses his gain almost wholly.
+- **Mark 4:** two in one house leave it empty about two thirds as often (15 and 19% of the year against 23 and 29%), and that is all that helps. These two do not take turns at staying home. People who talk could.
+
+*What there is now.* `Guarded` in `doors.py`; `Village(safety=True, people=among(homes, safety=True), homes=homes)`; off by default. Nobody is told the chances.
+In the mind: what somebody does in the dark is laid at nobody's door; noises, tracks and "somebody took food" are kept for a day and told together with a loss; a broken door is noticed; breaking one is held back like taking. Nobody bars a door by themselves yet, that is for plans and for worry (step 4). Three minds lived four years with doors about as well as without (mean .042 and .046), all alive.
+
+*Not built:* handing somebody a key later, crying out to other houses. Who comes home in the dark is "somebody" to the one who lives there too, until there is light or a word.
+
+**Proposed before step 3** (done, see below): let firewood mend a door; ask mark 1 of the thief who steals to save work; then judge marks 1, 3 and 4 again on fresh years (112 to 123). Mark 4 may well stay just short until people can take turns.
+
+
+### Judged again
+Agreed with the owner on 2026-12-31, and written down before the run. Years 112 to 123, not used before.
+- **The world:** a broken door can be mended with firewood as well as with a board, one piece and one hour, as it was tried. Making a lock still takes a board.
+- **Mark 1** is asked of the thief who steals to save work ("thief always"): better off by .02 in at least 4 of 12 years, and not in all. The question was changed after its answer was seen, so only these years count. The hungry one is still measured.
+- Marks 3 and 4 are as they were, and so are all numbers and the people, except that whoever has a broken door now mends it with wood from the hearth.
+
+**Result: marks 1 and 3 hold now, mark 4 does not.** (`doors_check.py again`)
+
+| Mark | | Years 112 to 123 |
+|---|---|---|
+| 1. stealing tempts, to save work | holds, barely "not always" | better off by .02 in 11 of 12 years, mean +.052. The hungry thief: 1 of 12 |
+| 3. a door is worth it | holds | food lost 52.3 without, 16.4 with; Ada better off in 11 of 12 years, mean +.074. The thief still gains a little (.107 against .125) |
+| 4. together is better | **fails** | each loses 30.3 apart, 18.7 together: 62% where 50% was asked, and 51% the time before. The old forge: 30.2 |
+| 6. nobody only guards | still holds | at most 1.6% of waking hours |
+
+Living together is still better for both: Ada .125 against .153, Mara .121 against .209, and all 12 Maras alive against 8. Much of that is the shared fire and larder and not safety. As protection against theft it is worth less than was asked.
+
+*Is there something for two to discover?* Tried on years 0 to 7 only: one stays in while the other is out, Ada going in the morning and Mara in the afternoon. Each then loses 6.3, against 15.5 together without turns and 30.0 apart. It costs waiting: 5% of Ada's waking hours and 14% of Mara's, which is more than mark 6 allows, and both are slightly less comfortable than without turns (.114 and .104 against .101 and .098).
+So the gain is not in the shared roof but in what two agree on, and it has a price. That is something for people who talk, and no number of the world was changed to bring it about. Whoever has a door gets most of it for less.
+
+**What follows:** mark 4 stays failed as it was set. A later test of living together should not expect that moving in is enough, and should look for agreements about who stays home.

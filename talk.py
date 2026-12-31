@@ -18,7 +18,7 @@ import agreed
 from describe import describe
 from mind import PERSON, Module
 from models import claude_request, jev_request
-from people import tell_matter, tell_people
+from people import how_long_ago, names, tell_matter, tell_people, told_of
 
 PHRASES = {"greet": "Good day.", "thank": "Thank you.", "no harm": "No harm done.", "nothing": "", "own words": None}
 WHICH = {"action": {
@@ -75,6 +75,7 @@ class Talk(Module):
     MOST, LONGEST = 6, 10       # utterances in one talk, both sides counted; the second if something cannot wait
     QUIET = 20          # minutes without a word, and it is another talk
     REST = 60           # after a talk that was cut off
+    OF_OTHERS = 6       # how many of the last things between oneself and a third person are shown when they come up
     WAITS = 4           # minutes one stands still for an answer, one's own or the other's
     URGENT = 0.8        # not with a bodily need this far gone
     night_said = 0      # the last of what the night wants said (documents.py)
@@ -335,12 +336,22 @@ class Talk(Module):
             lines += ["", f"You cannot answer {who} now. Leave `say` empty, and only say what the words mean."]
         lines += ["", f"{who}, and what is between you, the latest last:"] + [f"- {x.strip(' -')}" for x in tell_people(between, self.clock, last=self.SHOWN, ids=True)]
         lines += [f"- you also promised somebody else: {tell_matter(m, self.clock)}" for m in others]
+        for n in self.spoken_of(who, items, between["matters"], state):      # one cannot speak about somebody without what one knows of them
+            lines += ["", f"{n}, who comes up in this, and what is between you and {n}. {who} knows of it only what they saw or were told:"] + [f"- {x.strip(' -')}" for x in tell_people(
+                {**between, "people": {n: state["people"][n]}, "matters": [m for m in state.get("matters", ()) if m["with"] == n and m["kind"] != "promised by me"], "missing": ()}, self.clock, last=self.OF_OTHERS)] + [
+                f"- {how_long_ago(self.clock - d['when'])}: {o} told you: {d['text']}" for o, d in told_of(state, n)[-3:]]
         if (t := self.tell_time()):
             lines += [""] + t
         lines += ["", describe(state, percept), "", "Amounts, as last seen: " + (", ".join(self.tell_level(k, v) for k, v in sorted(amounts.items())) or "none known")]
         matters, took = [m["what"] for m in between["matters"]], any(m["kind"] == "taken by me" for m in between["matters"])
         return {"id": f"w{self.count}", "cost_ticks": nature.ticks(1), "model": tier,
                 "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
+
+    @staticmethod
+    def spoken_of(who, items, matters, state):
+        """Others whom one knows, and who are named in what is to be answered or in what is open with this person."""
+        words = " ".join([i["text"] for i in items] + [m["what"] for m in matters])
+        return [n for n in sorted(state.get("people", {})) if n != who and names(n, words)]
 
     @staticmethod
     def to_write(answer, who, state, refused, tier="sonnet"):
@@ -378,7 +389,7 @@ class Talk(Module):
                 whose=one_of(KINDS), what=text, act=one_of([*verbs, BE_THERE, NONE]), thing=one_of([*known, who, "you", NONE]),
                 loads={"type": "array", "items": one_of(loads) if loads else text}, from_hours=number, by_hours=number, shows=one_of([NONE, *sorted(amounts)]), only_after=text, counts_on={"type": "boolean"})},
             closes={"type": "array", "items": thing(what=one_of(matters or [NONE]), how=one_of([*ENDS, *["told"] * any(m["kind"] == "taken by me" and m["with"] == who for m in state.get("matters", ()))]))},
-            **({"notes": {"type": "array", "items": thing(section=one_of(["stand", "open"]), so=text, ends={"type": "array", "items": one_of([*state["documents"].get(who, {"lines": {}})["lines"], NONE])}, **agreed.fields(nature, (), tier == "opus"))}} if "documents" in state else {}))
+            **({"notes": {"type": "array", "items": thing(section=one_of(["stand", "open"]), so=text, ends={"type": "array", "items": one_of([*state["documents"].get(who, {"lines": {}})["lines"], NONE])}, **agreed.fields(nature, (), tier == "opus", who))}} if "documents" in state else {}))
 
     # ---- what the words mean
 

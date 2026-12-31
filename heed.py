@@ -17,7 +17,7 @@ import json
 from agreed import granted
 from mind import IDLE, PERSON, WANDER, Module
 from models import claude_request, jev_request
-from people import tell_matter, tell_may, tell_people
+from people import tell_matter, tell_may, tell_people, tell_signs
 
 LEVELS = ("let it pass", "respond", "think it over")
 _ask = lambda text, yes, no: {"type": "noul", "instructions": text, "criteria": {"true": yes, "false": no}}
@@ -226,6 +226,8 @@ class Heed(Module):
                 me = "you" in to
                 see(e["text"], "said to them and others" if me and len(to) > 1 else "said to them" if me else "overheard", e.get("by"), me,
                     f"{e.get('by')} says {'to me' if me else 'to others'}: {e['words'].lower().strip()}")
+            elif e["type"] == "noise":
+                see(e["text"], "heard", key=f"noise {e['text']}", touches=[f"their {e['thing']}"] if e.get("thing") in mine else [])
             elif e["type"] == "saw":
                 target = e.get("target")
                 touches = ["themselves"] if target == "you" else [f"their {target}"] if target in mine else []
@@ -239,9 +241,9 @@ class Heed(Module):
         lost = state.get("missing", ())
         new, self.lost = lost[self.lost:], len(lost)
         for x in new:
-            if set(x["about"]) <= set(x.get("may", ())) and x.get("may") and x["is"] >= x["was"] / 2:
+            if set(x["about"]) <= set(x.get("may", ())) and x.get("may") and "text" not in x and x["is"] >= x["was"] / 2:
                 continue            # whoever may use it has used it. If most of it is gone, that is news all the same
-            see(f"there is less {x['what']} in your {x['thing']} than you had left ({x['was']:.3g}, now {x['is']:.3g}); you did not see why{tell_may(x)}"
+            see((x["text"] if "text" in x else f"there is less {x['what']} in your {x['thing']} than you had left ({x['was']:.3g}, now {x['is']:.3g})") + f"; you did not see why{tell_may(x)}{tell_signs(x)}"
                 + (f". Seen near in the hours before: {', '.join(x['about'])}" if x["about"] else ""), "found out", touches=[f"their {x['thing']}"], who=x["about"])
         return out
 

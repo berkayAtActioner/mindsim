@@ -50,6 +50,8 @@ but one of grain not with fish. Needed wherever an act can put something else in
 
 A verb may name what it uses of the actor's own from afar: `"spends": ["seed sack"]` for sowing. Otherwise an empty sack at home looks like a theft.
 
+A verb that damages what it is done to says what becomes of it: `"spoils": {"locked door": "broken door"}`. It then counts as using up what is another's, and the owner can tell that something was broken.
+
 A verb marked `"forever": true` does something that cannot be undone. A mind should think harder first.
 
 ## 2. Observation: every tick
@@ -94,6 +96,8 @@ importance belongs to the mind; it is the first question the router answers.
 - `what` is optional: what was carried off, given or put away, such as `"what": "food"`.
 - An act done to the actor has `"target": "you"`: "Tomas gave you wood".
 - A person nearby is also a thing, of kind `person`. Its `state` holds what anyone could see: what they are doing and carrying, how they look, and `"asleep": true` if so.
+- Somebody one has noticed but cannot make out is a thing of kind `somebody`, not `person`, with only what can be seen of them. Tracks are a thing of kind `tracks`, with `lead_to` in their `state`. Neither is in `paths`: one cannot walk to them.
+- An extra event `noise` (with `thing`, where it comes from) is a sound without words, such as a knock. First sent by `doors.py`.
 - First sent by `neighbours.py` (2026-12-28).
 - Both report only what was perceptible: the words, a raised voice, an act. Never what was
   meant: "Tomas apologized" is a reading, and belongs to the mind.
