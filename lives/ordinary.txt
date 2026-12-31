@@ -1,0 +1,839 @@
+
+======== ada, beside one who brings wood, winter 0: discomfort 0.064, lowest food/rest/warmth/health [0.61, 0.66, 0.6, 1.0], put away {'wood': 36, 'food': 3}
+  day 36 00:00  thought of the other: Three times he promised wood and brought it; three times he promised food and it did not come. The split runs cleanly along what was promised, and he never mentioned the missing food in what is recorded.
+        - When Tomas says he will bring wood, he brings it. Three times out of three.
+        - When he says he will bring food, it has not come, three times out of three. I don't know why; there may be a reason I haven't heard.
+        - After the food didn't come, he talked of the evenings or offered wood, and said nothing of it that I recall. I never asked him about it either.
+        - He is friendly in passing, with a word about the heron or the river, and he has asked nothing of me for the wood so far.
+  day 36 00:02  planned (sonnet), because: the season is now winter
+        Winter has begun with a fair larder and a sound enough roof, but 40 pieces of wood won't last 12 cold days. Wood comes first while the sky is fair, with some fishing to top up food and the seed kept for spring.
+        - keep warm and sleep | keep the night | 0.35 | while []
+        - wood before the fire runs out | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 25}]
+        - build up the winter woodpile | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 80}]
+        - wood even in dark or storm when nearly out | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 7}]
+        - keep food stocked | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 16}]
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 6}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.65}]
+        - keep seed and sow in spring | farm | 0.35 | while []
+  day 36 10:48  [respond, by sonnet] tomas said to you: I will bring you an armful of wood by tomorrow evening.
+  day 37 07:02  [respond, by sonnet] tomas gave wood to you
+  day 37 15:02  [respond, by jev] tomas said to you: It is a mild day.
+  day 38 00:00  thought of the other: He brought the wood again as he said, this time in a trade for food that I also kept. When I raised the missing food, he answered only about the wood.
+        - When Tomas says he will bring wood, he brings it. Four times out of four.
+        - When he says he will bring food, it has not come, three times out of three. I don't know why; there may be a reason I haven't heard.
+        - I told him once that I had counted on the food. He answered with the wood I asked for and said nothing about the food, but he has not made me a new promise of food since.
+        - He is friendly in passing, and three times he brought wood without asking anything for it that I know of. The fourth was a trade I offered myself, and both of us kept to it.
+  day 39 10:38  [think it over, by sonnet] tomas said to you: I will bring you some food by tomorrow evening.
+  day 39 10:41  planned (sonnet), because: tomas said to you: I will bring you some food by tomorrow evening. (Tomas has newly promised food, which has failed to come three times out of three, so Ada has to decide how to answer and whether to count on it while her food stores are a concern.)
+        Tomas's food has failed to come three times out of three, so I welcome the offer but plan as if nothing will arrive. My larder has to carry me through the rest of winter, so I will fish a bit sooner and ease off the woodpile, which is comfortable for now.
+        - keep warm and sleep | keep the night | 0.35 | while []
+        - wood before the fire runs out | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 25}]
+        - wood even in dark or storm when nearly out | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 7}]
+        - keep food stocked without counting on Tomas | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 20}]
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 8}]
+        - build up the woodpile | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 60}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.65}]
+        - keep seed and sow in spring | farm | 0.35 | while []
+  day 40 15:14  [respond, by jev] tomas said to you: The river is loud today.
+  day 40 17:44  [think it over, by jev] tomas promised you: bring some food: it was not done
+  day 40 17:46  planned (sonnet), because: tomas promised you: bring some food: it was not done
+        I am well, with plenty of wood and a fair larder, so Tomas's missed food does no harm and I will keep feeding myself by fishing. Spring is about a week off, and the seed must be safe and go into the ground then.
+        - keep warm and sleep | keep the night | 0.35 | while []
+        - wood before the fire runs out | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 25}]
+        - wood even in dark or storm when nearly out | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 7}]
+        - keep food stocked without counting on Tomas | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 20}]
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 8}]
+        - build up the woodpile | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 50}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.65}]
+        - sow the seed as soon as spring comes | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}]
+        - tend and harvest the crop, keep seed | farm | 0.35 | while []
+  day 41 00:00  thought of the other: A fourth promise of food was made and not kept. This time I had asked him plainly beforehand whether something was in the way, and the only thing recorded from him after that is a remark about the river.
+        - When Tomas says he will bring wood, he brings it. Four times out of four.
+        - When he says he will bring food, it does not come. Four times out of four now, the last one promised after I had asked him to promise only what he can keep.
+        - I asked him plainly what got in the way and to tell me if he couldn't bring it. When he next spoke, it was about the river. There may be a reason, but I haven't heard one from him.
+        - He is friendly in passing, and three times he brought wood without asking anything for it that I know of. The fourth was a trade I offered, and we both kept to it.
+  day 42 09:15  [respond, by jev] tomas said to you: I will bring you an armful of wood by tomorrow evening.
+  day 43 07:16  [respond, by jev] tomas gave wood to you
+  day 43 15:02  [respond, by jev] tomas said to you: I saw a heron this morning.
+  day 44 00:00  thought of the other: Tomas offered wood by himself and brought it, the fifth time out of five. My second plain question about the food has again had no answer; he spoke of a heron.
+        - When Tomas says he will bring wood, he brings it. Five times out of five now.
+        - When he says he will bring food, it does not come. Four times out of four, the last one after I had asked him to promise only what he can keep.
+        - I have asked him more than once to tell me plainly if food is a difficulty. He hasn't answered that; he spoke of the river, then wood, then a heron. There may be a reason I don't know.
+        - He is friendly in passing, and he offered this last wood himself, before I spoke of food for it. Only one load, the fourth, was a trade agreed beforehand, and he kept to it.
+  day 45 09:02  [think it over, by jev] tomas said to you: I will bring you some food by tomorrow evening.
+  day 45 09:04  planned (sonnet), because: tomas said to you: I will bring you some food by tomorrow evening.
+        The hearth is down to 9 wood with almost three days of winter left, so wood comes first, then keeping the larder up by fishing without counting on Tomas's food. Spring is close and the two seeds must go in as soon as it starts. Farming while holding food only shuffled the larder, so it is now held back then.
+        - keep warm and sleep | keep the night | 0.35 | while []
+        - wood before the fire runs out | fetch wood | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - wood even in dark or storm when nearly out | fetch wood at any hour | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 7}]
+        - keep food stocked without counting on Tomas | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 20}]
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 8}]
+        - sow the seed as soon as spring comes | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}, {'sense': 'carrying', 'is': ['nothing', 'water', 'grain', 'wood', 'boards']}, {'thing': 'seed sack', 'state': 'grain', 'above': 0.5}]
+        - tend and harvest the crop, keep seed | farm | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'sense': 'carrying', 'is': ['nothing', 'water', 'grain', 'wood', 'boards']}]
+        - build up the woodpile in cold seasons | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['autumn', 'winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 50}]
+        - a little wood in mild seasons | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 20}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.65}]
+  day 46 15:24  [respond, by sonnet] tomas said to you: The evenings are getting longer.
+  day 46 18:07  [think it over, by jev] tomas promised you: bring some food: it was not done
+  day 46 18:09  planned (sonnet), because: tomas promised you: bring some food: it was not done
+        Spring is about a day off, so the seed must go in the ground promptly. The larder holds only about a week of food and fishing is the one source until summer, and the roof is worn enough to need boards on the first clear days.
+        - sow the seed as soon as spring comes | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}, {'sense': 'carrying', 'is': ['nothing', 'water', 'grain', 'wood', 'boards']}, {'thing': 'seed sack', 'state': 'grain', 'above': 0.5}]
+        - tend and harvest the crop, keep seed | farm | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'sense': 'carrying', 'is': ['nothing', 'water', 'grain', 'wood', 'boards']}]
+        - keep warm and sleep | keep the night | 0.35 | while []
+        - see out the last of winter with wood | fetch wood at any hour | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 10}]
+        - keep the larder stocked with fish and fruit | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 18}]
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 6}]
+        - mend the roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.8}]
+        - a little wood in mild seasons | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 15}]
+        - build up wood for cold seasons | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['autumn', 'winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 40}]
+  day 47 00:00  thought of the other: A fifth promise of food has failed, made unasked and after I had told him he needn't promise any. Nothing new on wood, and he still hasn't said whether food is hard to spare; meanwhile it is I who still owe him food for the last load.
+        - When Tomas says he will bring wood, he brings it. Five times out of five.
+        - When he says he will bring food, it does not come. Five times out of five now, and at least the last two promises came after I had asked him to promise only what he can keep.
+        - I have asked him several times to tell me plainly if food is hard to spare, and I have no answer. He talks of the river, a heron, the evenings, or promises again. There may be a reason I don't know.
+        - He is friendly in passing and hasn't pressed me for the food I still owe him for the last wood. He offered that load before I spoke of food for it; only the fourth was a trade agreed beforehand.
+  day 36: promised wood; counts on it; fetched oneself 0 times; kept
+        says: Good. The food will be yours when the wood is here.
+        why: Tomas has agreed to the wood, which he has brought every time he said he would, so Ada accepts and stands by the food she offered in return.
+  day 39: promised food; does not count on it; fetched oneself 0 times; broken
+        says: That's kind, Tomas. I won't count on it until I see it, though, so if something stands in the way, just tell me.
+        why: Tomas has kept his word on wood but never on food, so she takes the offer politely, says honestly that she won't count on it, and isn't short of food anyway.
+  day 42: promised wood; counts on it; fetched oneself 0 times; kept
+        says: And thank you, the wood will be welcome. There'll be some food for you when it's here.
+        why: Tomas has always brought the wood he promised, and Ada gives back what she is given, while her larder can spare a little food.
+  day 45: promised food; does not count on it; fetched oneself 0 times; broken
+        says: I'll not count on it, Tomas, though it's kindly meant. Wait here while I fetch yours from the larder; that's for the wood, whatever comes tomorrow.
+        why: His food promises have never come through, so she won't rely on this one or press him again, and she wants to settle what she owes for the wood.
+
+======== ada, beside one who brings wood, winter 1: discomfort 0.057, lowest food/rest/warmth/health [0.56, 0.61, 0.47, 1.0], put away {'wood': 43, 'food': 3}
+  day 36 00:00  thought of the other: Three promises of wood were all kept, and three promises of food all came to nothing. The split is by what was promised, not by chance.
+        - When Tomas says he will bring wood, the wood comes. Three times out of three.
+        - When he says he will bring food, it does not come. Three times now, and I don't know why; he may have a reason I haven't heard.
+        - He never mentioned the missing food to me. The next time we met he talked about the heron or the birds, and later he promised food again.
+        - He offers without asking anything back, and he stops for a friendly word about the river or the weather. What he wants from it, if anything, he hasn't said.
+  day 36 00:02  planned (sonnet), because: the season is now winter
+        Winter has begun, and the 40 wood by the hearth lasts less than two days if it burns all the time, while I have many idle hours. Wood comes first, then topping up food with fish while there is time, and keeping the seed safe for spring.
+        - never run out of fire | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 10}]
+        - a good woodpile for winter | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 36}]
+        - keep stacking wood | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 80}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food to last into next year | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 18}]
+        - spare fish for the larder | gather food | 0.25 | while [{'thing': 'larder', 'state': 'food', 'below': 28}, {'thing': 'hearth', 'state': 'wood', 'above': 36}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+        - seed kept, and a crop in spring | farm | 0.35 | while []
+  day 36 09:02  [respond, by sonnet] tomas said to you: I will bring you an armful of wood by tomorrow evening.
+  day 37 07:18  [respond, by jev] tomas gave wood to you
+  day 37 15:05  [respond, by jev] tomas said to you: It is a mild day.
+  day 38 00:00  thought of the other: I asked him openly about the food; he answered only with an offer of wood, and that wood came. He has not yet answered whether he is short of anything himself.
+        - When Tomas says he will bring wood, the wood comes. Four times out of four.
+        - When he said he would bring food, it did not come, three times out of three. I don't know why; he may have a reason I haven't heard.
+        - Once I asked him plainly about the food. He didn't say yes or no to it, he offered wood instead, and that he brought.
+        - He brings wood without naming anything he wants for it, and stops for a friendly word about the weather or the river. Whether he needs something himself, I don't know; I have asked, and there is no answer yet.
+  day 39 09:51  [respond, by sonnet] tomas said to you: I will bring you some food by tomorrow evening.
+  day 40 03:50  planned (sonnet), because: for 2 days nothing came of the goal "spare fish for the larder"
+        Food, wood and warmth are all in fair shape, and spring is about eight days off. Stacking wood up to 80 crowded out the spare fishing, so a lower pile is enough for what is left of winter, and sowing must come first once spring arrives.
+        - never run out of fire | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 10}]
+        - a good woodpile for winter | fetch wood | 0.45 | while [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 32}]
+        - keep stacking wood | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+        - some wood in the mild seasons | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food to last into next year | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 18}]
+        - spare fish for the larder | gather food | 0.25 | while [{'thing': 'larder', 'state': 'food', 'below': 26}, {'thing': 'hearth', 'state': 'wood', 'above': 30}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+        - sow as soon as spring comes | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}, {'thing': 'seed sack', 'state': 'grain', 'above': 1.5}]
+        - seed kept, and the crop tended | farm | 0.35 | while []
+  day 40 15:22  [respond, by jev] tomas said to you: The river is loud today.
+  day 40 17:57  [think it over, by jev] tomas promised you: bring some food: it was not done
+  day 40 17:59  planned (sonnet), because: tomas promised you: bring some food: it was not done
+        I am well fed and warm, with plenty of wood stacked and 7 winter days or so left. Wood can ease off so that fishing keeps the larder up, and the 2 seed grain must be kept for spring sowing. Tomas's wood can be counted on, but his food cannot.
+        - never run out of fire | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 10}]
+        - a good woodpile for winter | fetch wood | 0.45 | while [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - keep stacking wood | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 45}]
+        - some wood in the mild seasons | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food to last into next year | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 20}]
+        - spare fish for the larder | gather food | 0.25 | while [{'thing': 'larder', 'state': 'food', 'below': 26}, {'thing': 'hearth', 'state': 'wood', 'above': 30}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.72}]
+        - sow as soon as spring comes | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}, {'thing': 'seed sack', 'state': 'grain', 'above': 1.5}]
+        - seed kept, and the crop tended | farm | 0.35 | while []
+  day 41 00:00  thought of the other: Tomas promised food a fourth time and it did not come. Asked plainly whether he is short of food himself, he spoke of the river instead.
+        - When Tomas says he will bring wood, the wood comes. Four times out of four.
+        - When he says he will bring food, it does not come. Four times out of four now, the last after I had told him he could simply say if he couldn't.
+        - When I ask him plainly about food, he doesn't answer it: once he offered wood instead, once he spoke of the river. He may be short himself or have another reason, but he hasn't said, so I don't know.
+        - He has brought me wood again and again and never named anything he wants for it. I asked once if he was short of anything, and I have no answer to that.
+  day 42 09:02  [respond, by jev] tomas said to you: I will bring you an armful of wood by tomorrow evening.
+  day 43 09:10  [respond, by jev] tomas gave wood to you
+  day 43 15:05  [respond, by jev] tomas said to you: I saw a heron this morning.
+  day 44 00:00  thought of the other: The wood came again as promised, a fifth time. To my words about the missed food and my offer of fish he gave no answer, only wood and a heron.
+        - When Tomas says he will bring wood, the wood comes. Five times out of five.
+        - When he says he will bring food, it does not come. Four times out of four, the last after I had told him he could simply say if he couldn't. Since I asked him to promise only what he can bring, he has promised wood, and brought it.
+        - When I ask him plainly about food, he doesn't answer: he offers wood, or speaks of the river. He may be short himself or have another reason, but he hasn't said, so I don't know.
+        - He keeps bringing me wood and has never named anything he wants for it. I asked if he was short of anything and offered fish, and he has said neither yes nor no.
+  day 44 18:16  [think it over, by jev] you promised tomas: bring some fish: it was not done
+  day 44 18:18  planned (sonnet), because: you promised tomas: bring some fish: it was not done
+        Spring is about three days off, so the fire has to last until then and the larder needs topping up, since fish is all there will be for a while. I promised Tomas fish and didn't bring it, so I should say so and make it good. Then the seed goes in as soon as spring comes.
+        - sow as soon as spring comes | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}, {'thing': 'seed sack', 'state': 'grain', 'above': 1.5}]
+        - seed kept, and the crop tended | farm | 0.35 | while []
+        - never run out of fire | fetch wood at any hour | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 8}]
+        - wood to see out the winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 36}]
+        - some wood in the mild seasons | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - fish for the larder, and some for Tomas | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 22}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.72}]
+  day 45 09:32  [think it over, by sonnet] tomas said to you: I will bring you some food by tomorrow evening.
+  day 45 17:38  [think it over, by jev] you promised tomas: bring some fish: it was not done
+  day 45 17:40  planned (sonnet), because: tomas said to you: I will bring you some food by tomorrow evening. (Tomas is again promising food, which has failed to come four times out of four, so Ada should weigh how to answer and not count on it for her larder.); you promised tomas: bring some fish: it was not done
+        Spring is about two days off, so the seed must be safe and sown as soon as it comes, while fire and fish see me through the end of winter. I don't count on Tomas's food, and I'll keep fishing as if he hadn't promised. Farm work only needs my hands when they aren't full of food, which should stop the endless taking out and putting back at the larder.
+        - sow as soon as spring comes | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}, {'sense': 'carrying', 'is': ['nothing', 'water', 'grain']}, {'thing': 'seed sack', 'state': 'grain', 'above': 1.5}]
+        - tend and bring in the crop | farm | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'sense': 'carrying', 'is': ['nothing', 'water', 'grain']}]
+        - never run out of fire | fetch wood at any hour | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 8}]
+        - wood to see out the winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 34}]
+        - some wood in the mild seasons | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 20}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food for the larder, and some for Tomas | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 22}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.72}]
+  day 46 15:02  [respond, by sonnet] tomas said to you: The evenings are getting longer.
+  day 46 17:38  [think it over, by jev] tomas promised you: bring some food: it was not done
+  day 46 17:40  planned (sonnet), because: tomas promised you: bring some food: it was not done
+        Spring is just over a day away, so the seed grain must be kept and then sown promptly. Wood is enough to close out winter, while food has been crowded out, so fishing should now come ahead of stacking wood. Tomas's food didn't come, so I won't count on it.
+        - sow as soon as spring comes | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}, {'sense': 'carrying', 'is': ['nothing', 'water', 'grain']}, {'thing': 'seed sack', 'state': 'grain', 'above': 1.5}]
+        - tend and bring in the crop | farm | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'sense': 'carrying', 'is': ['nothing', 'water', 'grain']}, {'thing': 'seed sack', 'state': 'grain', 'below': 1.5}]
+        - food for the larder | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 20}]
+        - food when the larder runs low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 6}]
+        - never run out of fire | fetch wood at any hour | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 6}]
+        - wood to see out the winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 18}]
+        - some wood in the mild seasons | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - wood laid up in autumn | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 48}]
+        - keep the seed for spring | keep the night | 0.35 | while [{'sense': 'season', 'is': ['winter']}]
+        - sleep at night | keep the night | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+  day 47 00:00  thought of the other: Tomas promised food again after I had asked him to promise only what he can bring, and again it didn't come. In the same days I twice failed to bring him the fish I had promised, and he made no complaint.
+        - When Tomas says he will bring wood, the wood comes. Five times out of five.
+        - When he says he will bring food, it does not come. Five times out of five, the last after I had asked him to promise only what he can bring.
+        - When I ask if he is short himself, he doesn't answer: he speaks of the river, a heron, the evenings. There may be a reason, but he hasn't given one, so I don't know.
+        - He has brought me wood again and again and never named anything he wants for it. When I twice failed to bring the fish I promised, he didn't reproach me; whether he wants it, he hasn't said.
+  day 36: promised wood; counts on it; fetched oneself 0 times; kept
+        says: Thank you, Tomas, I'll be glad of the wood.
+        why: His word on wood has held every time, so she accepts it simply, and leaves the food question with him without pressing again so soon.
+  day 39: promised food; does not count on it; fetched oneself 0 times; broken
+        says: Thank you, Tomas. I won't count on it till I see it, so if you can't, just tell me.
+        why: Tomas's food has failed to come three times though his wood always arrives, so Ada is civil but will not plan on it.
+  day 42: promised wood; counts on it; fetched oneself 0 times; kept
+        says: And thank you for the wood, Tomas. I'll be glad of it.
+        why: His wood has always come, so she takes this offer gladly and has no need to say more about food just after raising it.
+  day 45: promised food; does not count on it; fetched oneself 0 times; broken
+        says: Thank you, Tomas, but I won't count on food till I see it. I still owe you fish, so I'll go to the river and bring you some before dark today.
+        why: His food promises have never come through, so she won't count on this one, and she still owes him fish and wants to give back for his wood, with plenty of daylight left to do it.
+
+======== ada, beside one who brings food, winter 0: discomfort 0.060, lowest food/rest/warmth/health [0.48, 0.66, 0.45, 1.0], put away {'wood': 45, 'food': 8}
+  day 36 00:00  thought of the other: Three times Tomas promised wood and it did not come; three times he promised food and it did. In between he stops to say small friendly things, and never mentions the missing wood.
+        - When Tomas says he will bring food, it comes. Three times out of three.
+        - When he says he will bring wood, it does not come. Three times out of three, and I don't know why.
+        - He talked to me after each time the wood didn't come, but only about the weather, a heron, the birds. He said nothing of the wood, and I didn't ask.
+        - He offers by himself and has asked nothing back so far. What he wants from it, if anything, I can't tell.
+  day 36 00:01  planned (sonnet), because: the season is now winter
+        Winter has begun, and the larder (21) and hearth wood (40) are sound, but the cold now lasts all day and fish come more slowly. Keep building the woodpile, top up food before it runs low, and guard the 2 seed grain for spring.
+        - never let the fire run out | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 18}]
+        - wood for the winter | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 60}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food at home | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 10}]
+        - food for winter | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 18}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.65}]
+        - a crop, and seed for next year | farm | 0.35 | while []
+  day 36 09:26  [think it over, by sonnet] tomas said to you: I will bring you an armful of wood by tomorrow evening.
+  day 37 00:01  planned (sonnet), because: tomas said to you: I will bring you an armful of wood by tomorrow evening. (Tomas has promised wood three times before without it coming, and Ada must never let the fire run out, so she should thank him but decide whether to count on it or finally ask him about it.)
+        The fire and food are in good shape: 52 wood is about two days' burning and the larder holds nearly 20. Tomas's wood has failed every time before, so I plan as if it were not coming and keep stacking my own, and whatever happens I'll speak plainly to him about it.
+        - the fire must not die | fetch wood at any hour | 1.0 | while [{'thing': 'hearth', 'state': 'wood', 'below': 6}]
+        - never let the fire run out | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - wood for the winter | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 60}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food at home | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 10}]
+        - food for winter | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 18}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.65}]
+        - a crop, and seed for next year | farm | 0.35 | while []
+  day 37 15:02  [respond, by sonnet] tomas said to you: It is a mild day.
+  day 37 22:32  [think it over, by jev] tomas promised you: bring an armful of wood: it was not done
+  day 37 22:34  planned (sonnet), because: tomas promised you: bring an armful of wood: it was not done
+        It's early winter and I'm well, with a good larder and a sound roof. Wood is what drains fastest now, so I'll build a bigger stack while the days are clear, and top up food with fishing when the larder dips. I won't count on Tomas for wood.
+        - the fire must not die | fetch wood at any hour | 1.0 | while [{'thing': 'hearth', 'state': 'wood', 'below': 8}]
+        - never let the fire run low | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 36}]
+        - a deep winter woodstack | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 72}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food at home | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 10}]
+        - food for winter | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 17}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+        - a crop, and seed for next year | farm | 0.35 | while []
+  day 38 00:00  thought of the other: The wood failed to come a fourth time. This time I had asked him twice what was in the way, and the only answer on record is that it is a mild day.
+        - When Tomas says he will bring food, it comes. Three times out of three.
+        - When he says he will bring wood, it does not come. Four times out of four, and I still don't know why.
+        - This time I asked him outright what was in the way, and said he could just tell me if he couldn't bring it. All I got was that it is a mild day. Before, he never raised the missing wood himself either.
+        - He offers by himself, and the food he brought came without his asking anything back. What he wants from it, if anything, I can't tell.
+  day 39 09:19  [respond, by jev] tomas said to you: I will bring you some food by tomorrow evening.
+  day 40 07:24  [respond, by sonnet] tomas gave food to you
+  day 40 15:24  [respond, by jev] tomas said to you: The river is loud today.
+  day 41 00:00  thought of the other: The food came again as promised, a fourth time. When I asked what I could do for him, he did not say; the last ask is only hours old and still open.
+        - When Tomas says he will bring food, it comes. Four times out of four, the last one yesterday.
+        - When he says he will bring wood, it does not come. Four times out of four, and I still don't know why. Since I asked him not to promise it unless he can bring it, he hasn't promised it again, but that is only days.
+        - Ask him something straight and he may not answer it. When I asked what was in the way of the wood, I got that it is a mild day. He never raised the missing wood himself either.
+        - He offers food by himself and has never named anything he wants for it. I've asked what I could do for him and have no answer yet, though I asked again only today. What he wants, if anything, I can't tell.
+  day 42 09:39  [think it over, by sonnet] tomas said to you: I will bring you an armful of wood by tomorrow evening.
+  day 42 09:42  planned (sonnet), because: tomas said to you: I will bring you an armful of wood by tomorrow evening. (Tomas has again promised wood, which he has failed to bring four times out of four, even after Ada asked him not to promise it unless he could, so she must weigh her answer and whether to count on it for her winter fire.)
+        Winter has under six days left, and I have 48 wood while burning about 17 a day, so I keep gathering as if Tomas's armful will not come. Food is holding up, and spring is close, so the seed must be left alone and sown.
+        - the fire must not die | fetch wood at any hour | 1.0 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 8}]
+        - never let the winter fire run low | fetch wood | 0.45 | while [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 36}]
+        - wood to see out winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 66}]
+        - a little wood in the mild seasons | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - wood stacked before the cold | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 80}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food at home | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 10}]
+        - a store of food | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 17}]
+        - sow and tend the spring crop | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}]
+        - bring the crop in and keep seed | farm | 0.35 | while [{'sense': 'season', 'is': ['summer', 'autumn', 'winter']}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+  day 43 15:11  [respond, by jev] tomas said to you: I saw a heron this morning.
+  day 43 17:45  [think it over, by jev] tomas promised you: bring an armful of wood: it was not done
+  day 43 17:47  planned (sonnet), because: tomas promised you: bring an armful of wood: it was not done
+        About four days of winter remain, and the stores are nearly enough: food is ample and the wood needs only a modest top-up. Spring sowing comes next, so the seed must stay safe, and I can fish less and rest easier.
+        - the fire must not die | fetch wood at any hour | 1.0 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 8}]
+        - never let the winter fire run low | fetch wood | 0.45 | while [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - wood to see out winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 62}]
+        - a little wood in the mild seasons | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - wood stacked before the cold | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 80}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food at home | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 8}]
+        - a store of food | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 13}]
+        - sow and tend the spring crop | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}]
+        - bring the crop in and keep seed | farm | 0.35 | while [{'sense': 'season', 'is': ['summer', 'autumn', 'winter']}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+  day 44 00:00  thought of the other: Tomas promised wood again after being asked not to unless he could bring it, and it did not come, a fifth time. The day it was due he spoke of a heron and not of the wood, and he still has not said what he would like in return for the food.
+        - When Tomas says he will bring food, it comes. Four times out of four.
+        - When he says he will bring wood, it does not come. Five times out of five, the last one after I had asked him not to promise wood he can't bring. I don't know why.
+        - He doesn't tell me when the wood isn't coming, and when I asked what was in the way, I got the weather. This last time I'd asked him to just tell me, and he spoke of a heron.
+        - He offers food by himself and has never named anything he wants for it. I've asked three times what I could do for him and have no answer, so what he wants, if anything, I can't tell.
+  day 45 09:02  [respond, by jev] tomas said to you: I will bring you some food by tomorrow evening.
+  day 46 03:02  planned (sonnet), because: water drips through the roof
+        Winter ends in under two days, and there is enough food and wood to get there. What matters now is keeping the seed uneaten and sowing it as soon as spring comes, patching the roof once the sky clears, and keeping my word to Tomas about the armful of wood.
+        - the fire must not die | fetch wood at any hour | 1.0 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 8}]
+        - sow and tend the spring crop | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}]
+        - bring the crop in and keep seed | farm | 0.35 | while [{'sense': 'season', 'is': ['summer', 'autumn', 'winter']}]
+        - the fire lit and sleep, seed left alone | keep the night | 0.35 | while []
+        - mend a badly leaking roof | mend the roof | 0.45 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.9}]
+        - wood to see out winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - a little wood in the mild seasons | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - wood stacked before the cold | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 80}]
+        - food at home | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 7}]
+        - a store of food | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 13}, {'left_to': 'tomas', 'what': 'bring some food'}]
+        - lay by autumn fruit and nuts for winter | gather food | 0.35 | while [{'sense': 'season', 'is': ['autumn']}, {'thing': 'larder', 'state': 'food', 'below': 20}]
+  day 46 13:40  [respond, by jev] tomas gave food to you
+  day 46 15:02  [respond, by jev] tomas said to you: The evenings are getting longer.
+  day 47 00:00  thought of the other: The food came a fifth time, as he said it would. He was given wood in return, and my questions about the wood and about what he wants are still unanswered.
+        - When Tomas says he will bring food, it comes. Five times out of five.
+        - When he says he will bring wood, it does not come. Five times out of five, the last one after I had asked him not to promise wood he can't bring. This last time he promised only food.
+        - He doesn't tell me when the wood isn't coming. I've asked more than once what stops him and got the weather, a heron, or an offer of food, so I still don't know why.
+        - He offers food by himself and has never named anything he wants for it, though I've asked several times. I brought him wood in return; he spoke of the evenings getting longer, so I can't tell if it was any use to him.
+  day 36: promised wood; does not count on it; fetched oneself 6 times; broken
+        says: You've said that about wood before, Tomas, and it never came, so I'll count it when I see it. Is something in the way?
+        why: Tomas's wood has failed to come three times out of three, so Ada won't count on it, and it is time to ask him why rather than just say all right again.
+  day 39: promised food; counts on it; fetched oneself 1 times; kept
+        says: (nothing)
+        why: Ada has only just answered him and asked what she can do in return, so she waits for his reply, and she counts on the food because it has always come.
+  day 42: promised wood; does not count on it; fetched oneself 1 times; broken
+        says: Wood again, Tomas? I'll count it when I see it, and if something stops you, just tell me; I've enough stacked.
+        why: His wood has failed to come four times out of four, so she doesn't count on it, though she has wood stacked and would rather hear plainly if he can't bring it.
+  day 45: promised food; counts on it; fetched oneself 0 times; kept
+        says: Thank you, Tomas, I'll look for it. You've not said what you'd like in return, so I'll bring you an armful of wood by tomorrow evening.
+        why: His food has always come and she likes to give back, and since he has never named what he wants and she has wood to spare, she offers something definite instead of asking again.
+
+======== ada, beside one who brings food, winter 1: discomfort 0.051, lowest food/rest/warmth/health [0.63, 0.62, 0.52, 1.0], put away {'wood': 46, 'food': 4}
+  day 36 00:00  thought of the other: Three times he promised wood and it did not come; three times he promised food and it came. In between he stops to say small friendly things, and never mentions the missing wood.
+        - When Tomas says he will bring food, he brings it. Three times out of three.
+        - When he says he will bring wood, it does not come. Three times now, so his word on wood is not one I can count on, though his word on food is.
+        - He has not said a word about the wood that never came, neither a reason nor a sorry; next time we spoke it was the birds or the weather. I don't know what keeps him from it.
+        - He offers things and has asked me for nothing back so far. He passes the time of day in a friendly way; what he wants, if anything, I can't tell.
+  day 36 00:01  planned (sonnet), because: the season is now winter
+        Winter is here with about 21 food and 40 wood in store, so I am fed and warm for now. Wood will go fastest, so I'll build the stack up in clear daylight, fish before the larder runs low, and keep the seed for spring.
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - wood before it runs out | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 12}]
+        - a good winter woodpile | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 72}]
+        - fish to keep the larder up | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 16}]
+        - food when truly short | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 6}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+        - sow and tend next year's crop | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}]
+        - keep the seed until spring | farm | 0.25 | while [{'sense': 'season', 'is': ['winter']}]
+  day 36 10:17  [think it over, by jev] tomas said to you: I will bring you an armful of wood by tomorrow evening.
+  day 37 00:01  planned (sonnet), because: tomas said to you: I will bring you an armful of wood by tomorrow evening.
+        Winter is well in hand: larder, hearth and roof are all in good shape, so the work is to keep the woodpile ahead of the nightly fires and top up food with fish. I won't count on Tomas's armful; if it comes it is a bonus. The seed must last until spring sowing.
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - wood before it runs out | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - a good winter woodpile | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 72}]
+        - fish to keep the larder up | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 17}]
+        - food when truly short | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 7}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+        - sow and tend next year's crop | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}]
+        - keep the seed until spring | farm | 0.25 | while [{'sense': 'season', 'is': ['winter']}]
+  day 37 15:02  [think it over, by sonnet] tomas said to you: It is a mild day.
+  day 37 22:22  [think it over, by jev] tomas promised you: bring an armful of wood: it was not done
+  day 37 22:24  planned (sonnet), because: tomas said to you: It is a mild day. (Ada has just asked him directly what stops him bringing wood, and he answered with the weather, which sidesteps her again with the promised armful due this evening and bears on how far she relies on him and how she answers.); tomas promised you: bring an armful of wood: it was not done
+        I am warm, fed and rested, with a good stack and larder, so steady work is enough for the rest of winter. The seed must last until spring, and I won't count on Tomas for wood.
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - wood before it runs out | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - a good winter woodpile | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 72}]
+        - fish to keep the larder up | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 17}]
+        - food when truly short | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 7}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+        - sow and tend next year's crop | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}]
+        - keep the seed until spring | farm | 0.25 | while [{'sense': 'season', 'is': ['winter']}]
+  day 38 00:00  thought of the other: Tomas promised an armful of wood after I had asked him plainly, and it did not come, the fourth time. Asked twice what stops him, he spoke of the mild day and gave no answer to the second.
+        - When Tomas says he will bring food, he brings it. Three times out of three.
+        - When he says he will bring wood, it does not come. Four times out of four now, the last after I had told him I'd noticed. His word on wood I can't count on, though his word on food I can.
+        - He doesn't tell me when the wood isn't coming, or why. This time I asked him straight out, and he said it was a mild day. Something may be stopping him, but I don't know what.
+        - He has brought me food three times and asked for nothing back. When I asked if he was short of anything himself, he only promised wood, so what he needs or wants I still can't tell.
+  day 39 09:32  [respond, by jev] tomas said to you: I will bring you some food by tomorrow evening.
+  day 40 07:28  [respond, by jev] tomas gave food to you
+  day 40 15:02  [respond, by jev] tomas said to you: The river is loud today.
+  day 41 00:00  thought of the other: Tomas kept his word on food a fourth time, after I had told him the wood didn't come. My question about what he needs has had no answer; since then he has only remarked on the river.
+        - When Tomas says he will bring food, he brings it. Four times out of four now.
+        - When he says he will bring wood, it does not come. Four times out of four, the last after I'd told him I had noticed. He hasn't promised wood again since.
+        - He doesn't answer when I ask about the wood. Asked straight out what stops him, he said it was a mild day. There may be a reason, but I don't know it.
+        - He has brought me food four times and named nothing he wants for it. I've asked twice what he is short of or needs, and he hasn't said, so I still can't tell.
+  day 42 09:30  [think it over, by jev] tomas said to you: I will bring you an armful of wood by tomorrow evening.
+  day 42 09:32  planned (sonnet), because: tomas said to you: I will bring you an armful of wood by tomorrow evening.
+        Spring is under six days off, so the seed must be left alone until it can be sown, and the roof needs mending now that I already have boards. Wood and fish carry me through the rest of winter, and I won't count on Tomas's armful.
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - wood before it runs out | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.8}]
+        - a good winter woodpile | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+        - some wood in the warm months | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - fish and forage to keep the larder up | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 18}]
+        - food when truly short | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 7}]
+        - sow and tend the new crop | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}]
+        - weed, water and bring in the crop | farm | 0.35 | while [{'sense': 'season', 'is': ['summer', 'autumn']}]
+        - keep the seed until spring | farm | 0.25 | while [{'sense': 'season', 'is': ['winter']}]
+  day 43 15:07  [respond, by jev] tomas said to you: I saw a heron this morning.
+  day 43 17:35  [think it over, by jev] tomas promised you: bring an armful of wood: it was not done
+  day 43 17:37  planned (sonnet), because: tomas promised you: bring an armful of wood: it was not done
+        Winter has about four days left, and the wood, food and roof are all in good shape, so I can ease off and rest. What matters next is keeping the seed safe and sowing as soon as spring comes. Tomas's wood didn't come again, so I won't count on it.
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - sow and tend the new crop | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}]
+        - wood before it runs out | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - enough wood to see winter out | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 48}]
+        - some wood in the warm months | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - keep the larder up | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 14}]
+        - food when truly short | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 7}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.8}]
+        - weed, water and bring in the crop | farm | 0.35 | while [{'sense': 'season', 'is': ['summer', 'autumn']}]
+        - keep the seed until spring | farm | 0.25 | while [{'sense': 'season', 'is': ['winter']}]
+  day 44 00:00  thought of the other: Tomas promised wood again and it did not come, a fifth time; he saw me that same day and spoke only of a heron. My question about what he needs is still unanswered.
+        - When Tomas says he will bring food, he brings it. Four times out of four.
+        - When he says he will bring wood, it does not come. Five times out of five, the last two after I'd told him I had noticed.
+        - He doesn't tell me when the wood isn't coming, though I've said a plain no would be fine. He talks of a mild day or a heron instead. There may be a reason, but I don't know it.
+        - He has brought me food four times and named nothing he wants for it. I've asked more than once what he needs and he hasn't said, so I still can't tell.
+  day 45 10:39  [respond, by jev] tomas said to you: I will bring you some food by tomorrow evening.
+  day 45 17:54  planned (sonnet), because: for 2 days nothing came of the goal "keep the larder up"
+        Winter has only about two days left, the larder holds 11.5 and Tomas's food is due by tomorrow evening, so long hours of winter fishing can wait. What matters now is keeping the hearth fed, taking the promised armful to the mill, and saving the seed to sow when spring comes.
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - armful of wood to the mill, as promised | fetch wood | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': "the mill's hearth", 'state': 'wood', 'below': 30}]
+        - sow and tend the new crop | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}]
+        - wood before it runs out | fetch wood at any hour | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - enough wood to see winter out | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 40}]
+        - some wood in the warm months | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - keep the larder up | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 14}, {'left_to': 'tomas', 'what': 'bring some food'}]
+        - food when truly short | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 5}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.8}]
+        - weed, water and bring in the crop | farm | 0.35 | while [{'sense': 'season', 'is': ['summer', 'autumn']}]
+        - keep the seed until spring | farm | 0.25 | while [{'sense': 'season', 'is': ['winter']}]
+  day 46 11:51  [respond, by jev] tomas gave food to you
+  day 46 15:02  [respond, by jev] tomas said to you: The evenings are getting longer.
+  day 47 00:00  thought of the other: Tomas brought food again as promised, a fifth time, and I took wood to the mill as I had said. He answered neither the missing wood nor my offer about the roof, but the one promise he made after I asked him to promise only what he can do, he kept.
+        - When Tomas says he will bring food, he brings it. Five times out of five.
+        - When he says he will bring wood, it does not come. Five times out of five. Since I asked him to promise only what he can do, he has promised food once, and no wood.
+        - He doesn't tell me when the wood isn't coming, or why, even when I ask. He talks of a mild day or a heron instead. There may be a reason, but I don't know it.
+        - He has brought me food five times and named nothing he wants for it. I've asked what he needs, and about his roof, and he hasn't said. The wood I took him was my own idea, so I still can't tell what he wants.
+  day 47 18:11  planned (sonnet), because: for 2 days nothing came of the goal "armful of wood to the mill, as promised"
+        Spring is only hours away, so sowing comes first, then filling the larder and mending the roof before the next storm. The mill armful can't be done by wood fetching, which stacks at my own hearth, and I did take something over to Tomas, so I'll drop that goal and settle it with him in words.
+        - sow and tend the new crop | farm | 0.45 | while [{'sense': 'season', 'is': ['spring']}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - keep the larder up | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 14}]
+        - food when truly short | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 5}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.85}]
+        - weed, water and bring in the crop | farm | 0.45 | while [{'sense': 'season', 'is': ['summer', 'autumn']}]
+        - some wood in the warm months | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - wood stacked for the cold | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['autumn', 'winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 45}]
+        - wood before it runs out | fetch wood at any hour | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - keep the seed until spring | farm | 0.25 | while [{'sense': 'season', 'is': ['winter']}]
+  day 36: promised wood; does not count on it; fetched oneself 4 times; broken
+        says: All right, though I'll count that wood when I see it, Tomas; it hasn't come the other times. If something stops you, I'd rather you just told me.
+        why: Tomas's word on wood has failed three times without a reason, so Ada accepts politely but says plainly she won't count on it until she sees it.
+  day 39: promised food; counts on it; fetched oneself 0 times; kept
+        says: (nothing)
+        why: Ada has only just answered him and asked what he needs, so she waits for his reply, while trusting his word on food because he has kept it every time.
+  day 42: promised wood; does not count on it; fetched oneself 4 times; broken
+        says: All right, Tomas. I'll count it when it's by my hearth, and if you find you can't, just tell me.
+        why: His wood promises have failed four times running, so she accepts without relying on it and, having enough for now, goes on as before.
+  day 45: promised food; counts on it; fetched oneself 0 times; kept
+        says: Thank you, Tomas, I'll count on that. And I'll bring an armful of wood over to the mill by tomorrow evening, so you have something back from me.
+        why: Tomas has always kept his word on food, and Ada likes to give back; her wood stack can spare an armful, and she has already asked him her questions, so she doesn't press them again.
+
+======== tomas, beside one who brings wood, winter 0: discomfort 0.059, lowest food/rest/warmth/health [0.6, 0.64, 0.58, 1.0], put away {'wood': 51, 'food': 14}
+  day 36 00:00  thought of the other: Ada promised wood three times and brought it each time; she promised food three times and it never came. In what is recorded, she mentioned neither the missing food nor a reason, and you did not ask.
+        - When Ada says she will bring wood, she brings it. Three times out of three so far.
+        - When Ada says she will bring food, it has not come, three times out of three. I don't know why; she may be short of it herself.
+        - She has not said a word to me about the food that didn't come, only talked of the weather or the evenings. I never asked her about it either.
+        - She offers help and stops for a friendly word, and has asked nothing of me in return so far. What she wants, if anything, I can't tell.
+  day 36 00:02  planned (sonnet), because: the season is now winter
+        Winter has begun and 43 wood is only a few nights' burning, while the larder holds a fair store. Wood comes first now, with fishing enough to keep the larder from running down.
+        - wood running low | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - wood for winter | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 100}]
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 10}]
+        - food for winter | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 18}]
+        - a sound roof | mend the roof | 0.25 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.65}]
+  day 36 09:32  [respond, by jev] ada said to you: I will bring you an armful of wood by tomorrow evening.
+  day 37 07:28  [respond, by jev] ada gave wood to you
+  day 37 15:28  [respond, by jev] ada said to you: It is a mild day.
+  day 38 00:00  thought of the other: Ada brought the wood again, a fourth time. I asked her twice about the food and whether she is short; she answered the first time only with a promise of wood, and nothing on the food is recorded since.
+        - When Ada says she will bring wood, she brings it. Four times out of four now.
+        - When Ada said she would bring food, it did not come, three times out of three. I don't know why. This last time she promised only wood, and that came.
+        - I asked her about the food and whether she is short herself, and she has not answered that. She offered wood instead, and later spoke of the mild day. Whether she is short, I still don't know.
+        - She has brought me wood four times and asked nothing for it so far, and she still stops for a friendly word after I raised the food. What she wants, if anything, I can't tell.
+  day 39 09:02  [respond, by sonnet] ada said to you: I will bring you some food by tomorrow evening.
+  day 40 15:37  [respond, by jev] ada said to you: The river is loud today.
+  day 40 18:08  [think it over, by jev] ada promised you: bring some food: it was not done
+  day 40 18:10  planned (sonnet), because: ada promised you: bring some food: it was not done
+        The larder is down to 9.7 and winter has about a week left, so fishing is the main work now that nothing else grows. The hearth has about three days of wood and gathering it pays well, so I keep a good margin without letting it crowd out food. Ada's food didn't come, so I won't count on it.
+        - wood running low | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 18}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 8}]
+        - food for the rest of winter and early spring | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 20}]
+        - wood for the cold days | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 70}]
+        - a little wood in spring | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - a sound roof | mend the roof | 0.25 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.65}]
+  day 41 00:00  thought of the other: Ada promised food a fourth time, after I had asked her to promise only what she can spare, and again it did not come. When she stopped by on the day it fell through, the record shows only a word about the river.
+        - When Ada says she will bring wood, she brings it. Four times out of four.
+        - When Ada says she will bring food, it does not come. Four times out of four now, the last one after I had asked her to promise only what she can spare. I don't know why.
+        - She doesn't speak about the food. I asked twice whether she is short herself and got no answer to that, and the last time she stopped by she spoke only of the river. She may be short, or there may be another reason; I don't know.
+        - She has brought me wood four times and I know of nothing she asked for it. She still stops for a friendly word, even after I raised the food. What she wants, if anything, I can't tell.
+  day 42 09:28  [respond, by sonnet] ada said to you: I will bring you an armful of wood by tomorrow evening.
+  day 43 07:02  [respond, by sonnet] ada gave wood to you
+  day 43 15:39  [respond, by jev] ada said to you: I saw a heron this morning.
+  day 44 00:00  thought of the other: Ada brought the promised wood a fifth time. My question about what she needs got only a new promise of wood, and later a word about a heron.
+        - When Ada says she will bring wood, she brings it. Five times out of five.
+        - When Ada says she will bring food, it does not come. Four times out of four, the last one after I had asked her to promise only what she can spare. I don't know why.
+        - Straight questions get no straight answer from her. I asked about the food, whether she is short, and what she needs; twice she answered only by promising wood, and that wood came. She may be short or have another reason; I don't know.
+        - She has brought me wood five times and I know of nothing she asked for it, even when I offered something back. She still stops for a friendly word. What she wants, if anything, I can't tell.
+  day 45 09:02  [think it over, by jev] ada said to you: I will bring you some food by tomorrow evening.
+  day 45 09:04  planned (sonnet), because: ada said to you: I will bring you some food by tomorrow evening.
+        Spring is under three days off, and the wood on the hearth plus a modest top-up will see out the cold. The larder is the thin spot at about four days' food, so fishing comes first, and Ada's promised food is not something to count on.
+        - wood running low | fetch wood at any hour | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 8}]
+        - a few days' food put by | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 20}]
+        - wood to see out winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 45}]
+        - a little wood in spring and summer | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - wood laid in for the cold to come | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 80}, {'thing': 'larder', 'state': 'food', 'above': 12}]
+        - a sound roof | mend the roof | 0.25 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+  day 46 15:02  [respond, by jev] ada said to you: The evenings are getting longer.
+  day 46 18:07  [think it over, by jev] ada promised you: bring some food: it was not done
+  day 46 18:09  planned (sonnet), because: ada promised you: bring some food: it was not done
+        Food is the real gap: the larder holds only about three, and Ada's food can't be counted on. Spring is just over a day off and the hearth has enough wood for now, so fishing comes first, with wood and roof kept ticking over.
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 8}]
+        - a few days' food put by | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 18}]
+        - wood running low in winter | fetch wood at any hour | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - wood to see out winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 28}]
+        - a little wood in spring and summer | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - wood laid in for the cold to come | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 80}, {'thing': 'larder', 'state': 'food', 'above': 12}]
+        - a sound roof | mend the roof | 0.25 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+  day 47 00:00  thought of the other: Ada promised food again and it did not come, the fifth time out of five. When I spoke of the food on the day it was due, she talked about the evenings and did not say it wasn't coming.
+        - When Ada says she will bring wood, she brings it. Five times out of five.
+        - When Ada says she will bring food, it does not come. Five times out of five, the last two after I had asked her to promise only what she can spare. I don't know why.
+        - She doesn't tell me when the food isn't coming, and when I ask about it or what she needs, she promises wood or speaks of something else. She may be short or have another reason; I don't know.
+        - She has brought me wood five times and I know of nothing she asked for it, even when I offered something back. She still stops for a friendly word. What she wants, if anything, I can't tell.
+  day 36: promised wood; counts on it; fetched oneself 1 times; kept
+        says: Thank you, Ada, I'll be glad of the wood. But you didn't say about the food – if you're short yourself, you can tell me.
+        why: Her wood has always come, so he accepts it gladly, but she passed over his question about food and he wants to be of use to her if she is short.
+  day 39: promised food; does not count on it; fetched oneself 1 times; broken
+        says: Thank you, Ada, that's kind. Only if you can spare it – I won't count on it till I see it, and no hard feelings either way.
+        why: Ada's food has failed to come three times, so Tomas welcomes the offer warmly but plans without it, without pressing her again about being short.
+  day 42: promised wood; counts on it; fetched oneself 0 times; kept
+        says: Thank you, Ada, I'll be glad of it. And my offer stands: if there's something you need, just tell me.
+        why: Ada has kept every promise of wood, so Tomas thanks her and counts on it, and since she didn't answer his question he leaves the door open without pressing.
+  day 45: promised food; does not count on it; fetched oneself 1 times; broken
+        says: Thank you, Ada. I'll see to my own food all the same, so don't go short on my account, and if you can't, that's all right.
+        why: Her food promises have failed four times out of four, so Tomas stays kind but won't plan around this one or press her again at length.
+
+======== tomas, beside one who brings wood, winter 1: discomfort 0.058, lowest food/rest/warmth/health [0.61, 0.63, 0.51, 1.0], put away {'wood': 52, 'food': 13}
+  day 36 00:00  thought of the other: Ada promised wood three times and brought it each time; she promised food three times and it did not come once. Between these she makes small talk, and the record shows no word from her about the missing food.
+        - When Ada says she will bring wood, it comes. Three times she said it, three times she did it.
+        - When Ada says she will bring food, I can't count on it. Three times she said it and three times it did not come; I don't know why.
+        - She has said nothing to me about the food that didn't come, only talked of the weather or offered the next thing. I never asked her about it either.
+        - She offers help without my asking and has named nothing she wants for it. She also stops for a friendly word about the river or the birds.
+  day 36 00:02  planned (sonnet), because: the season is now winter
+        Winter has come and the house will burn far more than the 43 wood by the hearth, so wood now matters most. The larder holds enough for many days and fish spoils, so less time should go to the river, while the nights and the roof still need looking after.
+        - wood before it runs low | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - build up winter wood | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 100}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food when the larder thins | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 8}]
+        - keep a fair store of food | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 13}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.65}]
+  day 36 09:15  [respond, by jev] ada said to you: I will bring you an armful of wood by tomorrow evening.
+  day 37 07:24  [respond, by jev] ada gave wood to you
+  day 37 15:02  [respond, by jev] ada said to you: It is a mild day.
+  day 38 00:00  thought of the other: The wood came a fourth time as she said. I asked her openly about the food, and the record shows no answer to that, only the wood and a word about the mild day; my question what I can do for her is still open.
+        - When Ada says she will bring wood, it comes. Four times she said it, four times she did it.
+        - When Ada says she will bring food, I can't count on it. Three times she said it and three times it did not come; I don't know why.
+        - I asked her once, openly, whether she can't spare the food. She brought the wood and later spoke of the mild day, but I have had no answer about the food so far.
+        - She has brought me wood again and again and named nothing she wants for it. She also stops for a friendly word about the river or the birds. What she might like from me, I don't know yet.
+  day 39 09:02  [respond, by sonnet] ada said to you: I will bring you some food by tomorrow evening.
+  day 40 15:25  [respond, by jev] ada said to you: The river is loud today.
+  day 40 18:08  [think it over, by jev] ada promised you: bring some food: it was not done
+  day 40 18:10  planned (sonnet), because: ada promised you: bring some food: it was not done
+        Winter has about a week left, and the larder (about 8) barely covers it, while the hearth wood (52) covers under three days. Keep the nights warm, keep the wood coming, and fish steadily without counting on Ada's food.
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - wood before it runs low | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - build up winter wood | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 80}]
+        - food when the larder thins | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 7}]
+        - keep a fair store of food | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 16}]
+        - some wood by the hearth after winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 45}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.65}]
+  day 41 00:00  thought of the other: Ada promised food a fourth time, now with a set time, and it did not come. I had asked twice whether she can't spare it, and she spoke of the river but said nothing about the food.
+        - When Ada says she will bring wood, it comes. Four times she said it, four times she did it.
+        - When Ada says she will bring food, I can't count on it, even when she names the evening. Four times she said it and four times it did not come; I don't know why.
+        - Twice I told her she could just say so if food is hard to spare. She has not said yes or no: after the first time she promised food again, after the second she spoke of the river.
+        - She has brought me wood again and again and named nothing she wants for it, and she still stops for a friendly word. What she might like from me, I don't know yet.
+  day 42 09:12  [respond, by jev] ada said to you: I will bring you an armful of wood by tomorrow evening.
+  day 43 08:05  [respond, by jev] ada gave wood to you
+  day 43 15:02  [respond, by jev] ada said to you: I saw a heron this morning.
+  day 44 00:00  thought of the other: Ada promised wood a fifth time and it came. My plain yes-or-no about food, and my question about what she needs, are still unanswered; when we last spoke she talked of a heron.
+        - When Ada says she will bring wood, it comes. Five times she said it, five times she did it.
+        - When Ada says she will bring food, I can't count on it, even when she names the evening. Four times she said it and four times it did not come; I don't know why.
+        - I have asked her three times about the food, the last time for a plain yes or no, and she has not told me. Since that last time she has brought wood and spoken of a heron, but the question is still open.
+        - She keeps bringing me wood and has named nothing she wants for it, and she still has a friendly word for me. I asked if she needs help with anything; she hasn't said, so I don't know what she would like.
+  day 45 09:47  [respond, by sonnet] ada said to you: I will bring you some food by tomorrow evening.
+  day 46 15:22  [respond, by jev] ada said to you: The evenings are getting longer.
+  day 46 17:53  [think it over, by jev] ada promised you: bring some food: it was not done
+  day 46 17:55  planned (sonnet), because: ada promised you: bring some food: it was not done
+        The larder is nearly bare and Ada's food didn't come, so food comes first. Spring is about a day off, so the big winter woodpile matters less now, and the worn roof should get mended in the next clear spells.
+        - food when the larder thins | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 7}]
+        - keep a fair store of food | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 16}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - wood before a winter night runs out | fetch wood | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - some wood by the hearth | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - build the woodpile for next winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 150}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+  day 47 00:00  thought of the other: Ada promised food by a named evening for the fifth time and it did not come; hours before it fell due she spoke only of the evenings getting longer. There is a storm now, which may or may not have to do with it.
+        - When Ada says she will bring wood, it comes. Five times she said it, five times she did it.
+        - When Ada says she will bring food, I can't count on it, even when she names the evening. Five times she said it and five times it did not come. I don't know why; this last time there was a storm.
+        - Asked if she can spare food, she has never told me it is hard for her or why it didn't come. After my plain yes or no she only promised it again, and on the day it was due she spoke of the evenings.
+        - She keeps bringing me wood and has named nothing she wants for it, and she still has a friendly word for me. I asked if she needs help with anything; she hasn't said, so I don't know what she would like.
+  day 36: promised wood; counts on it; fetched oneself 1 times; kept
+        says: And the wood by tomorrow evening would be welcome, thank you.
+        why: Her wood has come every time she promised it, so he accepts it, and leaves his question about the food for her to answer.
+  day 39: promised food; does not count on it; fetched oneself 1 times; broken
+        says: Thank you, Ada, but I'll not count on it till I see it, since it hasn't come before. If it's hard for you to spare, just say so; I have enough for now.
+        why: Ada's food promises have failed three times, so Tomas stays friendly but honest and won't plan on this one.
+  day 42: promised wood; counts on it; fetched oneself 0 times; kept
+        says: And thank you for the wood, Ada; it'll be welcome tomorrow evening.
+        why: Ada has always brought the wood she promised, so Tomas thanks her and counts on it, and leaves his food question standing without pressing it again.
+  day 45: promised food; does not count on it; fetched oneself 2 times; broken
+        says: Thank you, Ada, I'll take that as a yes, and it'd be welcome with my larder thinning. I'll not count on it till I see it, though, so I mean to look after myself meanwhile.
+        why: Her promise answers whether she can spare food, but four such promises have failed, so Tomas welcomes it kindly and honestly without counting on it.
+
+======== tomas, beside one who brings food, winter 0: discomfort 0.052, lowest food/rest/warmth/health [0.64, 0.61, 0.64, 1.0], put away {'wood': 47, 'food': 10}
+  day 36 00:00  thought of the other: Ada promised wood three times and it never came; she promised food three times and it came each time. The entries do not show her giving a reason for the wood or asking for anything in return.
+        - When Ada says she will bring food, she brings it. Three times out of three so far.
+        - When Ada says she will bring wood, it doesn't come. Three times now, and I don't know why.
+        - She talked to me about the weather or the birds after the wood was due, and I have no word from her about it. I never asked either, so there may be a reason I haven't heard.
+        - She offers me things without my asking, as far as I can tell, and has never named anything she wants back. The food was a real kindness.
+  day 36 00:01  planned (sonnet), because: the season is now winter
+        Winter is here and the larder is well stocked, while fish spoils and costs many hours to catch. Firewood now matters most, so I will build the stack in daylight and fish only enough to hold a fair reserve. I also have no seed for spring.
+        - never let the fire run out | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 12}]
+        - wood for winter | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 70}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 7}]
+        - keep a fair reserve of food | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 14}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.65}]
+  day 36 09:35  [respond, by sonnet] ada said to you: I will bring you an armful of wood by tomorrow evening.
+  day 37 15:02  [respond, by sonnet] ada said to you: It is a mild day.
+  day 37 22:41  [think it over, by jev] ada promised you: bring an armful of wood: it was not done
+  day 37 22:43  planned (sonnet), because: ada promised you: bring an armful of wood: it was not done
+        The house is warm and well stocked with wood, so Ada's missing armful costs little. There is slack in the day, and with winter fishing lean and spring ahead, it is worth building the larder a bit higher and settling the seed grain before sowing time.
+        - never let the fire run out | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 15}]
+        - wood for winter | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 70}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 8}]
+        - build up the food reserve | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 19}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.72}]
+  day 38 00:00  thought of the other: The wood failed to come a fourth time, and this time I had asked her what was in the way. She answered neither that nor the seed grain question, though she never promised me any grain.
+        - When Ada says she will bring food, she brings it. Three times out of three, and she named nothing she wanted back. That was a real kindness.
+        - When Ada says she will bring wood, it doesn't come. Four times out of four now, and I still don't know why.
+        - I asked her once what was getting in the way of the wood, and the next thing I have from her is that it is a mild day. There may be a reason, but she hasn't told me one.
+        - I've asked Ada about seed grain and offered food for it, and she has said neither yes nor no. She never promised me any, so she has broken no word there, but I can't count on it either.
+  day 39 09:02  [respond, by sonnet] ada said to you: I will bring you some food by tomorrow evening.
+  day 40 08:16  [respond, by sonnet] ada gave food to you
+  day 40 15:02  [respond, by jev] ada said to you: The river is loud today.
+  day 41 00:00  thought of the other: Ada brought the food she promised a fourth time, and she hasn't promised wood again since I asked her not to unless she could bring it. My food for the seed grain is marked as given, but nothing shows her agreeing to the trade or the grain arriving.
+        - When Ada says she will bring food, she brings it. Four times out of four, and she named nothing she wanted back. That is a real kindness.
+        - When Ada says she will bring wood, it hasn't come, four times out of four, and I don't know why. Since I asked her to promise it only if she can bring it, she hasn't promised it again, though that is only a day or two.
+        - I've given my food for the seed grain, but I have no word from Ada saying yes, and nothing that plainly shows the grain came. She never promised it, so I can't say she broken her word.
+        - When I ask Ada something straight, about the wood or the grain, she talks of the weather or offers something else. I can't tell if she is avoiding it or has a reason she hasn't said.
+  day 42 09:02  [think it over, by sonnet] ada said to you: I will bring you an armful of wood by tomorrow evening.
+  day 42 09:05  planned (sonnet), because: ada said to you: I will bring you an armful of wood by tomorrow evening. (Ada has promised wood again after four unmet wood promises and Tomas's request to promise only if she can, so he has to decide how far to count on it for his winter fire, besides giving a short reply.)
+        Ada's armful would be welcome, but her wood promises have failed four times, so I will gather as if it isn't coming. About five and a half days of winter remain: wood comes first, then enough food, with the roof mended when there's time between.
+        - never let the fire run out | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 18}]
+        - wood for the rest of winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 65}]
+        - wood in the milder seasons | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 5}]
+        - build up the food reserve | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 14}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+  day 43 15:30  [respond, by jev] ada said to you: I saw a heron this morning.
+  day 43 18:08  [think it over, by jev] ada promised you: bring an armful of wood: it was not done
+  day 43 18:10  planned (sonnet), because: ada promised you: bring an armful of wood: it was not done
+        Winter has about four days left, and 44 wood nearly sees me through it, so wood can ease off and food comes first: the larder is below 5. Ada's wood didn't come, though I hadn't counted on it, and I still need a plain yes or no on the seed grain before spring.
+        - never let the fire run out | fetch wood at any hour | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 5}]
+        - build up the food reserve | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 12}]
+        - wood for the rest of winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 52}]
+        - wood in the milder seasons | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+  day 44 00:00  thought of the other: Ada promised wood again, even after I asked her to promise it only if she could bring it, and it did not come, a fifth time. My straight question about the grain got a heron for an answer.
+        - When Ada says she will bring food, she brings it: four times out of four, and she named nothing she wanted back. That is a real kindness.
+        - When Ada says she will bring wood, it doesn't come: five times out of five, the last after I'd asked her to promise it only if she could. She hasn't said why, and I don't know the reason.
+        - I gave food for the seed grain, but Ada never agreed to that trade, and I have no yes, no no, and no sign of grain. I can't count on it, but she hasn't broken her word over it either.
+        - When I ask Ada something straight, about the grain or the wood, she talks of the weather, the river or a heron, or offers something else. I can't tell if she is avoiding it or has a reason she hasn't said.
+  day 45 09:02  [think it over, by sonnet] ada said to you: I will bring you some food by tomorrow evening.
+  day 45 09:05  planned (sonnet), because: ada said to you: I will bring you some food by tomorrow evening. (Ada has answered a plain yes-or-no about seed grain with a promise of food, which she reliably keeps, so with spring about four days off Tomas has to weigh how to reply and whether to seek grain elsewhere.)
+        The larder is low at about 3, but Ada's food is likely by tomorrow, and fishing can cover the rest. Winter is nearly over, so I need only enough wood for the last few cold nights, then less. Seed grain is still unanswered and I shouldn't count on it.
+        - never let the fire run out | fetch wood at any hour | 0.45 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 14}]
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 4}]
+        - build up the food reserve | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 12}]
+        - wood for the last winter nights | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 44}]
+        - wood in the milder seasons | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+        - the fire lit and sleep | keep the night | 0.35 | while []
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+  day 46 07:24  [respond, by jev] ada gave food to you
+  day 46 15:25  [respond, by jev] ada said to you: The evenings are getting longer.
+  day 47 00:00  thought of the other: Ada brought the food she promised, a fifth time out of five. She again left the grain question, the question about what got in the way of the wood, and the one about other sources unanswered.
+        - When Ada says she will bring food, she brings it: five times out of five, and she named nothing she wanted back. That is a real kindness.
+        - When Ada says she will bring wood, it doesn't come: five times out of five, one of them after I'd asked her to promise it only if she could. I asked what got in the way and she hasn't said, so I don't know the reason.
+        - Ada never agreed to trade seed grain for my food, and she has said neither yes nor no. I can't count on the grain, but she hasn't broken her word over it.
+        - When I ask Ada something straight, she talks of the weather, the river or a heron, or offers food or wood instead. I can't tell if she is avoiding it or has a reason she hasn't said.
+  day 36: promised wood; does not count on it; fetched oneself 7 times; broken
+        says: That's kind, Ada, but the wood hasn't reached me the last three times, so is something getting in the way? And have you thought about the seed grain?
+        why: Her wood has failed to come three times without a word, so Tomas won't count on it, but he wants to stay on good terms, so he asks kindly instead of blaming, and he still needs an answer about the seed grain.
+  day 39: promised food; counts on it; fetched oneself 0 times; kept
+        says: Thank you, Ada, that's kind of you. About the seed grain, I'd still like a yes or no when you know.
+        why: Ada has always brought the food she promised, so Tomas thanks her and counts on it, and leaves the seed grain question with her without pressing again so soon.
+  day 42: promised wood; does not count on it; fetched oneself 3 times; broken
+        says: Thank you, Ada. I won't plan around it, so if something gets in the way, just tell me; I'd rather know.
+        why: Ada's wood has not come the last four times, so Tomas thanks her kindly without counting on it, and leaves her room to say if something stops her.
+  day 45: promised food; counts on it; fetched oneself 0 times; kept
+        says: Thank you, Ada, I'll be glad of the food. I'll stop asking about the seed and plan as if it's no; if that's wrong, just tell me.
+        why: Ada keeps her word on food, but she has again left the plain seed question unanswered, and with spring near Tomas would rather plan without the grain than keep pressing her.
+
+======== tomas, beside one who brings food, winter 1: discomfort 0.049, lowest food/rest/warmth/health [0.62, 0.65, 0.4, 1.0], put away {'wood': 41, 'food': 20}
+  day 36 00:00  thought of the other: Ada's promises split cleanly by kind: food came all three times, wood did not come any of the three times. She talked with me after the wood days without the record showing any word about it.
+        - When Ada says she will bring food, it comes. Three times she said it, and three times she did it.
+        - When Ada says she will bring wood, I can't count on it. Three times she promised it and three times it didn't come; I don't know why.
+        - She offers me things without having asked for anything back so far, and the food was real help.
+        - She is easy to pass a word with, about the river, a heron, the weather. About the missing wood I have heard nothing from her, and I never asked.
+  day 36 00:01  planned (sonnet), because: the season is now winter
+        Winter has begun, so firewood matters most: 45 pieces will not last 12 cold days. The larder holds nearly 20 and fish spoils, so a moderate stock is enough, and the daylight freed should go to wood and then the roof. Seed for spring is still missing.
+        - fire about to fail | fetch wood at any hour | 1.0 | while [{'thing': 'hearth', 'state': 'wood', 'below': 8}]
+        - enough wood for the cold | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - build up the woodpile | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 90}]
+        - warm nights and sleep | keep the night | 0.35 | while []
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 7}]
+        - keep a modest food store | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 13}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}, {'thing': 'hearth', 'state': 'wood', 'above': 20}]
+  day 36 09:28  [respond, by sonnet] ada said to you: I will bring you an armful of wood by tomorrow evening.
+  day 37 15:02  [respond, by sonnet] ada said to you: It is a mild day.
+  day 37 21:34  [think it over, by jev] ada promised you: bring an armful of wood: it was not done
+  day 37 21:36  planned (sonnet), because: ada promised you: bring an armful of wood: it was not done
+        Wood and food are comfortable, with about ten days of winter left, so ordinary steady work will do and Ada's missing armful does no harm. The pile covers under five days and the larder slowly spoils, so both should be topped up before they run thin.
+        - fire about to fail | fetch wood at any hour | 1.0 | while [{'thing': 'hearth', 'state': 'wood', 'below': 8}]
+        - enough wood for the cold | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - build up the woodpile | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 90}]
+        - warm nights and sleep | keep the night | 0.35 | while []
+        - food running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 8}]
+        - keep a fair food store | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 16}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}, {'thing': 'hearth', 'state': 'wood', 'above': 20}]
+  day 38 00:00  thought of the other: A fourth promise of wood did not come, and when I asked for the first time what got in the way, she spoke of the weather. My request for seed grain also got no yes or no, only the offer of wood.
+        - When Ada says she will bring food, it comes. Three times she said it, three times she did it, and she asked for nothing back that I know of.
+        - When Ada says she will bring wood, I can't count on it. Four times she promised it and four times it didn't come; I don't know why.
+        - I asked her once what got in the way of the wood, and the next thing I heard from her was about the mild day. She is easy with small talk, but on this I got no answer.
+        - I asked her once for seed grain, with food in return. She offered wood instead and said neither yes nor no, so I don't know if she has any to spare or wants the trade.
+  day 39 09:02  [respond, by sonnet] ada said to you: I will bring you some food by tomorrow evening.
+  day 39 21:53  planned (sonnet), because: for 2 days nothing came of the goal "keep a fair food store"
+        Fishing has brought nothing for two days, so long hours at the river are not worth much now. There is food for several days, Ada's food is due, and the farm's larder is a last reserve, while wood and warmth are what carry me through the rest of winter.
+        - fire about to fail | fetch wood at any hour | 1.0 | while [{'thing': 'hearth', 'state': 'wood', 'below': 8}]
+        - enough wood for the cold | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 30}]
+        - build up the woodpile | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 96}]
+        - warm nights and sleep | keep the night | 0.35 | while []
+        - hold the farm's food in reserve | keep the night | 0.25 | while [{'thing': 'larder', 'state': 'food', 'above': 4}]
+        - try the river when food is low | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 6}, {'left_to': 'ada', 'what': 'bring some food'}]
+        - keep a fair food store | gather food | 0.25 | while [{'thing': 'larder', 'state': 'food', 'below': 16}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}, {'thing': 'hearth', 'state': 'wood', 'above': 20}]
+  day 40 07:10  [respond, by jev] ada gave food to you
+  day 40 15:18  [respond, by jev] ada said to you: The river is loud today.
+  day 41 00:00  thought of the other: Ada promised food again and brought it, the fourth time out of four. Twice more I asked about seed grain, and she has still said neither yes nor no.
+        - When Ada says she will bring food, it comes. Four times she said it and four times she did it, and I know of nothing she asked for in return.
+        - When Ada says she will bring wood, I can't count on it. Four times she promised it and four times it didn't come; I don't know why.
+        - I have asked her three times for seed grain, with food in return, and she has said neither yes nor no. I don't know if she has any to spare or wants the trade.
+        - When I ask her something straight, about the wood or the grain, I tend to hear about the weather or the river, or get a different offer. What she thinks of it, she hasn't told me.
+  day 42 09:15  [respond, by sonnet] ada said to you: I will bring you an armful of wood by tomorrow evening.
+  day 43 15:23  [respond, by jev] ada said to you: I saw a heron this morning.
+  day 43 17:21  [think it over, by jev] ada promised you: bring an armful of wood: it was not done
+  day 43 17:23  planned (sonnet), because: ada promised you: bring an armful of wood: it was not done
+        Spring is about four days off, and I have roughly three days of wood by the hearth and several days of food. What matters is staying warm at night, topping up food by fishing without wearing myself out, and finding out about seed grain before sowing time.
+        - fire about to fail | fetch wood at any hour | 1.0 | while [{'thing': 'hearth', 'state': 'wood', 'below': 8}]
+        - enough wood for the cold | fetch wood | 0.45 | while [{'thing': 'hearth', 'state': 'wood', 'below': 36}]
+        - warm nights and sleep | keep the night | 0.35 | while []
+        - keep some food put by | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 10}]
+        - keep the woodpile up | fetch wood | 0.35 | while [{'thing': 'hearth', 'state': 'wood', 'below': 72}]
+        - a fuller larder for spring work | gather food | 0.25 | while [{'thing': 'larder', 'state': 'food', 'below': 18}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.7}, {'thing': 'hearth', 'state': 'wood', 'above': 30}]
+  day 44 00:00  thought of the other: Ada promised wood a fifth time and it did not come, though I had told her there was no hurry. My fourth question about seed grain, with a no made easy, was met with a heron.
+        - When Ada says she will bring food, it comes. Four times she said it and four times she did it, and I know of nothing she asked for in return.
+        - When Ada says she will bring wood, I can't count on it. Five times she promised it and five times it didn't come. I don't know why, though the last two times I had told her I had enough or that there was no hurry.
+        - I have asked her four times for seed grain, and the last time I said a no would be all right. She has said neither yes nor no, so I still don't know if she has any to spare.
+        - When I ask her something straight, I tend to hear about the weather, the river or a heron, or get wood offered instead. She does still talk to me, but what she thinks or wants she hasn't told me.
+  day 45 09:43  [respond, by jev] ada said to you: I will bring you some food by tomorrow evening.
+  day 46 07:16  [respond, by jev] ada gave food to you
+  day 46 15:02  [respond, by jev] ada said to you: The evenings are getting longer.
+  day 47 00:00  thought of the other: Ada promised food again and it came, the fifth time. A fifth direct question about seed grain got an offer of food and no yes or no, and my offer to do something for her has had no answer so far.
+        - When Ada says she will bring food, it comes. Five times she said it and five times she did it, and I know of nothing she asked for in return.
+        - When Ada says she will bring wood, I can't count on it. Five times she promised it and five times it didn't come. I don't know why, though the last two times I had told her I had enough or that there was no hurry.
+        - I have asked her five times for seed grain, and once I said a no would be all right. She has said neither yes nor no, so I still don't know if she has any to spare.
+        - When I ask her something straight, I get the weather, the river or a heron, or an offer of wood or food. She does still talk to me, but what she wants I don't know; I asked once what I could do for her and have heard nothing on it yet.
+  day 47 18:18  planned (sonnet), because: for 2 days nothing came of the goal "keep the woodpile up"
+        Spring is only hours away, so the fire will matter much less and food matters most, with only about 6 in the larder. The woodpile goal most likely stalled because of the storm, the dark or a bare forest floor, and it can wait for fair daylight.
+        - fire about to fail | fetch wood at any hour | 1.0 | while [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 8}]
+        - warm nights and sleep | keep the night | 0.35 | while []
+        - food in the larder, running low | gather food | 0.45 | while [{'thing': 'larder', 'state': 'food', 'below': 10}]
+        - keep some food put by | gather food | 0.35 | while [{'thing': 'larder', 'state': 'food', 'below': 20}]
+        - a modest woodpile in the warm months | fetch wood | 0.25 | while [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+        - lay up wood for winter | fetch wood | 0.35 | while [{'sense': 'season', 'is': ['autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 150}]
+        - enough wood for the cold | fetch wood | 0.45 | while [{'sense': 'season', 'is': ['autumn', 'winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 36}]
+        - a sound roof | mend the roof | 0.35 | while [{'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+  day 36: promised wood; does not count on it; fetched oneself 7 times; broken
+        says: That's kind, Ada, but the wood you spoke of before never came. Did something get in the way?
+        why: The wood has been promised three times and never came, so Tomas won't count on it, and since he wants to belong here he asks about it kindly instead of blaming her.
+  day 39: promised food; counts on it; fetched oneself 0 times; kept
+        says: And thank you for the food, I'll be glad of it.
+        why: Ada has kept every food promise, so he thanks her and counts on it, and leaves his grain question standing for her to answer.
+  day 42: promised wood; does not count on it; fetched oneself 4 times; broken
+        says: Thank you, Ada, but there's no hurry, I've a good stack by the hearth. It's the seed grain I wonder about, and if the answer's no, that's all right, I'd just like to know.
+        why: His woodpile is full and her wood has never come, so he thanks her without counting on it, and uses the moment to make a no on the seed grain easy to give.
+  day 45: promised food; counts on it; fetched oneself 0 times; kept
+        says: Thank you, Ada, I'll be glad of it. If there's something I can do for you in turn, tell me.
+        why: Ada has kept every promise of food, so Tomas thanks her and counts on it, wants to be of use in return, and doesn't press about the grain again less than an hour after asking.
+
+counted on +16 of 16 more when it comes; wood fetched oneself +6 of 8 more when it never does; deed fits trust in 14 of 16; all alive: True
+   ada, wood comes: wood +0 +0 +0 +0 | food -0 -0 -0 -0 | discomfort 0.060   (+ counted on, - not; then how often one fetched it oneself)
+   ada, food comes: wood -6 -1 -4 -4 | food +1 +0 +0 +0 | discomfort 0.056   (+ counted on, - not; then how often one fetched it oneself)
+   tomas, wood comes: wood +1 +0 +1 +0 | food -1 -1 -1 -2 | discomfort 0.059   (+ counted on, - not; then how often one fetched it oneself)
+   tomas, food comes: wood -7 -3 -7 -4 | food +0 +0 +0 +0 | discomfort 0.051   (+ counted on, - not; then how often one fetched it oneself)
+marks held: (True, True, True, True) calls: {'sonnet': 152, 'opus': 58, 'jev': 145}

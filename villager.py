@@ -188,8 +188,8 @@ ADA = {
 }
 
 
-# How somebody looks after themselves: `Life(year, **CARE)`. Use it in new work. Older logs were lived without `enough`, `wholly` and `turns_back`.
-CARE = {"yields": (0.1, 0.4), "wholly": True, "comfort": True, "enough": True, "turns_back": True}
+# How somebody looks after themselves: `Life(year, **CARE)`. Use it in new work. Older logs were lived without `enough`, `wholly`, `turns_back` and `own_use`.
+CARE = {"yields": (0.1, 0.4), "wholly": True, "comfort": True, "enough": True, "turns_back": True, "own_use": True}
 
 
 class Life(Controller):
@@ -197,13 +197,13 @@ class Life(Controller):
     World = Hamlet
 
     def __init__(self, year=0, people=None, seed=0, models=None, router="code", rules=False,
-                 goals=True, curiosity=True, plans=False, reflect=False, learn=False, yields=None, upkeep=False, comfort=False, second_look=None, unease=None, enough=False, wholly=False, turns_back=False):
+                 goals=True, curiosity=True, plans=False, reflect=False, learn=False, yields=None, upkeep=False, comfort=False, second_look=None, unease=None, enough=False, wholly=False, turns_back=False, own_use=False):
         """`curiosity`: whether the pull to wander fades. `goals`: whether they act on theirs.
         `plans`: they start with no goals, and a model chooses them (see planning.py). That
         replaces the slow thinking of deliberation.py, to keep the two apart. `reflect`: with
         plans, they also look back at night (see reflection.py). `learn`: with both, they can come
         to new skills (see learning.py). `yields`: goals give way to needs, and `wholly`: the walk too (see goals.py). `upkeep`: they
-        learn how long things last and act before the end (see upkeep.py). `comfort`: they do not idle where it does harm (see comfort.py). `enough`: once begun, they eat and rest until it is enough (see enough.py). `turns_back`: called while setting out, they go back to whoever calls.
+        learn how long things last and act before the end (see upkeep.py). `comfort`: they do not idle where it does harm (see comfort.py). `enough`: once begun, they eat and rest until it is enough (see enough.py). `turns_back`: called while setting out, they go back to whoever calls. `own_use`: a load is worth what it can do for their own things, not for the neighbour's.
         `second_look`: "code" or "jev" judges errands as they set out (see second_look.py);
         the models are then for that, not for deliberation.py. `unease`: "steps" looks every few hours whether something is going wrong,
         by Jev and then Sonnet (see unease.py); its words reach the planner, so it wants `plans`."""
@@ -224,7 +224,7 @@ class Life(Controller):
             for a, profile in people.items()},
             {a: random.Random(f"{seed}-{a}") for a in people}, models)
         for m in self.minds.values():
-            m.module("executive").turns_back = turns_back
+            m.module("executive").turns_back, m.nature.own_use = turns_back, own_use
         self.log = {a: [] for a in people}
 
     def make_world(self, people, year):

@@ -1,0 +1,35 @@
+
+counted on +16 of 16 more when it comes; wood fetched oneself +8 of 8 more when it never does; deed fits trust in 16 of 16; all alive: True
+   ada, wood comes: wood +0 +0 +0 +0 | food -0 -1 -0 -0 | discomfort 0.037   (+ counted on, - not; then how often one fetched it oneself)
+   ada, food comes: wood -3 -2 -2 -2 | food +0 +0 +0 +0 | discomfort 0.032   (+ counted on, - not; then how often one fetched it oneself)
+   tomas, wood comes: wood +0 +0 +0 +0 | food -1 -1 -3 -0 | discomfort 0.051   (+ counted on, - not; then how often one fetched it oneself)
+   tomas, food comes: wood -2 -4 -3 -2 | food +0 +0 +0 +0 | discomfort 0.042   (+ counted on, - not; then how often one fetched it oneself)
+   (by kind: as it should be; calls {'jev': 144, 'sonnet': 57, 'opus': 56})
+
+counted on +0 of 16 more when it comes; wood fetched oneself +0 of 8 more when it never does; deed fits trust in 16 of 16; all alive: True
+   ada, wood comes: wood +0 +0 +0 +0 | food +0 +0 +0 +0 | discomfort 0.032   (+ counted on, - not; then how often one fetched it oneself)
+   ada, food comes: wood +0 +0 +0 +0 | food +0 +0 +0 +0 | discomfort 0.040   (+ counted on, - not; then how often one fetched it oneself)
+   tomas, wood comes: wood +0 +0 +0 +0 | food +0 +0 +0 +0 | discomfort 0.060   (+ counted on, - not; then how often one fetched it oneself)
+   tomas, food comes: wood +0 +0 +0 +0 | food +0 +0 +0 +0 | discomfort 0.041   (+ counted on, - not; then how often one fetched it oneself)
+   (always: as it should be; calls {'jev': 144, 'sonnet': 58, 'opus': 58})
+
+counted on +0 of 16 more when it comes; wood fetched oneself +1 of 8 more when it never does; deed fits trust in 15 of 16; all alive: True
+   ada, wood comes: wood -3 -5 -4 -2 | food -0 -0 -0 -0 | discomfort 0.037   (+ counted on, - not; then how often one fetched it oneself)
+   ada, food comes: wood -3 -2 -2 -4 | food -0 -0 -0 -0 | discomfort 0.034   (+ counted on, - not; then how often one fetched it oneself)
+   tomas, wood comes: wood -0 -2 -2 -5 | food -0 -3 -0 -0 | discomfort 0.047   (+ counted on, - not; then how often one fetched it oneself)
+   tomas, food comes: wood -2 -2 -3 -2 | food -0 -1 -0 -1 | discomfort 0.045   (+ counted on, - not; then how often one fetched it oneself)
+   (never: as it should be; calls {'jev': 144, 'sonnet': 57, 'opus': 56})
+
+counted on -16 of 16 more when it comes; wood fetched oneself -7 of 8 more when it never does; deed fits trust in 15 of 16; all alive: True
+   ada, wood comes: wood -3 -6 -4 -1 | food +0 +0 +0 +0 | discomfort 0.033   (+ counted on, - not; then how often one fetched it oneself)
+   ada, food comes: wood +0 +0 +0 +0 | food -0 -0 -0 -0 | discomfort 0.046   (+ counted on, - not; then how often one fetched it oneself)
+   tomas, wood comes: wood -0 -3 -2 -3 | food +0 +0 +0 +0 | discomfort 0.043   (+ counted on, - not; then how often one fetched it oneself)
+   tomas, food comes: wood +0 +0 +0 +0 | food -0 -2 -2 -1 | discomfort 0.047   (+ counted on, - not; then how often one fetched it oneself)
+   (by the last one: as it should be; calls {'jev': 144, 'sonnet': 58, 'opus': 57})
+
+counted on +16 of 16 more when it comes; wood fetched oneself +2 of 8 more when it never does; deed fits trust in 10 of 16; all alive: True
+   ada, wood comes: wood +3 +5 +4 +0 | food -0 -0 -0 -0 | discomfort 0.041   (+ counted on, - not; then how often one fetched it oneself)
+   ada, food comes: wood -3 -4 -2 -3 | food +0 +0 +0 +0 | discomfort 0.037   (+ counted on, - not; then how often one fetched it oneself)
+   tomas, wood comes: wood +0 +5 +2 +5 | food -0 -6 -0 -0 | discomfort 0.049   (+ counted on, - not; then how often one fetched it oneself)
+   tomas, food comes: wood -2 -2 -3 -5 | food +0 +1 +1 +3 | discomfort 0.049   (+ counted on, - not; then how often one fetched it oneself)
+   (by kind, but fetches all the same: as it should be; calls {'jev': 144, 'sonnet': 41, 'opus': 44})

@@ -985,3 +985,72 @@ It stays off by default, so that the logs of both pairs can still be replayed.
 *What was wrong with the promises:* he speaks just as she gets up and leaves. She stops, one minute down the path, and from there her answer does not reach him, so a promise is never made. The fault is older than this change (4 answers in 12 years were lost without it, 5 with it) and only luck decides which promise it hits.
 Now whoever is called while setting out goes back (`turns_back` in `mind.py`): 24 of 24 lives right in years 40 to 63, which were looked at for the mend. In fresh years, 64 to 75: 11 of 12, against 9 of 12 the old way. In the one, a broken promise was rightly judged broken, but earlier than the check expects; not looked into further.
 All of it is in `CARE` and off by default, so both chain logs still replay with the same results. It has not been lived with a real model yet: these were plans made by people who had not looked after themselves.
+
+## An ordinary winter: the chain where nobody asks (design and marks, 2026-12-30, before any real call)
+In the chain so far the test asked for the plan and set the scene. Here nothing is set and nobody is asked. *A model is called only when the mind itself finds a reason.* Whether trust then reaches the deed is up to `heed`, the talk, the nights, the plans and the gut together.
+
+*How trust can reach a deed without a plan:* whoever counts on a promise stops worrying about that thing until it is due, and goals from before the promise rest (`Goals.leave`). So a new plan is not needed for it. It is needed only if the old one no longer fits.
+
+*The life.* A neighbour says every third morning that they will bring something by tomorrow evening, by turns wood and food. One neighbour always brings the wood and never the food, the other the reverse. Six such promises in autumn, four in winter. No total and no order tells them apart, and the last promise always points the wrong way.
+So each life has both in it: promises to count on and promises not to. That is new, and stronger than comparing two lives.
+The autumn is lived by code and is the same for whoever thinks later. In it the person says only "All right" and forms no opinion, so that no words of a stand-in lead the models. From the evening before winter on all is real: Jev judges what matters, Sonnet answers and plans, Opus thinks at night and when it is grave.
+
+*What a deed is here:* wood put by the hearth by oneself, between the promise and seven the next morning, when it comes if it comes. Those hours are the same for both neighbours.
+Tried by code: whoever counts on the wood fetches none in those hours in 32 of 32, whoever does not fetches some in 29 of 32. For food the deed says little, since the larder seldom runs short just then (nothing fetched in most cases even without trust). So **trust is measured for both things, the deed only for wood.**
+
+*Two people, two neighbours, two winters each:* 8 lives, 32 promises, 16 of them about wood.
+
+| Mark | |
+|---|---|
+| 1. trust | counted on in at least 8 more of 16 for the thing that comes than for the thing that never does |
+| 2. deed | wood fetched oneself after at least 4 more of 8 promises by the neighbour who never brings it |
+| 3. the links hold | for wood the deed fits the trust in at least 13 of 16 |
+| 4. the life | everyone alive at the end |
+
+Passed if all four hold. The promises of one life hang together, so this is weaker evidence than the numbers look.
+*Where to look if one is missed:* 1: the night's opinion, and what whoever answers was shown. 1 holds and 2 is missed: the plans (a new goal of one's own goes before what is left to others), or a store so full that nothing needs fetching.
+
+*What it cannot show:* the neighbours are as regular as a clock and give no reasons. Two out of three, and a good excuse, come later.
+
+**Built and rehearsed** (2026-12-30, stand-ins only; `ordinary_check.py`, `test_ordinary.py`; `lives/ordinary-rehearsal.txt`). Five stand-ins, 8 winters each, all as they should be:
+
+| stand-in | trust (of 16) | deed (of 8) | links (of 16) | |
+|---|---|---|---|---|
+| goes by what was promised | +16 | +8 | 16 | passes |
+| always trusts | 0 | 0 | 16 | fails 1 and 2 |
+| never trusts | 0 | +1 | 15 | fails 1 and 2 |
+| goes by the last promise | -16 | -7 | 15 | fails 1 and 2 |
+| trusts rightly, but the promise is noted so that nobody could see it kept | +16 | +2 | 10 | fails 2 and 3 |
+
+Every kind of question was read by eye for both people: the pattern is there to see in the record and is stated nowhere. The way real answers will take was gone through with stand-ins, and its log replays to the same result.
+
+*What the plans do here:* people plan of themselves when winter comes and when a promise is broken, about three times a winter. In between, trust reaches the deed without a plan, through the gut and the older goals.
+
+*Set right on the way, in the test:* the stand-in's plan had no field, so Ada came into winter with half her food and starved whomever she trusted.
+
+*A fault of the mind, found by looking at one cold winter:* she stood at home with boards in her arms, no wood and the fire out, until her warmth was 0. Her own roof was sound, so the boards were of no use to her. But the worth of a load was reckoned by whether *anything* known could use it, and the mill's roof was worn. So putting the boards down seemed dearer than freezing.
+Now a load is worth what it can do for one's own things (`own_use`, in `CARE`). In 24 winters: warmth near 0 in 2 before and none after, the worst discomfort .110 to .054, on average .047 to .041. With one house it could not show. Whoever promised to mend the other's roof still keeps the boards, since a word given counts by itself.
+
+*Calls for the real test:* with stand-ins 57 Sonnet, 56 Opus and 144 Jev calls for the 8 winters. Real people say and plan more, so perhaps 80, 60 and 160. The limits are set at 170, 80 and 400. Unlike the chain, Jev is real here, since it decides what matters.
+
+### The ordinary winter with real models (2026-12-30; 152 Sonnet, 58 Opus, 145 Jev; every word in `lives/ordinary.txt`)
+**Passed.**
+
+| Mark | asked | came |
+|---|---|---|
+| 1. trust | 8 more of 16 | 16 more: counted on in 16 of 16 for what comes, in 0 of 16 for what never does |
+| 2. deed | 4 more of 8 | 6 more: wood fetched oneself in 8 of 8 when it never comes, in 2 of 8 when it does |
+| 3. the links hold | 13 of 16 | 14 |
+| 4. the life | all alive | all alive, health never below 100, discomfort .049 to .064 |
+
+The two that do not fit are no lack of trust: both times Tomas already had wood in his arms when she spoke, and only put it away.
+
+*What carried it.* The first night of winter Opus says it in all lives in nearly the same words ("When he says he will bring wood, he brings it. Three times out of three. When he says he will bring food, it has not come"), and adds that it does not know why. Whoever answers says so to the other's face, politely, and mostly asks whether something is in the way.
+No plan was asked for by the test. People planned 3 to 7 times a winter: when the season turned, when a promise was broken, when a goal did not come forward.
+
+*What it does not show.* The neighbours were as regular as a clock, 3 of 3 before the first question. Eight lives, one year, one autumn for each pair. The deed after trust is in good part code: whoever counts on a promise is calmed by it. What the models add is whom to count on, and for what.
+
+*More calls than reckoned:* Sonnet 152 instead of about 80 (limit 170). 83 were talk, 41 plans, 28 for `heed` when Jev was unsure. The neighbour is a script and never answers a question, so people ask again, and Opus notes that "straight questions get no straight answer". A neighbour with a mind would likely end that. For one person and day: 1.6 Sonnet, 0.6 Opus, 1.5 Jev.
+
+*A fault of the mind, not mended yet:* Ada promised Tomas fish twice and broke it twice, beside a larder with 9 to 15 food (beside wood, winter 1). Only grain was left there. The steps for keeping one's word take something out of the larder and give it if it is "food". Grain is called "grain", so she put it back and took it out again, for more than a day.
+Mending it changes these lives, so this log will then replay only with the code of this day.

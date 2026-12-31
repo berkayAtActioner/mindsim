@@ -139,6 +139,8 @@ class Nature:
         takes = self.verbs[verb].get("takes", {}).get(kind)
         return takes is not None and senses.get("carrying", takes) not in (takes, "nothing")
 
+    own_use = False     # what is in hand is worth what it can do for one's own things (older lives: for anybody's)
+
     def pulls(self, kind, urges, senses, lost=0.0):
         """How strongly each act on this kind of thing draws. `lost` is what dropping the load costs."""
         return {v: max([urges[n] for n in self.helped_by(v, senses, kind)], default=0.0)
@@ -161,10 +163,14 @@ def cost_of_dropping(known, urges, percept, wanted=0.0):
     nature, load = percept["nature"], percept["senses"].get("carrying")
     if not isinstance(load, str) or load == "nothing":
         return 0.0
-    kinds = {t["kind"] for t in known.values()}
+    if nature.own_use:          # boards are no use to one whose roof is sound, however worn the neighbour's is
+        known_for = lambda c: {known[c.thing]["kind"]} if c.thing in known else set()
+    else:
+        everything = {t["kind"] for t in known.values()}
+        known_for = lambda c: everything
     use = max([wanted] + [urges[k] for k, c in nature.beyond.items() for h in c.helps
                           if h.get("if", {}).get("carrying") == load and any(
-                              kind in h.get("on", [kind]) for kind in kinds.intersection(
+                              kind in h.get("on", [kind]) for kind in known_for(c).intersection(
                                   nature.verbs[h["verb"]].get("on", ())))])
     if use <= 0:
         return 0.0

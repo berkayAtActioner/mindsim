@@ -58,13 +58,28 @@ class GivingWay(unittest.TestCase):
         self.assertGreaterEqual(pulls[False], pulls[True])
 
 
+class Loads(unittest.TestCase):
+    def test_boards_are_worth_nothing_to_one_whose_own_roof_is_sound(self):
+        """Ada froze with boards in her hands, because the roof of the mill was worn."""
+        from mind import cost_of_dropping
+        from village import Village
+        mind = Village(3, seed=3, **CARE).minds["ada"]
+        known = {"roof": {"kind": "sound roof", "minutes": 0, "pos": None}, "the mill's roof": {"kind": "worn roof", "minutes": 18, "pos": None}, "cottage ruins": {"kind": "boards", "minutes": 38, "pos": None}}
+        percept, urges = {"nature": mind.nature, "senses": {"carrying": "boards"}, "pos": None}, dict.fromkeys(mind.nature.beyond, .02)
+        self.assertEqual(cost_of_dropping(known, urges, percept), 0.0)
+        known["roof"]["kind"] = "worn roof"
+        self.assertGreater(cost_of_dropping(known, urges, percept), .3)
+        mind.nature.own_use, known["roof"]["kind"] = False, "sound roof"
+        self.assertGreater(cost_of_dropping(known, urges, percept), .3)
+
+
 class Called(unittest.TestCase):
     def test_whoever_is_called_while_setting_out_goes_back_to_them(self):
         """Year 46: he speaks as she gets up and leaves. From the path her answer does not reach him."""
         from multiprocessing import Pool
         from talk_check import promises
         with Pool(2) as pool:
-            there, gone = pool.starmap(promises, [((46, True, 20), how) for how in (CARE, {**CARE, "turns_back": False})])
+            there, gone = pool.starmap(promises, [((46, True, 20), how) for how in ({**CARE, "own_use": False}, {**CARE, "own_use": False, "turns_back": False})])
         self.assertEqual((there["wrong"], gone["wrong"]), ([], ["11 matters of 12"]))
 
 
