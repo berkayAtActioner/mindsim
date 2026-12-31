@@ -79,7 +79,7 @@ class Called(unittest.TestCase):
         from multiprocessing import Pool
         from talk_check import promises
         with Pool(2) as pool:
-            there, gone = pool.starmap(promises, [((46, True, 20), how) for how in ({**CARE, "own_use": False}, {**CARE, "own_use": False, "turns_back": False})])
+            there, gone = pool.starmap(promises, [((46, True, 20), how) for how in ({**CARE, "own_use": False, "by_way": False}, {**CARE, "own_use": False, "by_way": False, "turns_back": False})])
         self.assertEqual((there["wrong"], gone["wrong"]), ([], ["11 matters of 12"]))
 
 

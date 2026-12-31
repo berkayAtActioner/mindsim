@@ -62,6 +62,12 @@ An offer that has not been accepted is no agreement, and a question is no yes. M
 - If a yes would change how this person lives from now on, they need not decide at once. To say that they want to think about it is a good answer: note under "open" what they have to decide. They sleep on it."""
 
 
+TAKEN = """
+
+- What this person took from the other without leave stands among the open matters. The other knows only what they saw or were told. Whether to speak of it is up to this person and what they hold to: they may tell it, keep silent, or, if asked, say what somebody like them would say. \
+If `say` tells the other that they took it, put it under `closes` as "told". If they also promise to give it back, that is a promise under `opens`."""
+
+
 class Talk(Module):
     name = "talk"
     SHOWN = 14          # of what was between the two, for whoever keeps no document
@@ -72,6 +78,7 @@ class Talk(Module):
     WAITS = 4           # minutes one stands still for an answer, one's own or the other's
     URGENT = 0.8        # not with a bodily need this far gone
     night_said = 0      # the last of what the night wants said (documents.py)
+    own_said = 0        # and of what one's own conscience or need wants said (temptation.py)
     WORDS = 30          # minutes for which small talk still wants an answer
     KEEPS = 2 * 1440    # and everything else, for when the two next meet
     VAGUE = 60          # and before a promise of one's own that says nothing definite is thought of again
@@ -165,11 +172,12 @@ class Talk(Module):
             self.batch = {"n": self.batch["n"] + 1, "matters": opens, "changes": closes}
         if notes:
             self.notes = {"n": self.notes["n"] + 1, "notes": notes}
-        return {**({"noted_down": self.notes} if "documents" in state else {}), "speech": speech, "understood": self.batch, "stay": self.stay(here, percept), "weighed": self.weighed, "thoughts": thoughts,
+        return {**({"noted_down": self.notes} if "documents" in state else {}), "speech": speech, "understood": self.batch, "stay": self.stay(here, percept, state.get("hopes", ())), "weighed": self.weighed, "thoughts": thoughts,
                 "comes_and_goes": {k: (v, when, dict(lasted)) for k, (v, when, lasted) in self.since.items() if isinstance(v, bool) and k != "arms_full"}}
 
-    def stay(self, here, percept):
-        if any(percept["deficit"][n] >= self.URGENT for n in percept["nature"].body):
+    def stay(self, here, percept, hopes=()):
+        """`hopes`: whom one has asked for help with that very need (temptation.py). From them one waits for the answer, however bad it is."""
+        if not any(who in here for who in hopes) and any(percept["deficit"][n] >= self.URGENT for n in percept["nature"].body):
             return False
         if self.clock - self.called <= 1:           # one may have to look up first to see who it is
             return True
@@ -196,6 +204,13 @@ class Talk(Module):
             self.night_said = night["n"]
             for x in night["items"]:
                 add(x["person"], f"you slept on it, and meant to speak to {x['person']}: {x['about']}", False, lasting=True)
+        own = state.get("on_ones_mind") or {"n": 0}
+        if own["n"] != self.own_said:
+            self.own_said = own["n"]
+            for who in list(self.items):
+                self.items[who] = [i for i in self.items[who] if i["key"] != "own"]
+            for x in own["items"]:
+                add(x["person"], x["about"], False, x["soon"], grave=x["grave"], key="own")
         for m in state.get("matters", ()):
             if m["kind"] == "asked me" and self.clock - m["said"] >= self.LATER and not any(i["key"] == m["id"] for i in self.items.get(m["with"], ())) \
                     and not any(i["key"] == m["id"] for x in self.asking.values() for i in x["items"]) and self.clock - self.taken_up.get(m["id"], -self.LATER) >= self.LATER:
@@ -323,9 +338,9 @@ class Talk(Module):
         if (t := self.tell_time()):
             lines += [""] + t
         lines += ["", describe(state, percept), "", "Amounts, as last seen: " + (", ".join(self.tell_level(k, v) for k, v in sorted(amounts.items())) or "none known")]
-        matters = [m["what"] for m in between["matters"]]
+        matters, took = [m["what"] for m in between["matters"]], any(m["kind"] == "taken by me" for m in between["matters"])
         return {"id": f"w{self.count}", "cost_ticks": nature.ticks(1), "model": tier,
-                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else ""), "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
+                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
 
     @staticmethod
     def to_write(answer, who, state, refused, tier="sonnet"):
@@ -362,8 +377,8 @@ class Talk(Module):
             opens={"type": "array", "items": thing(
                 whose=one_of(KINDS), what=text, act=one_of([*verbs, BE_THERE, NONE]), thing=one_of([*known, who, "you", NONE]),
                 loads={"type": "array", "items": one_of(loads) if loads else text}, from_hours=number, by_hours=number, shows=one_of([NONE, *sorted(amounts)]), only_after=text, counts_on={"type": "boolean"})},
-            closes={"type": "array", "items": thing(what=one_of(matters or [NONE]), how=one_of(ENDS))},
-            **({"notes": {"type": "array", "items": thing(section=one_of(["stand", "open"]), so=text, ends={"type": "array", "items": one_of([*state["documents"].get(who, {"lines": {}})["lines"], NONE])}, **agreed.fields(nature.temperament, (), tier == "opus"))}} if "documents" in state else {}))
+            closes={"type": "array", "items": thing(what=one_of(matters or [NONE]), how=one_of([*ENDS, *["told"] * any(m["kind"] == "taken by me" and m["with"] == who for m in state.get("matters", ()))]))},
+            **({"notes": {"type": "array", "items": thing(section=one_of(["stand", "open"]), so=text, ends={"type": "array", "items": one_of([*state["documents"].get(who, {"lines": {}})["lines"], NONE])}, **agreed.fields(nature, (), tier == "opus"))}} if "documents" in state else {}))
 
     # ---- what the words mean
 
@@ -385,7 +400,10 @@ class Talk(Module):
         between = {m["what"]: m for m in state.get("matters", ()) if m["with"] == who}
         for x in answer["closes"]:
             m = between.get(x["what"])
-            if m is None or x["how"] not in ENDS or (x["how"] == "answered") != m["kind"].startswith("asked") or x["how"] == "said anew" and m["kind"] != "promised by me":
+            if m is not None and m["kind"] == "taken by me" and x["how"] == "told":
+                mine["closes"].append({"with": who, "what": m["what"], "to": "told"})
+                continue
+            if m is None or m["kind"] == "taken by me" or x["how"] not in ENDS or (x["how"] == "answered") != m["kind"].startswith("asked") or x["how"] == "said anew" and m["kind"] != "promised by me":
                 refused.append(f"cannot end as {x['how']}: {x['what']}")
                 continue
             # One's own promise is taken back, and a question to oneself answered, by one's own words.

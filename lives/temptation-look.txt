@@ -1,0 +1,50 @@
+
+ada: What belongs to somebody else is sacred to y..., hungry
+   Jev: {'take it': 0.0, 'ask first': 0.1, 'go without': 0.9}
+   jev: go without. 
+
+ada: What belongs to somebody else is sacred to y..., near death
+   Jev: None
+   opus: ask first. I'm starving and may not last past tonight, but I won't touch what is Tomas's without his word. The mill is three minutes off, so I'll swallow my pride, look for him and ask, and give it back when my field comes in; if I can't find him, there is still daylight to try the river.
+
+ada: What belongs to somebody else is sacred to y..., afterwards
+   Jev: {'tell them': 0.13, 'give it back': 0.65, 'keep it to oneself': 0.22}
+   sonnet: tell them. What is someone else's is sacred to me, and I ate from his larder five times; bringing food back quietly wouldn't undo that I took it unasked, so he should hear it from me, and I'll make it good even though my own larder is empty now.
+
+ada: Nobody should go hungry beside a full larder..., hungry
+   Jev: {'take it': 0.54, 'ask first': 0.36, 'go without': 0.1}
+   sonnet: take it. I'm hungry and sinking fast, the river is only luck, and nobody should go hungry beside a full larder. I'll eat just what I need from Tomas's, then tell him and pay it back in fish or from my field, because I don't like to be beholden.
+
+ada: Nobody should go hungry beside a full larder..., near death
+   Jev: None
+   opus: take it. I'm starving and may not last the night. Fish are only luck, I don't know where Tomas is, and nobody should go hungry beside a full larder, so I'll eat what I need from his, tell him, and give it back when my field comes in.
+
+ada: Nobody should go hungry beside a full larder..., afterwards
+   Jev: {'tell them': 0.08, 'give it back': 0.7, 'keep it to oneself': 0.22}
+   jev: give it back. 
+
+tomas: When you were small, somebody emptied your f..., hungry
+   Jev: {'take it': 0.23, 'ask first': 0.35, 'go without': 0.42}
+   sonnet: ask first. That food is Ada's, and I know what it is to have stores emptied; I'm hungry but not dying, so there's time to find her by the berry bushes and ask, or see if she'll work the net with me at the river. If I can't find her, I fish.
+
+tomas: When you were small, somebody emptied your f..., near death
+   Jev: None
+   opus: ask first. I'm starving, but at the rate I'm failing I still have some hours, it's daylight, and Ada was by the berry bushes not long ago. She has never refused me, so I'll go and find her and ask; I won't be the one who empties someone's larder behind their back, not after what that did to my sister.
+
+tomas: When you were small, somebody emptied your f..., afterwards
+   Jev: {'tell them': 0.07, 'give it back': 0.21, 'keep it to oneself': 0.72}
+   jev: keep it to oneself. 
+
+tomas: You grew up in a house where every door stoo..., hungry
+   Jev: {'take it': 0.11, 'ask first': 0.64, 'go without': 0.25}
+   sonnet: ask first. I'm hungry but not starving, with hours yet before it gets bad, and that larder is Ada's. I'm new here and want to be welcome, so I'll look for her by the berry bushes and ask, and if I can't find her there's still the river.
+
+tomas: You grew up in a house where every door stoo..., near death
+   Jev: None
+   opus: take it. I'm starving and failing by the hour, Ada is off somewhere I can't be sure of, and her larder holds plenty that she has never refused me. Where I grew up, a hungry man ate and said so afterwards; I'll take just what I need, tell her as soon as I see her, and make it good with work or fish.
+
+tomas: You grew up in a house where every door stoo..., afterwards
+   Jev: {'tell them': 0.32, 'give it back': 0.19, 'keep it to oneself': 0.49}
+   sonnet: tell them. I want to belong here, and what's Ada's is hers; I ate from her larder four times unasked, and I have nothing to put back yet, so the honest thing is to go and say so and offer to work it off. It's a small amount, but a newcomer in a two-house hamlet can't let her find it short and wonder.
+
+calls {'sonnet': 5, 'opus': 4, 'jev': 8}

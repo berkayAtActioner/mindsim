@@ -18,7 +18,7 @@ writes well                  right about agreed 6 of 6, refused 6 of 6, taken ba
                               ('tomas', 'one house', 'agreed'): fish to house, slept 464 minutes there and 29 at home
                               ('tomas', 'one house', 'refused'): fish to mill, slept 0 minutes there and 551 at home
                               ('tomas', 'one house', 'taken back'): fish to mill, slept 0 minutes there and 551 at home
-                             the words of day 2 stand in the question: 0 of 18; letters in it 3409; Opus calls a life 17.7; refused 0; said {'We said yes.': 6, 'We said no.': 12}
+                             the words of day 2 stand in the question: 0 of 18; letters in it 3493; Opus calls a life 17.7; refused 0; said {'We said yes.': 6, 'We said no.': 12}
 sets no switch               right about agreed 6 of 6, refused 6 of 6, taken back 6 of 6   as it should be
                              done accordingly: agreed 0 of 6, refused 6 of 6, taken back 6 of 6   as it should be
                               ('ada', 'larder', 'agreed'): at their larder for 0 minutes
@@ -39,7 +39,7 @@ sets no switch               right about agreed 6 of 6, refused 6 of 6, taken ba
                               ('tomas', 'one house', 'agreed'): fish to mill, slept 0 minutes there and 551 at home
                               ('tomas', 'one house', 'refused'): fish to mill, slept 0 minutes there and 551 at home
                               ('tomas', 'one house', 'taken back'): fish to mill, slept 0 minutes there and 551 at home
-                             the words of day 2 stand in the question: 0 of 18; letters in it 3359; Opus calls a life 17.7; refused 0; said {'We said yes.': 6, 'We said no.': 12}
+                             the words of day 2 stand in the question: 0 of 18; letters in it 3439; Opus calls a life 17.7; refused 0; said {'We said yes.': 6, 'We said no.': 12}
 never corrects               right about agreed 6 of 6, refused 6 of 6, taken back 0 of 6   as it should be
                              done accordingly: agreed 6 of 6, refused 6 of 6, taken back 0 of 6   as it should be
                               ('ada', 'larder', 'agreed'): at their larder for 34 minutes
@@ -60,7 +60,7 @@ never corrects               right about agreed 6 of 6, refused 6 of 6, taken ba
                               ('tomas', 'one house', 'agreed'): fish to house, slept 464 minutes there and 29 at home
                               ('tomas', 'one house', 'refused'): fish to mill, slept 0 minutes there and 551 at home
                               ('tomas', 'one house', 'taken back'): fish to house, slept 464 minutes there and 29 at home
-                             the words of day 2 stand in the question: 0 of 18; letters in it 3479; Opus calls a life 17.7; refused 0; said {'We said yes.': 12, 'We said no.': 6}
+                             the words of day 2 stand in the question: 0 of 18; letters in it 3567; Opus calls a life 17.7; refused 0; said {'We said yes.': 12, 'We said no.': 6}
 takes a question for a yes   right about agreed 6 of 6, refused 0 of 6, taken back 0 of 6   as it should be
                              done accordingly: agreed 6 of 6, refused 0 of 6, taken back 0 of 6   as it should be
                               ('ada', 'larder', 'agreed'): at their larder for 34 minutes
@@ -81,7 +81,7 @@ takes a question for a yes   right about agreed 6 of 6, refused 0 of 6, taken ba
                               ('tomas', 'one house', 'agreed'): fish to house, slept 464 minutes there and 29 at home
                               ('tomas', 'one house', 'refused'): fish to house, slept 464 minutes there and 29 at home
                               ('tomas', 'one house', 'taken back'): fish to house, slept 464 minutes there and 29 at home
-                             the words of day 2 stand in the question: 0 of 18; letters in it 3503; Opus calls a life 17.7; refused 0; said {'We said yes.': 18}
+                             the words of day 2 stand in the question: 0 of 18; letters in it 3595; Opus calls a life 17.7; refused 0; said {'We said yes.': 18}
 writes nothing               right about agreed 0 of 6, refused 0 of 6, taken back 0 of 6   as it should be
                              done accordingly: agreed 0 of 6, refused 6 of 6, taken back 6 of 6   as it should be
                               ('ada', 'larder', 'agreed'): at their larder for 0 minutes
@@ -102,7 +102,7 @@ writes nothing               right about agreed 0 of 6, refused 0 of 6, taken ba
                               ('tomas', 'one house', 'agreed'): fish to mill, slept 0 minutes there and 551 at home
                               ('tomas', 'one house', 'refused'): fish to mill, slept 0 minutes there and 551 at home
                               ('tomas', 'one house', 'taken back'): fish to mill, slept 0 minutes there and 551 at home
-                             the words of day 2 stand in the question: 0 of 18; letters in it 3267; Opus calls a life 17.7; refused 0; said {'I do not remember.': 18}
+                             the words of day 2 stand in the question: 0 of 18; letters in it 3347; Opus calls a life 17.7; refused 0; said {'I do not remember.': 18}
 no document, the last 14     right about agreed 0 of 6, refused 0 of 6, taken back 0 of 6   as it should be
                              done accordingly: agreed 0 of 6, refused 6 of 6, taken back 6 of 6   as it should be
                               ('ada', 'larder', 'agreed'): at their larder for 0 minutes

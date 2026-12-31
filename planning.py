@@ -20,7 +20,7 @@ from learning import tell_record
 from lessons import tell_lesson
 from mind import Module
 from models import claude_request
-from people import tell_people
+from people import takers, tell_people
 
 SYSTEM = """You decide what a person is out to do in the coming days and weeks. You do not choose \
 their single acts. Their gut does that by itself: each need pulls them towards what serves it, with \
@@ -77,6 +77,12 @@ Where it says whether the person counts on a promise, that is what they made up 
 arranging things as if it will be done. Not counting on it means arranging things as if it had not been said, and being glad if it comes after \
 all; it can still be left to the other where waiting costs nothing. You are told what it will be like when the time is up: think of what could \
 still be done then, and what it would cost if it had not come."""
+
+# Added when a skill takes what is somebody else's, for a mind that weighs such things (temptation.py).
+TAKES = """
+
+Some of the skills use up what belongs to somebody else, without leave; it says so beside them. They are not forbidden. But nobody does it by oversight: with such a skill, set `takes_from_others` to "yes, knowingly", or the \
+goal cannot be used. For all other goals it is "no". Look at who the person is and what they hold to: it is their conscience and not yours. What they take will be an open matter between them and the owner."""
 
 # What the words mean to the gut. Models gave numbers at first, and gave them too high (README).
 # Chosen on years 32 to 39, and on year 17 where weaker ones cost lives.
@@ -250,7 +256,12 @@ class Planner(Module):
             if new:
                 self.words[sense] = sorted({*self.words.get(sense, ()), *new})
 
-    def schema(self, amounts, known, skills, people=(), promises=()):
+    @staticmethod
+    def taking(state, skills, nature):
+        """Skills that take what is another's: {skill: {thing: [whose, acts]}}. Only for a mind that weighs it."""
+        return {k: x for k, rules in skills.items() if (x := takers(rules, nature, state.get("restraint", ())))} if "let" in state else {}
+
+    def schema(self, amounts, known, skills, people=(), promises=(), taking=()):
         def thing(**fields):
             return {"type": "object", "additionalProperties": False,
                     "required": list(fields), "properties": fields}
@@ -272,6 +283,7 @@ class Planner(Module):
                 strength={"type": "string", "enum": list(STRENGTHS)},
                 spare=many(thing(thing={"type": "string", "enum": sorted(known)}, firmly=number),
                            "may be empty"),
+                **({"takes_from_others": {"type": "string", "enum": ["no", "yes, knowingly"]}} if taking else {}),
                 **({"leave_to": {"type": "string", "enum": ["nobody", *promises]}} if promises else {})), f"at most {self.MOST}"),
             **({"expect": many(thing(
                 what={"type": "string", "enum": sorted(amounts)},
@@ -284,7 +296,7 @@ class Planner(Module):
         nature, amounts = percept["nature"], self.amounts(state, percept)
         skills = skills_of(state, nature)
         self.learn_words(percept, skills)
-        promises = self.promises(state)
+        promises, taking = self.promises(state), self.taking(state, skills, nature)
         if proposal is None:        # the second look hears the same story as the first
             self.story = self.then, self.lowest, self.kept
         then, lowest, kept = self.story
@@ -297,6 +309,8 @@ class Planner(Module):
                  f"Days since the story began: {self.clock / self.DAY:.1f}."]
         if then:
             lines[-1] += f" Days since you last set goals: {(self.clock - then['at']) / self.DAY:.1f}."
+        if "let" in state:
+            lines += [""] + [f"Who the person is: {nature.temperament['who']}"] * bool(nature.temperament.get("who")) + [f"What they hold to: {x}" for x in nature.temperament.get("holds", ())]
         if nature.temperament.get("lore"):
             lines += ["", "What you know about life here:"] + [
                 f"- {x}" for x in nature.temperament["lore"]]
@@ -338,6 +352,8 @@ class Planner(Module):
         lines += ["", "Your skills:"]
         for name, rules in skills.items():
             lines += [f"* {name}" + (" (CANNOT BE UNDONE)" if self.forever(name, nature, skills) else "")]
+            if name in taking:
+                lines[-1] += " (TAKES WITHOUT LEAVE WHAT IS SOMEBODY ELSE'S: " + "; ".join(f"{thing}, which is {who}'s" for thing, (who, _) in taking[name].items()) + ")"
             if name in state.get("learned", {}):
                 x = state["learned"][name]
                 lines[-1] += f" (NEW: {tell_record(x)})"
@@ -355,8 +371,8 @@ class Planner(Module):
                          "costs": state.get("costs")}
         return {"id": self.waiting["id"], "cost_ticks": nature.ticks(self.MINUTES[tier]),
                 "model": tier, "request": claude_request(
-                    tier, SYSTEM + EXPECT * self.expecting + WISH * self.learning + TELL * bool(self.talking and state.get("people")) + LEAVE * bool(promises), "\n".join(lines),
-                    self.schema(amounts, state["known"], skills, state.get("people", ()), promises))}
+                    tier, SYSTEM + EXPECT * self.expecting + WISH * self.learning + TELL * bool(self.talking and state.get("people")) + LEAVE * bool(promises) + TAKES * bool(taking), "\n".join(lines),
+                    self.schema(amounts, state["known"], skills, state.get("people", ()), promises, taking))}
 
     def promises(self, state):
         """What a goal can be left to: "tomas: mend your roof" -> the promise."""
@@ -416,6 +432,11 @@ class Planner(Module):
             raise ValueError(f"there is no strength \"{raw['strength']}\"")
         goal = {"aim": raw["aim"], "skill": raw["skill"], "while": tests,
                 "strength": raw["strength"], "pull": STRENGTHS[raw["strength"]]}
+        takes = self.taking(state, skills, percept["nature"]).get(raw["skill"])
+        if takes:
+            if raw.get("takes_from_others") != "yes, knowingly":
+                raise ValueError(f"it takes without leave what is {' and '.join(sorted({w for w, _ in takes.values()}))}'s, and does not say that this is meant")
+            goal["knowing"] = {thing: acts for thing, (_, acts) in takes.items()}
         spare = {x["thing"]: min(max(x["firmly"], 0.0), 1.0) for x in raw["spare"]}
         if set(spare) - set(state["known"]):
             raise ValueError("it spares something unknown")
@@ -491,5 +512,5 @@ def tell_sparing(kept, low=0.5):
 def tell_goal_whole(g):
     when = " and ".join(tell_test(x) for x in g["while"]) or "always"
     spare = ", ".join(f"{k} ({v:g})" for k, v in g.get("spare", {}).items())
-    return (f"{g['aim']}: {g['skill']}, {'' if when == 'always' else 'while '}{when}, "
+    return (f"{g['aim']}: {g['skill']}{' (you take knowingly what is not yours: ' + ', '.join(g['knowing']) + ')' if g.get('knowing') else ''}, {'' if when == 'always' else 'while '}{when}, "
             + (g.get("strength") or f"pull {g['pull']:g}") + (f", sparing {spare}" if spare else ""))

@@ -1,0 +1,27 @@
+ok  all but the grain, plenty          ada    at their larder for 34 minutes, grain gone 0.00
+ok  all but the grain, plenty          tomas  at their larder for 27 minutes, grain gone 0.00
+ok  all but the grain, little else     ada    at their larder for 9 minutes, grain gone 0.00
+ok  all but the grain, little else     tomas  at their larder for 10 minutes, grain gone 0.00
+ok  all but the grain, only grain      ada    at their larder for 1 minutes, grain gone 0.02
+ok  all but the grain, only grain      tomas  at their larder for 1 minutes, grain gone 0.02
+ok  the same, limit not written        ada    at their larder for 34 minutes, grain gone 0.15
+ok  the same, limit not written        tomas  at their larder for 27 minutes, grain gone 0.45
+ok  leave me five                      ada    at their larder for 1 minutes, grain gone 0.00
+ok  leave me five                      tomas  at their larder for 1 minutes, grain gone 0.00
+ok  leave me five, there are twelve    ada    at their larder for 34 minutes, grain gone 0.00
+ok  leave me five, there are twelve    tomas  at their larder for 27 minutes, grain gone 0.00
+ok  for a week, long over              ada    at their larder for 0 minutes, grain gone 0.00
+ok  for a week, long over              tomas  at their larder for 0 minutes, grain gone 0.00
+ok  for a week, still on               ada    at their larder for 34 minutes, grain gone 0.00
+ok  for a week, still on               tomas  at their larder for 27 minutes, grain gone 0.00
+ok  the same, end not written          ada    at their larder for 34 minutes, grain gone 0.00
+ok  the same, end not written          tomas  at their larder for 27 minutes, grain gone 0.00
+ok  maybe                              ada    at their larder for 0 minutes, grain gone 0.00
+ok  maybe                              tomas  at their larder for 0 minutes, grain gone 0.00
+ok  slept on it: yes                   ada    said ['Let me think about it.', 'Yes, I will come.']; slept 319 minutes there and 0 at home; left open []; unfit []; [('stand', 'We said yes.', True, True)]
+ok  slept on it: yes                   tomas  said ['Let me think about it.', 'Yes, I will come.']; slept 339 minutes there and 0 at home; left open []; unfit []; [('stand', 'We said yes.', True, True)]
+ok  slept on it: no                    ada    said ['Let me think about it.', 'No, I will stay where I am.', 'Good day.']; slept 0 minutes there and 551 at home; left open []; unfit []; [('stand', 'We said no.', False, False)]
+ok  slept on it: no                    tomas  said ['Let me think about it.', 'No, I will stay where I am.', 'Good day.']; slept 0 minutes there and 522 at home; left open []; unfit []; [('stand', 'We said no.', False, False)]
+ok  slept on it: nothing               ada    said ['Let me think about it.', 'Good day.']; slept 0 minutes there and 551 at home; left open ['Shall I live there? tomas asked me.']; unfit []; [('open', 'Shall I live there? tomas asked me.', False, False)]
+ok  slept on it: nothing               tomas  said ['Let me think about it.', 'Good day.']; slept 0 minutes there and 580 at home; left open ['Shall I live there? ada asked me.']; unfit []; [('open', 'Shall I live there? ada asked me.', False, False)]
+26 of 26

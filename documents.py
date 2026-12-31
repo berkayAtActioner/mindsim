@@ -75,7 +75,7 @@ class Documents(Impressions):
             who = [n for n in sorted(state.get("people", {})) if self.touched(n, state)]
             if who:
                 thoughts = [self.think(who, state, percept)]
-        return {"thoughts": thoughts, "documents": self.of, "agreed": agreed.in_force(self.of, percept["nature"].temperament), "night_says": self.to_tell}
+        return {"thoughts": thoughts, "documents": self.of, "agreed": agreed.in_force(self.of, percept["nature"].temperament, self.clock), "night_says": self.to_tell}
 
     def touched(self, who, state):
         """Did anything pass between the two since the document was written? To have seen the other fishing is not enough."""
@@ -102,15 +102,19 @@ class Documents(Impressions):
         return so
 
     def note(self, x, state, percept):
-        """Written down in the middle of the day by whoever spoke. It rests on what was said just now."""
-        who = x["with"]
+        """Written down in the middle of the day by whoever spoke. It rests on what was said just now, and on what the lines it replaces rested on:
+        the yes comes today, and the offer came yesterday."""
+        who, before = x["with"], []
         for i in x["ends"]:
             if i in self.of.get(who, {"lines": {}})["lines"]:
+                before += self.of[who]["lines"][i]["on"]
                 self.strike(who, i)
         if x["so"]:
             said = [d for d in state["people"].get(who, {"dealings": ()})["dealings"][-20:] if d["how"] == "said" and self.clock - d["when"] <= self.NOTED][-4:]
+            before = [d for d in state["people"].get(who, {"dealings": ()})["dealings"] if d["id"] in before and d not in said]
+            said = before + said
             own = all(d["by"] == "me" for d in said)
-            switches = agreed.fitting(x, who, percept["nature"], {**state.get("known", {}), **percept["seen"]}, x["section"], own)
+            switches = agreed.fitting(x, who, percept["nature"], {**state.get("known", {}), **percept["seen"]}, x["section"], own, self.clock)
             self.write(who, x["section"], x["so"], [d["id"] for d in said], own, switches)
 
     # ---- the night
@@ -125,11 +129,13 @@ class Documents(Impressions):
             parts += ["", f"==== {who} ====", f"The document about {who} until now:"]
             for s, title in SECTIONS.items():
                 rows = [(i, x) for i, x in doc["lines"].items() if x["section"] == s]
-                parts += [f"{s} ({title}; at most {MOST[s]} lines):"] + ([f"- [{i}] {x['so']} (written {how_long_ago(self.clock - x['since'])}, rests on {', '.join(x['on']) or 'nothing'}{''.join('; ' + y for y in agreed.tell_switches(x, who))}{'; NOT IN FORCE, because ' + x['unfit'] if x.get('unfit') else ''})" for i, x in rows] or ["- nothing"])
+                parts += [f"{s} ({title}; at most {MOST[s]} lines):"] + ([f"- [{i}] {x['so']} (written {how_long_ago(self.clock - x['since'])}, rests on {', '.join(x['on']) or 'nothing'}{''.join('; ' + y for y in agreed.tell_switches(x, who, self.clock))}{'; NOT IN FORCE, because ' + x['unfit'] if x.get('unfit') else ''})" for i, x in rows] or ["- nothing"])
             parts += ["", "Promises, as counted:"] + ([f"- {x}" for x in tell_promises(state, who, self.clock)] or ["- none"])
             parts += (["", "What the older lines rest on:"] + show(old) if old else []) + ["", "What this day brought, the latest last:" if last >= 0 else "What was between you so far, the latest last:"] + show(new)
             left = [tell_matter(m, self.clock) for m in state.get("matters", ()) if m["with"] == who and m["kind"].startswith("asked")]
             parts += ["", "Asked, and not settled yet:"] + [f"- {x}" for x in left] if left else []
+            took = [tell_matter(m, self.clock) for m in state.get("matters", ()) if m["with"] == who and m["kind"] == "taken by me"]
+            parts += ["", "Taken without leave, and not put right. Only the person knows of it, unless it says that the other saw it:"] + [f"- {x}" for x in took] if took else []
             asked[who] = {"ids": [e[0] for e in old + new], "mine": [e[0] for e in old + new if e[4] == "me" and e[5]], "since": last}
             self.last[who] = self.clock
         self.count += 1
@@ -138,7 +144,7 @@ class Documents(Impressions):
         lines += [f"What they hold to: {x}" for x in profile.get("holds", ())] + ["", '"You" is the person.'] + parts
         thing = lambda **p: {"type": "object", "additionalProperties": False, "required": list(p), "properties": p}
         text, one_of, many = {"type": "string"}, lambda x: {"type": "string", "enum": list(x)}, lambda x: {"type": "array", "items": x}
-        switches = agreed.fields(profile, state.get("known", {}), True)
+        switches = agreed.fields(percept["nature"], state.get("known", {}), True)
         entry = one_of(dict.fromkeys(i for x in asked.values() for i in x["ids"]))
         had = [i for who in people for i in self.of.get(who, {"lines": {}})["lines"]]
         return {"id": self.waiting["id"], "cost_ticks": percept["nature"].ticks(self.MINUTES), "model": "opus", "request": claude_request("opus", SYSTEM, "\n".join(lines), thing(
@@ -163,14 +169,14 @@ class Documents(Impressions):
                 done["dropped"] += 1
             elif x["do"] == "change":
                 so, on, own = self.text(x["so"]), *self.rests(x["on"], asked["asked"][who], line["section"])
-                switches = agreed.fitting(x, who, nature, known, line["section"], own)
+                switches = agreed.fitting(x, who, nature, known, line["section"], own, self.clock)
                 self.strike(who, x["line"])
                 self.write(who, line["section"], so, on, own, switches)
                 done["changed"] += 1
         def new(x):
             who, section = x["person"], x["section"]
             so, on, own = self.text(x["so"]), *self.rests(x["on"], asked["asked"][who], section)
-            switches = agreed.fitting(x, who, nature, known, section, own)
+            switches = agreed.fitting(x, who, nature, known, section, own, self.clock)
             have = [y for y in self.of.get(who, {"lines": {}})["lines"].values() if y["section"] == section]
             if any(y["so"] == so for y in have):
                 raise ValueError("it is there already")

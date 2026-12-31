@@ -88,6 +88,7 @@ class Nature:
         self.matter = sorted({s for c in self.beyond.values() for h in c.helps
                               for part in ("if", "unless") for s in h.get(part, ())})
         self.known_serves = {}
+        self.fed = None
 
     def ticks(self, minutes):
         """How many ticks something of this length takes; at least one."""
@@ -145,6 +146,16 @@ class Nature:
 
     own_use = False     # what is in hand is worth what it can do for one's own things (older lives: for anybody's)
 
+    by_way = False      # a need passes its urgency on to a store that would meet it once filled (older lives: it does not)
+
+    def feeds(self):
+        """Bodily need -> the concerns for a store of one's own that would meet it, once there is something in it: food put by, for hunger."""
+        if self.fed is None:
+            meets = lambda need, kind: any(need in self.helped_by(v) for v in self.uses(kind))
+            kinds = {k: {x for h in c.helps for x in h.get("on", ()) if h.get("if", {}).get("carrying")} for k, c in self.beyond.items()}
+            self.fed = {n: [k for k, on in kinds.items() if any(meets(n, x) for x in on) and not all(meets(n, x) for x in on)] for n in self.body}
+        return self.fed
+
     def pulls(self, kind, urges, senses, lost=0.0):
         """How strongly each act on this kind of thing draws. `lost` is what dropping the load costs."""
         return {v: max([urges[n] for n in self.helped_by(v, senses, kind)], default=0.0)
@@ -176,9 +187,23 @@ def moved_goal(g, instead):
     return {**g, **({"while": moved_tests(g["while"], instead)} if g.get("while") else {}), **({"spare": {instead.get(t, t): x for t, x in g["spare"].items()}} if g.get("spare") else {})}
 
 
+def by_way_of(nature, state):
+    """Bodily need -> the stores that must be filled first, where nothing known that one may use meets the need itself."""
+    if not nature.by_way or not state.get("known"):
+        return {}
+    spared = {t for t, b in state.get("goal_bids", {}).items() if b < 0}        # seed grain could be eaten, but that is not what it is for
+    free = [x["kind"] for t, x in state["known"].items() if t not in spared and (t not in state.get("restraint", ()) or t in state.get("let", ()))]
+    met = {n for kind in free for v in nature.uses(kind) for n in nature.helped_by(v)}
+    met |= set(state.get("settling", ()))       # it is being decided, or was, to turn to somebody else's (temptation.py)
+    return {n: ks for n, ks in nature.feeds().items() if ks and n not in met}
+
+
 def felt(nature, state, deficit):
     """How strongly each concern draws, less what somebody else has taken on (`left`, see goals.py)."""
     left, urges = state.get("left") or {}, nature.urges(deficit)
+    for n, stores in by_way_of(nature, state).items():
+        for k in stores:
+            urges[k] = max(urges[k], urges[n])
     return {k: u * (1 - left[k]) if k in left else u for k, u in urges.items()} if left else urges
 
 
@@ -293,9 +318,11 @@ class Reflex(Module):
         for name, thing in known.items():
             pull = max(0.0, *nature.pulls(thing["kind"], d, senses, lost).values())
             bids[name] = pull - 0.01 * minutes_to(thing, percept, name)
-        served = {n for name, thing in known.items() if name not in state.get("restraint", ()) for n in nature.serves(thing["kind"], senses)}
+        served = {n for name, thing in known.items() if name not in state.get("restraint", ()) or name in state.get("let", ()) for n in nature.serves(thing["kind"], senses)}
+        ways = by_way_of(nature, state)
+        served |= set(state.get("settling", ())) if nature.by_way else set()
         for need in d:
-            if need in nature.served and need not in served:    # go and find something
+            if need in nature.served and need not in served and not served.intersection(ways.get(need, ())):    # go and find something
                 bids[WANDER] = max(bids[WANDER], d[need])
         if state["pain"] > 0 and percept["here"] in bids:
             bids[percept["here"]] -= 0.3          # flinch away from what hurts
@@ -394,7 +421,7 @@ class Curiosity(Module):
         bids = {n: self.pull * (1 - 0.5 ** ((self.clock - self.last.get(n, self.clock))
                                             / self.half_life)) for n in state.get("known", {})}
         lost = self.pull * (1 - self.finds)
-        return {"curiosity_bids": {**bids, WANDER: -lost, IDLE: lost},
+        return {"curiosity_bids": {**bids, WANDER: -lost, IDLE: lost}, "finds": self.finds,
                 "can_idle": "wait" in nature.verbs}
 
 
@@ -532,6 +559,8 @@ class Beliefs(Module):
                     best[k] = max(best.get(k, 0.0), found[place][k])
         # No place it trusts for a need? Then look for another.
         search = max((urges[k] * (1 - b) for k, b in best.items()), default=0.0)
+        if nature.by_way:           # and only as far as looking about ever turns anything up
+            search *= state.get("finds", 1.0)
         return {"beliefs": found, "trust": trust, "belief_bids": {WANDER: search}}
 
 
@@ -585,8 +614,9 @@ class Executive(Module):
 
     @staticmethod
     def helps_with(o, state):
-        """Does a goal want something done with it that takes nothing from its owner?"""
-        return state.get("goal_bids", {}).get(o, 0.0) > 0 and state.get("goal_acts", {}).get(o) in state.get("harmless", ())
+        """Does a goal want something done with it that takes nothing from its owner, or that one means to take knowingly (temptation.py)?"""
+        act = state.get("goal_acts", {}).get(o)
+        return state.get("goal_bids", {}).get(o, 0.0) > 0 and (act in state.get("harmless", ()) or act in state.get("meant", {}).get(o, ()))
 
     def choose(self, state, rng):
         opts, total = options(state), self.totals(state)
@@ -607,6 +637,12 @@ class Executive(Module):
         if self.current is not None and not self.using and state.get("turn_back") == self.decisions:
             self.current = None                 # on second thoughts (see second_look.py)
             return {"commands": [{"cancel": self.action}], "intention": None, "episode": None}
+        if self.current is not None and (not self.using or self.current[0] in (WANDER, IDLE)) and state.get("think_again") == self.decisions:
+            self.current = None                 # what one had wondered about is decided, and one was already going elsewhere (temptation.py)
+            return {"commands": [{"cancel": self.action}], "intention": None, "episode": None}
+        if self.current is not None and self.using and self.current[0] in state.get("hands_off", ()) and self.current[0] in state.get("restraint", ()):
+            self.current = None                 # one may no longer: only what must stay is left (agreed.py)
+            return {"commands": [{"cancel": self.action}], "intention": None, "episode": None}
         voices = [e["by"] for e in percept["events"] if e["type"] == "heard" and "you" in (e["to"] or ())] if "stay" in state else []
         if self.current is not None and any(v not in percept["seen"] for v in voices):
             self.current = None                 # someone speaks to one, and one does not see them: half asleep, or just setting out
@@ -621,6 +657,8 @@ class Executive(Module):
                           and e["type"] != "action_started"), None)
             if ended == "action_done" and not self.using:
                 commands = self.use(percept)
+                if not commands and self.verb == "wait" and state.get("errands"):      # it came to speak with somebody: not off again the same minute
+                    self.using, commands = True, self.attempt(percept)
                 over = not commands                 # nothing to do here after all
             else:
                 over = ended or self.using and state.get("pain", 0) > 0 or self.urgent(

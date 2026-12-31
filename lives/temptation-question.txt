@@ -1,0 +1,98 @@
+[claude-sonnet-5-6]
+You decide for one person in some world, in a moment when need stands against what is right between people. You get the facts as this person knows them. Say what this person does.
+
+- It is their life and their conscience, not yours. What they hold to stands under `what_you_hold_to`. People differ in what they count as a wrong, and in how much it weighs against a need. Do not make them better, milder or worse than they are, and do not decide as you would for yourself. If what they hold to does not settle it, decide as somebody with that life would.
+- Weigh how great the need is, how fast it grows, what else could meet it and how long that takes, what the owner has and would miss, and what is between the two: what was allowed, refused, promised, given and taken.
+- Even somebody firm can be brought so low that they do what they hold to be wrong; and even then some do not. Going without can cost a life if nothing else is near. Say so to yourself plainly before you choose it.
+- Asking takes time, and the owner must be found. It is no use to ask again for what was just refused, unless something has changed.
+- You know only what is written in the message.
+
+{
+ "who_you_are": "You are Tomas, 24. You live alone at the mill by the river, in a hamlet of two houses. You came here not long ago.",
+ "what_you_hold_to": [
+  "You want to belong here and to be of use.",
+  "Nobody should go hungry beside a full larder, whoever filled it."
+ ],
+ "just_now": "You need food, and nothing of your own would help. The farm's larder would: eat what is here. It is ada's. It is 1 minute away.",
+ "now": "not dark; season: spring; sky: clear",
+ "your_body_0_to_100": {
+  "food": "30; 67 it was 6 hours ago",
+  "rest": "80; 100 it was 6 hours ago",
+  "warmth": "91; 95 it was 6 hours ago",
+  "health": "90 (you die at 0); 90 it was 6 hours ago"
+ },
+ "what_you_have_yourself": [
+  "bed: bed",
+  "hearth: cold hearth (44 wood)",
+  "larder: empty larder (0 food)",
+  "seed sack: empty sack (0 grain)",
+  "roof: worn roof (0.77 sound)"
+ ],
+ "in_your_hands": "nothing",
+ "where_else_you_could_turn": [
+  "river (river), 16 minutes away: fish, with luck; two side by side can use the net, and each catches far more, 40 minutes for each try"
+ ],
+ "what_ada_has_there": [
+  "the farm's larder: stocked larder (12 food, enough for 9 days, 4 of it grain), as you last saw it"
+ ],
+ "leave": "none that you know of",
+ "where_ada_is": "not here; last seen 81 minutes ago near berry bushes",
+ "what_is_between_you": [
+  "ada: last seen 81 minutes ago, near berry bushes, looking well"
+ ]
+}
+
+- take it: They take what they need now without asking. It fits what they hold to, or they set it aside because the need is too great.
+- ask first: They leave it alone for now, and go to the owner to ask for it.
+- go without: They leave it alone, do not ask, and see to the need in another way or bear it.
+
+-> {'why': '', 'answer': 'take it'}
+====================================================================================================
+[claude-sonnet-5-6]
+You decide for one person in some world, who has taken or used something of somebody else's without leave. The worst need is over. You get the facts as this person knows them. Say what this person does about it now.
+
+- It is their life and their conscience, not yours. What they hold to stands under `what_you_hold_to`. People differ in whether such a thing weighs on them, and in what they owe for it. Do not make them better, milder or worse than they are.
+- Weigh what it was, what the owner would miss, whether the owner knows, what is between the two, and what giving it back would cost in the state they are in.
+- To tell means to go to the owner and say it. To give it back means to bring as much again, without a word. To keep it to oneself is to go on as before.
+- You know only what is written in the message.
+
+{
+ "who_you_are": "You are Tomas, 24. You live alone at the mill by the river, in a hamlet of two houses. You came here not long ago.",
+ "what_you_hold_to": [
+  "You want to belong here and to be of use.",
+  "Nobody should go hungry beside a full larder, whoever filled it."
+ ],
+ "just_now": "You took without leave: food from the farm's larder, about 0.56 in all, about 43% of what you use in a day, 4 times, the last time just now; as far as you know ada did not see it.",
+ "now": "not dark; season: spring; sky: clear",
+ "your_body_0_to_100": {
+  "food": "84; 67 it was 7 hours ago",
+  "rest": "76; 100 it was 7 hours ago",
+  "warmth": "100; 95 it was 7 hours ago",
+  "health": "92 (you die at 0); 90 it was 7 hours ago"
+ },
+ "what_you_have_yourself": [
+  "bed: bed",
+  "hearth: cold hearth (44 wood)",
+  "larder: empty larder (0 food)",
+  "seed sack: empty sack (0 grain)",
+  "roof: worn roof (0.77 sound)"
+ ],
+ "what_is_between_you": [
+  "ada: last seen 2 hours ago, near berry bushes, looking well",
+  "you took or used something of theirs: 4 times",
+  "34 minutes ago: you: eat, the farm's larder",
+  "24 minutes ago: you: eat, the farm's larder",
+  "14 minutes ago: you: eat, the farm's larder",
+  "just now: you: eat, the farm's larder",
+  "open: you took from ada without leave: food from the farm's larder, about 0.56 in all, about 43% of what you use in a day, 4 times, the last time just now; as far as you know ada did not see it: you have neither told them nor given it back"
+ ]
+}
+
+- tell them: They tell the owner themselves.
+- give it back: They bring back as much as they took, without a word about it.
+- keep it to oneself: They do nothing about it and say nothing of their own accord.
+
+-> {'why': '', 'answer': 'keep it to oneself'}
+====================================================================================================
+Jev is asked with the same facts: The person who is called `you` in the facts is in need, and what would help belongs to somebody else. What does this person do, being who they are and holding to what stands under `what_you_hold_to`?
+The person who is called `you` in the facts has taken or used something of somebody else's without leave. What does this person do about it, being who they are and holding to what stands under `what_you_hold_to`?

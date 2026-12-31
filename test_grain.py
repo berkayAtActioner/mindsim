@@ -63,7 +63,7 @@ def held(new):
 class PutsAway(unittest.TestCase):
     def test_whoever_counts_on_food_still_puts_away_his_own(self):
         new = lambda **how: life("tomas", "I will bring you something to eat.", "they promise you", "food", gift="grain", **how)
-        now, before = held(new()), held(new(puts_away=False))
+        now, before = held(new()), held(new(puts_away=False, by_way=False))
         self.assertLess(now, 8 * 60)
         self.assertGreater(before, 20 * 60)
 

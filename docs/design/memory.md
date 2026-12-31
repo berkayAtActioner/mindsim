@@ -209,3 +209,15 @@ What I saw in reading every document:
 - Not seen: nights that are all real, unclear or half-hearted agreements, a decision slept on, Jev, notes written while speaking. The words here were plain and the small talk had nothing to do with them, so this was easy.
 
 The first log replays only with the code of its hour; read the `.txt`.
+
+## Built: leave with limits, and harder cases (2026-12-31, no real calls)
+Leave can now say what must stay ("only leave the grain", "leave me five") and for how many days it holds. Code keeps to both:
+- She sees how much of a larder is grain. When only what must stay is left, she is held back again, and stops in the middle of a meal.
+- Leave with an end is over by itself, and so is an *in place of* that rests on it.
+- If the other takes what was to stay, it no longer counts as agreed: it is news, like any other loss.
+- A yes given after a night rests on the offer of the day before as well, not only on one's own "yes".
+
+`documents_check.py harder` (`lives/documents-harder.txt`), 13 cases, each with Ada and with Tomas, one stand-in that writes what a good writer would: 26 of 26. The first full run gave 22: with only what must stay left, she eats for one minute, because
+what lies there is seen on the spot and every module reads the minute before. I then allowed that minute in those two cases; "maybe" and leave that is over stay at nothing. Two cases show that it is the written limit that does it: without it she eats the grain, and goes on after the week.
+
+Not known: whether real models fill in the limits rightly, and whether they take a "maybe" for a yes. The question has changed, so `documents-look-2.jsonl` no longer replays either; read the `.txt`.

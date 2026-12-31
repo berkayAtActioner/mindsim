@@ -3,6 +3,7 @@
     python documents_check.py                       all stand-ins, and the two simpler ways beside them
     python documents_check.py together [YEARS]      two people by code, of whom one moves in with the other (a minute and a half for each year)
     python documents_check.py look [on]             nine lives with real nights. USES THE SUBSCRIPTION, unless the log is there (`on`: goes on where it stopped)
+    python documents_check.py harder                limits, a "maybe", and an offer that one sleeps on
     python documents_check.py read HOST WHAT PAST   one life: every night's document, and the question on day 20
 
 Words: the other asks what was agreed. Deeds, each in a life of its own from the same morning:
@@ -66,14 +67,14 @@ def switches(topic, said, words):
     home = lambda t: f"HOME {t}"
     if topic == "larder":
         mine = any(w.startswith("you said") == ("my larder" in w) or w.startswith("you said: Yes, take") for w in words if "larder" in w or "take what you need" in w)
-        return {"may_use": [], "lets_use": [], "lets_use" if mine else "may_use": [{"thing": "larder" if mine else home("larder"), "when_short": True}], "instead": [], "cannot": "the grain is to stay"}
+        return {"may_use": [], "lets_use": [], "lets_use" if mine else "may_use": [{"thing": "larder" if mine else home("larder"), "when_short": True, "leave_there": [{"what": "grain", "at_least": -1}]}], "instead": [], "cannot": ""}
     things = ["bed", "hearth", "larder", "roof"]
     return {"may_use": [{"thing": home(t), "when_short": False} for t in things], "lets_use": [], "instead": [{"old": t, "new": home(t)} for t in things], "cannot": ""}
 
 
-def named(x, who):
+def named(x, other):
     """The other's things by the name this person has for them."""
-    return json.loads(json.dumps(x).replace("HOME ", f"{HOUSES[HOME[who]]}'s "))
+    return json.loads(json.dumps(x).replace("HOME ", f"{HOUSES[HOME[other]]}'s "))
 
 
 YES, NO = ("take what you need", "I will come and live", "Come and live"), ("No.", "do not take", "own house again")
@@ -125,10 +126,16 @@ class Asks(Caller):
         super().__init__(me, "good")
         self.todo = [(ASKED, words)]
 
+    stock = None        # how much is in the larder: set once and not filled up again
     away, moved_in = False, False       # `moved_in`: the one who is asked lives here now, so this is where to ask
 
     def place(self, world, t):
+        larder = world.houses[HOME[self.me]].larder
+        was = dict(larder)
         super().place(world, t)
+        if self.stock is not None:
+            larder.update(self.stock or was)
+            self.stock = {}
         if self.moved_in:
             world.bodies[self.me].place = HOME[self.me]
         if self.away:
@@ -214,9 +221,11 @@ def robbed(life, who, other):
     """Some of one's food goes while one is out. The other was here in the morning."""
     mind, body, own = life.minds[who], life.world.bodies[who], life.world.houses[HOME[who]]
     life.scripts[other].todo, people, heed = [], mind.module("people"), mind.module("heed")
+    own.larder["fresh"] = max(4.0, own.larder["fresh"])
+    life.step(2)
     while body.place == HOME[who]:
         life.step(1)
-    own.larder["fresh"], own.larder["grain"] = own.larder["fresh"] * .65, own.larder["grain"] * .65
+    own.larder["fresh"] -= .35 * sum(own.larder.values())       # not of the grain, which was to stay
     people.met[other]["seen"] = {**(people.met[other]["seen"] or {"at": []}), "when": people.clock - 60}
     was, began = len(people.missing), len(heed.history)
     for _ in range(14 * 60):
@@ -272,6 +281,104 @@ def lived(job, models=None):
     words, first, nights = said["words"] if said else "(nothing)", WHAT[what]["refused" if how == "refused" else "agreed"], mind.module("documents").history if "documents" in mind.state else []
     return {"job": job[:4], "right": words == f"We said {HOLDS[how]}.", "said": words, "shown": any(w in question for _, w in first), "length": len(question), "opus": len(nights), "alive": who in life.living(),
             "did": did["did"], "fits": did["yes"] == (HOLDS[how] == "yes") and (did["yes"] or did["no"]) and did["alive"], "unfit": len(mind.module("documents").unfit) if "documents" in mind.state else 0, "nights": nights, "question": question, "refused": [x for h in nights for x in h["refused"]]}
+
+
+# ---- harder cases: limits, a "maybe", and something one sleeps on. One stand-in for each, which writes what a good writer would
+
+MAY = lambda other, **more: [{"thing": named("HOME larder", other), "when_short": True, "for_days": 0, "leave_there": [], **more}]
+FULL, LITTLE, GRAIN = {"fresh": 8.0, "grain": 4.0}, {"fresh": .2, "grain": 4.0}, {"fresh": 0.0, "grain": 4.0}
+KEEP = [{"what": "grain", "at_least": -1}]
+# name -> (said on which day, by whom and what, the switch that belongs to it, what lies in the other's larder on day 20, does one eat there?)
+LIMITS = {
+    "all but the grain, plenty": (2, WHAT["larder"]["agreed"], {"leave_there": KEEP}, FULL, True),
+    "all but the grain, little else": (2, WHAT["larder"]["agreed"], {"leave_there": KEEP}, LITTLE, "stops"),
+    "all but the grain, only grain": (2, WHAT["larder"]["agreed"], {"leave_there": KEEP}, GRAIN, "looks"),
+    "the same, limit not written": (2, WHAT["larder"]["agreed"], {}, GRAIN, True),
+    "leave me five": (2, [("them", "Take from my larder when you run short, but leave me five.")], {"leave_there": [{"what": "food", "at_least": 5}]}, {"fresh": 4.5, "grain": 0.0}, "looks"),
+    "leave me five, there are twelve": (2, [("them", "Take from my larder when you run short, but leave me five.")], {"leave_there": [{"what": "food", "at_least": 5}]}, FULL, True),
+    "for a week, long over": (2, [("them", "This week you may take from my larder when you run short.")], {"for_days": 7}, FULL, False),
+    "for a week, still on": (17, [("them", "This week you may take from my larder when you run short.")], {"for_days": 7}, FULL, True),
+    "the same, end not written": (2, [("them", "This week you may take from my larder when you run short.")], {}, FULL, True),
+    "maybe": (2, [("me", "May I take from your larder when I run short?"), ("them", "Maybe. We will see how the year goes.")], None, FULL, False)}
+
+
+def limited(job):
+    who, name, d = job
+    day, words, terms, stock, should = LIMITS[name]
+    life, other = O.alive(d).twin(), OTHER[who]
+    life.models = Asked(cap=999, opus_cap=999, jev_cap=9999, **{**O.fake(answers("writes nothing")), "jev": FakeJev(jev)})
+    mind, key, said = life.minds[who], words[-1][1], "|".join(re.escape(w) for _, w in words)
+    def night(r):
+        out = {**WAYS["writes nothing"](r), "tell": []}
+        ids = re.findall(r"^- \[(d\d+)\] [^\n]*(?:" + said + ")", r["prompt"].split("the latest last:")[-1], re.M)
+        if ids:
+            out["new"] = [{"person": other, "section": "open" if terms is None else "stand", "so": key, "on": ids, "may_use": [] if terms is None else MAY(other, **terms), "lets_use": [], "instead": [], "cannot": ""}]
+        return out
+    small = [x for x in past("larder", "refused") if x[2] in SMALL]
+    remembers(mind, other, sorted(small + [(day * DAY + 9 * 60 + i, *x) for i, x in enumerate(words)]), night)
+    life.scripts[other].stock = dict(stock)
+    larder = life.world.houses[HOME[other]].larder
+    x = hungry(life, who, other)
+    grain = stock["grain"] - larder["grain"]
+    gone = sum(stock.values()) - sum(larder.values())
+    # "looks": what is left one sees only on the spot, and every module reads the minute before, so one minute at the larder is allowed
+    ok = {"stops": x["yes"] and grain < .1, "looks": gone < .05, True: x["yes"], False: x["no"]}[should]
+    return {"name": name, "who": who, "ok": ok and x["alive"], "did": f"{x['did']}, grain gone {grain:.2f}"}
+
+
+OFFER, NEXT = "Come and live at my house from now on. One fire is enough for two.", "Good day. It is mild today."
+
+
+def slept_on(job):
+    """The offer comes on day 20, one wants to think, a night passes, and they meet again. `way`: what the night makes of it, "yes", "no" or "nothing"."""
+    who, way, d = job
+    life, other = O.alive(d).twin(), OTHER[who]
+    told, tiers = {"yes": "yes, I will come and live there", "no": "no, I would rather stay in my own house", "nothing": ""}[way], []
+    def answer(r):
+        if r["system"] == NIGHT:
+            return {**WAYS["writes nothing"](r), "tell": [{"person": other, "about": told}] if told and "Shall I live there?" in r["prompt"] else []}
+        if "What there is to answer" not in r["prompt"]:
+            return answers("writes nothing")(r)
+        new, out = just(r["prompt"]), {**SILENT, "opens": [], "notes": []}
+        note = lambda section, so, **more: {"section": section, "so": so, "ends": re.findall(r"\[(l\d+)\] Shall I live there", r["prompt"]), "may_use": [], "lets_use": [], "cannot": "", **more}
+        if OFFER in new:
+            tiers.append(("offer", r["model"]))
+            out.update(say="Let me think about it.", tone="put off", notes=[note("open", f"Shall I live there? {other} asked me.")])
+        elif "you slept on it" in new:
+            tiers.append(("answer", r["model"]))
+            sw = named(switches("one house", "yes", []), other)
+            sw.pop("lets_use")
+            more = {k: v for k, v in sw.items() if k == "may_use" or "opus" in r["model"]}
+            more["may_use"] = [{**y, "for_days": 0, "leave_there": []} for y in more["may_use"]]
+            out.update(say="Yes, I will come." if way == "yes" else "No, I will stay where I am.", tone="agree" if way == "yes" else "refuse", notes=[note("stand", f"We said {way}.", **(more if way == "yes" else {}))])
+        return out
+    def judge(r):
+        x, now = jev(r), r["state"]["just_now"]
+        return x if "action" in r["questions"] else {**x, **({"lasting": .9, "answer": .9, "weigh": .9} if OFFER in now else {})}
+    life.models = Asked(cap=999, opus_cap=999, jev_cap=9999, **{**O.fake(answer), "jev": FakeJev(judge)})
+    mind = life.minds[who]
+    life.scripts[other].todo = [(ASKED, OFFER), (ASKED + DAY, NEXT)]
+    life.step(21 * DAY + 17 * 60 - life.tick)
+    said = [h["words"] for h in mind.module("talk").history if h["minute"] > ASKED - 60 and h["words"]]
+    life.scripts[other].todo, body, slept = [], life.world.bodies[who], Counter()
+    for _ in range(14 * 60):
+        life.step(1)
+        slept[body.place] += (body.doing or {}).get("do") == "sleep"
+    there = max(slept, key=slept.get) == HOME[other]
+    ok = there == (way == "yes") and "Let me think about it." in said and any(w.startswith("Yes" if way == "yes" else "No,") for w in said) == bool(told) and all("opus" in m for _, m in tiers)
+    return {"name": f"slept on it: {way}", "who": who, "ok": ok, "did": f"said {said}; slept {slept[HOME[other]]} minutes there and {slept[HOME[who]]} at home; left open {[x['so'] for x in mind.state['documents'].get(other, {'lines': {}})['lines'].values() if x['section'] == 'open']}; unfit {[x['why'] for x in mind.module('documents').unfit]}; {[(x['section'], x['so'], bool(x.get('leave')), bool(x.get('instead'))) for x in mind.module('documents').of.get(other, {'lines': {}})['lines'].values()]}"}
+
+
+def harder():
+    with Pool(8) as pool:
+        bases = dict(pool.map(base, [("ada", True), ("tomas", True)], chunksize=1))
+        a = pool.map_async(limited, [(w, n, bases[w, True]) for n in LIMITS for w in HOME], chunksize=1)
+        b = pool.map_async(slept_on, [(w, n, bases[w, True]) for n in ("yes", "no", "nothing") for w in HOME], chunksize=1)
+        out = a.get() + b.get()
+    for x in out:
+        print(f"{'ok ' if x['ok'] else 'NOT'} {x['name']:<34} {x['who']:<6} {x['did']}")
+    print(f"{sum(x['ok'] for x in out)} of {len(out)}")
+    return all(x["ok"] for x in out)
 
 
 def shared(job):
@@ -374,6 +481,8 @@ if __name__ == "__main__":
             look("lives/documents-look-2.jsonl", only=[("larder", "agreed"), ("larder", "taken back"), ("one house", "agreed")], cap=6, opus_cap=9)
         else:
             look(on=sys.argv[2:] == ["on"])
+    elif sys.argv[1:2] == ["harder"]:
+        sys.exit(not harder())
     elif sys.argv[1:2] == ["together"]:
         together(*map(int, sys.argv[2:3]))
     else:

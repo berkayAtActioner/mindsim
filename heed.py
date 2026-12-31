@@ -14,6 +14,7 @@ Not in MODULES: pass it as an extra, together with people.py (`Village(plans=Tru
 """
 import json
 
+from agreed import granted
 from mind import IDLE, PERSON, WANDER, Module
 from models import claude_request, jev_request
 from people import tell_matter, tell_may, tell_people
@@ -228,8 +229,8 @@ class Heed(Module):
             elif e["type"] == "saw":
                 target = e.get("target")
                 touches = ["themselves"] if target == "you" else [f"their {target}"] if target in mine else []
-                agreed = target in lets and e.get("by") in lets[target]
-                see(e["text"] + " (as agreed)" * agreed, "seen", e.get("by"), target == "you", f"{e.get('by')} {e['did']} {target} {e.get('what')}", touches, act=[e["did"], "me" if target == "you" else target])
+                ok = granted(lets, target, e.get("by"), e.get("what"))
+                see(e["text"] + " (as agreed)" * ok, "seen", e.get("by"), target == "you", f"{e.get('by')} {e['did']} {target} {e.get('what')}", touches, act=[e["did"], "me" if target == "you" else target])
         for e in state.get("own_events", ()):
             just = [d for d in state.get("people", {}).get(e["with"], {}).get("dealings", ())[-5:] if d["how"] != "said" and d["when"] >= self.clock - 3]
             # What was just seen being done, or said, or done by oneself, is one thing and not two.

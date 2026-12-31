@@ -26,13 +26,22 @@ Not in MODULES: pass them as extras.
 from goals import Conditions
 from mind import PERSON, Module, minutes_to
 
-KINDS = ("promised me", "promised by me", "asked me", "asked by me")
+KINDS = ("promised me", "promised by me", "asked me", "asked by me", "taken by me")      # the last only with temptation.py
 
 
 def uses_up(nature, verb):
     """Does this act use something up, or only add to it or care for it?"""
     how = nature.verbs.get(verb, {})
     return bool(how.get("serves") or how.get("takes") or how.get("forever"))
+
+
+def takers(rules, nature, held):
+    """What the steps of a skill use up of others' things without leave (`held`: what one is held back from): {thing: [whose, [act]]}"""
+    owner, out = {t: who for who, ts in nature.temperament.get("theirs", {}).items() for t in ts}, {}
+    for verb, thing in (r["do"] for r in rules):
+        if thing in owner and thing in held and uses_up(nature, verb) and verb not in out.setdefault(thing, [owner[thing], []])[1]:
+            out[thing][1].append(verb)
+    return out
 
 
 def near(percept):
@@ -108,7 +117,7 @@ class People(Hands, Module):
             touches = owner == "me" if by != "me" else owner == who
             how = "seen" if not touches else ("used " if uses_up(nature, verb) else "helped ") + ("me" if by != "me" else "them")
             x = {"by": by, "did": verb, "target": target, "what": what, "how": how, "text": text}
-            if how == "used me" and who in lets.get(target, ()) or how == "used them" and target in may:
+            if how == "used me" and agreed.granted(lets, target, who, what) or how == "used them" and target in may and what not in may[target].get("keep", ()):
                 x.update(leave=True, text=f"{text} (as agreed)")
             self.note(who, **x)
             dealt.append({"who": who, "id": f"d{self.noted}", **x})
@@ -168,7 +177,7 @@ class People(Hands, Module):
                 hours, lost = (self.clock - when) / 60, was - v
                 if self.takable(nature, t) and t not in touched | self.spent and lost > 0.05 * most + 3 * usual * hours * was:
                     self.missing.append({"when": self.clock, "thing": t, "what": k, "was": was, "is": v, "since": when, "about": sorted(
-                        n for n, p in self.met.items() if p["seen"] and p["seen"]["when"] >= when - self.LATELY), **({"may": lets[t]} if t in lets else {})})
+                        n for n, p in self.met.items() if p["seen"] and p["seen"]["when"] >= when - self.LATELY), **({"may": ok} if (ok := sorted(n for n in lets.get(t, ()) if agreed.granted(lets, t, n, k, v))) else {})})
                 elif t not in touched and hours >= 1 and was > 0:
                     usual += 0.3 * (max(0.0, lost) / was / hours - usual)
                 self.own[key] = [v, self.clock, usual, max(most, v)]
@@ -182,16 +191,22 @@ class People(Hands, Module):
 
 
 class Restraint(Module):
-    """What belongs to others does not draw one, unless one's life is at stake. It gives way between two levels of the worst vital need."""
+    """What belongs to others does not draw one, unless one's life is at stake. It gives way between two levels of the worst vital need.
+    With temptation.py it does not give way by itself: it holds until one has made up one's mind, and what a plan takes knowingly is not held back."""
     name = "restraint"
     GIVES = (0.4, 0.8)
+    HOLDS = 3.0         # stronger than any need
 
     def step(self, state, percept, rng):
         nature, profile = percept["nature"], percept["nature"].temperament
         worst, (low, high) = max((percept["deficit"][k] for k in nature.vital), default=0.0), self.GIVES
         firm = profile.get("respect", 1.0) * (1 - min(1.0, max(0.0, (worst - low) / (high - low))))
         free = {t for t in (state.get("agreed") or {}).get("may", ()) if agreed.allowed(t, state, nature, {**state.get("known", {}), **percept["seen"]})}
-        return {"restraint": {t: firm for ts in profile.get("theirs", {}).values() for t in ts if t not in free},
+        theirs, let = [t for ts in profile.get("theirs", {}).values() for t in ts if t not in free], state.get("let")
+        over, self.free = getattr(self, "free", set()) - free - set(let or ()), free      # leave that has just ended, or only what must stay is left. What one took for need is finished once begun
+        meant = {} if let is None else {"meant": {t: how for g in state.get("goal_list") or () for t, how in g.get("knowing", {}).items()}}
+        firm_of = lambda t: firm if let is None else 0.0 if t in let or not profile.get("respect", 1.0) else self.HOLDS
+        return {**({"hands_off": sorted(over)} if "agreed" in state else {}), "restraint": {t: firm_of(t) for t in theirs}, **meant,
                 "harmless": [v for v in nature.verbs if not uses_up(nature, v)]}
 
 
@@ -200,6 +215,7 @@ class Matters(Conditions, Module):
     name = "matters"
     LATE = 3 * 1440         # so long after the time it can still be made good
     WAITS = 10              # minutes for what another matter hangs on to be opened: one's own words count only once heard
+    own_read = 0            # the last batch of one's own doings (temptation.py)
     THERE = 0.9             # one can say that nothing happened only after being there for this share of the time
 
     def __init__(self):
@@ -220,6 +236,10 @@ class Matters(Conditions, Module):
             for c in new.get("changes", ()):
                 for m in [m for m in self.open if (m["with"], m["what"]) == (c["with"], c["what"])][:1]:
                     self.settle(m, c["to"], events)
+        if (mine := state.get("own_matters") or {"n": 0})["n"] != self.own_read:
+            self.own_read = mine["n"]
+            for c in mine["changes"]:
+                self.own_doing(c)
         for m in [m for m in self.open if m["kind"] == "promised me"]:        # a yes to what one asked for: from now on it is a promise
             for q in [q for q in self.open if q["kind"] == "asked by me" and q["with"] == m["with"] and q["needs"] and self.same(q["needs"], m["needs"])]:
                 self.settle(q, "answered", events)
@@ -235,7 +255,22 @@ class Matters(Conditions, Module):
                     self.open.append({**x, "state": "open", "steps": None, "from": self.clock, "by": None})
         return {"matters": self.open, "settled": self.over, "own_events": events, "word_given": [
             {"aim": f"keep your word to {m['with']}: {m['what']}", "skill": m["id"], "steps": m["steps"], "pull": percept["nature"].temperament.get("word", 0.7)}
-            for m in self.open if m["kind"] == "promised by me" and m["steps"] and m["state"] == "open" and not m.get("after") and self.clock >= m["from"] - self.way(m, percept)]}
+            for m in self.open if m["kind"] == "promised by me" and m["steps"] and m["state"] == "open" and not m.get("after") and self.clock >= m["from"] - self.way(m, percept)] + [
+            {"aim": f"give back to {m['with']} what you took: {m['what']}", "skill": m["id"], "steps": m["steps"], "pull": percept["nature"].temperament.get("word", 0.7)}
+            for m in self.open if m["kind"] == "taken by me" and m["steps"]]}
+
+    def own_doing(self, c):
+        """What one took without leave stays open until one has told them or given it back. Taking again adds to it."""
+        m = next((m for m in self.open if m["kind"] == "taken by me" and (m["with"], m["what"]) == (c["with"], c["what"])), None)
+        if c["do"] == "give back":
+            if m:
+                m.update(steps=c["steps"], needs=c["needs"], **{"from": self.clock})
+        elif m:
+            m.update(times=m["times"] + 1, much=round(m["much"] + c["much"], 2), last=self.clock, seen=m["seen"] or c["seen"])
+        else:
+            self.count += 1
+            self.open.append({"id": f"m{self.count}", "with": c["with"], "kind": "taken by me", "what": c["what"], "thing": c["thing"], "load": c["load"], "a_day": c.get("a_day"), "times": 1, "much": c["much"], "last": self.clock, "seen": c["seen"],
+                              "needs": None, "trace": None, "steps": None, "state": "open", "rose": [], "then": {}, "from": self.clock, "by": None, "said": self.clock, "there": 0, "minutes": 0, "own": False})
 
     @staticmethod
     def same(a, b):
@@ -330,14 +365,33 @@ class Matters(Conditions, Module):
             self.open.remove(m)
             self.over.append(m)
         m["state"], m["ended"] = how, self.clock
+        if m["kind"] == "taken by me":          # one's own doing is no news
+            m["state"] = "given back" if how == "kept" else how
+            return
         events.append(self.event(m, how, tell_matter(m)))
 
 
 ENDS = {"kept": "it was done", "kept late": "it was done, but late", "taken back": "it was taken back", "answered": "it was answered",
-        "not known": "you do not know whether it was done", "fell away": "nothing came of it, because what it hung on was not done", "said anew": "you agreed on something more exact"}
+        "not known": "you do not know whether it was done", "fell away": "nothing came of it, because what it hung on was not done", "said anew": "you agreed on something more exact",
+        "told": "you have told them", "given back": "you have brought it back"}
+
+
+def worth(much, a_day):
+    """What an amount means to somebody who uses `a_day` of it. A bare number tells nobody how long it lasts."""
+    if not a_day or much < 0.05:
+        return ""
+    return f"enough for {much / a_day:.0f} days" if much >= 1.5 * a_day else "about what you use in a day" if much >= .85 * a_day else f"about {100 * much / a_day:.0f}% of what you use in a day"
+
+
+def tell_taken(m, clock=None):
+    much = f", about {m['much']:.2g} in all" + (f", {w}" if (w := worth(m["much"], m.get("a_day"))) else "") if m["much"] >= 0.05 else ""
+    return f"{m['what']}{much}{f', {m['times']} times' if m['times'] > 1 else ''}" + (f", the last time {how_long_ago(clock - m['last'])}" if clock is not None else "") \
+        + (f"; {m['with']} was there and saw it" if m["seen"] else f"; as far as you know {m['with']} did not see it")
 
 
 def tell_matter(m, clock=None):
+    if m["kind"] == "taken by me":
+        return f"you took from {m['with']} without leave: {tell_taken(m, clock)}: " + (ENDS[m["state"]] if m["state"] in ENDS else "you mean to bring it back" if m["steps"] else "you have neither told them nor given it back")
     who = {"promised me": f"{m['with']} promised you", "promised by me": f"you promised {m['with']}", "asked me": f"{m['with']} asked you",
            "asked by me": f"you asked {m['with']}"}[m["kind"]]
     if m["state"] in ("open", "due"):
@@ -378,7 +432,7 @@ def tell_document(state, name, clock, sections, ids):
     doc, out = state["documents"].get(name, {"lines": {}}), []
     for s in sections or SECTIONS:
         rows = [(i, x) for i, x in doc["lines"].items() if x["section"] == s]
-        out += [f"  {SECTIONS[s]}:"] * bool(rows) + [f"  - {f'[{i}] ' * ids}{x['so']} (since {how_long_ago(clock - x['since'])}{'; only you have said this' if x['own'] else ''}{''.join('; ' + y for y in agreed.tell_switches(x, name))})" for i, x in rows]
+        out += [f"  {SECTIONS[s]}:"] * bool(rows) + [f"  - {f'[{i}] ' * ids}{x['so']} (since {how_long_ago(clock - x['since'])}{'; only you have said this' if x['own'] else ''}{''.join('; ' + y for y in agreed.tell_switches(x, name, clock))})" for i, x in rows]
     return out + [f"  promises, {x}" for x in tell_promises(state, name, clock)]
 
 

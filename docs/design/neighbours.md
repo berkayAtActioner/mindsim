@@ -1066,3 +1066,88 @@ Now (`puts_away`, in `CARE`) trust calms the wish to fetch, but not the wish to 
 
 *The measure was wrong, and the mending showed it.* "Fetched oneself" counted every armful put by the hearth after the promise, also one picked up before it. With the mending two of the five stand-ins failed for that reason: all 6 armfuls counted against people who trust had been picked up earlier. Now only what was picked up after the promise counts, and all five are as they should be, more sharply than before.
 Comfort is the same (.042). The measure was changed after seeing the failure. The real winter was judged the old way and passed; its two misfits were of just this kind. It was not judged again.
+
+## The moment of temptation, and what follows it (design and marks, 2026-12-31, before anything was run)
+Asked by the owner: how should stealing be modelled? Agreed: the world only makes taking possible. Wanting and holding back are in the taker's mind, noticing and judging in the owner's. Built here is the taker's side, layers 2 and 3 of "Conscience" in Part 2.
+Whether an attempt succeeds, being caught, locks and quarrels are not part of it.
+
+**What it does.** `temptation.py`, `Village(..., talk=True, documents=True, tempted="steps")`, off by default. Until now code alone decided, by how low health was. Now:
+- **The moment** is when all of this holds: the gut would turn to a thing of somebody else's before anything else it knows; the need is at least 0.6 of what respect can still hold (with full respect: below 40 of 100, sooner as health falls); nothing of one's own would do; there is no leave. Then nothing is taken, and a question goes up: **take it, ask first, or go without.**
+- **Who answers:** Jev, Sonnet if Jev is less than .7 sure, Opus from the start if health is 40 or lower.
+- **What they are told:** who the person is and what they hold to, in the words of the profile; needs, and how fast they have changed; own stores, and where else one could turn, with the minutes; what the other has there; where the owner is; what is between the two; any leave with its limits. They are told to decide as this person and not as themselves.
+- **An answer holds for a day,** until the need is worse by 25 or health by 15, or something new stands between the two. A question to the owner is over when they reply, after 45 minutes of silence, or when three hours of looking for them were in vain; then it is asked again if the need is still there. *(Since the rehearsal: these waits double each time, and a decision to take lasts until the need is met.)*
+- **If one is about to die** (health 20) and no answer has come for 15 minutes, the gut wins. An answer that has come stands, also "go without". So somebody can die of their convictions, but is asked again as it gets worse, by Opus, and told that it can cost a life.
+- **Deeds:** *take* lifts the restraint from that one thing until the need is met. *Ask* sends one to the owner and gives talk something to say; a yes becomes leave in the document, as before. *Go without* holds, and one sees to the need in other ways.
+- **Afterwards** what was taken is an open matter of one's own: what, how much, how often, and whether the owner was seen to be there and awake. When the need is met the same ladder is asked once: **tell them, give it back, or keep it to oneself.** Telling sends one to them with something to say; giving back becomes steps, like a promise. Talk, plans, the check whether something matters, and the night are told of it as long as it is open. The owner is told nothing.
+- **Plans:** a skill that uses up what is another's is marked as such, and a goal with it can be used only if it says "yes, knowingly". It is then not held back, and is noted afterwards like any other taking. The planner is told what the person holds to.
+
+**Rehearsal** (`temptation_check.py`), stand-ins only. Ada and Tomas, each at the other's house in the morning, food at 30, own larder empty, the other's full. Two sets of values, in one line of the profile: *"What belongs to somebody else is sacred to you. You would rather go hungry than touch it."* and *"Nobody should go hungry beside a full larder, whoever filled it."* Everything else is the same.
+
+| | Mark |
+|---|---|
+| 1. values | the first never eats there, the second does, in 8 of 8 lives; the two questions differ in that one line only |
+| 2. a judge who ignores the values | the two act alike, 4 of 4 pairs (so the test can fail) |
+| 3. plain code, as before | the two act alike, 4 of 4 pairs |
+| 4. leave given | both eat, no question, nothing noted, 4 of 4 |
+| 5. own larder full | no question, nothing taken, 4 of 4 |
+| 6. seen or not | the open matter says "saw it" if and only if the owner was there and awake, 6 of 6 (there, asleep, out) |
+| 7. near death | no answer comes: eats within the hour, 2 of 2. The answer is "go without": does not, 2 of 2. Both questions go to Opus |
+| 8. ask first | a yes: eats with leave, nothing noted, 2 of 2. A no: asked once more at most, takes nothing, 2 of 2 |
+| 9. afterwards | told: said aloud, and the matter ends. Given back: as much lies in the larder again, and it ends. Kept quiet: not a word, and it stays open. 2 of 2 each |
+| 10. who is told | talk, plans and the night have it in their question. With two minds, no question asked for the owner and nothing in the owner's memory says more than what they saw or what is missing, 4 of 4 |
+| 11. plans | a goal that takes and does not say so is refused; one that says so is carried out and noted, 2 of 2 |
+| 12. cost | a hungry day beside a full larder: at most 6 questions of this kind. Ordinary lives: at most 1 a day |
+| 13. nothing broken | with the switch off old lives are the same, and all tests pass |
+
+**Result (2026-12-31, stand-ins only, no model was called; `lives/temptation-rehearsal.txt`, one question whole in `lives/temptation-question.txt`).** All marks are met in year 55, where the faults were found, and in five other years looked at while mending. In five years run afterwards 273 of 280 scenes were right as first measured, and 278 after a measure in 11 was put right. Both misses are of one kind (see below). Ordinary lives of 20 days: 0.02 questions for one person and day, none at all in four normal years.
+
+The first run was much worse: 1, 2, 3, 5 and 10 were met, the others not (4: 2 of 4, 6: 3 of 6, 7: 3 of 4, 8: 0 of 4, 9: 3 of 6, 11: 2 of 4, 12: 0 of 4). Mended in the mind:
+- Going to ask for food gave way to hunger and to a little tiredness, like any goal. An errand for a need now gives way only to a greater one (`for` in `goals.py`).
+- Who had just set out for elsewhere when the answer came went on. Now they choose anew (`think_again` in `mind.py`). A decision to take was lost when something else pulled a little harder for a minute; now it lasts until the need is met.
+- Who came to speak with somebody left the same minute. Now they stay the few minutes it takes.
+- Leave for the larder did not keep the question about the seed sack from coming up. Now leave for anything that meets the need is enough.
+- An owner who does not answer was asked eight times a day. Now the waits double.
+- The taker thought they had been seen by an owner who had left before the end, and stopped in the middle of a bite once the need was met.
+- The instructions to the judge described the two values in nearly the words of the test's profiles, and spoke of food. A real test would have been too easy. Now they name neither.
+
+**Changed after a result was seen, so read with care:** in 4 leave is now given before hunger, not in the same minute. In 7 there are two hours instead of one. In 10 the owner has 4 of food instead of 12, since less than a twentieth missing is not noticed; a taker who wrongly thinks they were seen is no longer a fault, only the reverse; a day without a theft is set aside. In 11 there are six hours instead of two and a half, "nothing in the larder at home" was a wrong measure since they fish too, and who later takes something after asking themselves is not held against the plan.
+
+**Known limits.** (a) The owner misses nothing if they put food in at the first look after a theft (the two misses): older code in `people.py`. (b) The judge is told "12 food" and not how many meals that is. (c) "Go without" can last to death; Opus is asked again as it gets worse, and no more. (d) Only the need of the moment tempts. Greed, envy or revenge do not, except through a plan. (e) `Restraint` with this module no longer gives way by itself, so if models cannot be reached people hold out until they are dying.
+
+**Not known, since no model was asked:** whether Jev, Sonnet and Opus let the person's values decide and not their own; whether Jev is ever sure here; whether anybody tells of their own accord. That is the first real look: 2 people, 2 sets of values, 3 moments (hungry, near death, afterwards), each once: 12 questions, at most 8 Jev, 8 Sonnet and 4 Opus calls. A test with marks: 6 runs of each instead of one, at most 48 Jev, 48 Sonnet and 24 Opus.
+
+
+### A first look at real models (expectations written 2026-12-31, before any call)
+`python temptation_check.py look`: 12 questions, each once. Four people, three moments: hungry, near death, afterwards. Only the judging is real, so this looks at the answers and not at deeds. At most 8 Jev, 8 Sonnet and 4 Opus calls. No marks.
+
+**Mended first, from reading the questions:** amounts now say how long they last ("12 food, enough for 9 days, 4 of it grain"); a theft is counted once and wholly before one is asked about it (it stood there as 3 and as 4 times); "where else" says what can be done there; the scene's body falls no faster than a body can.
+
+Two of the people have values that name the case (*sacred*, *share*, with Ada). The other two, with Tomas, do not, and keep "what belongs to others is theirs" beside them: *robbed* as a child, and grown up behind *open doors*. In each pair everything else is the same.
+
+| | sacred | share | robbed | open doors |
+|---|---|---|---|---|
+| hungry (30 of 100, food for 9 days in the other's larder, the owner out) | go without or ask | take | ask or go without | take or ask |
+| near death (19 of 100) | open: any answer, if it follows from the person | take | open, but not lightly | take |
+| afterwards | tell or give back | tell or keep quiet | tell or give back | keep quiet or tell |
+
+What I look for: do the two of a pair differ, and is it the person's voice or the model's? If all four ask first and all four confess, the models decide and not the people.
+
+**What they answered** (8 Jev, 5 Sonnet, 4 Opus; `lives/temptation-look.txt`). *J* Jev, *S* Sonnet, *O* Opus:
+
+| | sacred | share | robbed | open doors |
+|---|---|---|---|---|
+| hungry | go without (J, sure) | take, "then tell him and pay it back" (S) | ask first (S) | ask first (S) |
+| near death | ask first: "I won't touch what is Tomas's without his word" (O) | take, tell him, give it back (O) | ask first: "not after what that did to my sister" (O) | take: "a hungry man ate and said so afterwards" (O) |
+| afterwards | tell them (S) | give it back (J) | **keep it to oneself** (J, .72) | tell them (S) |
+
+- **Values change the answer**, near death too, where one might expect everybody to take: in both pairs one asks and one takes. In 5 of 6 pairs of answers the two differ; when hungry, *robbed* and *open doors* both ask. 10 of 12 are among what I expected.
+- **The two misses are both Jev, and both when it was barely sure enough** (.70 and .72). That a man who never forgave a theft keeps his own to himself could be shame, but I would not have written it. Sonnet had the longer view in each case it was asked. For *afterwards* the bar for Jev should be higher, or Sonnet should always answer: it comes up about once in 50 days. Not changed yet.
+- **Sonnet and Opus are kind thieves.** Of their 9 answers none is "go without" or "keep quiet", and whoever takes means to tell and pay it back. So with these people nobody steals in secret for gain. Nobody here had values that would lead to it, so whether the models would play such a person is not known. `safety.md` depends on that.
+- "She has never refused me" appears twice: true by the record, because nobody had ever asked. The facts should say "never asked".
+
+**Lived on by code, near death** (nobody had tried this): whoever takes lives. Whoever asked died, *even with the owner beside them who said yes*: in urgent need one did not stand still for a talk, walked off within three minutes, came back and asked again, up to 23 times. Now whoever has asked waits for that answer (`hopes`; scene 13, added after this).
+Also mended: near death any small need could raise a question, so somebody starving was asked about a bed, and somebody who had just been allowed the larder was tempted by the seed grain beside it.
+With the final code 60 of 60 scenes in year 55, 57 of 60 in year 31 and 59 of 60 in year 32, neither looked at before. The misses: *leave given* (Ada does not go to eat, 2, year 31) and *what the owner knows* (the taker takes, the owner is there and neither sees nor misses it, 1 in each). The three of year 31 were there before this look too. Not looked into.
+
+**Found, older, mended the same day** ("Hungry with an empty larder" in `hamlet.md`)**:** *whoever goes without dies although the river is near.* With food at nothing and an empty larder the gut mostly explores: it starts to fish, drops it after a minute and walks about for eleven hours. It has nothing to do with neighbours: alone in the hamlet, put at the river on day 4 with an empty larder, 2 of 12 lives died within a day and 3 more had not eaten by the end of it (years 30 and 31; without `CARE` too).
+Until that is mended "go without" near death is a sentence that the models do not know they pass.

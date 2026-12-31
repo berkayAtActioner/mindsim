@@ -51,6 +51,8 @@ class Neighbours(Hamlet):
              "give": {"text": "give what you carry to someone who is here", "on": ["person"], "minutes": 1},
              "say": {"text": "say something; everyone here hears it"}}
 
+    shows_grain = False     # does one see how much of what is in a larder is grain? (older lives did not)
+
     def __init__(self, homes=None, year=0):
         """`homes`: who lives where, such as {"ada": "house", "tomas": "mill"}."""
         homes = {"ada": "house", "tomas": "mill"} if homes is None else homes
@@ -106,7 +108,7 @@ class Neighbours(Hamlet):
         h, t = self.part(thing)
         if h is None:
             return super().state(thing)
-        return {"larder": lambda: {"food": round(sum(h.larder.values()), 2)}, "seed sack": lambda: {"grain": round(h.seed, 2)},
+        return {"larder": lambda: {"food": round(sum(h.larder.values()), 2), **({"grain": round(h.larder["grain"], 2)} if self.shows_grain else {})}, "seed sack": lambda: {"grain": round(h.seed, 2)},
                 "hearth": lambda: {"wood": round(h.pile, 1)}, "roof": lambda: {"sound": round(h.roof, 2)}}.get(t, dict)()
 
     def together(self, b):

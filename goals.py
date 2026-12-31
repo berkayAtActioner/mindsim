@@ -169,7 +169,7 @@ class Goals(Conditions, Module):
         instead, own = (state.get("agreed") or {}).get("instead"), self.goals
         if instead:             # they may speak of things that others have taken the place of (agreed.py)
             own, skills = [moved_goal(g, instead) for g in own], {k: moved_steps(x, instead) for k, x in skills.items()}
-        goals = state.get("word_given", []) + own
+        goals = state.get("word_given", []) + state.get("errands", []) + own
         self.since = {(g["aim"], g["skill"]): self.since.get((g["aim"], g["skill"]), self.clock)
                       for g in goals}
 
@@ -208,7 +208,7 @@ class Goals(Conditions, Module):
             if step:
                 verb, thing = step
                 # An aim makes the walk worth it: make up for the gut's dislike of distance.
-                give = max((x for n, x in needy.items() if n not in nature.verbs[verb].get("serves", ())), default=0.0)
+                give = max((x for n, x in needy.items() if n not in nature.verbs[verb].get("serves", ()) and not percept["deficit"][n] <= percept["deficit"].get(g.get("for"), -1)), default=0.0)       # an errand for a need gives way only to a greater one
                 walk = 0.01 * minutes_to(known[thing], percept, thing)
                 pull = g["pull"] * (1 - give) + walk * (1 - give if self.wholly else 1)
                 if nature.drops(verb, known[thing]["kind"], percept["senses"]):

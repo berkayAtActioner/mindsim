@@ -97,3 +97,41 @@ existing viewer.
 2. **What may the person die of?** Proposed: only cold, hunger and exhaustion, slowly enough to be noticed.
    Sudden death teaches the mind nothing.
 3. **How hard should it be?** Proposed: survivable by habit, comfortable only by planning.
+
+
+## Hungry with an empty larder (2026-12-31)
+**The fault.** Hungry, nothing at home, the river beside one: many people started to fish, dropped it and walked about, some until they died. The gut looks for what stills hunger *itself*. Here only a filled larder does. The empty one does not, so it took itself for somebody who knows of no food at all,
+and the urge to go and look grows with the need: at the worst .9, against .6 to .8 for fishing. That the river fills the larder was known to it, but only as "food put by", a small concern that does not grow with hunger.
+
+**The mend** (`by_way`, in `CARE`): *a need passes its urgency on.* If nothing known meets a need, but a store of one's own would once there is something in it, then filling that store is as urgent as the need, and as long as one knows how, there is nothing to go and look for. Plain code; it names neither fish nor larder and reads both from what one cares about and what the world says that things are good for.
+
+**Before the mend**, 12 years: of 96 starving 7 die and 10 have not eaten within 6 hours; of 96 hungry 13. So it is rarer than the 5 of 12 that I first saw in two years. Mark 1 first asked for 9 in 10, which was nearly met already; I made it stricter before writing the mend.
+
+**Marks, set before the mend was written** (`starving_check.py`; years 30 and 31 were looked at while searching for the fault):
+
+| | |
+|---|---|
+| 1. the day | from the same mornings in four seasons, 12 years: at most half as many as before are dead after a day, and at most half as many have not eaten within 6 hours although a plain rule (fish, carry home, eat) did |
+| 2. fresh years | the same in 8 other years |
+| 3. whole years | 24 years, goals by hand and a model's: nobody more dies, discomfort no worse than .003 |
+| 4. hard days | storm and spring no worse than .005 |
+| 5. all else | old lives identical without the switch; the rehearsals with two houses as before |
+
+**Result: all five marks hold**, the first one narrowly. With `CARE`; "late" is not fed within 6 hours although the plain rule was:
+
+| | before | now |
+|---|---|---|
+| 12 years (0 to 11), 192 mornings | 5 dead, 17 late | 2 dead, 8 late |
+| 8 fresh years (32 to 39), 128 mornings | 4 dead, 17 late | 1 dead, 7 late |
+| 24 whole years, goals by hand / a model's | discomfort .050 / .044, 24 of 24 alive | .049 / .043, 24 of 24 alive |
+| storm / spring day | .052 / .116 | the same |
+
+The first form gave 7 to 4 dead and 23 to 13 late, not enough. Three things were changed after looking at single days of years 3 to 9, so years 32 to 39 are the ones that count:
+- **The scene was unfair.** The check makes the body hungry from one minute to the next, and the mind took that for the doing of the place where she stood: she fled from the river, and one felt drawn to the well. Mended in the check, for both sides; that is why "before" is 5 and 17 here and not 7 and 23.
+- **What one spares is not food.** The seed grain could be eaten, so hunger counted as met and passed nothing on.
+- **How much looking about promises.** Two or three failed tries at the river, which is ordinary bad luck there, made her doubt the river and search elsewhere, although years of searching had shown her nothing. The wish to search that comes from doubt now counts only as much as looking about has turned up. In a world where searching finds things it stays as it was.
+
+**In two houses.** Whoever wondered whether to take or ask for the other's food now went off to fish meanwhile (temptation scenes 54 of 60). So a need passes nothing on while it is being settled with somebody (`settling` in `temptation.py`); after "go without" it does.
+An answer that comes in the very minute one sets out now makes one choose anew. Scenes: year 55 60 of 60, year 31 60 (before 57), year 32 56 (before 59). Three of the four in year 32 are one case: the answer comes as she starts to fish, she finishes, and takes the food after the hour the scene lasts; with two hours all three are right. The fourth was there before.
+
+**Left:** those who still die have bad luck at the river with hardly any life left; the plain rule loses 25 of 96 of them, since it does not keep warm.
