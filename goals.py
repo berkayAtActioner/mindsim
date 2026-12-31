@@ -130,12 +130,14 @@ class Conditions:
 class Goals(Conditions, Module):
     """Works out the next step of each goal and pulls towards it."""
     name = "goals"
+    wholly = False              # for lives saved before there was a choice
     WORRIES = (0.4, 0.8)        # between these lacks of the worst vital need, the gut takes back what was left to others
 
-    def __init__(self, yields=None):
+    def __init__(self, yields=None, wholly=False):
         """`yields`: (from, to). A goal loses its pull as a bodily need goes from the one lack to the other, if
-        something known can meet that need. None: goals pull the same however hungry one is."""
-        self.yields = yields
+        something known can meet that need. None: goals pull the same however hungry one is.
+        `wholly`: so does what makes up for the walk. If not, the farthest errands pull hardest on somebody hungry."""
+        self.yields, self.wholly = yields, wholly
         self.could = {}             # "verb thing" -> could it be done, when last within reach?
         self.take_nothing_yet()
         self.goals = None           # a list; from the profile at first
@@ -202,7 +204,8 @@ class Goals(Conditions, Module):
                 verb, thing = step
                 # An aim makes the walk worth it: make up for the gut's dislike of distance.
                 give = max((x for n, x in needy.items() if n not in nature.verbs[verb].get("serves", ())), default=0.0)
-                pull = g["pull"] * (1 - give) + 0.01 * minutes_to(known[thing], percept, thing)
+                walk = 0.01 * minutes_to(known[thing], percept, thing)
+                pull = g["pull"] * (1 - give) + walk * (1 - give if self.wholly else 1)
                 if nature.drops(verb, known[thing]["kind"], percept["senses"]):
                     pull -= lost
                 if pull > bids.get(thing, 0.0):

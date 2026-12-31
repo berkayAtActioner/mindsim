@@ -510,9 +510,10 @@ class Executive(Module):
     GAIN = {"reflex_bids": 1.0, "value_bids": 4.0, "habit_bids": 0.5,
             "plan_bids": 1.0, "caution_bids": 1.0, "belief_bids": 1.0, "rule_bids": 1.0,
             "curiosity_bids": 1.0, "goal_bids": 1.0, "upkeep_bids": 1.0,
-            "comfort_bids": 1.0, "second_look_bids": 1.0}
+            "comfort_bids": 1.0, "second_look_bids": 1.0, "enough_bids": 1.0}
     WORTH = 0.1             # a need this nearly met is no reason to act (if it can stay put)
     URGENT = 0.8            # a bodily need this far gone breaks into an errand (with goals only)
+    turns_back = False      # called while setting out: does it go back, or only stop? (older lives only stopped)
     GUT = ("reflex_bids", "value_bids", "habit_bids")   # what a lack of trust weakens
 
     def __init__(self, temperature=0.08):
@@ -526,6 +527,7 @@ class Executive(Module):
         self.decisions = 0
         self.sensed = None       # the senses a tick ago
         self.doubt = 0.0         # 1 when the two best options are equally likely
+        self.left = None         # where it was when it last set out
         self.held_back = None    # what it would have turned to, had a goal not spared it
 
     def totals(self, state):
@@ -569,6 +571,9 @@ class Executive(Module):
         voices = [e["by"] for e in percept["events"] if e["type"] == "heard" and "you" in (e["to"] or ())] if "stay" in state else []
         if self.current is not None and any(v not in percept["seen"] for v in voices):
             self.current = None                 # someone speaks to one, and one does not see them: half asleep, or just setting out
+            if self.turns_back and not self.using and self.left in state.get("known", {}) and self.left not in percept["seen"]:
+                self.current, self.rewards, self.verb = (self.left, state["situation"]), [], "wait"     # back to them, or the answer does not reach them
+                return {"commands": self.command("go_to", target=self.left), "intention": self.left, "episode": None}
             return {"commands": [{"cancel": self.action}], "intention": None, "episode": None}
         if self.current is not None:
             self.rewards.append(state.get("reward", 0.0))
@@ -620,6 +625,7 @@ class Executive(Module):
         nature = percept["nature"]
         if "goals" in state:
             self.at_start = dict(state["deficit"])
+        self.left = next((t for t, x in percept["seen"].items() if x["minutes"] == 0 and x["kind"] != PERSON), self.left)
         self.current, self.rewards, self.using = (choice, state["situation"]), [], False
         if choice == IDLE:
             self.verb = "wait"

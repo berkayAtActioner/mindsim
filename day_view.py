@@ -15,7 +15,7 @@ from lessons import tell_lesson
 from planning import tell_goal_whole
 from villager import discomfort, options, planned
 
-PULLS = {"reflex_bids": "need", "value_bids": "paid off before", "habit_bids": "habit", "goal_bids": "goal", "upkeep_bids": "keep it going", "comfort_bids": "what being there costs", "second_look_bids": "on second thoughts",
+PULLS = {"reflex_bids": "need", "value_bids": "paid off before", "habit_bids": "habit", "goal_bids": "goal", "upkeep_bids": "keep it going", "comfort_bids": "what being there costs", "enough_bids": "until it is enough", "second_look_bids": "on second thoughts",
          "curiosity_bids": "curiosity", "belief_bids": "wants to find out", "caution_bids": "it hurt there",
          "plan_bids": "plan", "rule_bids": "rule"}
 

@@ -11,6 +11,7 @@ from hamlet import DAY, YEAR
 from villager import ADA, Life, discomfort
 from upkeep import Upkeep
 from comfort import Comfort
+from enough import Enough
 from yardstick import MOMENTS, Recalled, day, rest
 
 YIELDS = (0.2, 0.6)         # chosen on years 0 to 7, checked on 32 to 43; (0.35, 0.75) helped half as much
@@ -62,16 +63,18 @@ def one_day(job):
     def gains(life):
         """She gets the abilities as the day begins."""
         mind = life.minds["ada"]
-        mind.module("goals").yields = how.get("yields")
+        mind.module("goals").yields, mind.module("goals").wholly = how.get("yields"), how.get("wholly", False)
         mind.module("comfort").on = how.get("comfort", False)
+        if how.get("enough"):
+            mind.modules.append(Enough())
         if how.get("upkeep"):
             mind.modules.insert(next(i for i, m in enumerate(mind.modules) if m.name == "executive"), Upkeep())
     life = day(bundle, "ada", seed, meet=gains)
     return {**life.day, **rest(life.snapshot(), seed, len(bundle["log"]["ada"]))}
 
 
-def days(pool, seeds=8):
-    ways = {"neither": {}, **IDLE_WAYS}
+def days(pool, ways=None, seeds=8):
+    ways = ways or {"neither": {}, **IDLE_WAYS}
     for moment in ("storm", "spring"):
         bundle = pool.apply(watched, (moment,))
         rows = pool.map(one_day, [(bundle, h, s) for h in ways.values() for s in range(seeds)], chunksize=1)

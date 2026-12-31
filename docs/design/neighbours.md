@@ -909,7 +909,7 @@ It was written down as a known limit when `leave_to` was built. The rehearsal co
 **The same 24 answers and plans lived again** (no calls; `lives/chain-2-mended.txt`): trust +7, deed +7, links 22 of 24. This is after the fact, so a hint and no pass. Of the two runs that do not fit, one plan of Tomas counts on her for the night and rightly fetches a little for the day; one of Ada does not count on him and waits all the same.
 Known limit: a promise of any amount calms the whole worry until its term, however little is brought.
 
-*Seen beside it:* discomfort is .14 to .16 with real plans and about .04 with the stand-in's, whether the wood is fetched or not. Real plans also set goals for food, roof and seed, and those pull so hard that one works hungry and tired beside a full larder. It is the old fault of goals that are too strong. Its remedy (`yields`, `comfort`) is not switched on in the village.
+*Seen beside it:* discomfort is .14 to .16 with real plans and about .04 with the stand-in's, whether the wood is fetched or not. Real plans also set goals for food, roof and seed, and those pull so hard that one works hungry and tired beside a full larder. It is the old fault of goals that are too strong. (I wrote here that the remedy, `yields` and `comfort`, was not switched on in the village. That was wrong: it was, and did not suffice. See the end.)
 
 ### The second pair of the chain with real models: wood or food (2026-12-30; 4 Opus and 48 Sonnet; every word in `lives/chain-3.txt`)
 **Passed**, with new answers and the mended gut; marks as set before.
@@ -931,3 +931,57 @@ So here an opinion does what neither the count nor the recent past does, which t
 *My prediction was wrong:* I had expected this pair to differ less than mended or soured. It differs more (12 against 7), since "always wood, never food" leaves no doubt, and "broken three times, then kept" does.
 
 *What it does not show:* one scene, one morning, six runs of one question each. The pattern was perfect; three times out of three is easier than two out of three. The plan was asked for by the test. Mended or soured has still not been passed with new answers.
+
+### Hungry beside a full larder (cause found, design and marks written 2026-12-30, before the code)
+**A mistake of mine first:** I wrote above, and in the notes, that `yields` and `comfort` are not switched on in the village. They are, and always were (`Village.__init__`). So people go hungry in spite of them.
+
+*The cause*, from single choices in the lives of both pairs: a meal takes the hunger from .48 to .34, and then the roof or the wood pulls harder again, so one gets up. The pull of a need is as large as the lack, so eating and working take turns at the lack where both pull alike, about .4, however full the larder is. The same holds for rest. Goals that give way do not cure it: they move the point and do not remove it.
+People do not eat like that. Whoever has sat down finishes the meal; the walk and the interruption are paid already.
+
+*The mend* (`enough.py`, plain code, no model, for any world): once one has begun to meet a bodily need at some place, that need goes on pulling there as hard as when one began, until it is nearly met (a lack of 0.1) or one leaves. It adds nothing to the wish to begin. Anything that pulls harder still wins, so a fire that dies or a voice breaks in.
+It does not hold for what a goal spares or what is another's: whoever eats their seed grain in need stops as soon as the need allows.
+It costs no more food, since a body uses the same either way. What could suffer: work in short winter light, and errands for others, which now wait until one has eaten.
+
+*Marks, by code, with `enough` against without it:*
+
+| | |
+|---|---|
+| 1. comfort | the 48 real plans of both pairs, 4 lives each, the other never comes: discomfort falls by at least .03 on average, and in each pair |
+| 2. trust | the marks for deeds and links still hold in both pairs (6 of 12; 20 of 24) |
+| 3. promises | test 3 with talk: 12 of 12 lives right |
+| 4. whole years alone | 12 years, goals by hand and a model's: discomfort no worse in either, everyone alive as before, and seed kept in no fewer years than one less |
+| 5. a hard day | the storm of the yardstick: that day no worse by more than .005 |
+
+It stays off by default, so that the logs of both pairs can still be replayed.
+
+**The first try: mark 1 missed** (2026-12-30). Finishing meals (`enough.py`) lowers discomfort by .014 (mended or soured) and .006 (wood or food), where .03 was asked. Marks 2, 4 and 5 hold: trust and deeds are as before, twelve whole years are a little better (-.007 by hand, -.004 with a model's goals), and so is the storm (.064 to .059). So the cause I had named was only a part of it.
+
+*Taken apart* on 16 of the 48 plans: as it was .157; meals finished .150; without the goals for food, roof and seed .060. So it is the goals. Two things about them:
+- They give way from a lack of .2 on and wholly at .6. That was chosen on the years of one who lives alone with few goals; earlier than .2 was never tried.
+- **They gave way only by half.** A goal's pull has a part that makes up for the walk (.01 a minute), and that part did not give way. So somebody hungry was drawn most to what lay farthest: at half past nine, hungry (.39), the ruins half an hour off pull with .49, of which .30 is the walk.
+
+*The second try* (`CARE` in `villager.py`): meals finished, the walk gives way with the goal (`wholly`), and goals give way from .1 to .4. Chosen on years 0 to 7: by hand .070 to .050, with a model's goals .056 to .043, all alive, seed kept, roof .80 against .83 and .90 as before.
+
+*Marks for it, set before it is run on anything else:*
+
+| | |
+|---|---|
+| 1. comfort | the 48 plans: discomfort falls by at least .03 on average and in each pair (16 of these plans were used to find the cause, so the years count for more) |
+| 2. trust | deeds at least 6 of 12 and links at least 20 of 24 in both pairs |
+| 3. promises | test 3 with talk: 12 of 12 lives right |
+| 4. whole years | years 12 to 23, with the hard year 17, and 56 to 67, by hand and with a model's goals: discomfort lower in all four; as many alive; seed kept in no fewer years than one less; the roof no lower than by .05 |
+| 5. hard days | storm and spring of the yardstick: neither worse by more than .005 |
+
+**The second try: the marks, by code** (2026-12-30, no model calls)
+
+| | asked | came |
+|---|---|---|
+| 1. comfort, 48 plans | -.03 | mended or soured .166 to .089, wood or food .147 to .080; held |
+| 2. trust | deeds 6, links 20 | +7 and 22; +9 and 21; held |
+| 3. promises | 12 of 12 | **11 of 12 at first**, 12 of 12 after the mend below |
+| 4. whole years | lower in all four | by hand .072 to .050 and .073 to .051, a model's goals .062 to .045 both times; all alive, seed kept, roof within .05; held |
+| 5. hard days | no worse by .005 | storm .064 to .052, spring .216 to .116; held. The strong agent had .030 and .168 |
+
+*What was wrong with the promises:* he speaks just as she gets up and leaves. She stops, one minute down the path, and from there her answer does not reach him, so a promise is never made. The fault is older than this change (4 answers in 12 years were lost without it, 5 with it) and only luck decides which promise it hits.
+Now whoever is called while setting out goes back (`turns_back` in `mind.py`): 24 of 24 lives right in years 40 to 63, which were looked at for the mend. In fresh years, 64 to 75: 11 of 12, against 9 of 12 the old way. In the one, a broken promise was rightly judged broken, but earlier than the check expects; not looked into further.
+All of it is in `CARE` and off by default, so both chain logs still replay with the same results. It has not been lived with a real model yet: these were plans made by people who had not looked after themselves.

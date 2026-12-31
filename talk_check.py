@@ -1,6 +1,7 @@
 """Does talk arrive, and what does it cost? The rehearsal of step 4 in docs/design/neighbours.md. Stand-ins only, but for `look real`.
 
     python talk_check.py promises [LIVES [FROM]]    test 3 of people_check.py, with his sentences understood through talk.py
+    python talk_check.py caring [LIVES [FROM]]      the same with somebody who looks after herself (CARE in villager.py)
     python talk_check.py two [LIVES [FROM]]         two minds who always have something to say, 20 days
     python talk_check.py days YEAR                  one of the second kind, word by word
     python talk_check.py look [real]                a look at real words: a few sentences said to Ada. `real` asks Sonnet, Opus and Jev
@@ -19,6 +20,7 @@ from people import tell_people
 from people_check import SAID, Tomas, live
 from talk import BE_THERE, NONE, WHICH
 from village import ADA_AND_NEIGHBOUR, TOMAS, Village
+from villager import CARE
 
 SILENT = {"why": "", "say": "", "tone": "say nothing", "opens": [], "closes": []}
 
@@ -87,10 +89,10 @@ def understands(clock):
     return reply
 
 
-def promises(job):
+def promises(job, how=None):
     def make(year, tomas):
         tomas.__class__ = Polite
-        life = Village(year, scripts={"tomas": tomas}, heed="steps", talk=True, seed=year, models=Heard(
+        life = Village(year, scripts={"tomas": tomas}, heed="steps", talk=True, seed=year, **(how or {}), models=Heard(
             cap=9999, opus_cap=999, jev_cap=9999, jev=FakeJev(jev(lambda f: "thank" if "gave" in f["just_now"] else "own words")),
             claude=FakeClaude(understands(lambda: life.minds["ada"].module("talk").clock))))
         return life
@@ -252,8 +254,8 @@ def tell_look(life, stopped):
 
 def main(what, lives, first):
     with Pool(8) as pool:
-        if what == "promises":
-            out, late, n, gone = pool.map(promises, [(y, True, 20) for y in range(first, first + lives)], chunksize=1), [], 0, 0
+        if what in ("promises", "caring"):
+            out, late, n, gone = pool.starmap(promises, [((y, True, 20), CARE if what == "caring" else None) for y in range(first, first + lives)], chunksize=1), [], 0, 0
             for x in out:
                 print(f"year {x['year']}: {'all right' if not x['wrong'] else 'WRONG'} {x.get('script', '')}  calls {x.get('spent')}  not usable: {x.get('refused')}")
                 for w in x["wrong"]:
@@ -283,7 +285,7 @@ if __name__ == "__main__":
         life = both(int(args[1]))
         for t, a, b, w in life.said:
             print(f"day {t // DAY}, {t % DAY // 60:02}:{t % 60:02}  {a} to {b}: {w}")
-    elif args and args[0] in ("promises", "two"):
+    elif args and args[0] in ("promises", "caring", "two"):
         main(args[0], *(int(x) for x in (args[1:] + ["12", "40"][len(args) - 1:])[:2]))
     else:
         print(__doc__)
