@@ -7,9 +7,13 @@
     python two_minds_check.py say STYLE     one winter word by word, and what each of the two holds of it
     python two_minds_check.py read STYLE    every question of that winter, as a model would read it
 
+    python two_minds_check.py look [dry|on] the hard winter once with real models (at most 130 Sonnet, 35 Opus, 200 Jev calls) the first time; after that only replays its log,
+                                            which works only with the code of that day. `dry`: stand-ins. `on`: goes on where it was cut off
+
 The autumn is plain code and nobody speaks. From the evening before winter both minds ask models.
 """
 import json
+import os
 import random
 import re
 import sys
@@ -22,7 +26,7 @@ import ordinary_check as O
 from documents import SYSTEM as NIGHT
 from hamlet import DAY
 from heed import SYSTEM as HEED
-from models import FakeClaude, FakeJev
+from models import CapReached, FakeClaude, FakeJev, ModelError, NotInLog
 from past_check import ADA_AND_NEIGHBOUR, HOME, OTHER, SILENT, TOMAS, WHICH, Asked, Stage, alive, just
 from planning import SYSTEM as PLAN
 from talk import SYSTEM as TALK
@@ -278,7 +282,11 @@ def winter(life, seed=0):
     life.rngs.update({w: random.Random(f"{seed}-{w}") for w in HOME})
     book, start, net = L.Ledger(), life.tick, 0
     while life.tick < END and life.living():
-        life.step(1)
+        try:
+            life.step(1)
+        except (CapReached, ModelError, NotInLog) as e:         # what was lived until then is still told
+            print(f"STOPPED on day {life.tick / DAY:.2f}: {type(e).__name__}: {str(e)[:120]}")
+            break
         book.watch(life)
         net += sum(" at the net " in e.get("text", "") for b in life.world.bodies.values() for e in b.events if e["type"] == "action_done")
     people = {w: life.minds[w].module("people") for w in HOME}
@@ -365,6 +373,46 @@ def one(style, year):
     return life, winter(life)
 
 
+LOOK = "lives/two-minds-94.jsonl"
+
+
+def look(how=None):
+    """One winter with real models. A look: it counts for no mark."""
+    year = YEARS[-1]
+    life = alive(autumn((year, True))[1]).twin()
+    life.models = models("like real ones") if how == "dry" else Asked(LOOK, live=how == "on" or not os.path.exists(LOOK), cap=130, opus_cap=35, jev_cap=200)
+    x = winter(life)
+    print(f"year {year}: {x['alive']} of 2 alive at day {life.tick / DAY:.1f}, discomfort {x['discomfort']:.3f} ({', '.join(f'{w} {discomfort(life.log[w]):.3f}' for w in HOME)}), given {dict(x['gifts'])}, net by two {x['net']}, wood left {x['wood']:.1f}")
+    print(f"calls {x['spent']}, by kind {dict(x['by system'])}\nmarks {x['marks']}, holds 0 to 4: {L.held(x['marks'])}, talks {x['talks']}")
+    print("could not be expressed:", x["cannot"], "\nrefused by code:", x["refused"])
+    print("\n==== what each holds of every promise and request\n" + x["ledger"])
+    print("\n==== as it went\n" + story(life))
+    for w in HOME:
+        print(f"\n==== what {w} remembers of {OTHER[w]} at the end")
+        for i, l in life.minds[w].module("documents").of.get(OTHER[w], {"lines": {}})["lines"].items():
+            print(f"  [{l['section']}] {l['so']}" + "".join(f" <{k}: {l[k]}>" for k in ("leave", "instead", "cannot") if l.get(k)))
+
+
+def story(life, start=START):
+    """Everything said, planned, thought over and given, in order."""
+    out = []
+    for w in HOME:
+        m = life.minds[w]
+        for h in m.module("talk").history:
+            out.append((h["minute"], f"{w} [{h['tier']}, {h['tone']}{'' if h['spoken'] else ', NOT SPOKEN'}]: {h['words'] or '(nothing)'}\n            because: {h['why']}\n            about: {' | '.join(h['about'])}"))
+        for h in m.module("planning").history:
+            out.append((h["minute"], f"{w} PLANS ({h['tier']}), because {h['reason']}\n            {h['thought']}\n" + "\n".join(f"            - {g['aim']} | {g['skill']} | {g.get('pull')} | {g.get('while')}" for g in h["goals"]) + (f"\n            not usable: {h['refused']}" if h["refused"] else "")))
+        for h in m.module("documents").history:
+            out.append((h["minute"], f"{w} AT NIGHT: {json.dumps({k: v for k, v in h.items() if k != 'minute'}, default=str)[:900]}"))
+        for h in m.module("heed").history:
+            if h["level"] != "let it pass" or h["binds"]:
+                out.append((h["minute"], f"{w} heeds ({h['who_judged']}): {h['level']}{', binds' * h['binds']}{', soon' * h['soon']}: {h['text']}"))
+        for d in m.module("people").met.get(OTHER[w], {"dealings": ()})["dealings"]:
+            if d["by"] == "me" and d["how"] not in ("said", "seen"):
+                out.append((d["when"], f"{w} DOES: {d['text']} ({d.get('what')})"))
+    return "\n".join(f"{t // DAY} {t % DAY // 60:02}:{t % 60:02}  {x}" for t, x in sorted(out, key=lambda e: e[0]) if t >= start)
+
+
 def main(args):
     rest, years = [a for a in args if a != "try"], TRY if "try" in args else YEARS
     if not rest:
@@ -375,6 +423,8 @@ def main(args):
         rehearse(years, AMOUNT)
     elif rest == ["doors"]:
         rehearse(years, DOORS)
+    elif rest[0] == "look" and rest[1:] in ([], ["dry"], ["on"]):
+        look(*rest[1:])
     elif rest[0] == "say":
         life, x = one(" ".join(rest[1:]), years[-1])
         print(x["ledger"], x["refused"], x["marks"], x["talks"], x["by system"], sep="\n")

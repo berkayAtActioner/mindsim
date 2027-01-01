@@ -133,6 +133,37 @@ From the stand-in that talks as much as real models did. What the old log cannot
 
 Where it goes in the hard year: about 47 Sonnet calls speak, 12 judge where Jev was unsure, 12 plan; 16 Opus calls are nights, 3 speak, 2 plan. The kind year is surely too low: a stand-in plans only when something happens, and has little to bring up. Last time the real thing took twice the Sonnet calls reckoned. So for the first look at the hard year the limits named above stay: **130 Sonnet, 35 Opus, 200 Jev.**
 
+## The look at one real winter: year 94
+*Written before the first call (2027-01-01). A look: it counts for no mark.* One winter, limits 130 Sonnet, 35 Opus, 200 Jev. `python two_minds_check.py look`.
+
+What I expect: both live. 60 to 100 sentences, more questions than requests, and most promises the same in both heads, with terms the likeliest place to differ. At least one offer of something nobody needs. Something will be agreed that no act can hold (a share of the food, a standing arrangement), and the documents will carry it. Few promises are broken, and those for want of meeting or of wood. I do not expect talks to end by themselves: about a third will reach the limit.
+
+### What came of it (2027-01-01; `lives/two-minds-94.txt`)
+130 Sonnet, 16 Opus and 80 Jev calls. **It stopped at the Sonnet limit on day 41.5, after five and a half of twelve days.** Both were alive. Nobody gave anybody anything. One life, so nothing here is a rate.
+
+**The story.** Tomas's seed sack is empty. He asks for seed and offers work. Ada says she must think, sleeps on it, and offers two measures in spring for mending her roof with boards from the ruins. He agrees, tells her early that he sees only rubble there, and they settle on four armloads of wood if there are no boards. Then it goes round in circles: he says he will search the ruins, later says he did not, apologises, says it again. By day 41 she no longer counts on him.
+
+**The talk itself is good.** They bargain, set limits, refuse, name a way out, own up to a muddle. Both documents hold the agreement with the same terms. What fails is behind the words, as in the first look at talk.
+
+**The circle was made by our code, not by Tomas.** He *went* to the ruins: 13 times between day 38 and day 40, an hour in all. But "search the ruins" has no act in this world, so the model noted it as "be there", and one's own "be there" is kept only by meeting the other person or by waiting out half the time. So each time his mind told him "it was not done", and he believed it, confessed to it and was blamed for it. 41 of the 58 sentences speak of the ruins, the boards or the search (counted by words, the bargain itself included). It also cost him the walks.
+
+Faults, the gravest first:
+1. **Going somewhere to look cannot be kept.** "Be there" means a meeting and nothing else. It needs a second meaning: having been there is enough.
+2. **What one has done oneself is not told to whoever speaks.** They see what the other did, and nothing of where they themselves have been. With that line he could have said "I was there, there is only rubble", whatever the promise said.
+3. **A promise to say something can never be kept.** Ada gave her "straight answer before spring" on day 37. 13 of the 24 notes that code refused are attempts to close this one. It stood open to the end and came to mind again and again.
+4. **One question, two answers.** Opus made Ada's offer; a minute later Sonnet, asked about the same question since her words had not been heard yet, said that she did not know what she could spare. Tomas had to ask which it was.
+5. **"If there are none" is no condition code can hold.** A promise can wait for something to be done, not for something to turn out missing, so the four armloads never became an errand until he said "boards or none".
+6. **Nobody knows that boards run out.** The ruins were empty from the start of winter. Neither those who speak nor those who plan are told that none turn up again once they are gone. That is a lack in what villagers know and no fault of the mind, but it kept the hope alive.
+7. **Each sentence sets off a new plan.** 28 plans in five and a half days, many of them set off by the circle.
+
+**Against what I expected.** Right: both live; terms are where the heads differ; the lasting agreement is carried by the documents. Wrong: that few promises would be broken and only for want of meeting or wood, and that somebody would offer what nobody needs. The ledger has 2 of 8 promises the same in both heads; several of the others are the same promise said again, so the count is harsher than the talk was.
+
+**Comfort.** Over the same days Ada .053 and Tomas .101, against .032 and .041 in silence. Part of that is the walks. One life.
+
+**Calls.** About twice what was reckoned for a whole winter was used in under half of one. How much of it was the circle cannot be told from this life; after the mending, stand-ins that promise to look and to tell should show it first.
+
+**Why no stand-in found it.** They only ever promised to bring things. Real people promise to look, to find out, to tell and to think about it. Lesson: stand-ins need the kinds of promise that real models make, and before blaming a person's character, check where they actually were.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 

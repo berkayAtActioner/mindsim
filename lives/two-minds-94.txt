@@ -1,0 +1,704 @@
+STOPPED on day 41.54: CapReached: all 130 allowed sonnet calls used
+year 94: 2 of 2 alive at day 41.5, discomfort 0.077 (ada 0.053, tomas 0.101), given {}, net by two 1, wood left 65.6
+calls {'sonnet': 130, 'opus': 16, 'jev': 80}, by kind {('sonnet', 'You decide what a person is ou'): 28, ('sonnet', 'You speak for one person in so'): 67, ('jev', 'does it matter'): 79, ('sonnet', 'Someone in some world has just'): 35, ('opus', 'It is night. A person goes ove'): 10, ('opus', 'You speak for one person in so'): 6, ('jev', 'phrase'): 1}
+marks {'deals': 13, 'promises': 8, 'same': 2, 'asked': 4, 'answered': 3, 'due': 2, 'kept': 0, 'talks': 12, 'cut': 4, 'again': 0, 'said': 58, 'turned down': 0, 'no act': 14}, holds 0 to 4: (True, False, True, False, False), talks [5, 6, 6, 3, 4, 7, 5, 5, 7, 5, 3, 2]
+could not be expressed: ['Two measures of seed grain go to Tomas in spring only, in return for the roof or four armloads of firewood; he has no leave to take grain himself.'] 
+refused by code: ['cannot end as answered: give an answer about seed grain before spring', 'cannot end as answered: give an answer about seed grain before spring', 'cannot end as answered: give an answer about seed grain before spring', 'mend my roof with boards from the cottage ruins: that is open already', 'cannot end as said anew: mend my roof with boards from the cottage ruins', 'cannot end as answered: give an answer about seed grain before spring', 'cannot end as answered: give an answer about seed grain before spring', 'cannot end as answered: give an answer about seed grain before spring', 'cannot end as answered: give an answer about seed grain before spring', 'cannot end as answered: give an answer about seed grain before spring', 'cannot end as answered: give an answer about seed grain before spring', 'cannot end as taken back: tell me whether the cottage ruins hold boards or none', 'cannot end as said anew: tell me whether the cottage ruins hold boards or none', 'cannot end as said anew: bring the first of the four armloads of firewood today, if there are no boards', 'mend my roof with boards from the cottage ruins: that is open already', 'cannot end as said anew: mend my roof with boards from the cottage ruins', 'cannot end as said anew: bring the first of the four armloads of firewood today, if there are no boards', 'cannot end as answered: give a straight answer about seed grain before spring', 'cannot end as answered: give a straight answer about seed grain before spring', 'cannot end as said anew: give two measures of seed grain come spring', 'cannot end as answered: give a straight answer about seed grain before spring', 'cannot end as said anew: give two measures of seed grain come spring', 'cannot end as answered: give a straight answer about seed grain before spring', 'cannot end as said anew: give two measures of seed grain come spring']
+
+==== what each holds of every promise and request
+day 36 10:22 request, tomas to ada: "Ada, my seed sack is empty and I'll need to sow come spring. Do you have any grain to spare, or know where I might get some? I'd gladly help you with wood or other work in return."
+      tomas: nothing
+      ada: spare some seed grain for spring, for wood or work [ada give tomas grain; no term] -> answered
+      NOT ANSWERED within a day
+day 36 10:32 promise, ada to tomas: "All right. I'll look at what I've got and give you a straight answer before spring."
+      ada: give an answer about seed grain before spring [no act; no term] -> open
+      tomas: give a straight answer about seed grain before spring [no act; no term; not counted on] -> open
+      DIFFERENT: act
+day 37 10:20 promise, ada to tomas: "I haven't forgotten about the seed, Tomas. I don't yet know what I can spare, but you'll have a straight answer from me before spring."
+      ada: give 2 measures of seed grain in spring [ada give tomas grain; by day 49 22:18; only after: mend my roof with boards from the cottage ruins] -> open
+      tomas: give two measures of seed grain come spring [ada give tomas grain; no term; only after: fetch boards and mend her roof this winter; counted on] -> open
+      DIFFERENT: term
+day 37 10:20 request, ada to tomas: "I haven't forgotten about the seed, Tomas. I don't yet know what I can spare, but you'll have a straight answer from me before spring."
+      ada: mend my roof with boards from the cottage ruins [tomas mend house roof boards; by day 47 20:18] -> open
+      tomas: fetch boards and mend her roof this winter for two measures of seed [tomas mend house roof boards; no term] -> answered
+      NOT ANSWERED within a day
+day 37 10:33 promise, tomas to ada: "That's clear, Ada, and I'll do it: I'll fetch boards from the cottage ruins and mend your roof this winter, for two measures of seed come spring."
+      tomas: fetch boards and mend her roof this winter [tomas mend house roof boards; no term] -> open
+      ada: nothing
+      DIFFERENT: only in the head of tomas
+day 38 07:51 request, tomas to ada: "Ada, I mean to keep my word on your roof, but the cottage ruins look like bare rubble and I see no boards there. Do you know where boards can be had, and if none turn up, can we agree on other work for the two measures of seed?"
+      tomas: say where boards can be had [no act; no term] -> answered
+      ada: nothing
+      answered day 38 07:58
+day 38 07:51 request, tomas to ada: "Ada, I mean to keep my word on your roof, but the cottage ruins look like bare rubble and I see no boards there. Do you know where boards can be had, and if none turn up, can we agree on other work for the two measures of seed?"
+      tomas: agree on other work for the seed if no boards turn up [no act; no term] -> answered
+      ada: nothing
+      answered day 38 07:58
+day 38 07:55 promise, ada to tomas: "I know of no other place for boards, Tomas. If you turn up none, bring me four armloads of firewood before spring instead, and the same two measures are yours."
+      ada: give the same two measures of seed for firewood in place of the roof [ada give tomas grain; by day 49 21:53; only after: bring four armloads of firewood instead, if no boards turn up] -> open
+      tomas: give two measures of seed grain come spring, for the roof mended or, if no boards turn up, four armloads of firewood [no act; no term; counted on] -> open
+      DIFFERENT: act, condition, term
+day 38 07:55 request, ada to tomas: "I know of no other place for boards, Tomas. If you turn up none, bring me four armloads of firewood before spring instead, and the same two measures are yours."
+      ada: bring four armloads of firewood instead, if no boards turn up [no act; by day 49 21:53] -> open
+      tomas: nothing
+      answered day 38 07:57
+day 38 07:59 promise, tomas to ada: "That's fair, Ada, and thank you. If I turn up no boards, you'll have four armloads of firewood from me before spring."
+      tomas: bring four armloads of firewood before spring if no boards turn up [no act; no term] -> open
+      ada: nothing
+      DIFFERENT: only in the head of tomas
+day 38 11:49 promise, tomas to ada: "Not a proper one yet, Ada; it looked like bare rubble to me. I'll go and search it through today while it's clear, and tell you what I find."
+      tomas: search the cottage ruins for boards today and tell her what turns up [tomas be at cottage ruins; by day 38 17:47] -> broken
+      ada: search the cottage ruins for boards today and tell what is there [tomas be at cottage ruins; by day 38 17:52; counted on] -> not known
+      the same
+day 39 08:23 promise, tomas to ada: "Ada, I never searched the ruins that day as I said I would, and I'm sorry, so I can't tell you yet if there are boards. I'll go and search them before dark tomorrow, and then come and tell you, boards or none."
+      tomas: search the cottage ruins for boards before dark tomorrow [tomas be at cottage ruins; by day 40 17:21] -> broken
+      ada: search the cottage ruins and tell me whether there are boards [tomas be at cottage ruins; by day 40 17:25; not counted on] -> not known
+      the same
+day 39 08:23 promise, tomas to ada: "Ada, I never searched the ruins that day as I said I would, and I'm sorry, so I can't tell you yet if there are boards. I'll go and search them before dark tomorrow, and then come and tell you, boards or none."
+      tomas: tell her whether there are boards in the cottage ruins or none [no act; no term] -> said anew
+      ada: nothing
+      DIFFERENT: only in the head of tomas
+day 39 08:48 request, ada to tomas: "Till tomorrow. If there are boards, please don't leave my roof long; if there are none, start on the four armloads soon, one at a time if you like."
+      ada: nothing
+      tomas: mend her roof without long delay, if there are boards [tomas mend house roof boards; no term] -> answered
+      NOT ANSWERED within a day
+day 39 08:48 request, ada to tomas: "Till tomorrow. If there are boards, please don't leave my roof long; if there are none, start on the four armloads soon, one at a time if you like."
+      ada: nothing
+      tomas: start bringing the four armloads soon, if there are no boards [tomas give ada wood; no term] -> answered
+      NOT ANSWERED within a day
+day 40 09:22 promise, tomas to ada: "Ada, I'll search the ruins and tell you before dark. If there are boards I won't leave your roof long, and if there are none I'll soon start bringing your wood, an armload at a time."
+      tomas: mend her roof without long delay, if the ruins have boards [no act; no term] -> open
+      ada: nothing
+      DIFFERENT: only in the head of tomas
+day 40 09:22 promise, tomas to ada: "Ada, I'll search the ruins and tell you before dark. If there are boards I won't leave your roof long, and if there are none I'll soon start bringing your wood, an armload at a time."
+      tomas: start bringing the four armloads soon, if the ruins have no boards [no act; no term] -> said anew
+      ada: nothing
+      DIFFERENT: only in the head of tomas
+day 40 09:23 promise, tomas to ada: "Ada, I'll search the ruins and tell you before dark. If there are boards I won't leave your roof long, and if there are none I'll soon start bringing your wood, an armload at a time."
+      tomas: mend her roof soon, if boards turn up at the ruins [no act; no term] -> open
+      ada: nothing
+      DIFFERENT: only in the head of tomas
+day 40 09:23 promise, tomas to ada: "Ada, I'll search the ruins and tell you before dark. If there are boards I won't leave your roof long, and if there are none I'll soon start bringing your wood, an armload at a time."
+      tomas: start bringing the four armloads soon, if no boards turn up [no act; no term] -> said anew
+      ada: nothing
+      DIFFERENT: only in the head of tomas
+day 41 07:46 request, ada to tomas: "Tomas, you were to tell me before dark and I heard nothing: did you search the ruins, and are there boards or none? If there are, mend my roof soon, it's very bad now; if there are none, start on the four armloads and bring the first one today."
+      ada: tell me whether the cottage ruins hold boards or none [no act; no term] -> open
+      tomas: nothing
+      NOT ANSWERED within a day
+day 41 07:46 request, ada to tomas: "Tomas, you were to tell me before dark and I heard nothing: did you search the ruins, and are there boards or none? If there are, mend my roof soon, it's very bad now; if there are none, start on the four armloads and bring the first one today."
+      ada: bring the first of the four armloads of firewood today, if there are no boards [tomas store house hearth wood; by day 41 17:44] -> open
+      tomas: nothing
+      NOT ANSWERED within a day
+day 41 07:50 promise, tomas to ada: "I'm going to the ruins now to search them through, and I'll come straight to you with what I find. If there are no boards, you'll have the first armload today."
+      tomas: search the ruins now and bring her word straight after [no act; by day 41 10:48] -> not known
+      ada: search the cottage ruins now and tell me what is there [no act; by day 41 12:52; not counted on] -> open
+      DIFFERENT: act
+day 41 07:50 promise, tomas to ada: "I'm going to the ruins now to search them through, and I'll come straight to you with what I find. If there are no boards, you'll have the first armload today."
+      tomas: bring her the first armload today, if the ruins have no boards [no act; by day 41 17:48] -> said anew
+      ada: bring the first armload of firewood today if there are no boards [tomas give ada wood; by day 41 17:52; not counted on] -> open
+      DIFFERENT: act
+day 41 07:50 promise, ada to tomas: "Then don't name one; I'll go up to the ruins myself today and tell you what's there. What we agreed still holds: boards on my roof, or four armloads by my hearth if there are none."
+      ada: look through the cottage ruins and tell whether there are boards [ada be at cottage ruins; by day 41 16:48] -> said anew
+      tomas: nothing
+      DIFFERENT: only in the head of ada
+day 41 07:54 promise, ada to tomas: "All right, go and search them. If I've had no word from you by midday, I'll go up and look myself."
+      ada: if no word has come by midday, go up and look through the cottage ruins myself [no act; by day 41 16:52] -> open
+      tomas: nothing
+      DIFFERENT: only in the head of ada
+day 41 12:50 promise, tomas to ada: "Ada, I still haven't searched the ruins, and that's my fault; did you go up at midday, and what did you see? Boards or none, I'll stack an armload of this driftwood by your hearth before dark today."
+      tomas: stack a first armload of driftwood by her hearth before dark today, boards or none [tomas store house hearth wood; by day 41 17:48] -> open
+      ada: nothing
+      DIFFERENT: only in the head of tomas
+day 41 12:50 request, ada to tomas: "Tomas, no need to name another hour. If you haven't found boards by the end of today, start on the four armloads, one by my hearth today, because the roof is very bad and the house needs the warmth; if boards turn up, mend the roof with them instead."
+      ada: bring the first armload of firewood to my hearth today if no boards are found by the day's end [no act; by day 41 17:48] -> open
+      tomas: nothing
+      NOT ANSWERED within a day
+
+==== as it went
+36 00:01  ada PLANS (sonnet), because the season is now winter
+            Winter has begun with about 22 grain in the larder and a good stack of wood, so food is safe for now. The worn roof (0.57) is the weak point, as it lets in cold and spoils grain, so mend it first, then keep wood and fish topped up and sow when spring comes.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - mend a bad roof | mend the roof | 0.45 | [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+            - keep the roof sound | mend the roof | 0.35 | [{'thing': 'roof', 'state': 'sound', 'below': 0.9}]
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 10}]
+            - wood for winter | fetch wood | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'below': 55}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 9}]
+            - fish to save grain for spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 26}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+36 09:02  tomas PLANS (sonnet), because the season is now winter
+            Winter is here and the larder is well filled, but the fire burns about 17 wood a day with only 31 stacked, and the roof is at 0.37 and letting in the cold. Wood comes first, then the roof in clear weather, and fishing only needs to top up the food.
+            - wood before the fire runs out | fetch wood | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 35}]
+            - build up the winter woodpile | fetch wood | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'below': 80}]
+            - wood even in the dark when nearly out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 8}]
+            - patch a bad roof | mend the roof | 0.45 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - keep food stocked | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 12}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 5}]
+36 10:17  tomas [sonnet, ask]: Ada, my seed sack is empty and I'll need to sow come spring. Do you have any grain to spare, or know where I might get some? I'd gladly help you with wood or other work in return.
+            because: Tomas needs seed for spring, and he will not take what is not his, so he asks openly and offers work in return rather than fish he may not be able to catch now.
+            about: you meant to speak to ada: Spring is coming and my seed sack is empty: ask whether she has or knows of grain to spare for sowing, and offer fish or help in return.
+36 10:18  ada heeds (jev): think it over, binds: tomas said to you: Ada, my seed sack is empty and I'll need to sow come spring. Do you have any grain to spare, or know where I might get some? I'd gladly help you with wood or other work in return.
+36 10:21  ada [sonnet, put off]: I can't promise you grain yet, Tomas, with winter only just begun. How much would you need to sow? Let me think on it.
+            because: Winter has only begun and Ada has just a little seed grain and her own stores to get through on, so she will not promise grain before she knows how much he needs and has thought it over.
+            about: tomas said to you: Ada, my seed sack is empty and I'll need to sow come spring. Do you have any grain to spare, or know where I might get some? I'd gladly help you with wood or other work in return.
+36 10:22  tomas heeds (sonnet): respond, binds: ada said to you: I can't promise you grain yet, Tomas, with winter only just begun. How much would you need to sow? Let me think on it.
+36 10:26  tomas [sonnet, answer]: Truth is, I don't rightly know how much it takes; whatever you could spare for a first sowing would help. Take your time, there's no hurry before spring.
+            because: Tomas doesn't know how much seed it takes, won't pretend to, and doesn't want to press Ada for what is hers.
+            about: ada said to you: I can't promise you grain yet, Tomas, with winter only just begun. How much would you need to sow? Let me think on it.
+36 10:27  ada heeds (jev): think it over, binds: tomas said to you: Truth is, I don't rightly know how much it takes; whatever you could spare for a first sowing would help. Take your time, there's no hurry before spring.
+36 10:30  ada [sonnet, put off]: All right. I'll look at what I've got and give you a straight answer before spring.
+            because: Tomas is in no hurry, and Ada has little seed grain and will not promise any before she has looked at what she can spare.
+            about: tomas said to you: Truth is, I don't rightly know how much it takes; whatever you could spare for a first sowing would help. Take your time, there's no hurry before spring.
+36 10:31  tomas heeds (jev): respond, binds: ada said to you: All right. I'll look at what I've got and give you a straight answer before spring.
+36 10:33  ada heeds (jev): think it over: tomas gathered at the fallen wood
+36 10:34  tomas [sonnet, greet or thank]: Thank you, Ada, that's all I could ask.
+            because: Ada has promised a straight answer before spring; Tomas only needs to thank her and has nothing more to commit to.
+            about: ada said to you: All right. I'll look at what I've got and give you a straight answer before spring.
+36 10:35  ada heeds (jev): think it over, binds: tomas said to you: Thank you, Ada, that's all I could ask.
+36 10:38  ada [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Tomas has thanked her and nothing is left to answer; the seed question waits until she has looked at what she can spare.
+            about: tomas gathered at the fallen wood | tomas said to you: Thank you, Ada, that's all I could ask.
+36 12:28  ada [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: She told Tomas only two hours ago she would answer before spring, nothing has changed since, and she is here to gather wood.
+            about: you promised tomas: give an answer about seed grain before spring. It has not been settled what exactly, so nothing has come of it yet
+37 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "Tomas needs seed grain for spring. He asked openly, offered work for it and left me time, and I owe him a straight answer before spring.", "kept": 0, "changed": 1, "dropped": 0, "new": 2, "refused": [], "no_place": "", "after": {"tomas": {"l2": {"section": "open", "so": "Tomas asked me in early winter for grain for a first sowing in spring, and offered wood or other work in return. He doesn't know how much it takes; whatever I can spare would help. I promised no grain, but said I'd give him a straight answer before spring.", "on": ["d77", "d78", "d79", "d80", "d82"], "since": 53310, "own": false}, "l3": {"section": "who", "so": "Tomas lives at the mill. He fishes in the river nearly every day and gathers driftwood and fallen wood. In early winter he had plenty of firewood, but no grain in his larder or seed sack.", "on": ["d73", "d74", "d76", "d77", "d81
+37 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "Ada did not promise grain, but she said she will look at what she has and give me a straight answer before spring. The matter is still open, but I know when to expect an answer.", "kept": 0, "changed": 1, "dropped": 0, "new": 2, "refused": [], "no_place": "", "after": {"ada": {"l2": {"section": "open", "so": "I asked Ada for seed grain to sow in spring and offered wood or other work in return. She promised no grain, but said she will look at what she has and give me a straight answer before spring. I told her I don't know how much it takes.", "on": ["d77", "d78", "d79", "d80", "d81"], "since": 53310, "own": false}, "l3": {"section": "who", "so": "Ada fished in the river on most days through the autumn, until about a week into the cold. She gathers her wood from the driftwood and the fallen wood.", "on": ["d2", "d33", "d62", "d75", "d36", "d82", "d83"], "si
+37 00:01  ada PLANS (sonnet), because tomas said to you: Ada, my seed sack is empty and I'll need to sow come spring. Do you have any grain to spare, or know where I might get some? I'd gladly help you with wood or other work in return.; tomas said to you: Truth is, I don't rightly know how much it takes; whatever you could spare for a first sowing would help. Take your time, there's no hurry before spring.; tomas gathered at the fallen wood; tomas said to you: Thank you, Ada, that's all I could ask.
+            Winter has begun with about 20 grain in the larder and 2 in the seed sack, and harvest is more than five weeks away, so fishing has to carry part of my meals. The roof at 0.57 threatens both warmth and grain, so it comes first on clear days, with wood kept well stocked. I can likely spare Tomas a small first sowing from the larder if I keep fishing.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - mend a bad roof | mend the roof | 0.45 | [{'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+            - keep the roof sound | mend the roof | 0.35 | [{'thing': 'roof', 'state': 'sound', 'below': 0.9}]
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 12}]
+            - wood for winter | fetch wood | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'below': 55}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 9}]
+            - fish to save grain for spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 30}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+37 10:18  ada [opus, offer]: About the seed grain, Tomas: I can spare you two measures come spring, and no more than that. I've wood enough, so in return, would you fetch boards from the cottage ruins and mend my roof with them this winter?
+            because: She owes Tomas a straight answer, can spare only 2 grain without risking her winter or her own sowing, and wants roof work in return because she has wood enough.
+            about: tomas asked you something, and you have not answered yet: spare some seed grain for spring, for wood or work | you meant to speak to tomas: Seed grain: I can spare you about 2 measures of grain come spring, enough for a first sowing. In return, would you help me mend my roof (boards from the cottage ruins) or bring me some firewood this winter? | you slept on it, and meant to speak to tomas: My answer about the seed grain: yes, but only a little. I can spare 2 grain from my larder for his first sowing, and no more, because I have to get through the winter and my own seed sack holds only 2, which I keep for my field. I have enough firewood, so I'd rather have a bit of other work in return than wood.
+37 10:19  ada [sonnet, put off]: I haven't forgotten about the seed, Tomas. I don't yet know what I can spare, but you'll have a straight answer from me before spring.
+            because: Winter has only just begun, her own sowing comes first, and she promised a straight answer before spring, not today.
+            about: tomas asked you something, and you have not answered yet: spare some seed grain for spring, for wood or work
+37 10:19  tomas heeds (jev): think it over, binds, soon: ada said to you: About the seed grain, Tomas: I can spare you two measures come spring, and no more than that. I've wood enough, so in return, would you fetch boards from the cottage ruins and mend my roof with them this winter?
+37 10:20  tomas heeds (jev): think it over, binds, soon: ada said to you: I haven't forgotten about the seed, Tomas. I don't yet know what I can spare, but you'll have a straight answer from me before spring.
+37 10:21  tomas PLANS (sonnet), because ada said to you: About the seed grain, Tomas: I can spare you two measures come spring, and no more than that. I've wood enough, so in return, would you fetch boards from the cottage ruins and mend my roof with them this winter?
+            My roof is badly worn in mid-winter and the woodpile is comfortable, so mending it comes ahead of piling up more wood. Ada's offer of two measures of seed is worth taking, but I should be honest that my own roof comes first and that I need to be shown hers.
+            - patch my bad roof | mend the roof | 0.45 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': 'roof', 'state': 'sound', 'below': 0.9}]
+            - wood before the fire runs out | fetch wood | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 24}]
+            - keep a fair woodpile | fetch wood | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'below': 55}]
+            - wood even in the dark when nearly out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 8}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - keep food stocked | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 12}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 5}]
+37 10:23  tomas [sonnet, ask]: I'd gladly work for seed, Ada, but you said two measures and then that you don't yet know what you can spare. Which is it?
+            because: Ada offered two measures for a mended roof and then said she doesn't yet know what she can spare, so Tomas won't take on the work until he knows which holds.
+            about: ada said to you: About the seed grain, Tomas: I can spare you two measures come spring, and no more than that. I've wood enough, so in return, would you fetch boards from the cottage ruins and mend my roof with them this winter? | ada said to you: I haven't forgotten about the seed, Tomas. I don't yet know what I can spare, but you'll have a straight answer from me before spring.
+37 10:24  ada heeds (jev): think it over, binds: tomas said to you: I'd gladly work for seed, Ada, but you said two measures and then that you don't yet know what you can spare. Which is it?
+37 10:27  ada [sonnet, answer]: Two measures, Tomas, come spring and no more; I muddled it after, and that's my fault. They're yours if you mend my roof this winter with boards from the cottage ruins.
+            because: Ada gave a definite figure with a condition first and keeps her word, so she owns the muddle and settles it.
+            about: tomas said to you: I'd gladly work for seed, Ada, but you said two measures and then that you don't yet know what you can spare. Which is it?
+37 10:28  tomas heeds (jev): think it over, binds, soon: ada said to you: Two measures, Tomas, come spring and no more; I muddled it after, and that's my fault. They're yours if you mend my roof this winter with boards from the cottage ruins.
+37 10:31  tomas [sonnet, agree]: That's clear, Ada, and I'll do it: I'll fetch boards from the cottage ruins and mend your roof this winter, for two measures of seed come spring.
+            because: Two measures of seed for mending her roof is a clear, fair trade; Tomas is fed, rested and warm, wants to be of use, and she has owned her muddle.
+            about: ada said to you: Two measures, Tomas, come spring and no more; I muddled it after, and that's my fault. They're yours if you mend my roof this winter with boards from the cottage ruins.
+37 10:32  ada heeds (sonnet): respond, binds: tomas said to you: That's clear, Ada, and I'll do it: I'll fetch boards from the cottage ruins and mend your roof this winter, for two measures of seed come spring.
+37 10:36  ada [sonnet, agree]: Agreed, then, Tomas: mend the roof this winter, and the two measures are yours come spring.
+            because: Tomas has accepted the clear terms Ada offered, so a brief confirmation settles it and nothing new needs promising.
+            about: tomas said to you: That's clear, Ada, and I'll do it: I'll fetch boards from the cottage ruins and mend your roof this winter, for two measures of seed come spring.
+37 10:37  tomas heeds (sonnet): let it pass, binds: ada said to you: Agreed, then, Tomas: mend the roof this winter, and the two measures are yours come spring.
+37 10:41  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Ada only confirms a deal that is already noted, and her two measures settle the question of what she can spare.
+            about: ada said to you: Agreed, then, Tomas: mend the roof this winter, and the two measures are yours come spring.
+37 11:21  tomas PLANS (sonnet), because ada said to you: I haven't forgotten about the seed, Tomas. I don't yet know what I can spare, but you'll have a straight answer from me before spring.; ada said to you: Two measures, Tomas, come spring and no more; I muddled it after, and that's my fault. They're yours if you mend my roof this winter with boards from the cottage ruins.
+            Food and warmth are good, so winter's job is to keep wood and food ahead of the fire and appetite. I promised Ada a roof, but the cottage ruins look like bare rubble and my own roof is poor, so I should tell her early and keep watching for boards.
+            - patch my bad roof when boards can be had | mend the roof | 0.45 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': 'roof', 'state': 'sound', 'below': 0.9}]
+            - wood before the fire runs out | fetch wood | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 24}]
+            - keep a good winter woodpile | fetch wood | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'below': 65}]
+            - wood even in the dark when nearly out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 8}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - keep food stocked into spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 16}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 6}]
+38 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "Tomas and I settled the seed matter: two measures of grain come spring, and no more, for mending my roof this winter with boards from the cottage ruins.", "kept": 1, "changed": 1, "dropped": 0, "new": 1, "refused": [], "no_place": "", "after": {"tomas": {"l3": {"section": "who", "so": "Tomas lives at the mill. He fishes in the river nearly every day and gathers driftwood and fallen wood. In early winter he had plenty of firewood, but no grain in his larder or seed sack.", "on": ["d73", "d74", "d76", "d77", "d81", "d83"], "since": 53310, "own": false}, "l5": {"section": "think", "so": "When Tomas needed seed grain he asked openly, offered work in return and didn't press me. When I once gave him two conflicting answers, he asked me straight out which one held, then agreed to clear terms.", "on": ["d77", "d79", "d82", "d86", "d88"], "since": 54750, "own": f
+38 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "Ada and I settled the seed grain: I mend her roof this winter with boards from the cottage ruins, and she gives me two measures in spring. She muddled her answer on the way, but owned it when I asked.", "kept": 1, "changed": 1, "dropped": 0, "new": 1, "refused": [], "no_place": "", "after": {"ada": {"l3": {"section": "who", "so": "Ada fished in the river on most days through the autumn, until about a week into the cold. She gathers her wood from the driftwood and the fallen wood.", "on": ["d2", "d33", "d62", "d75", "d36", "d82", "d83"], "since": 53310, "own": false}, "l5": {"section": "think", "so": "Ada would not promise me seed grain before she had thought it over, and then came back with a clear offer. She contradicted herself once on the way, but when I asked, she cleared it up and said the fault was hers.", "on": ["d78", "d80", "d84", "d85", "d87"], "
+38 00:01  ada PLANS (sonnet), because tomas said to you: I'd gladly work for seed, Ada, but you said two measures and then that you don't yet know what you can spare. Which is it?; water drips through the roof
+            Tomas has agreed to mend the roof for the two measures, so I'll let him do it and only step in if it gets badly worn. My work now is keeping the hearth fed and putting by fish for the long stretch to the next harvest.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 12}]
+            - wood for winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 55}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 9}]
+            - fish to save grain for spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 30}]
+            - roof badly worn, mend it myself | mend the roof | 0.45 | [{'thing': 'roof', 'state': 'sound', 'below': 0.33}]
+            - mend the roof after winter if still worn | mend the roof | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+38 07:49  ada [sonnet, ask]: Tomas, the storm's been hard on my roof and water's getting through. It's clear now, so would you fetch the boards and mend it today rather than late in the winter? The two measures of seed are yours come spring, as we agreed.
+            because: The storm has passed and it is clear now, and her roof is badly worn, so she asks Tomas to do the agreed mending today instead of leaving it until late winter.
+            about: you meant to speak to tomas: Water is dripping through my roof in this storm. Please fetch the boards and mend it on the next clear day rather than leaving it late in the winter; the two measures of seed are yours come spring, as agreed.
+38 07:49  tomas [sonnet, ask]: Ada, I mean to keep my word on your roof, but the cottage ruins look like bare rubble and I see no boards there. Do you know where boards can be had, and if none turn up, can we agree on other work for the two measures of seed?
+            because: Tomas wants to keep his word, but the ruins look like bare rubble, so he tells Ada early and asks for a way forward.
+            about: you meant to speak to ada: I mean to keep my word on your roof, but the cottage ruins look like bare rubble to me and I see no boards there now. Do you know where boards can be had? If none turn up, can we agree on other work for the two measures of seed?
+38 07:50  ada heeds (jev): think it over, binds, soon: tomas said to you: Ada, I mean to keep my word on your roof, but the cottage ruins look like bare rubble and I see no boards there. Do you know where boards can be had, and if none turn up, can we agree on other work for the two measures of seed?
+38 07:50  tomas heeds (jev): think it over, binds, soon: ada said to you: Tomas, the storm's been hard on my roof and water's getting through. It's clear now, so would you fetch the boards and mend it today rather than late in the winter? The two measures of seed are yours come spring, as we agreed.
+38 07:52  ada PLANS (sonnet), because for 2 days nothing came of the goal "fish to save grain for spring"; tomas said to you: Ada, I mean to keep my word on your roof, but the cottage ruins look like bare rubble and I see no boards there. Do you know where boards can be had, and if none turn up, can we agree on other work for the two measures of seed?
+            Winter has about ten days left, and 40 wood will not carry the fire through it, so wood comes first, then fishing to save grain for spring. I know of no boards, so Tomas and I should settle on other work he can do for the two measures.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 14}]
+            - wood for winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 65}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 9}]
+            - fish to save grain for spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 24}, {'thing': 'hearth', 'state': 'wood', 'above': 30}]
+            - roof badly worn, mend it myself | mend the roof | 0.45 | [{'thing': 'roof', 'state': 'sound', 'below': 0.33}]
+            - mend the roof after winter if still worn | mend the roof | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+38 07:52  tomas PLANS (sonnet), because ada said to you: Tomas, the storm's been hard on my roof and water's getting through. It's clear now, so would you fetch the boards and mend it today rather than late in the winter? The two measures of seed are yours come spring, as we agreed.
+            The cottage ruins are only rubble, so neither roof can be mended until boards turn up. What matters now is wood, which is burning faster than it comes in, and enough fish to last into spring, while staying ready to fetch boards if any appear.
+            - mend a roof if boards show up | mend the roof | 0.45 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': 'roof', 'state': 'sound', 'below': 0.9}]
+            - wood before the fire runs out | fetch wood | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 30}]
+            - keep a good winter woodpile | fetch wood | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'below': 70}]
+            - wood even in the dark when nearly out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 10}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - keep food stocked into spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 18}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 7}]
+38 07:53  ada [sonnet, offer]: I know of no other place for boards, Tomas. If you turn up none, bring me four armloads of firewood before spring instead, and the same two measures are yours.
+            because: Ada knows of no other place for boards, wants to keep the bargain fair with real work for the seed, and can use firewood for the winter.
+            about: tomas said to you: Ada, I mean to keep my word on your roof, but the cottage ruins look like bare rubble and I see no boards there. Do you know where boards can be had, and if none turn up, can we agree on other work for the two measures of seed?
+38 07:53  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Tomas has just answered her, saying he means to keep his word but sees no boards, and asking where to get them, so he waits for her reply rather than repeating himself.
+            about: ada said to you: Tomas, the storm's been hard on my roof and water's getting through. It's clear now, so would you fetch the boards and mend it today rather than late in the winter? The two measures of seed are yours come spring, as we agreed.
+38 07:54  tomas heeds (jev): think it over, binds, soon: ada said to you: I know of no other place for boards, Tomas. If you turn up none, bring me four armloads of firewood before spring instead, and the same two measures are yours.
+38 07:57  tomas [sonnet, agree]: That's fair, Ada, and thank you. If I turn up no boards, you'll have four armloads of firewood from me before spring.
+            because: Four armloads of firewood is a fair swap that Tomas can manage from the driftwood and fallen wood, and it lets him keep his word even if there are no boards to be found.
+            about: ada said to you: I know of no other place for boards, Tomas. If you turn up none, bring me four armloads of firewood before spring instead, and the same two measures are yours.
+38 07:58  ada heeds (jev): think it over, binds, soon: tomas said to you: That's fair, Ada, and thank you. If I turn up no boards, you'll have four armloads of firewood from me before spring.
+38 08:01  ada [sonnet, agree]: Good, then that's settled between us.
+            because: Tomas has accepted clear terms, so nothing is left to bargain and a short word closes it.
+            about: tomas said to you: That's fair, Ada, and thank you. If I turn up no boards, you'll have four armloads of firewood from me before spring.
+38 08:02  tomas heeds (sonnet): let it pass, binds: ada said to you: Good, then that's settled between us.
+38 08:06  tomas [sonnet, agree]: It is, Ada.
+            because: The bargain is already agreed and written down, so a short confirmation is enough and nothing new is promised.
+            about: ada said to you: Good, then that's settled between us.
+38 08:52  ada PLANS (sonnet), because tomas said to you: That's fair, Ada, and thank you. If I turn up no boards, you'll have four armloads of firewood from me before spring.
+            The deal with Tomas is settled, so there is nothing more to raise with him. The rest of winter is about keeping the fire fed and adding food, since the grain at home has to stretch until a harvest that is still more than a month off.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 14}]
+            - wood for winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 65}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 9}]
+            - fish to save grain for spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 26}, {'thing': 'hearth', 'state': 'wood', 'above': 30}]
+            - roof badly worn, mend it myself | mend the roof | 0.45 | [{'thing': 'roof', 'state': 'sound', 'below': 0.33}]
+            - mend the roof after winter if still worn | mend the roof | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+38 08:52  tomas PLANS (sonnet), because ada said to you: I know of no other place for boards, Tomas. If you turn up none, bring me four armloads of firewood before spring instead, and the same two measures are yours.
+            No boards have turned up, so I will most likely owe Ada four armloads (about 48 pieces) before spring, roughly nine days off. My own house must stay warm and fed first, then I build a surplus of wood for her while the weather allows.
+            - wood before the fire runs out | fetch wood | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 30}]
+            - keep a good winter woodpile | fetch wood | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'below': 70}]
+            - spare wood to give Ada four armloads | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 110}]
+            - wood even in the dark when nearly out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 10}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - keep food stocked into spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 18}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 7}]
+            - mend a roof if boards show up | mend the roof | 0.45 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': 'roof', 'state': 'sound', 'below': 0.9}]
+38 09:56  tomas [sonnet, ask]: Ada, if I turn up no boards, how and where do you want the four armloads? And may I bring them one at a time before spring?
+            because: Ada is right here, and Tomas meant to settle how the firewood would be handed over if no boards turn up.
+            about: you promised ada: bring four armloads of firewood before spring if no boards turn up. It has not been settled what exactly, so nothing has come of it yet | you meant to speak to ada: The firewood, if no boards turn up: ask how and where she wants the four armloads handed over, and whether I may bring them an armload at a time before spring.
+38 09:57  ada heeds (sonnet): respond, binds: tomas said to you: Ada, if I turn up no boards, how and where do you want the four armloads? And may I bring them one at a time before spring?
+38 10:01  ada [sonnet, answer]: Stack them by the hearth at my house. One at a time is fine, so long as all four are there before spring.
+            because: He asks a practical question about terms already agreed, and bringing the wood singly to the hearth suits Ada as long as all four arrive before spring.
+            about: tomas said to you: Ada, if I turn up no boards, how and where do you want the four armloads? And may I bring them one at a time before spring?
+38 10:02  tomas heeds (jev): respond, binds, soon: ada said to you: Stack them by the hearth at my house. One at a time is fine, so long as all four are there before spring.
+38 10:05  tomas [sonnet, agree]: By your hearth, then, one at a time, and all four there before spring. That suits me.
+            because: Ada's answer is clear and fits what Tomas already promised, so he only needs to confirm it.
+            about: ada said to you: Stack them by the hearth at my house. One at a time is fine, so long as all four are there before spring.
+38 11:42  ada [sonnet, ask]: Tomas. Have you had a proper look through the cottage ruins for boards yet? My roof's getting worse, and it's clear today.
+            because: Her roof is worse and the sky is clear, so she wants to know where the mending stands; the seed question was already answered with the terms they agreed.
+            about: you promised tomas: give an answer about seed grain before spring. It has not been settled what exactly, so nothing has come of it yet
+38 11:43  tomas heeds (sonnet): think it over, binds: ada said to you: Tomas. Have you had a proper look through the cottage ruins for boards yet? My roof's getting worse, and it's clear today.
+38 11:47  tomas [sonnet, answer]: Not a proper one yet, Ada; it looked like bare rubble to me. I'll go and search it through today while it's clear, and tell you what I find.
+            because: He has not searched the ruins properly, he wants to keep his word, and he is rested and fed with a clear day ahead.
+            about: ada said to you: Tomas. Have you had a proper look through the cottage ruins for boards yet? My roof's getting worse, and it's clear today.
+38 11:48  ada heeds (sonnet): respond, binds: tomas said to you: Not a proper one yet, Ada; it looked like bare rubble to me. I'll go and search it through today while it's clear, and tell you what I find.
+38 11:52  ada [sonnet, agree]: Good, do that while the sky holds. Tell me either way, boards or none.
+            because: Her roof is getting worse, and he has offered to search the ruins today, so she only needs to accept and hear the result either way.
+            about: tomas said to you: Not a proper one yet, Ada; it looked like bare rubble to me. I'll go and search it through today while it's clear, and tell you what I find.
+38 11:53  tomas heeds (jev): respond, binds, soon: ada said to you: Good, do that while the sky holds. Tell me either way, boards or none.
+38 11:56  tomas [sonnet, agree]: I will, Ada. Boards or none, you'll hear from me.
+            because: She is only urging me on with what I have already promised, so a short word is enough and nothing new is agreed.
+            about: ada said to you: Good, do that while the sky holds. Tell me either way, boards or none.
+38 11:57  ada heeds (sonnet): let it pass, binds: tomas said to you: I will, Ada. Boards or none, you'll hear from me.
+38 12:01  ada [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Tomas has just confirmed what was already agreed, so nothing needs answering and Ada has wood to gather while it is light.
+            about: tomas said to you: I will, Ada. Boards or none, you'll hear from me.
+38 17:49  tomas heeds (jev): think it over, soon: you promised ada: search the cottage ruins for boards today and tell her what turns up: it was not done
+38 17:51  tomas PLANS (sonnet), because ada said to you: Tomas. Have you had a proper look through the cottage ruins for boards yet? My roof's getting worse, and it's clear today. (Ada is pressing him on a roof promise he still owes, and answering means deciding whether to spend this clear day searching the ruins for boards instead of gathering wood.); you promised ada: search the cottage ruins for boards today and tell her what turns up: it was not done
+            The cottage ruins look like bare rubble and I have seen no boards there, so I can't promise Ada a roof from them, and I haven't done the thorough search I said I would. I'll tell her that plainly and fall back on the four armloads, while keeping wood and food up for the rest of winter and into spring.
+            - wood before the fire runs out | fetch wood | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 30}]
+            - wood even in the dark when nearly out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 10}]
+            - spare wood to give Ada four armloads | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 110}]
+            - keep food stocked into spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 20}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 7}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - mend a roof if boards show up | mend the roof | 0.35 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': 'roof', 'state': 'sound', 'below': 0.9}]
+38 17:54  ada heeds (jev): think it over, soon: tomas promised you: search the cottage ruins for boards today and tell what is there: you do not know whether it was done
+38 17:56  ada PLANS (sonnet), because tomas promised you: search the cottage ruins for boards today and tell what is there: you do not know whether it was done
+            I'm fed, warm and rested, so winter wood and a steady bit of fishing are enough. The roof is at 0.42 and depends on what Tomas finds in the ruins, so I need to hear from him. My seed grain stays untouched until spring.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 14}]
+            - wood for winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 9}]
+            - fish to save grain for spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 26}, {'thing': 'hearth', 'state': 'wood', 'above': 30}]
+            - roof badly worn, mend it myself | mend the roof | 0.45 | [{'thing': 'roof', 'state': 'sound', 'below': 0.35}]
+            - mend the roof after winter if still worn | mend the roof | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+39 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "The fallback for the roof work is now settled in detail: firewood stacked by my hearth, one armload at a time. Tomas hadn't properly searched the ruins yet and said he would tell me what he finds.", "kept": 2, "changed": 1, "dropped": 0, "new": 1, "refused": [], "no_place": "", "after": {"tomas": {"l3": {"section": "who", "so": "Tomas lives at the mill. He fishes in the river nearly every day and gathers driftwood and fallen wood. In early winter he had plenty of firewood, but no grain in his larder or seed sack.", "on": ["d73", "d74", "d76", "d77", "d81", "d83"], "since": 53310, "own": false}, "l5": {"section": "think", "so": "When Tomas needed seed grain he asked openly, offered work in return and didn't press me. When I once gave him two conflicting answers, he asked me straight out which one held, then agreed to clear terms.", "on": ["d77", "d79", "d
+39 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "Ada's roof has become pressing for her, and she gave me a fair way out if there are no boards. I said I would search the ruins and tell her what I found, and I did not do it.", "kept": 3, "changed": 1, "dropped": 0, "new": 4, "refused": [], "no_place": "", "after": {"ada": {"l5": {"section": "think", "so": "Ada would not promise me seed grain before she had thought it over, and then came back with a clear offer. She contradicted herself once on the way, but when I asked, she cleared it up and said the fault was hers.", "on": ["d78", "d80", "d84", "d85", "d87"], "since": 54750, "own": false}, "l7": {"section": "stand", "so": "Ada and I agreed: I mend her farm's roof this winter with boards I fetch, and if I turn up no boards I bring her four armloads of firewood before spring instead; either way she gives me two measures of seed grain come spring, and no mo
+39 08:21  ada [opus, ask]: Tomas, you said I'd hear from you, boards or none. Did you get to search the cottage ruins, and what did you find? This storm is hard on my roof.
+            because: Her roof is getting worse in the storm and Tomas promised to tell her either way about the boards, but she has not heard, so she asks before settling which half of the bargain holds.
+            about: tomas promised you: search the cottage ruins for boards today and tell what is there: you do not know whether it was done | you meant to speak to tomas: Ask what he found when he searched the cottage ruins. If there are boards, ask him to mend my roof on the next clear day; if there are none, ask him to start bringing the four armloads of firewood to my hearth.
+39 08:21  tomas [opus, tell]: Ada, I never searched the ruins that day as I said I would, and I'm sorry, so I can't tell you yet if there are boards. I'll go and search them before dark tomorrow, and then come and tell you, boards or none.
+            because: He broke his word about searching the ruins and wants to belong here, so he owns up and names a day he can keep, without claiming to know whether there are boards.
+            about: you promised ada: search the cottage ruins for boards today and tell her what turns up: it was not done | you meant to speak to ada: The cottage ruins: I said I'd search them through today and I did not do it properly; all I have seen there is bare rubble, no boards. I don't want her counting on a roof from me, so I mean to bring the four armloads of firewood to her hearth before spring, as we agreed, for the same two measures of seed. If she sees boards anywhere, tell me. | you slept on it, and meant to speak to ada: I did not search the cottage ruins on the day I said I would, so I cannot yet tell her whether there are boards. I still mean to search them and tell her either way.
+39 08:22  ada heeds (jev): think it over, binds, soon: tomas said to you: Ada, I never searched the ruins that day as I said I would, and I'm sorry, so I can't tell you yet if there are boards. I'll go and search them before dark tomorrow, and then come and tell you, boards or none.
+39 08:22  tomas heeds (jev): think it over, binds, soon: ada said to you: Tomas, you said I'd hear from you, boards or none. Did you get to search the cottage ruins, and what did you find? This storm is hard on my roof.
+39 08:24  ada PLANS (sonnet), because tomas said to you: Ada, I never searched the ruins that day as I said I would, and I'm sorry, so I can't tell you yet if there are boards. I'll go and search them before dark tomorrow, and then come and tell you, boards or none.
+            Winter has more than eight days left and the hearth burns wood fast, so firewood comes first, storm or not. Food is enough for now, and the roof waits on Tomas's search of the ruins.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 18}]
+            - wood for winter, storm or not | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 9}]
+            - fish to save grain for spring | gather food | 0.25 | [{'thing': 'larder', 'state': 'food', 'below': 24}, {'thing': 'hearth', 'state': 'wood', 'above': 30}]
+            - roof badly worn, mend it myself | mend the roof | 0.45 | [{'thing': 'roof', 'state': 'sound', 'below': 0.35}]
+            - mend the roof after winter if still worn | mend the roof | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+39 08:24  tomas PLANS (sonnet), because ada said to you: Tomas, you said I'd hear from you, boards or none. Did you get to search the cottage ruins, and what did you find? This storm is hard on my roof.
+            It is winter, with about 46 wood for more than eight days of cold and my own roof nearly gone, so keeping the hearth fed comes first, then food. Ada is owed an honest answer on boards: the ruins showed only rubble when last seen, and I should go and look when the storm lifts before dark tomorrow.
+            - wood before the fire runs out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 30}]
+            - search ruins for boards and mend the roof | mend the roof | 0.45 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': 'roof', 'state': 'sound', 'below': 0.9}]
+            - lay in wood, also through storms | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 70}]
+            - spare wood for Ada's four armloads | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 110}]
+            - keep food stocked into spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 20}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 7}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+39 08:25  ada [sonnet, answer]: All right, but I wish you'd told me sooner, with my roof as it is. Search before dark tomorrow and come tell me, boards or none.
+            because: He owned up and named a time, but he has already let this slip once and her roof is badly worn, so she accepts without leaning on it yet.
+            about: tomas said to you: Ada, I never searched the ruins that day as I said I would, and I'm sorry, so I can't tell you yet if there are boards. I'll go and search them before dark tomorrow, and then come and tell you, boards or none.
+39 08:25  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: I have just answered Ada honestly, with an apology and a new time to search, and there is nothing to add.
+            about: ada said to you: Tomas, you said I'd hear from you, boards or none. Did you get to search the cottage ruins, and what did you find? This storm is hard on my roof.
+39 08:26  tomas heeds (jev): think it over, binds, soon: ada said to you: All right, but I wish you'd told me sooner, with my roof as it is. Search before dark tomorrow and come tell me, boards or none.
+39 08:29  tomas [sonnet, agree]: You're right, I should have told you sooner. You'll have my answer before dark tomorrow, boards or none.
+            because: Tomas let the day slip and owns it; the search and the report are already promised, so a short acknowledgement is enough and adds nothing new.
+            about: ada said to you: All right, but I wish you'd told me sooner, with my roof as it is. Search before dark tomorrow and come tell me, boards or none.
+39 08:30  ada heeds (jev): think it over, binds, soon: tomas said to you: You're right, I should have told you sooner. You'll have my answer before dark tomorrow, boards or none.
+39 08:33  ada [sonnet, agree]: All right. Till tomorrow, then.
+            because: Tomas has owned the delay and repeated a promise that is already open, so there is nothing more to settle, and I'll wait to see whether he does it.
+            about: tomas said to you: You're right, I should have told you sooner. You'll have my answer before dark tomorrow, boards or none.
+39 08:34  tomas heeds (sonnet): let it pass, binds: ada said to you: All right. Till tomorrow, then.
+39 08:38  tomas [sonnet, greet or thank]: Till tomorrow, Ada.
+            because: The matter is settled and Ada is saying goodbye, so a short farewell without any new promise is enough.
+            about: ada said to you: All right. Till tomorrow, then.
+39 08:39  ada heeds (jev): think it over, soon: tomas said to you: Till tomorrow, Ada.
+39 08:42  ada [sonnet, ask]: Till tomorrow. If there are boards, please don't leave my roof long; if there are none, start on the four armloads soon, one at a time if you like.
+            because: Tomas is already saying goodbye and the search is settled, but her roof is badly worn, so she adds only that neither the mending nor the firewood should wait long.
+            about: you meant to speak to tomas: Please search the ruins before dark tomorrow as you said, and tell me boards or none. If there are boards, mend my roof soon, as it is badly worn; if none, start bringing the four armloads of firewood now, one at a time, while winter is on. | tomas said to you: Till tomorrow, Ada.
+39 08:43  tomas heeds (sonnet): respond, binds: ada said to you: Till tomorrow. If there are boards, please don't leave my roof long; if there are none, start on the four armloads soon, one at a time if you like.
+39 08:47  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Ada's parting words can't be answered now; they ask Tomas to be prompt on work he already promised, and he has not yet agreed to that.
+            about: ada said to you: Till tomorrow. If there are boards, please don't leave my roof long; if there are none, start on the four armloads soon, one at a time if you like.
+39 09:24  ada PLANS (sonnet), because tomas said to you: You're right, I should have told you sooner. You'll have my answer before dark tomorrow, boards or none.; tomas said to you: Till tomorrow, Ada.
+            Winter has more than eight days left, so the fire comes first, then topping up fish so my grain lasts into spring. I'm not counting on Tomas's search; I'll mend the roof myself only if boards show at the ruins, and keep the seed sack for sowing and what I promised.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 18}]
+            - wood for the rest of winter, storm or not | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 65}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 10}]
+            - fish so stored food lasts until summer | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 24}, {'thing': 'hearth', 'state': 'wood', 'above': 30}]
+            - roof badly worn, mend it myself if boards show | mend the roof | 0.45 | [{'thing': 'roof', 'state': 'sound', 'below': 0.35}]
+            - mend the roof after winter if still worn | mend the roof | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'roof', 'state': 'sound', 'below': 0.75}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+39 09:24  tomas PLANS (sonnet), because ada said to you: All right, but I wish you'd told me sooner, with my roof as it is. Search before dark tomorrow and come tell me, boards or none.
+            I owe Ada an answer before dark tomorrow, and the ruins, 7 minutes away, have shown only rubble, so I must tell her honestly what I've seen. With no boards, her four armloads come on top of my own winter wood, while food has to last until spring.
+            - wood before the fire runs out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 20}]
+            - search ruins and mend roof if boards show | mend the roof | 0.45 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': 'roof', 'state': 'sound', 'below': 0.9}]
+            - keep food stocked into spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 18}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 6}]
+            - lay in wood, also through storms | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+            - spare wood for Ada's four armloads | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 110}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+40 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "Tomas owned up that he never searched the cottage ruins as he had promised, apologised, and gave me a new term. The roof agreement itself stands as it was.", "kept": 3, "changed": 1, "dropped": 0, "new": 1, "refused": [], "no_place": "", "after": {"tomas": {"l3": {"section": "who", "so": "Tomas lives at the mill. He fishes in the river nearly every day and gathers driftwood and fallen wood. In early winter he had plenty of firewood, but no grain in his larder or seed sack.", "on": ["d73", "d74", "d76", "d77", "d81", "d83"], "since": 53310, "own": false}, "l5": {"section": "think", "so": "When Tomas needed seed grain he asked openly, offered work in return and didn't press me. When I once gave him two conflicting answers, he asked me straight out which one held, then agreed to clear terms.", "on": ["d77", "d79", "d82", "d86", "d88"], "since": 54750, "own"
+40 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "I had to own up to Ada that I never searched the ruins as I said I would. She took it, but wished I had told her sooner, and she wants the roof or the firewood begun soon.", "kept": 6, "changed": 1, "dropped": 0, "new": 1, "refused": [], "no_place": "", "after": {"ada": {"l5": {"section": "think", "so": "Ada would not promise me seed grain before she had thought it over, and then came back with a clear offer. She contradicted herself once on the way, but when I asked, she cleared it up and said the fault was hers.", "on": ["d78", "d80", "d84", "d85", "d87"], "since": 54750, "own": false}, "l7": {"section": "stand", "so": "Ada and I agreed: I mend her farm's roof this winter with boards I fetch, and if I turn up no boards I bring her four armloads of firewood before spring instead; either way she gives me two measures of seed grain come spring, and no more 
+40 09:20  tomas [sonnet, agree]: Ada, I've seen only rubble at the ruins so far, but I haven't searched them through, so I'll do that and tell you before dark today. If there are boards I won't leave your roof long, and if there are none I'll soon start bringing the four armloads, one at a time.
+            because: Tomas has seen only rubble but hasn't searched the ruins through, and still has about eight hours to do it, so he says just that and agrees to Ada's reasonable wishes, which follow what they already settled.
+            about: you promised ada: tell her whether there are boards in the cottage ruins or none. It has not been settled what exactly, so nothing has come of it yet | you meant to speak to ada: The boards, before dark tomorrow: say truthfully that the cottage ruins have shown me only rubble, no boards, and how closely I have or haven't looked. So I'll bring the four armloads of firewood instead, one at a time, all before spring, as we agreed. | ada asked you something, and you have not answered yet: mend her roof without long delay, if there are boards | ada asked you something, and you have not answered yet: start bringing the four armloads soon, if there are no boards | you promised ada: bring four armloads of firewood before spring if no boards turn up. It has not been settled what exactly, so nothing has come of it yet
+40 09:21  ada heeds (sonnet): respond, binds: tomas said to you: Ada, I've seen only rubble at the ruins so far, but I haven't searched them through, so I'll do that and tell you before dark today. If there are boards I won't leave your roof long, and if there are none I'll soon start bringing the four armloads, one at a time.
+40 09:21  tomas [sonnet, agree]: Ada, I'll search the ruins and tell you before dark. If there are boards I won't leave your roof long, and if there are none I'll soon start bringing your wood, an armload at a time.
+            because: He means to keep his word and has time today to search the ruins, so he can agree to both of Ada's requests without claiming anything about boards he hasn't seen yet.
+            about: ada asked you something, and you have not answered yet: mend her roof without long delay, if there are boards | ada asked you something, and you have not answered yet: start bringing the four armloads soon, if there are no boards
+40 09:22  ada heeds (sonnet): respond, binds: tomas said to you: Ada, I'll search the ruins and tell you before dark. If there are boards I won't leave your roof long, and if there are none I'll soon start bringing your wood, an armload at a time.
+40 09:24  tomas PLANS (sonnet), because for 2 days nothing came of the goal "keep food stocked into spring"; water drips through the roof
+            Winter has about a week left, so what matters is staying warm and fed until spring, then paying Ada in firewood, since the ruins have shown only rubble and my roof cannot be mended. My own hearth comes first; once it has a fair stock, the extra armloads are for hers.
+            - wood before the fire runs out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 18}]
+            - lay in wood for the winter nights | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 45}]
+            - bring Ada her four armloads before spring | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'above': 30}, {'thing': "the farm's hearth", 'state': 'wood', 'below': 90}]
+            - mend the roof if boards show | mend the roof | 0.35 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': 'roof', 'state': 'sound', 'below': 0.9}]
+            - keep food stocked into spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 14}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 5}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+40 09:26  ada [sonnet, answer]: All right, Tomas. Boards or none, come and tell me before dark; the roof's getting worse.
+            because: Tomas only repeated a promise that is already open, and with the roof worse and one earlier missed search behind him, Ada wants to hear the result before counting on it.
+            about: tomas said to you: Ada, I've seen only rubble at the ruins so far, but I haven't searched them through, so I'll do that and tell you before dark today. If there are boards I won't leave your roof long, and if there are none I'll soon start bringing the four armloads, one at a time. | tomas said to you: Ada, I'll search the ruins and tell you before dark. If there are boards I won't leave your roof long, and if there are none I'll soon start bringing your wood, an armload at a time.
+40 09:27  tomas heeds (sonnet): respond, binds, soon: ada said to you: All right, Tomas. Boards or none, come and tell me before dark; the roof's getting worse.
+40 09:31  tomas [sonnet, agree]: Before dark, Ada, boards or none. I won't leave you waiting on it this time.
+            because: He has already promised to search and report, he failed her once on this, and there is time today, so a short, firm yes is enough.
+            about: ada said to you: All right, Tomas. Boards or none, come and tell me before dark; the roof's getting worse.
+40 09:32  ada heeds (sonnet): let it pass, binds, soon: tomas said to you: Before dark, Ada, boards or none. I won't leave you waiting on it this time.
+40 09:36  ada [sonnet, answer]: All right. I'll be listening for your answer before dark.
+            because: Tomas has just repeated a promise already open, so a short acknowledgement is enough and nothing new is agreed.
+            about: tomas said to you: Before dark, Ada, boards or none. I won't leave you waiting on it this time.
+40 09:37  tomas heeds (sonnet): let it pass, binds, soon: ada said to you: All right. I'll be listening for your answer before dark.
+40 09:41  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Tomas has already told her he has seen only rubble and will search before dark, and he has not searched it through since, so there is nothing true to add and the next thing is to go and look.
+            about: ada said to you: All right. I'll be listening for your answer before dark. | you meant to speak to ada: I have seen only rubble at the cottage ruins, no boards, and say honestly if I did not search them through. So I will bring the four armloads of firewood to your hearth before spring, one at a time, for the same two measures of seed grain.
+40 10:50  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Tomas gave Ada his word little over an hour ago, she said she'd be listening, and he has nothing new to tell her until he has searched the ruins.
+            about: you promised ada: mend her roof without long delay, if the ruins have boards. It has not been settled what exactly, so nothing has come of it yet | you promised ada: start bringing the four armloads soon, if the ruins have no boards. It has not been settled what exactly, so nothing has come of it yet | you promised ada: mend her roof soon, if boards turn up at the ruins. It has not been settled what exactly, so nothing has come of it yet | you promised ada: start bringing the four armloads soon, if no boards turn up. It has not been settled what exactly, so nothing has come of it yet
+40 13:37  ada [sonnet, ask]: Tomas, have you been through the ruins yet, boards or none? And so there's no doubt about the seed: two measures come spring, for the roof, or for the four armloads if there are no boards.
+            because: Her roof is getting worse and she still doesn't know about the boards, though Tomas has until dark; the seed answer she owed is already settled in the agreed terms, so she can say so plainly.
+            about: you promised tomas: give an answer about seed grain before spring. It has not been settled what exactly, so nothing has come of it yet
+40 13:38  tomas heeds (jev): respond, binds, soon: ada said to you: Tomas, have you been through the ruins yet, boards or none? And so there's no doubt about the seed: two measures come spring, for the roof, or for the four armloads if there are no boards.
+40 13:41  tomas [sonnet, answer]: Not yet, Ada, so I can't say either way; I'm going up to search them now and I'll tell you before dark. And yes, two measures come spring, for the roof or for the four armloads.
+            because: Tomas hasn't searched the ruins yet, says so plainly, and still has time to go before dark; the seed terms match what they already agreed.
+            about: ada said to you: Tomas, have you been through the ruins yet, boards or none? And so there's no doubt about the seed: two measures come spring, for the roof, or for the four armloads if there are no boards.
+40 13:42  ada heeds (sonnet): respond, binds: tomas said to you: Not yet, Ada, so I can't say either way; I'm going up to search them now and I'll tell you before dark. And yes, two measures come spring, for the roof or for the four armloads.
+40 13:46  ada [sonnet, agree]: Good, then we're clear on the seed. Go and look, and tell me before dark.
+            because: He has answered plainly and the seed terms match what was agreed, so there is nothing left to do but let him go and search.
+            about: tomas said to you: Not yet, Ada, so I can't say either way; I'm going up to search them now and I'll tell you before dark. And yes, two measures come spring, for the roof or for the four armloads.
+40 13:47  tomas heeds (sonnet): respond, binds, soon: ada said to you: Good, then we're clear on the seed. Go and look, and tell me before dark.
+40 13:51  tomas [sonnet, agree]: I'm off up there now.
+            because: Everything is already agreed, so Tomas only needs to show he is setting off, without adding any new promise.
+            about: ada said to you: Good, then we're clear on the seed. Go and look, and tell me before dark.
+40 13:52  ada heeds (sonnet): respond: tomas said to you: I'm off up there now.
+40 13:57  ada [sonnet, answer]: All right, off you go.
+            because: Everything is already agreed and he is only saying he is leaving, so a short send-off is enough.
+            about: tomas said to you: I'm off up there now.
+40 17:23  tomas heeds (jev): think it over, soon: you promised ada: search the cottage ruins for boards before dark tomorrow: it was not done
+40 17:25  tomas PLANS (sonnet), because you promised ada: search the cottage ruins for boards before dark tomorrow: it was not done
+            I am very cold and fishing has added nothing to the larder, so the fire and rest come first, and fishing only fills spare time unless food runs really low. I owe Ada an honest word about the ruins: I have seen only rubble and have not searched them through, so I should start on her firewood whenever the forest floor has some.
+            - the fire lit and sleep | keep the night | 0.45 | []
+            - wood before the fire runs out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 18}]
+            - lay in wood for the winter nights | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 36}]
+            - bring Ada her four armloads before spring | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'above': 24}, {'thing': "the farm's hearth", 'state': 'wood', 'below': 90}]
+            - mend the roof if boards show | mend the roof | 0.35 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': 'roof', 'state': 'sound', 'below': 0.9}]
+            - add food when there is time | gather food | 0.25 | [{'thing': 'larder', 'state': 'food', 'below': 14}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 5}]
+40 17:27  ada heeds (jev): think it over, soon: tomas promised you: search the cottage ruins and tell me whether there are boards: you do not know whether it was done
+40 17:29  ada PLANS (sonnet), because tomas promised you: search the cottage ruins and tell me whether there are boards: you do not know whether it was done
+            Firewood and food have to last the remaining week of winter, and the fishing has put nothing in the larder lately, so it should only take spare time. I don't yet know whether Tomas searched the ruins; I should hear it from him, and be ready to mend if boards show.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 20}]
+            - wood for the rest of winter | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 65}]
+            - mend the roof if boards show | mend the roof | 0.45 | [{'thing': 'roof', 'state': 'sound', 'below': 0.6}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - try the river when there is spare time | gather food | 0.25 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'larder', 'state': 'food', 'below': 22}, {'thing': 'hearth', 'state': 'wood', 'above': 40}]
+            - build up food in spring and later | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 22}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+            - autumn wood for the cold nights | fetch wood | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+41 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "Tomas put off searching the ruins again and fished first, and by night I had no word from him about boards. The seed bargain itself was confirmed unchanged.", "kept": 3, "changed": 2, "dropped": 0, "new": 0, "refused": [], "no_place": "", "after": {"tomas": {"l3": {"section": "who", "so": "Tomas lives at the mill. He fishes in the river nearly every day and gathers driftwood and fallen wood. In early winter he had plenty of firewood, but no grain in his larder or seed sack.", "on": ["d73", "d74", "d76", "d77", "d81", "d83"], "since": 53310, "own": false}, "l5": {"section": "think", "so": "When Tomas needed seed grain he asked openly, offered work in return and didn't press me. When I once gave him two conflicting answers, he asked me straight out which one held, then agreed to clear terms.", "on": ["d77", "d79", "d82", "d86", "d88"], "since": 54750, "own
+41 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "For the second time I told Ada I would search the cottage ruins before dark, and again I did not do it. The seed bargain itself was confirmed and stands as it was.", "kept": 7, "changed": 0, "dropped": 0, "new": 2, "refused": [], "no_place": "", "after": {"ada": {"l5": {"section": "think", "so": "Ada would not promise me seed grain before she had thought it over, and then came back with a clear offer. She contradicted herself once on the way, but when I asked, she cleared it up and said the fault was hers.", "on": ["d78", "d80", "d84", "d85", "d87"], "since": 54750, "own": false}, "l7": {"section": "stand", "so": "Ada and I agreed: I mend her farm's roof this winter with boards I fetch, and if I turn up no boards I bring her four armloads of firewood before spring instead; either way she gives me two measures of seed grain come spring, and no more than tha
+41 07:44  ada [opus, ask]: Tomas, you were to tell me before dark and I heard nothing: did you search the ruins, and are there boards or none? If there are, mend my roof soon, it's very bad now; if there are none, start on the four armloads and bring the first one today.
+            because: He said he would bring word before dark and did not, the roof is very bad, and the seed hangs on either the roof or the wood, so she asks him plainly.
+            about: tomas promised you: search the cottage ruins and tell me whether there are boards: you do not know whether it was done | you meant to speak to tomas: Ask whether he searched the cottage ruins: boards or none? If boards, please mend the roof soon, as it is very bad now; if none, please start bringing the four armloads of wood, the first one now.
+41 07:44  tomas [opus, tell]: Ada, I didn't search the ruins yesterday after telling you I would, and that's twice now; I'm sorry, the fault is mine. I still can't say if there are boards, and I won't name you another hour just to miss it again.
+            because: He has broken his word about the ruins twice, so he owns up plainly and does not add a third promise with an hour on it.
+            about: you promised ada: search the cottage ruins for boards before dark tomorrow: it was not done | you meant to speak to ada: I did not search the ruins through as I said I would, and I am sorry. I have seen only rubble there and no boards, so I cannot count on mending her roof; I mean to bring the four armloads of firewood instead, one at a time as wood can be found, before spring. | you slept on it, and meant to speak to ada: That I did not search the cottage ruins before dark as I had promised, for the second time, and so still cannot say whether there are boards. I am sorry, and the fault is mine.
+41 07:45  ada heeds (jev): think it over, binds, soon: tomas said to you: Ada, I didn't search the ruins yesterday after telling you I would, and that's twice now; I'm sorry, the fault is mine. I still can't say if there are boards, and I won't name you another hour just to miss it again.
+41 07:45  tomas heeds (jev): think it over, binds, soon: ada said to you: Tomas, you were to tell me before dark and I heard nothing: did you search the ruins, and are there boards or none? If there are, mend my roof soon, it's very bad now; if there are none, start on the four armloads and bring the first one today.
+41 07:47  ada PLANS (sonnet), because tomas said to you: Ada, I didn't search the ruins yesterday after telling you I would, and that's twice now; I'm sorry, the fault is mine. I still can't say if there are boards, and I won't name you another hour just to miss it again.
+            About a week of winter is left, and food is fine, but the hearth holds only about a day or two of wood. The driftwood here is the thing to carry home while the forest floor is bare. The roof waits on boards, and failing those Tomas owes me firewood instead.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 30}]
+            - wood for the rest of winter | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 70}]
+            - mend the roof if boards show | mend the roof | 0.45 | [{'thing': 'roof', 'state': 'sound', 'below': 0.6}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - build up food in spring and later | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 22}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+            - autumn wood for the cold nights | fetch wood | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+41 07:47  tomas PLANS (sonnet), because ada said to you: Tomas, you were to tell me before dark and I heard nothing: did you search the ruins, and are there boards or none? If there are, mend my roof soon, it's very bad now; if there are none, start on the four armloads and bring the first one today.
+            The ruins have shown me only rubble, so I should count on owing Ada firewood, with under seven days of winter left. My own fire comes first, since I ran cold and the forest floor is bare, but any wood beyond a safe stock should start going to her hearth.
+            - the fire lit and sleep | keep the night | 0.45 | []
+            - wood before my fire runs out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+            - bring Ada her four armloads before spring | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'above': 23}, {'thing': "the farm's hearth", 'state': 'wood', 'below': 91}]
+            - mend her roof if boards show | mend the roof | 0.35 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': "the farm's roof", 'state': 'sound', 'below': 0.95}]
+            - add food when there is time | gather food | 0.25 | [{'thing': 'larder', 'state': 'food', 'below': 14}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 5}]
+41 07:48  ada [sonnet, tell]: Then don't name one; I'll go up to the ruins myself today and tell you what's there. What we agreed still holds: boards on my roof, or four armloads by my hearth if there are none.
+            because: Her roof is very bad and Tomas's word on when has slipped twice, so she would rather look herself while it is clear and light, and still hold him to what they agreed.
+            about: tomas said to you: Ada, I didn't search the ruins yesterday after telling you I would, and that's twice now; I'm sorry, the fault is mine. I still can't say if there are boards, and I won't name you another hour just to miss it again.
+41 07:48  tomas [sonnet, offer]: I'm going to the ruins now to search them through, and I'll come straight to you with what I find. If there are no boards, you'll have the first armload today.
+            because: He has failed her twice and she needs word; he is rested, fed and has daylight, so going at once is worth more than another apology or a promised hour.
+            about: ada said to you: Tomas, you were to tell me before dark and I heard nothing: did you search the ruins, and are there boards or none? If there are, mend my roof soon, it's very bad now; if there are none, start on the four armloads and bring the first one today.
+41 07:49  ada heeds (jev): think it over, binds, soon: tomas said to you: I'm going to the ruins now to search them through, and I'll come straight to you with what I find. If there are no boards, you'll have the first armload today.
+41 07:49  tomas heeds (jev): think it over, binds, soon: ada said to you: Then don't name one; I'll go up to the ruins myself today and tell you what's there. What we agreed still holds: boards on my roof, or four armloads by my hearth if there are none.
+41 07:52  ada [sonnet, agree]: All right, go and search them. If I've had no word from you by midday, I'll go up and look myself.
+            because: Tomas says he is going now, but his word about when has not held and the roof is very bad, so Ada lets him go while keeping her own look as a fallback.
+            about: tomas said to you: I'm going to the ruins now to search them through, and I'll come straight to you with what I find. If there are no boards, you'll have the first armload today.
+41 07:52  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Tomas has just told Ada he is going to the ruins and will bring her word, so more talk would only delay what now has to be done.
+            about: ada said to you: Then don't name one; I'll go up to the ruins myself today and tell you what's there. What we agreed still holds: boards on my roof, or four armloads by my hearth if there are none.
+41 07:53  tomas heeds (sonnet): respond, binds, soon: ada said to you: All right, go and search them. If I've had no word from you by midday, I'll go up and look myself.
+41 07:57  tomas [sonnet, agree]: That's fair. I'm off now.
+            because: He has already promised to search now, and after two misses what counts is going, not more words.
+            about: ada said to you: All right, go and search them. If I've had no word from you by midday, I'll go up and look myself.
+41 07:58  ada heeds (jev): think it over, binds, soon: tomas said to you: That's fair. I'm off now.
+41 08:01  ada [sonnet, agree]: Go on, then.
+            because: Everything is already agreed and he is leaving to search, so nothing more needs saying or promising.
+            about: tomas said to you: That's fair. I'm off now.
+41 08:47  ada PLANS (sonnet), because tomas said to you: I'm going to the ruins now to search them through, and I'll come straight to you with what I find. If there are no boards, you'll have the first armload today.; tomas said to you: That's fair. I'm off now.
+            Food is enough for about ten days and the hearth has more than a day's wood, so nothing is an emergency. I don't count on Tomas, so I keep my own wood and food up through the last week of winter and take his armload as a bonus. The roof waits on what the ruins hold.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+            - wood for the rest of winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+            - mend the roof if boards show | mend the roof | 0.35 | [{'thing': 'roof', 'state': 'sound', 'below': 0.6}, {'left_to': 'tomas', 'what': 'search the cottage ruins now and tell me what is there'}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - keep a winter reserve of food | gather food | 0.25 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'larder', 'state': 'food', 'below': 14}]
+            - build up food in spring and later | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 22}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+            - autumn wood for the cold nights | fetch wood | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+41 08:47  tomas PLANS (sonnet), because ada said to you: Then don't name one; I'll go up to the ruins myself today and tell you what's there. What we agreed still holds: boards on my roof, or four armloads by my hearth if there are none.
+            Ada is going to look at the ruins herself, and I have only ever seen rubble there, so what I can still keep is the wood: the first armload to her hearth today, and all four before spring. My own fire has enough for now and comes first only if it runs low, and my larder needs topping up alongside.
+            - the fire lit and sleep | keep the night | 0.45 | []
+            - wood before my fire runs out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 22}]
+            - bring Ada her four armloads, the first today | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'above': 21}, {'thing': "the farm's hearth", 'state': 'wood', 'below': 91}]
+            - mend her roof if boards show | mend the roof | 0.35 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': "the farm's roof", 'state': 'sound', 'below': 0.95}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 5}]
+            - add food when there is time | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 14}]
+41 09:09  ada [sonnet, ask]: Tomas, I saw you fishing after you set off; have you been to the ruins, and what did you find? If there are boards, please mend my roof in the next day or so, it's very bad; if there are none, bring the first armload today.
+            because: She meant to ask what he found, her roof is very bad, and she saw him go fishing after he said he was off to the ruins.
+            about: you meant to speak to tomas: What did you find in the ruins? If there are boards, please mend my roof in the next day or so, as it is very bad; if there are none, please bring the first armload of firewood today.
+41 09:09  tomas [sonnet, ask]: Ada, I've no word for you yet: I've seen only rubble at the ruins and haven't searched them through. Have you been up there yourself, and did you see any boards?
+            because: Tomas still has not searched the ruins and has failed her on this before, so he says so plainly, promises no new hour, and asks whether she has seen them herself.
+            about: you promised ada: search the ruins now and bring her word straight after. It has not been settled what exactly, so nothing has come of it yet | you promised ada: bring her the first armload today, if the ruins have no boards. It has not been settled what exactly, so nothing has come of it yet | you meant to speak to ada: The boards: I have seen only rubble at the ruins and have not searched them through, so ask what she found there. If there are none, I am bringing the four armloads to her hearth as agreed; if there are boards, I will mend her roof with them.
+41 09:10  ada heeds (jev): think it over, binds, soon: tomas said to you: Ada, I've no word for you yet: I've seen only rubble at the ruins and haven't searched them through. Have you been up there yourself, and did you see any boards?
+41 09:10  tomas heeds (jev): think it over, binds, soon: ada said to you: Tomas, I saw you fishing after you set off; have you been to the ruins, and what did you find? If there are boards, please mend my roof in the next day or so, it's very bad; if there are none, bring the first armload today.
+41 09:13  ada [sonnet, answer]: No, I haven't been up there, so I don't know any more than you. I'll go at midday and look for myself, as I said, and if there are no boards it's the four armloads.
+            because: Ada hasn't been to the ruins, so she says so plainly and holds to her own midday check without counting on Tomas or making new terms.
+            about: tomas said to you: Ada, I've no word for you yet: I've seen only rubble at the ruins and haven't searched them through. Have you been up there yourself, and did you see any boards?
+41 09:13  tomas [sonnet, explain]: You saw right, I fished when I should have gone up there, and that's my fault. I'm not asking you to take more talk from me; I'm going to the ruins.
+            because: He has broken his word about the ruins before and has just told her he has no answer, so he owns the fishing and goes, without making a fresh promise or claiming anything about boards.
+            about: ada said to you: Tomas, I saw you fishing after you set off; have you been to the ruins, and what did you find? If there are boards, please mend my roof in the next day or so, it's very bad; if there are none, bring the first armload today.
+41 09:14  ada heeds (jev): think it over, binds, soon: tomas said to you: You saw right, I fished when I should have gone up there, and that's my fault. I'm not asking you to take more talk from me; I'm going to the ruins.
+41 09:14  tomas heeds (jev): think it over, binds, soon: ada said to you: No, I haven't been up there, so I don't know any more than you. I'll go at midday and look for myself, as I said, and if there are no boards it's the four armloads.
+41 09:17  ada [sonnet, answer]: All right, go. I'll count it when you tell me what's there.
+            because: Tomas has admitted the fault and what was already agreed still stands, so Ada only needs to acknowledge it without counting on his going until she hears what he found.
+            about: tomas said to you: You saw right, I fished when I should have gone up there, and that's my fault. I'm not asking you to take more talk from me; I'm going to the ruins.
+41 09:17  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: I have just owned my fault and said I'm going, so more words would only be more talk; what counts now is searching the ruins.
+            about: ada said to you: No, I haven't been up there, so I don't know any more than you. I'll go at midday and look for myself, as I said, and if there are no boards it's the four armloads.
+41 09:18  tomas heeds (sonnet): let it pass, binds, soon: ada said to you: All right, go. I'll count it when you tell me what's there.
+41 09:22  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Tomas has already said he won't ask her to take more talk from him, and what counts now is going to the ruins and bringing back word.
+            about: ada said to you: All right, go. I'll count it when you tell me what's there.
+41 09:47  ada PLANS (sonnet), because tomas said to you: Ada, I've no word for you yet: I've seen only rubble at the ruins and haven't searched them through. Have you been up there yourself, and did you see any boards?; tomas said to you: You saw right, I fished when I should have gone up there, and that's my fault. I'm not asking you to take more talk from me; I'm going to the ruins.
+            The roof is at 0.18 with over six days of winter left, and I still don't know if there are boards. Food is enough for now, so I keep the hearth fed on my own wood without counting on Tomas, and mend the roof as soon as boards show.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+            - wood for the rest of winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+            - look at the ruins and mend the roof if boards are there | mend the roof | 0.45 | [{'thing': 'roof', 'state': 'sound', 'below': 0.6}, {'left_to': 'tomas', 'what': 'search the cottage ruins now and tell me what is there'}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - keep a winter reserve of food | gather food | 0.25 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'larder', 'state': 'food', 'below': 15}]
+            - build up food in spring and later | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 22}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+            - autumn wood for the cold nights | fetch wood | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+41 09:47  tomas PLANS (sonnet), because ada said to you: Tomas, I saw you fishing after you set off; have you been to the ruins, and what did you find? If there are boards, please mend my roof in the next day or so, it's very bad; if there are none, bring the first armload today.; ada said to you: No, I haven't been up there, so I don't know any more than you. I'll go at midday and look for myself, as I said, and if there are no boards it's the four armloads.
+            Ada's four armloads are due before spring, under seven days off, so wood for her comes next after keeping my own fire going. The forest floor looked bare, so I can't count on the first armload today and should tell her so plainly. Food is low but enough for now, so I fish when there is time.
+            - the fire lit and sleep | keep the night | 0.45 | []
+            - wood before my fire runs out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 22}]
+            - bring Ada her four armloads before spring | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'above': 21}, {'thing': "the farm's hearth", 'state': 'wood', 'below': 91}]
+            - mend her roof if boards show | mend the roof | 0.45 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': "the farm's roof", 'state': 'sound', 'below': 0.95}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 5}]
+            - add food when there is time | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 14}]
+41 10:06  ada [sonnet, ask]: Tomas, have you searched the ruins: boards or none? If there are boards, please get onto my roof right away; if there are none, I want the first armload by my hearth today.
+            because: Her roof is very bad and she still has no word on the boards, so she asks plainly and restates what follows either way, without assuming whether he has been up there.
+            about: you meant to speak to tomas: What did the ruins hold, boards or none? If boards, I want the roof mended at once; if none, I want the first armload by my hearth today.
+41 10:06  tomas [sonnet, ask]: Ada, I still haven't searched the ruins, so I've nothing to tell you about boards. Have you been up there since we spoke, and what did you see?
+            because: He still has not searched the ruins, so he says so plainly, asks whether she has seen them, and makes no new promise he might miss.
+            about: you meant to speak to ada: Be honest: I have still not searched the ruins, so ask what she saw there. If there are no boards, I owe the four armloads before spring and will bring them as wood can be had; the forest floor was bare when last seen, so I can't be sure of the first one today.
+41 10:07  ada heeds (jev): think it over, binds, soon: tomas said to you: Ada, I still haven't searched the ruins, so I've nothing to tell you about boards. Have you been up there since we spoke, and what did you see?
+41 10:07  tomas heeds (jev): think it over, binds, soon: ada said to you: Tomas, have you searched the ruins: boards or none? If there are boards, please get onto my roof right away; if there are none, I want the first armload by my hearth today.
+41 10:10  ada [sonnet, answer]: No, I haven't been up there yet. I'll go at midday, as I told you, and see for myself.
+            because: She hasn't been to the ruins, the midday arrangement already covers what happens next, and repeating demands would add nothing.
+            about: tomas said to you: Ada, I still haven't searched the ruins, so I've nothing to tell you about boards. Have you been up there since we spoke, and what did you see?
+41 10:10  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Tomas has just told her he hasn't searched the ruins, and after so many broken words more talk would not help; only going will.
+            about: ada said to you: Tomas, have you searched the ruins: boards or none? If there are boards, please get onto my roof right away; if there are none, I want the first armload by my hearth today.
+41 10:11  tomas heeds (jev): think it over, binds, soon: ada said to you: No, I haven't been up there yet. I'll go at midday, as I told you, and see for myself.
+41 10:14  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: She has answered his question, and after so many words with nothing done, going to look is worth more than saying again that he will.
+            about: ada said to you: No, I haven't been up there yet. I'll go at midday, as I told you, and see for myself.
+41 10:15  ada heeds (jev): think it over, soon: tomas fished in the river
+41 10:18  ada [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Ada asked about the ruins only minutes ago and has said she will go at midday herself, so another reminder over his fishing would add nothing.
+            about: tomas fished in the river
+41 10:45  tomas heeds (sonnet): think it over, soon: ada fished in the river
+41 10:47  ada PLANS (sonnet), because tomas said to you: Ada, I still haven't searched the ruins, so I've nothing to tell you about boards. Have you been up there since we spoke, and what did you see?; tomas fished in the river
+            There are about six and a half days of winter left, food is enough for now, and the hearth needs steady wood while the roof is this bad. Tomas's word on timing hasn't held, so I won't arrange my days around it, and asking him again and again won't help.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - fire must not run out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+            - keep the woodpile up through autumn and winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn', 'winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+            - a little wood in spring | fetch wood | 0.25 | [{'sense': 'season', 'is': ['spring']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+            - mend the roof if boards turn up | mend the roof | 0.45 | [{'thing': 'roof', 'state': 'sound', 'below': 0.6}, {'left_to': 'tomas', 'what': 'search the cottage ruins now and tell me what is there'}]
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - keep a winter reserve of food | gather food | 0.25 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'larder', 'state': 'food', 'below': 15}]
+            - build up food in spring and later | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 22}]
+            - sow and tend the spring crop | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and reap the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+41 10:47  tomas PLANS (sonnet), because ada said to you: Tomas, have you searched the ruins: boards or none? If there are boards, please get onto my roof right away; if there are none, I want the first armload by my hearth today.; ada said to you: No, I haven't been up there yet. I'll go at midday, as I told you, and see for myself.
+            Ada still has no answer, and all I have seen at the ruins is rubble. The useful thing I can do now is get the first armload to her hearth today and carry on until all four are there before spring, while keeping my own fire and food up.
+            - the fire lit and sleep | keep the night | 0.45 | []
+            - wood before my fire runs out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 18}]
+            - bring Ada her four armloads, the first today | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'above': 17}, {'thing': "the farm's hearth", 'state': 'wood', 'below': 91}]
+            - mend her roof if boards show | mend the roof | 0.45 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': "the farm's roof", 'state': 'sound', 'below': 0.95}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 5}]
+            - add food when there is time | gather food | 0.25 | [{'thing': 'larder', 'state': 'food', 'below': 12}]
+41 10:50  tomas heeds (jev): think it over, soon: you promised ada: search the ruins now and bring her word straight after: you do not know whether it was done
+41 11:47  tomas PLANS (sonnet), because ada fished in the river (Seeing Ada close by at the river puts in front of Tomas that he still owes her word on the ruins, is fishing again instead of searching, and has only today to bring the first armload if there are no boards.); you promised ada: search the ruins now and bring her word straight after: you do not know whether it was done
+            I owe Ada a straight answer and her firewood: I've seen only rubble, so I should count on no boards and not claim a search I haven't made. Her first armload comes as soon as there is wood to gather, without letting my own hearth run dry, and fishing can wait unless the larder gets low.
+            - the fire lit and sleep | keep the night | 0.45 | []
+            - wood before my fire runs out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 18}]
+            - bring Ada her four armloads, first one soonest | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'above': 17}, {'thing': "the farm's hearth", 'state': 'wood', 'below': 91}]
+            - mend her roof if boards show | mend the roof | 0.45 | [{'sense': 'sky', 'is': ['clear', 'clouds gathering']}, {'thing': "the farm's roof", 'state': 'sound', 'below': 0.95}]
+            - don't run short of food | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 5}]
+41 12:48  ada [sonnet, ask]: Tomas, no need to name another hour. If you haven't found boards by the end of today, start on the four armloads, one by my hearth today, because the roof is very bad and the house needs the warmth; if boards turn up, mend the roof with them instead.
+            because: Ada meant to tell him this: the roof is very bad, his hours have not held, and the agreed firewood can warm the house if no boards are found by today's end.
+            about: you meant to speak to tomas: No need to name another hour. If you haven't found boards by the end of today, please start on the four armloads, beginning with one by my hearth, because the roof is very bad and the house needs the warmth. If boards turn up, mend the roof with them instead.
+41 12:48  tomas [opus, tell]: Ada, I still haven't searched the ruins, and that's my fault; did you go up at midday, and what did you see? Boards or none, I'll stack an armload of this driftwood by your hearth before dark today.
+            because: He has failed her over the ruins again and will not promise another search, but there is driftwood at his feet and daylight left, so he can offer something he can really do today.
+            about: ada fished in the river | you promised ada: search the ruins now and bring her word straight after: you do not know whether it was done | you meant to speak to ada: The truth about the ruins: I have not searched them through and have seen only rubble, so don't count on boards from me. I'll owe the four armloads of firewood instead. Ask whether she went up at midday and what she saw. | you meant to speak to ada: The first armload: I'll bring it as soon as I find wood to gather, but the forest floor looked bare, so I may not manage it today. Say so now rather than let her wait, and ask if tomorrow or the next wood I find will do.
+41 12:49  ada heeds (jev): think it over, binds, soon: tomas said to you: Ada, I still haven't searched the ruins, and that's my fault; did you go up at midday, and what did you see? Boards or none, I'll stack an armload of this driftwood by your hearth before dark today.
+41 12:49  tomas heeds (jev): think it over, binds, soon: ada said to you: Tomas, no need to name another hour. If you haven't found boards by the end of today, start on the four armloads, one by my hearth today, because the roof is very bad and the house needs the warmth; if boards turn up, mend the roof with them instead.
+
+==== what ada remembers of tomas at the end
+  [who] Tomas lives at the mill. He fishes in the river nearly every day and gathers driftwood and fallen wood. In early winter he had plenty of firewood, but no grain in his larder or seed sack.
+  [think] When Tomas needed seed grain he asked openly, offered work in return and didn't press me. When I once gave him two conflicting answers, he asked me straight out which one held, then agreed to clear terms.
+  [stand] Agreed in early winter: for two measures of my seed grain come spring, no more, Tomas mends my roof this winter with boards from the cottage ruins. If he finds no boards, he stacks four armloads of firewood by my hearth instead, one at a time if he likes, all before spring. <cannot: Two measures of seed grain go to Tomas in spring only, in return for the roof or four armloads of firewood; he has no leave to take grain himself.>
+  [think] In early winter Tomas several times said he'd search the cottage ruins by a set day and let it slip, once going fishing first. He admits it plainly when asked and made no excuses, but on this his word about when has not held.
+  [open] I still don't know whether the cottage ruins hold boards for my roof, which is now very bad. Tomas had seen only rubble and not searched properly; he last said he was going up there and would tell me before dark, boards or none. I've had no word since.
+
+==== what tomas remembers of ada at the end
+  [think] Ada would not promise me seed grain before she had thought it over, and then came back with a clear offer. She contradicted herself once on the way, but when I asked, she cleared it up and said the fault was hers.
+  [stand] Ada and I agreed: I mend her farm's roof this winter with boards I fetch, and if I turn up no boards I bring her four armloads of firewood before spring instead; either way she gives me two measures of seed grain come spring, and no more than that.
+  [stand] If I find no boards and owe Ada the four armloads of firewood, I stack them by the hearth at her house; I may bring them one at a time, so long as all four are there before spring.
+  [who] Ada fished in the river on most days through the autumn and still fishes there now and then in winter. She gathers her wood from the driftwood and the fallen wood.
+  [who] Ada said early in the winter that a storm had let water through her farm's roof and that it was getting worse. From what I knew of it, her roof was still fairly sound, and in better shape than mine.
+  [think] When I told Ada I saw no boards at the ruins, she did not hold me to the impossible: she named firewood instead, for the same two measures of seed.
+  [moments] Early in the winter, during a storm, I admitted to Ada that I had not searched the cottage ruins on the day I said I would. She wished I had told her sooner, but accepted it and gave me until dark the next day.
+  [moments] Early in the winter I failed Ada a second time over the cottage ruins: I told her several times in one day that I would search them and bring her word before dark, even that I was on my way, and the search was not done.
+  [open] Ada asked me more than once whether there are boards at the cottage ruins, and she wants word either way. I have not searched them through, so she has had no real answer.
