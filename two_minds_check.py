@@ -22,6 +22,7 @@ Put `loose` behind any of these to do it without `exact` (village.py), and `old`
                                             which works only with the code of that day. `dry`: stand-ins. `on`: goes on where it was cut off
     python two_minds_check.py again [dry|on] the same winter with `finds_out` (at most 200 Sonnet, 35 Opus, 200 Jev calls), in a log of its own
     python two_minds_check.py exact [dry|on] the same winter with `exact` as well (the same limits), in a log of its own
+    python two_minds_check.py mended [dry|on] the same winter with `invited`, `resourceful` and `says_which` as well (the same limits), in a log of its own
 
 The autumn is plain code and nobody speaks. From the evening before winter both minds ask models.
 """
@@ -826,12 +827,15 @@ def one(style, year):
 
 
 LOOK, AGAIN, EXACTLY = "lives/two-minds-94.jsonl", "lives/two-minds-94-again.jsonl", "lives/two-minds-94-exact.jsonl"
+MENDED = "lives/two-minds-94-mended.jsonl"
 
 
-def look(how=None, again=False, exact=False):
-    """One winter with real models. A look: it counts for no mark. `again`: with `finds_out`. `exact`: with that as well."""
-    year, log, caps = YEARS[-1], EXACTLY if exact else AGAIN if again else LOOK, {"sonnet": 200 if again else 130, "opus": 35, "jev": 200}
+def look(how=None, again=False, exact=False, mended=False):
+    """One winter with real models. A look: it counts for no mark. `again`: with `finds_out`. `exact`: with that as well. `mended`: with `invited`, `resourceful` and `says_which` too, from the evening before winter on, so that the autumn is that of the other three."""
+    year, log, caps = YEARS[-1], MENDED if mended else EXACTLY if exact else AGAIN if again else LOOK, {"sonnet": 200 if again else 130, "opus": 35, "jev": 200}
     life = alive(autumn((year, True, again, exact))[1]).twin()
+    for m in life.minds.values() if mended else ():
+        m.nature.invited = m.nature.resourceful = m.nature.says_which = True
     if how == "dry":
         life.models = models("for spring" if exact else "seek" if again else "like real ones")
     else:
@@ -917,6 +921,8 @@ def main(args):
         look(*rest[1:], again=True)
     elif rest[0] == "exact" and rest[1:] in ([], ["dry"], ["on"]):
         look(*rest[1:], again=True, exact=True)
+    elif rest[0] == "mended" and rest[1:] in ([], ["dry"], ["on"]):
+        look(*rest[1:], again=True, exact=True, mended=True)
     elif rest[0] == "say":
         life, x = one(" ".join(rest[1:]), years[-1])
         print(x["ledger"], x["refused"], x["marks"], x["talks"], x["by system"], sep="\n")

@@ -442,6 +442,54 @@ Marks:
 - The scene of V found a second gap, which is mended under the same switch and was not in the plan above: her seed sack counted as the place for grain even when it was empty, so she never thought of the larder at all. That, and not the fish, is why it fails without the switch. Now the larder counts as well.
 - Seen, not mended: one trip too many after a gift, a quarter of an hour, since the next is begun in the minute in which the first is given. It is so with food too.
 
+## The same winter a fourth time, with every mend
+*Written before the first call (2027-01-01). A look: it counts for no mark.* Year 94, the switches of the third winter and `invited`, `resourceful`, `says_which` from the evening before winter on, limits 200 Sonnet, 35 Opus, 200 Jev. `python two_minds_check.py mended`. One life again.
+
+What I expect:
+1. No circle: nobody goes to one place again and again for nothing, nobody sows in winter.
+2. Whoever has leave, no wood and a neighbour's fire burning sits by it, if it comes to that. "I'll go" is filled in as a place at least once, and then they are there within the hour.
+3. Both fetch driftwood as well as the forest's wood, and look at the forest again. Less than 5 wood lies about at the end, and both piles are still low then: lived on by code from day 42.5 that won no comfort, but here it holds from day 36.
+4. Discomfort within .04 of silence, on average of the two. I would bet on it, not by much: luck alone is .01 to .02.
+5. About as many calls as the last two (120 to 130 Sonnet). Nothing was done about new plans after each sentence.
+6. If grain is promised it is given, and nobody takes fish out for it.
+7. A new fault in something that no stand-in has done. It was so each time.
+
+### What came of it (2027-01-01; `lives/two-minds-94-mended.txt`)
+184 Sonnet, 25 Opus and 142 Jev calls, the whole winter, both alive, 82 sentences.
+
+| | second winter | third | this one |
+|---|---|---|---|
+| discomfort, Ada | .261 | .166 | .066 |
+| discomfort, Tomas | .087 | .091 | .077 |
+| on average | .174 | .129 | .072 |
+| Sonnet calls | 128 | 121 | 184 |
+| sentences | 58 | 53 | 82 |
+
+**How much of that is luck.** Nine silent winters by code from the same evening, with the same switches: .099 on average, from .058 to .123. So this winter was better than eight of nine silent ones, but luck alone moves a winter by about .02, more than was thought when .04 was agreed on. That talk pays is not shown by one life. That it no longer costs comfort here is likely.
+
+**The story.** They agree on the first morning that whoever runs short comes and asks, and that each may warm themselves at the other's fire if a roof fails. Ada promises two measures of seed for spring. On day 42 Tomas asks for food; she brings grain the same day. On day 44 she says by herself that the seed may fall short and proposes to halve it; both documents hold this alike. On day 46 in a storm Tomas is out of wood and asks for her fire, and sits by it for eight hours in all. He promises wood for it four times, fails three times and owns up each time, and brings an armful on the last afternoon and one in the evening. She takes it without a grudge but stops counting on it, and goes for wood herself.
+
+**What was expected.**
+1. Held: no circle, no sowing in winter.
+2. Half. He sat by her fire: on the last day, the worst of the winter, the two stood at .13 and .28, in the silent winter of the same chance at .44 and .57. `goes` was filled in for 25 sentences. Of the eight times somebody set out like that, four got there within the hour; Tomas for wood in none of four.
+3. Held: 49 of 104 armfuls were driftwood, and one piece of wood lay about at the end.
+4. Held, see above for what it is worth.
+5. **Wrong**: 184, close to the limit. 34 new plans where there were 25, and 20 answers that were never spoken. Most of it is the last day and a half, when every failed promise set off talk, and every sentence a plan.
+6. Held: one promise of food, kept with grain, no fish taken out in vain.
+7. Held, as follows.
+
+**Why Tomas said four times "I'm off for the wood now" and did not go.** He was not lying and not lazy:
+1. At first there was none: forest and driftwood both stood at 0 when he promised on day 46. He could not have fetched any then.
+2. After the storm 13 pieces lay in the forest and 12 at the river. But he had seen both bare in the afternoon, and a place seen bare is worth another look only after a day. So the promise had no step that could be done. His own words, and what everybody here knows about storms, did not count for that.
+3. What was left was "I go there, as I said", at a strength of .5, and that gives way to cold and loses to sleep at night. Each time he was warm enough to go he was also tired, and went to bed; each time he woke he was cold, and came back to the fire.
+4. Nobody tells the one who speaks what holds them back. He reads that it was not done, is sorry, and promises the same again. A person would say "I am too cold to go now, I'll go when it is light".
+
+**And when he did bring it, it did not count.** On the last afternoon he put an armful by her hearth at 16:44, before dark as promised. She was out. The promise was noted as *give Ada wood*, and only handing it over keeps that, so both heads held it broken, and in the evening he apologised for being late. To put something into somebody's own store is to give it to them.
+
+**What I would mend**, in this order: wood laid by her hearth keeps a promise of wood; whoever speaks or plans is told what kept them from a thing they said they would do (too cold, too tired, last seen bare); whoever says they go somewhere for something thinks it worth a look, so the waiting is over; and the cost: several sentences of one talk should lead to one plan, at its end.
+
+Lesson: a mend that keeps people from walking in vain also kept one from walking when he had a good reason. What the stronger mind has decided should outweigh a waiting time set by code.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 
