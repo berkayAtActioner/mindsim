@@ -18,6 +18,9 @@ What words mean is not worked out here. Whoever understands them publishes, one 
              "after": the `what` of another matter with the same person (optional): this one counts only once that is done, and falls away if it is not}
     needs:  {"who": person or "me", "did": verb, "target": thing or "me" or person, "what": what was carried, or a list of what will do (optional)}
         or  {"who": person or "me", "at": thing}            to be there, in that time; one's own is kept by meeting `with`, or by waiting half the time
+        or  {"who": person or "me", "look_at": thing}       to go and see how it is there; kept by having been there, and what it looked like is kept with it (`saw`)
+        or  {"who": person or "me", "tell": thing or None, "with": person}      to tell them something, about a thing if one was named. Only words can end it
+             "if": {"thing", "looks": [kind, ...], "not": bool} (optional): it counts only if the thing looks so (or not so) when one next sees it there, and falls away otherwise
     A test in `trace` may also say {"thing", "state", "more": 0.1}: since the words were said it rose so much between two looks.
 Minutes are counted from the start of this mind's life.
 
@@ -91,9 +94,16 @@ class People(Hands, Module):
 
     LINGERS = None      # (least, most) minutes one waits at somebody's house with what one brings them, drawn anew each time, or two who bring each other something pass on the road for days (`waits` in village.py)
 
-    def __init__(self, lingers=None):
+    finds_out = False   # does it also keep where one has been oneself? (`finds_out` in village.py)
+    BEEN = 2 * 1440     # for so long
+    STROLL = 30         # minutes out of sight of a place, and nowhere else, that are still the same stay
+
+    def __init__(self, lingers=None, finds_out=False):
         if lingers:
             self.LINGERS = lingers
+        if finds_out:
+            self.finds_out = True
+        self.been = []          # [{"at", "from", "to", "was": {thing: kind}, "did": {"verb thing": times}}], one for each stay away from home
         self.at_door = {}       # person -> [since when one waits at their house, how long one will]
         self.clock = 0
         self.noted = 0
@@ -162,10 +172,26 @@ class People(Hands, Module):
         for x in state.get("weighed", ()):              # and what one knew at that time (see talk.py)
             for d in [d for d in self.met.get(x["by"], {"dealings": ()})["dealings"][-20:] if d.get("claim") and x["text"].endswith(d["text"])][-1:]:
                 d["beside"] = x["beside"]
+        if self.finds_out:
+            self.keep_track(percept, mine, here, acts, profile)
         self.read_signs(percept, mine, here)
         self.look_after(nature, percept, mine, here, acts, dealt, lets)
-        return {"people": self.met, "dealt": dealt, "missing": self.missing, "whereabouts": {
+        return {**({"been": self.been} if self.finds_out else {}), "people": self.met, "dealt": dealt, "missing": self.missing, "whereabouts": {
             n: self.where(n, profile, percept) for n in {*self.met, *profile.get("theirs", {})} if n not in percept["seen"]}}
+
+    def keep_track(self, percept, mine, here, acts, profile):
+        """Where one has been, what one did there and what it looked like."""
+        last = self.been[-1] if self.been else None
+        for verb, thing, _ in acts:             # it ended where one still was a minute ago
+            if last and (thing in last["was"] or thing in self.met):
+                last["did"][f"{verb} {thing}"] = last["did"].get(f"{verb} {thing}", 0) + 1
+        if here and not set(here) <= mine:
+            at = next((f"{o}'s home" for o, ts in profile.get("theirs", {}).items() if ts and ts[0] in here), here[0])
+            if not last or last["at"] != at or self.clock - last["to"] > self.STROLL:
+                last = {"at": at, "from": self.clock, "did": {}}
+                self.been.append(last)
+            last.update(to=self.clock, was={t: percept["seen"][t]["kind"] for t in here})
+        self.been = [x for x in self.been if self.clock - x["to"] < self.BEEN]
 
     def waits_for(self, name):
         since, long = self.at_door.get(name, (0, -1))
@@ -266,9 +292,12 @@ class Matters(Conditions, Module):
     own_read = 0            # the last batch of one's own doings (temptation.py)
     THERE = 0.9             # one can say that nothing happened only after being there for this share of the time
 
+    finds_out = False       # can a promise be to look or to tell, and hang on how something looks? (`finds_out` in village.py)
     answers = False         # also keeps what was asked and what came of it, for whoever speaks or plans next (`recalls` in village.py)
 
-    def __init__(self, answers=False):
+    def __init__(self, answers=False, finds_out=False):
+        if finds_out:
+            self.finds_out = True
         if answers:
             self.answers = True
         self.take_nothing_yet()
@@ -288,7 +317,7 @@ class Matters(Conditions, Module):
             for c in new.get("changes", ()):
                 for m in [m for m in self.open if (m["with"], m["what"]) == (c["with"], c["what"])][:1]:
                     self.keep_reply(m, c["to"], state, c.get("words"))
-                    self.settle(m, c["to"], events)
+                    self.settle(m, "kept late" if c["to"] == "kept" and m["state"] == "due" else c["to"], events)
         if (mine := state.get("own_matters") or {"n": 0})["n"] != self.own_read:
             self.own_read = mine["n"]
             for c in mine["changes"]:
@@ -314,9 +343,16 @@ class Matters(Conditions, Module):
                     self.open.append({**x, "state": "open", "steps": None, "from": self.clock, "by": None})
         return {**({"asked_before": [m for m in self.over if m["kind"].startswith("asked") and m["state"] in ("answered", "kept")]} if self.answers else {}), "matters": self.open, "settled": self.over, "own_events": events, "word_given": [
             {"aim": f"keep your word to {m['with']}: {m['what']}", "skill": m["id"], "steps": m["steps"], "pull": percept["nature"].temperament.get("word", 0.7)}
-            for m in self.open if m["kind"] == "promised by me" and m["steps"] and m["state"] == "open" and not m.get("after") and self.clock >= m["from"] - self.way(m, percept)] + [
+            for m in self.open if m["kind"] == "promised by me" and m["steps"] and m["state"] == "open" and not m.get("after") and not m.get("if") and self.clock >= m["from"] - self.way(m, percept) and self.time_to_tell(m)] + [
             {"aim": f"give back to {m['with']} what you took: {m['what']}", "skill": m["id"], "steps": m["steps"], "pull": percept["nature"].temperament.get("word", 0.7)}
             for m in self.open if m["kind"] == "taken by me" and m["steps"]]}
+
+    SEEKS = 360             # minutes before its time is up that one goes to tell somebody something
+    BESIDE = 15             # minutes with them that are enough to say it, or one does not want to
+
+    def time_to_tell(self, m):
+        """One seeks somebody out to tell them once one has found out what one wanted to, or when it gets late. After that it waits until one is there and can say it."""
+        return "tell" not in (m["needs"] or {}) or m.get("beside", 0) < self.BESIDE and ("free" in m or self.clock >= m["by"] - self.SEEKS)
 
     def keep_reply(self, m, how, state, words=None):
         """The words with which a question was answered. The record of them is long gone by the time somebody wants to ask it again.
@@ -340,7 +376,7 @@ class Matters(Conditions, Module):
 
     @staticmethod
     def same(a, b):
-        return all((a or {}).get(k) == (b or {}).get(k) for k in ("who", "did", "target", "at"))
+        return all((a or {}).get(k) == (b or {}).get(k) for k in ("who", "did", "target", "at", "look_at", "tell")) and not ("tell" in (a or {}) and a["tell"] is None)     # two things to be told need not be the same
 
     def alike(self, a, b):
         """The same act, and not food where wood was asked for. (Without `answers`, as in older lives, goods are not looked at.)"""
@@ -348,7 +384,9 @@ class Matters(Conditions, Module):
         return self.same(a, b) and not (self.answers and goods(a) and goods(b) and not goods(a) & goods(b))
 
     def hangs(self, m, state, percept, events):
-        """Does this still wait for something else to be done first?"""
+        """Does this still wait for something else to be done first, or to turn out?"""
+        if m.get("if"):
+            return self.turns_out(m, state, percept, events)
         if not m.get("after"):
             return False
         if self.met(m, state, percept):         # done all the same
@@ -359,6 +397,11 @@ class Matters(Conditions, Module):
         if any(x["state"] in ("kept", "kept late") for x in them):
             span = m["by"] and min(m["by"] - m["said"], 1440)
             m.update({"after": None, "from": max(m["from"], self.clock), "by": m["by"] and max(m["by"], self.clock + span)})
+            if self.finds_out:
+                m.update(free=self.clock, **{k: v for x in them for k, v in x.items() if k == "saw"})
+            return False
+        if "tell" in (m["needs"] or {}) and any(x["state"] in ("not known", "broken", "they say so") for x in them):        # one can still say that one did not look
+            m["after"] = None
             return False
         yes = [x for x in self.open if them and x["kind"] == "promised me" and x["with"] == m["with"] and x["needs"] and them[-1]["needs"] and self.alike(x["needs"], them[-1]["needs"])]
         if yes:                                 # they said yes to what one asked for, in words of their own
@@ -366,6 +409,24 @@ class Matters(Conditions, Module):
             return True
         m["hung"] = m["after"]
         self.settle(m, "fell away", events)
+        return True
+
+    def turns_out(self, m, state, percept, events):
+        """It hangs on how something looks. That is settled the next time one sees it there oneself, or by doing it all the same."""
+        x = m["if"]
+        if self.met(m, state, percept):
+            return False
+        if x["thing"] in near(percept):
+            m["turned"] = (percept["seen"][x["thing"]]["kind"] in x["looks"]) != x["not"]
+        if m.get("turned"):
+            span = m["by"] and min(m["by"] - m["said"], 1440)
+            m.update({"if": None, "from": max(m["from"], self.clock), "by": m["by"] and max(m["by"], self.clock + span), "free": self.clock})
+            return bool(m.get("after"))
+        if m.get("turned") is False:
+            m["hung"] = tell_if(x)
+            self.settle(m, "turned out otherwise", events)
+        elif m["by"] is not None and self.clock > m["by"]:
+            self.settle(m, "not known", events)
         return True
 
     @staticmethod
@@ -378,6 +439,10 @@ class Matters(Conditions, Module):
         n = m["needs"]
         if not n or self.clock < m["from"]:
             return False
+        if "tell" in n:
+            return False
+        if "look_at" in n:
+            return n["look_at"] in near(percept) and (n["who"] == "me" or n["who"] in percept["seen"])
         if "at" in n:
             return n["at"] in near(percept) and (n["with"] if n["who"] == "me" else n["who"]) in percept["seen"]
         return self.doing_it(n, state) is not None
@@ -393,10 +458,14 @@ class Matters(Conditions, Module):
 
     def look(self, m, state, percept, events):
         n = m["needs"] or {}
+        if "tell" in n and n["who"] == "me" and self.clock >= m["from"] and (x := percept["seen"].get(m["with"])) and not x.get("state", {}).get("asleep"):
+            m["beside"] = m.get("beside", 0) + percept["nature"].tick_minutes
         if self.met(m, state, percept):
             self.count_it(m, state)
+            if "look_at" in n and n["look_at"] in percept["seen"]:
+                m["saw"] = f"{n['look_at']}: {percept['seen'][n['look_at']]['kind']}"
             return self.settle(m, "kept", events)
-        place = n.get("at") or n.get("target")
+        place = n.get("at") or n.get("target") or n.get("look_at")
         if self.clock >= m["from"]:
             m["minutes"] += percept["nature"].tick_minutes
             m["there"] += percept["nature"].tick_minutes * (place in near(percept))
@@ -410,11 +479,16 @@ class Matters(Conditions, Module):
         m["own"] |= any(d == f"{n.get('did')} {place}" for d in self.just)      # then what shows proves nothing about them
         if m["by"] is None or self.clock <= m["by"]:
             return
+        if "tell" in n and m["kind"].startswith("promised") and self.clock <= m["by"] + self.LATE:         # better late than never, and it can only end by words
+            if m["state"] == "open":
+                m["state"] = "due"
+                events.append(self.event(m, "due", tell_matter(m, self.clock)))
+            return
         if not n and m["kind"].startswith("promised"):       # a promise nobody can see kept or broken
             return self.settle(m, "not known", events)
         if "at" in n and n["who"] == "me":
             return self.settle(m, "kept" if m["there"] >= 0.5 * m["minutes"] else "broken", events)
-        sure = n.get("who", "me") == "me" or place == "me" or m["there"] >= self.THERE * m["minutes"]
+        sure = n.get("who", "me") == "me" or place == "me" or "tell" in n or m["there"] >= self.THERE * m["minutes"]
         shown = bool(m["rose"]) and not m["own"]        # what shows counts for more than not having seen it done
         if sure and not shown:
             return self.settle(m, "broken", events)
@@ -442,7 +516,27 @@ class Matters(Conditions, Module):
         events.append(self.event(m, how, tell_matter(m)))
 
 
-ENDS = {"kept": "it was done", "kept late": "it was done, but late", "taken back": "it was taken back", "answered": "it was answered",
+def tell_if(x):
+    return f"{x['thing']} {'does not look' if x['not'] else 'looks'} like {' or '.join(x['looks'])} to whoever goes there"
+
+
+def tell_been(state, clock):
+    """Where one has been oneself, away from home, for whoever speaks or plans. Without it nobody can say what they have been doing."""
+    places = {}
+    for x in state.get("been", ()):
+        p = places.setdefault(x["at"], {"times": 0, "did": {}})
+        p.update(times=p["times"] + 1, last=x["to"], was=x["was"])
+        for k, n in x["did"].items():
+            p["did"][k] = p["did"].get(k, 0) + n
+    if not places:
+        return ["Away from home you have been nowhere in the last two days."] if "been" in state else []
+    return ["Where you have been yourself in the last two days, away from home:"] + [
+        f"- {at}: {'once' if p['times'] == 1 else str(p['times']) + ' times'}, last {how_long_ago(clock - p['last'])}; what you did there: {', '.join(k.replace('_', ' ') + (f' ({n} times)' if n > 1 else '') for k, n in p['did'].items()) or 'nothing but be there and look'}"
+        + (f"; there was: {', '.join(t if t == k else f'{t} ({k})' for t, k in p['was'].items())}" if not at.endswith("'s home") else "")
+        for at, p in sorted(places.items(), key=lambda x: -x[1]["last"])]
+
+
+ENDS = {"they say so": "they say that it was done", "turned out otherwise": "nothing came of it, since it turned out otherwise", "kept": "it was done", "kept late": "it was done, but late", "taken back": "it was taken back", "answered": "it was answered",
         "not known": "you do not know whether it was done", "fell away": "nothing came of it, because what it hung on was not done", "said anew": "you agreed on something more exact",
         "told": "you have told them", "taken off you": "they took it out of your hands again", "given back": "you have brought it back"}
 
@@ -466,10 +560,10 @@ def tell_matter(m, clock=None):
     who = {"promised me": f"{m['with']} promised you", "promised by me": f"you promised {m['with']}", "asked me": f"{m['with']} asked you",
            "asked by me": f"you asked {m['with']}"}[m["kind"]]
     if m["state"] in ("open", "due"):
-        left = "" if m["by"] is None or clock is None else "; the time is up, and you have not seen whether it was done" if clock > m["by"] else f"; {(m['by'] - clock) / 60:.0f} hours left"
-        return f"{who}: {m['what']}{left}" + ("" if m.get("counts") is None else "; you count on it" if m["counts"] else "; you do not count on it") + (f"; only after this is done: {m['after']}" if m.get("after") else "")
+        left = "" if m["by"] is None or clock is None else ("; the time is up, and it has not been told yet" if "tell" in (m["needs"] or {}) else "; the time is up, and you have not seen whether it was done") if clock > m["by"] else f"; {(m['by'] - clock) / 60:.0f} hours left"
+        return f"{who}: {m['what']}{left}" + ("" if m.get("counts") is None else "; you count on it" if m["counts"] else "; you do not count on it") + (f"; only after this is done: {m['after']}" if m.get("after") else "") + (f"; only if {tell_if(m['if'])}" if m.get("if") else "")
     return f"{who}: {m['what']}: " + ENDS.get(m["state"], "it did not happen, and they had not said that they would" if m["kind"] == "asked by me" and m["needs"] else "it was not answered in time" if m["kind"].startswith("asked") else "it was not done") \
-        + (", though you had counted on it" if m.get("counts") and m["state"] == "broken" else ", though you had not counted on it" if m.get("counts") is False and m["state"] in ("kept", "kept late") else "")
+        + (f"; what you saw there: {m['saw'].split(': ', 1)[1]}" if m.get("saw") and "look_at" in (m["needs"] or {}) else "") + (", though you had counted on it" if m.get("counts") and m["state"] == "broken" else ", though you had not counted on it" if m.get("counts") is False and m["state"] in ("kept", "kept late") else "")
 
 
 def how_long_ago(minutes):
@@ -493,8 +587,12 @@ def tell_promises(state, name, clock):
         for m in sorted(state.get("settled", ()), key=lambda m: m["ended"]):
             if m["with"] == name and m["kind"] == kind and m["state"] != "said anew":
                 n = m["needs"] or {}
-                what = f"{n['did'].replace('_', ' ')} {' or '.join([n['what']] if isinstance(n.get('what'), str) else n.get('what') or [n['target']])}" if "did" in n else f"be at {n['at']}" if "at" in n else m["what"]
+                what = f"{n['did'].replace('_', ' ')} {' or '.join([n['what']] if isinstance(n.get('what'), str) else n.get('what') or [n['target']])}" if "did" in n else f"be at {n['at']}" if "at" in n else f"go and look at {n['look_at']}" if "look_at" in n else "tell something" if "tell" in n else m["what"]
                 ends.setdefault(what, []).append(m["state"])
+        said = {what: sum(x in ("they say so", "turned out otherwise") for x in xs) for what, xs in ends.items()}        # these say nothing about anybody's word
+        ends = {what: [x for x in xs if x not in ("they say so", "turned out otherwise")] for what, xs in ends.items()}
+        out += [f"{whose}: {what}: {n} times they say it was done, or it turned out otherwise" for what, n in said.items() if n and not ends[what]]
+        ends = {what: xs for what, xs in ends.items() if xs}
         out += [f"{whose}: {what}: {sum(x in ('kept', 'kept late') for x in xs)} of {len(xs)} kept" + (f" (in this order, the latest last: {', '.join(xs[-12:])})" if len(set(xs)) > 1 else "") for what, xs in ends.items()]
     return out
 

@@ -6,7 +6,8 @@ from controller import load_mind, save_mind
 from goals import Goals
 from ledger import Ledger, held, same_act
 from mind import PERSON, Mind
-from people import Matters, People, Restraint, tell_people
+from people import Matters, People, Restraint, tell_been, tell_people, tell_promises
+from talk import Talk
 from test_people import ILSE, ME, RACK, SHOP
 from village import Village
 
@@ -124,7 +125,7 @@ class Shop:
             self.n += 1
             self.mind.state["understood"] = {"n": self.n, **understood}
         o = {"tick": self.t, "body": {"strength": 100, "calm": 90}, "senses": {"carrying": self.hands}, "affordances": [], "events": list(events),
-             "things": [{"id": n, "kind": k, "minutes_away": 0, "state": s} for n, k, s in things], "paths": {"my rack": 0, "ilse's rack": 3, "ilse's tea": 3}}
+             "things": [{"id": n, "kind": k, "minutes_away": 0, "state": s} for n, k, s in things], "paths": {"my rack": 0, "ilse's rack": 3, "ilse's tea": 3, "shed": 3}}
         self.t += 1
         self.mind.tick(o, self.rng)
         return self.mind.state
@@ -222,6 +223,151 @@ def test_the_switches_are_on_and_saved():
         assert m.module("matters").answers and m.module("people").LINGERS and m.module("goals").not_in_vain
     old = Village(1, documents=True, heed="steps", talk=True).minds["ada"]
     assert not (old.module("matters").answers or old.module("people").LINGERS or old.module("goals").not_in_vain)
+
+
+# ---- promises to look and to tell, and what hangs on how something turns out (`finds_out`)
+
+class Yard(Shop):
+    """The same with a shed a few minutes away, where there may be planks."""
+    def __init__(self, finds_out=True):
+        super().__init__()
+        self.mind = Mind(SHOP, ME, extra=[People(None, finds_out), Restraint(), Matters(True, finds_out), Goals()])
+
+    def at(self, minutes, *things, **understood):
+        for i in range(minutes):
+            self.tick(*things, **(understood if not i else {}))
+        return self.mind.state
+
+    def how(self, what):
+        return next((m["state"] for m in self.mind.module("matters").over if m["what"] == what), "open")
+
+
+SHED = lambda kind: ("shed", kind, {})
+LOOK = {"with": "ilse", "kind": "promised by me", "what": "search the shed", "from": 1, "by": 60, "needs": {"who": "me", "look_at": "shed"}, "steps": [{"if": [], "do": ["wait", "shed"]}]}
+SAY = {**LOOK, "what": "tell her", "needs": {"who": "me", "tell": None, "with": "ilse"}, "after": "search the shed", "steps": [{"if": [], "do": ["wait", "ilse"]}]}
+PLANK = {**LOOK, "what": "bring oil if there are no planks", "by": 2000, "needs": {"who": "me", "did": "give", "target": "ilse", "what": ["oil"]}, "steps": [{"if": [], "do": ["give", "ilse"]}], "if": {"thing": "shed", "looks": ["planks"], "not": True}}
+
+
+def test_having_been_there_is_to_have_looked():
+    s = Yard()
+    s.at(5, RACK, ILSE, matters=[LOOK])
+    assert s.how("search the shed") == "open"
+    s.at(2, SHED("bare"))
+    assert s.how("search the shed") == "kept" and s.mind.module("matters").over[0]["saw"] == "shed: bare"
+    idle = Yard()
+    idle.at(70, RACK, ILSE, matters=[LOOK])
+    assert idle.how("search the shed") == "broken"
+
+
+def test_to_meet_somebody_there_is_something_else():
+    s = Yard()
+    s.at(5, RACK, ILSE, matters=[{**LOOK, "needs": {"who": "me", "at": "shed", "with": "ilse"}}])
+    s.at(8, SHED("bare"))
+    s.at(60, RACK)
+    assert s.how("search the shed") == "broken"
+
+
+def test_what_was_found_is_told_and_only_words_end_it():
+    s = Yard()
+    s.at(5, RACK, ILSE, matters=[LOOK, SAY])
+    given = lambda: [g["skill"] for g in s.mind.state["word_given"]]
+    assert given() == ["m1"]
+    s.at(8, SHED("bare"))
+    assert given() == ["m2"] and s.mind.module("matters").open[0]["saw"] == "shed: bare"         # now one goes and finds her
+    s.at(3, RACK, ILSE)
+    assert given() == ["m2"]                # until there was time to say it
+    s.at(20, RACK, ILSE)
+    assert given() == [] and s.how("tell her") == "open"
+    s.at(2, RACK, ILSE, changes=[{"with": "ilse", "what": "tell her", "to": "kept"}])
+    assert s.how("tell her") == "kept"
+
+
+def test_better_told_late_than_never():
+    def one(after):
+        s = Yard()
+        s.at(after, RACK, ILSE, matters=[{**SAY, "after": None}])
+        due = s.mind.module("matters").open and s.mind.module("matters").open[0]["state"]
+        s.at(3, RACK, ILSE, changes=[{"with": "ilse", "what": "tell her", "to": "kept"}])
+        return due, s.how("tell her")
+    assert one(30) == ("open", "kept") and one(500) == ("due", "kept late") and one(60 + 3 * 1440 + 5)[1] == "broken"
+
+
+def test_an_answer_to_think_about_is_not_carried_to_her_door_at_once():
+    s = Yard()
+    s.at(5, RACK, matters=[{**SAY, "after": None, "by": 1440}])
+    assert s.mind.state["word_given"] == []
+    s.at(1440 - 300, RACK)
+    assert len(s.mind.state["word_given"]) == 1
+
+
+def test_it_counts_or_falls_away_by_how_it_looks():
+    def one(kind):
+        s = Yard()
+        s.at(5, RACK, ILSE, matters=[PLANK])
+        assert s.mind.state["word_given"] == [] and "only if shed does not look like planks" in "\n".join(tell_people(s.mind.state, s.t))
+        s.at(3, SHED(kind))
+        return s.how(PLANK["what"]), len(s.mind.state["word_given"])
+    assert one("bare") == ("open", 1) and one("planks") == ("turned out otherwise", 0)
+
+
+def test_what_turned_out_otherwise_says_nothing_about_a_word():
+    s = Yard()
+    s.at(5, RACK, ILSE, matters=[PLANK])
+    s.at(3, SHED("planks"))
+    told = "\n".join(tell_promises(s.mind.state, "ilse", s.t))
+    assert "0 of" not in told and "turned out otherwise" in told
+
+
+def test_one_knows_where_one_has_been():
+    s = Yard()
+    s.at(3, RACK)
+    assert "nowhere" in tell_been(s.mind.state, s.t)[0]
+    s.at(4, SHED("bare"))
+    s.at(5)
+    s.at(1, SHED("bare"))           # out of sight for a moment: the same stay
+    s.at(40)
+    s.at(2, SHED("bare"))
+    s.at(2, HERS, ILSE)
+    title, home, shed = tell_been(s.mind.state, s.t)
+    assert home.startswith("- ilse's home: once") and shed.startswith("- shed: 2 times") and "shed (bare)" in shed
+    assert "been" not in Yard(False).at(2, RACK) and tell_been({}, 5) == []
+    s.at(1, RACK)
+    for _ in range(2 * 1440):
+        s.tick(RACK)
+    assert "nowhere" in tell_been(s.mind.state, s.t)[0]
+
+
+def test_what_words_can_end():
+    """Whoever promised to tell has done so by telling; whoever promised to bring has not by saying so."""
+    m = lambda kind, needs: Talk.ends_as({"kind": kind, "needs": needs}, "done")
+    tell, look, bring_ = {"who": "ilse", "tell": None}, {"who": "ilse", "look_at": "shed"}, give("ilse", "me", "oil")
+    assert [m("promised me", x) for x in (tell, look, None, bring_)] == ["kept", "they say so", "they say so", None]
+    assert [m("promised by me", x) for x in (tell, look, None, bring_)] == ["kept", None, "kept", None]
+    assert Talk.ends_as({"kind": "asked by me", "needs": None}, "taken back") == "taken back"
+
+
+def test_the_new_form_is_read_and_refused_if_it_says_nothing():
+    talk, nature = Talk(True), Mind(SHOP, ME).nature
+    state = {"known": {"shed": {"kind": "bare", "state": {}}}, "matters": []}
+    x = {"whose": "you promise them", "what": "search the shed", "act": "go and look at", "thing": "shed", "loads": [], "from_hours": 0, "by_hours": 8, "shows": "none of these", "only_after": "", "counts_on": True,
+         "if_thing": "none of these", "if_is": "it looks so", "if_looks": "none of these"}
+    read = lambda *xs, closes=(): talk.meaning({"opens": list(xs), "closes": list(closes)}, {"with": "ilse"}, state, nature)
+    _, mine, no = read(x, {**x, "what": "tell her", "act": "tell them", "thing": "none of these", "only_after": "search the shed"}, {**x, "what": "maybe", "act": "none of these", "if_thing": "shed", "if_looks": "bare"})
+    assert [m["needs"] and sorted(m["needs"]) for m in mine["opens"]] == [["look_at", "who"], ["tell", "who", "with"], None] and not no
+    assert mine["opens"][1]["after"] == "search the shed" and mine["opens"][2]["if"] == {"thing": "shed", "looks": ["bare"], "not": False}
+    assert len(read({**x, "if_thing": "shed"})[2]) == 1 and len(read({**x, "act": "go and look at", "thing": "you"})[2]) == 1
+    state["matters"] = [{**PLANK, "id": "m1"}]
+    again = {"what": PLANK["what"], "how": "said anew"}
+    assert read(closes=[again])[1]["closes"] == [] and len(read(x, closes=[again])[1]["closes"]) == 1       # better the old promise than none
+
+
+def test_the_switch_reaches_everybody_and_is_saved():
+    life = Village(1, people=None, documents=True, heed="steps", talk=True, finds_out=True)
+    for v in (life, Village.restore(life.snapshot())):
+        m = v.minds["ada"]
+        assert m.module("matters").finds_out and m.module("people").finds_out and m.module("talk").finds_out and any("bare rubble" in x for x in m.nature.temperament["lore"])
+    old = Village(1, documents=True, heed="steps", talk=True).minds["ada"]
+    assert not (old.module("matters").finds_out or old.module("people").finds_out or old.module("talk").finds_out) and not any("bare rubble" in x for x in old.nature.temperament["lore"])
 
 
 if __name__ == "__main__":

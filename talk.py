@@ -18,7 +18,7 @@ import agreed
 from describe import describe
 from mind import PERSON, Module
 from models import claude_request, jev_request
-from people import how_long_ago, names, tell_matter, tell_people, told_of
+from people import how_long_ago, names, tell_been, tell_matter, tell_people, told_of
 
 PHRASES = {"greet": "Good day.", "thank": "Thank you.", "no harm": "No harm done.", "nothing": "", "own words": None}
 WHICH = {"action": {
@@ -31,6 +31,7 @@ KINDS = {"they promise you": "promised me", "you promise them": "promised by me"
 ENDS = {"taken back": "taken back", "answered": "answered", "said anew": "said anew"}
 TONES = ["greet or thank", "answer", "ask", "agree", "refuse", "put off", "offer", "take back", "blame", "explain", "tell", "say nothing"]
 BE_THERE, NONE = "be there", "none of these"
+LOOK_AT, TELL = "go and look at", "tell them"
 
 SYSTEM = """You speak for one person in some world. You get what this person knows and nothing else. Say what they would say now to the one who stands before them, and what the words between the two commit them to.
 
@@ -68,8 +69,20 @@ TAKEN = """
 If `say` tells the other that they took it, put it under `closes` as "told". If they also promise to give it back, that is a promise under `opens`."""
 
 
+FINDS_OUT = """
+
+Three more things that words can commit to:
+- To go and see how something is, to search a place or to check on something: `act` is "go and look at", `thing` the place or thing. "Be there" is only for meeting somebody. Having been there is enough to keep it, and where this person has been is written below: they do not say that they did not look if they did.
+- To tell somebody something, to bring word, to give an answer, to think it over and then say: `act` is "tell them", `thing` what it is about, or "none of these". If it can be told only after looking, "go and look at" is an entry of its own, and its `what` goes into `only_after` here. "I will search the barn and tell you" is two entries.
+- What hangs on how something turns out to be: "if there are none, I bring you wood". Put into `if_thing` what it hangs on, into `if_looks` the look it is about, and into `if_is` whether it must look so or must not. What is written below says how things look to this person. For everything else `if_thing` is "none of these". It counts once the one who holds it has gone there and seen it, so leave it out if both know already how it is.
+`closes` can also be:
+- "done": what was to be told has now been told by these words, or an answer that was promised has now been given; or the other says that they did what nobody could see. Not for things that one could see being done, such as something brought: that one sees or does not see. Telling them that there is nothing to tell yet is not "done".
+- "taken back" and "said anew" also for a question or request, by the one who asked. Use "said anew" only if the new one stands under `opens`, and do not put a promise or request there a second time that is open already and has not changed."""
+
+
 class Talk(Module):
     name = "talk"
+    finds_out = False   # can they promise to look and to tell, and are they told where they have been themselves? (`finds_out` in village.py)
     SHOWN = 14          # of what was between the two, for whoever keeps no document
     SURE = 0.7          # below this Jev's choice of a phrase goes to Sonnet
     MOST, LONGEST = 6, 10       # utterances in one talk, both sides counted; the second if something cannot wait
@@ -85,8 +98,11 @@ class Talk(Module):
     VAGUE = 60          # and before a promise of one's own that says nothing definite is thought of again
     LATER = 360         # minutes before a question left open is taken up again
 
-    def __init__(self):
+    def __init__(self, finds_out=False):
+        if finds_out:
+            self.finds_out = True
         self.clock, self.count, self.said = 0, 0, 0
+        self.settled_at = -9    # when words last changed what is open: people.py takes that in a minute later
         self.items = {}         # person -> [what there is to say to them, or to understand]
         self.asking = {}        # question id -> {"with", "items", "tier"}
         self.speaking = {}      # id of the words -> what they commit one to, until they were heard
@@ -170,6 +186,8 @@ class Talk(Module):
                 self.keep_for_later(out)
             self.history.append({"minute": self.clock, "with": x["with"], "about": [i["text"] for i in x["items"]], "asked": min((i["when"] for i in x["items"]), default=self.clock), "tier": x["tier"], "words": words,
                                  "spoken": bool(speech and speech[-1]["id"] == out.get("id")), "tone": answer["tone"], "why": answer["why"], "refused": refused})
+        if opens or closes:
+            self.settled_at = self.clock
         self.gather(state)
         for who in sorted(set(self.items) - heard - set(state.get("judging", ()))):       # what they just said is taken in first, or it is answered twice
             question = self.turn(who, who in here, state, percept, percept["seen"].get(who, {}).get("state", {}).get("asleep", False))
@@ -219,13 +237,26 @@ class Talk(Module):
             for x in own["items"]:
                 add(x["person"], x["about"], False, x["soon"], grave=x["grave"], key="own")
         for m in state.get("matters", ()):
-            if m["kind"] == "asked me" and self.clock - m["said"] >= self.LATER and not any(i["key"] == m["id"] for i in self.items.get(m["with"], ())) \
+            if self.finds_out and m["kind"] == "promised by me" and "tell" in (m["needs"] or {}):
+                self.remind(m, state, add)
+            elif m["kind"] == "asked me" and self.clock - m["said"] >= self.LATER and not any(i["key"] == m["id"] for i in self.items.get(m["with"], ())) \
                     and not any(i["key"] == m["id"] for x in self.asking.values() for i in x["items"]) and self.clock - self.taken_up.get(m["id"], -self.LATER) >= self.LATER:
                 self.taken_up[m["id"]] = self.clock
                 add(m["with"], f"{m['with']} asked you something, and you have not answered yet: {m['what']}", False, key=m["id"])
-            elif m["kind"] == "promised by me" and not m["steps"] and not m.get("after") and self.clock - max(m["said"], m["from"]) >= self.VAGUE and self.clock - self.taken_up.get(m["id"], -self.KEEPS) >= self.KEEPS:
+            elif m["kind"] == "promised by me" and not m["steps"] and not m.get("after") and not m.get("if") and self.clock - max(m["said"], m["from"]) >= self.VAGUE and self.clock - self.taken_up.get(m["id"], -self.KEEPS) >= self.KEEPS:
                 self.taken_up[m["id"]] = self.clock
                 add(m["with"], f"you promised {m['with']}: {m['what']}. It has not been settled what exactly, so nothing has come of it yet", False, key=m["id"])
+
+    HURRY = 360         # minutes before its time is up that something one has promised to tell comes to mind
+
+    def remind(self, m, state, add):
+        """Something one has promised to tell comes to mind once one has found it out, when it gets late, and otherwise every other day."""
+        if m.get("after") or m.get("if") or any(i["key"] == m["id"] for i in [*self.items.get(m["with"], ()), *(i for x in self.asking.values() for i in x["items"])]):
+            return
+        last, hurry = self.taken_up.get(m["id"]), "free" in m or m["by"] is not None and self.clock >= m["by"] - self.HURRY
+        if self.clock - (m["said"] if last is None else last) >= (0 if hurry and (last is None or last < m.get("free", m["by"] and m["by"] - self.HURRY)) else self.LATER if hurry else self.KEEPS):
+            self.taken_up[m["id"]] = self.clock
+            add(m["with"], f"you promised {m['with']} to tell them, and have not done so yet: {m['what']}" + (f". You have been there since and saw: {m['saw']}" if m.get("saw") else ""), False, key=m["id"])
 
     def keep_for_later(self, x):
         """The words were not heard. They bind nobody, and are weighed again when the two next meet."""
@@ -244,6 +275,11 @@ class Talk(Module):
 
     def turn(self, who, present, state, percept, asleep=False):
         """The next question about this person, if it is time for one. Several things at once get one answer."""
+        if self.finds_out:
+            if any(x["with"] == who for x in self.speaking.values()) or self.clock - self.settled_at <= 1:         # first what one is just saying is heard, and counts
+                return None
+            still = {m["id"] for m in state.get("matters", ())}
+            self.items[who] = [i for i in self.items[who] if i["key"] is None or i["key"] in ("raise", "own") or i["key"] in still]
         items = self.items[who] = [i for i in self.items[who] if self.clock - i["when"] <= (self.WORDS if i["words"] and not i["binds"] and i["level"] == "respond" else self.KEEPS)]
         if not items:
             del self.items[who]
@@ -346,12 +382,17 @@ class Talk(Module):
             lines += ["", f"{n}, who comes up in this, and what is between you and {n}. {who} knows of it only what they saw or were told:"] + [f"- {x.strip(' -')}" for x in tell_people(
                 {**between, "people": {n: state["people"][n]}, "matters": [m for m in state.get("matters", ()) if m["with"] == n and m["kind"] != "promised by me"], "missing": ()}, self.clock, last=self.OF_OTHERS)] + [
                 f"- {how_long_ago(self.clock - d['when'])}: {o} told you: {d['text']}" for o, d in told_of(state, n)[-3:]]
+        if self.finds_out:
+            lines += [""] + tell_been(state, self.clock)
+            about = " ".join([i["text"] for i in items] + [m["what"] for m in between["matters"]])
+            lore = [x for x in profile.get("lore", ()) if any(names(t, x) and names(t, about) for t in {*known, *(k.partition(" ")[2] for k in amounts), *self.loads(nature)})]
+            lines += ["", "What you know about it, living here:"] * bool(lore) + [f"- {x}" for x in lore]
         if (t := self.tell_time()):
             lines += [""] + t
         lines += ["", describe(state, percept), "", "Amounts, as last seen: " + (", ".join(self.tell_level(k, v) for k, v in sorted(amounts.items())) or "none known")]
         matters, took = [m["what"] for m in between["matters"]], any(m["kind"] == "taken by me" for m in between["matters"])
         return {"id": f"w{self.count}", "cost_ticks": nature.ticks(1), "model": tier,
-                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
+                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took + FINDS_OUT * self.finds_out, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
 
     @staticmethod
     def spoken_of(who, items, matters, state):
@@ -389,12 +430,14 @@ class Talk(Module):
         text, number, one_of = {"type": "string"}, {"type": "number"}, lambda x: {"type": "string", "enum": list(dict.fromkeys(x))}
         verbs = [v for v, how in nature.verbs.items() if how.get("on") and v != "look"]
         loads = self.loads(nature)
+        more, kinds = self.finds_out, sorted({k for how in nature.verbs.values() for k in how.get("on", ()) if k != PERSON} | {x["kind"] for x in state.get("known", {}).values() if x["kind"] != PERSON})
         return thing(
             why={"type": "string", "description": "one sentence: what decides what they say"}, say=text, tone=one_of(TONES),
             opens={"type": "array", "items": thing(
-                whose=one_of(KINDS), what=text, act=one_of([*verbs, BE_THERE, NONE]), thing=one_of([*known, who, "you", NONE]),
-                loads={"type": "array", "items": one_of(loads) if loads else text}, from_hours=number, by_hours=number, shows=one_of([NONE, *sorted(amounts)]), only_after=text, counts_on={"type": "boolean"})},
-            closes={"type": "array", "items": thing(what=one_of(matters or [NONE]), how=one_of([*ENDS, *["told"] * any(m["kind"] == "taken by me" and m["with"] == who for m in state.get("matters", ()))]))},
+                whose=one_of(KINDS), what=text, act=one_of([*verbs, BE_THERE, *[LOOK_AT, TELL] * more, NONE]), thing=one_of([*known, who, "you", NONE]),
+                loads={"type": "array", "items": one_of(loads) if loads else text}, from_hours=number, by_hours=number, shows=one_of([NONE, *sorted(amounts)]), only_after=text, counts_on={"type": "boolean"},
+                **({"if_thing": one_of([NONE, *known]), "if_is": one_of(["it looks so", "it does not look so"]), "if_looks": one_of([NONE, *kinds])} if more else {}))},
+            closes={"type": "array", "items": thing(what=one_of(matters or [NONE]), how=one_of([*ENDS, *["done"] * more, *["told"] * any(m["kind"] == "taken by me" and m["with"] == who for m in state.get("matters", ()))]))},
             **({"notes": {"type": "array", "items": thing(section=one_of(["stand", "open"]), so=text, ends={"type": "array", "items": one_of([*state["documents"].get(who, {"lines": {}})["lines"], NONE])}, **agreed.fields(nature, (), tier == "opus", who))}} if "documents" in state else {}))
 
     # ---- what the words mean
@@ -408,6 +451,8 @@ class Talk(Module):
             try:
                 m = self.matter(x, who, state, nature)
                 m["after"] = hangs[m["what"]] or None
+                if self.finds_out and x.get("if_thing", NONE) != NONE:
+                    m["if"] = self.on_what(x, state, nature)
                 if m["after"] and (m["after"] not in hangs or m["after"] == m["what"] or hangs[m["after"]] == m["what"]):
                     raise ValueError(f"it hangs on nothing that is open: {m['after']}")          # better no promise than one without its condition
             except (ValueError, TypeError, KeyError) as e:
@@ -420,6 +465,15 @@ class Talk(Module):
             if m is not None and m["kind"] == "taken by me" and x["how"] == "told":
                 mine["closes"].append({"with": who, "what": m["what"], "to": "told"})
                 continue
+            if self.finds_out and m is not None and m["kind"] != "taken by me":
+                to, by_me = self.ends_as(m, x["how"]), m["kind"].endswith("by me") if x["how"] in ("taken back", "said anew") else m["kind"] in ("promised by me", "asked me")
+                if to == "said anew" and not (mine if by_me else theirs)["opens"]:
+                    to = None               # better the old promise than none
+                if to is None:
+                    refused.append(f"cannot end as {x['how']}: {x['what']}")
+                else:
+                    (mine if by_me else theirs)["closes"].append({"with": who, "what": m["what"], "to": to})
+                continue
             if m is None or m["kind"] == "taken by me" or x["how"] not in ENDS or (x["how"] == "answered") != m["kind"].startswith("asked") or x["how"] == "said anew" and m["kind"] != "promised by me":
                 refused.append(f"cannot end as {x['how']}: {x['what']}")
                 continue
@@ -427,6 +481,23 @@ class Talk(Module):
             by_me = m["kind"] in ("promised by me", "asked me")
             (mine if by_me else theirs)["closes"].append({"with": who, "what": m["what"], "to": ENDS[x["how"]]})
         return theirs, mine, refused
+
+    @staticmethod
+    def ends_as(m, how):
+        """What words can make of a matter, or None. What one could see done is not done by saying so."""
+        n = m["needs"] or {}
+        if m["kind"].startswith("asked"):
+            return how if how in ENDS else "answered" if how == "done" else None
+        if how not in ("done", "answered"):
+            return ENDS.get(how)
+        return "kept" if "tell" in n or not n and m["kind"] == "promised by me" else "they say so" if (not n or "look_at" in n) and m["kind"] == "promised me" else None
+
+    @staticmethod
+    def on_what(x, state, nature):
+        known, looks = {**state.get("known", {})}, x.get("if_looks", NONE)
+        if x["if_thing"] not in known or looks == NONE:
+            raise ValueError("it does not say what it hangs on")
+        return {"thing": x["if_thing"], "looks": [looks], "not": x["if_is"] == "it does not look so"}
 
     def matter(self, x, who, state, nature):
         kind, what = KINDS[x["whose"]], str(x["what"]).strip()[:120]
@@ -445,12 +516,18 @@ class Talk(Module):
         if x["act"] == NONE:
             return m
         known, target = {**state.get("known", {})}, {"you": "me"}.get(x["thing"], x["thing"])
+        if x["act"] == TELL and self.finds_out:
+            other = who if doer == "me" else "me"
+            about = None if x["thing"] in (NONE, "you", who) else x["thing"]
+            return {**m, "needs": {"who": doer, "tell": about, "with": other}, **({"steps": [{"if": [], "do": ["wait", who]}]} if mine and m["by"] is not None else {})}
         there = {*known, *nature.temperament.get("mine", ()), *(t for ts in nature.temperament.get("theirs", {}).values() for t in ts), *nature.temperament.get("knows", {})}
         if target not in there and target not in ("me", who):
             raise ValueError(f"\"{x['thing']}\" is nothing one could do that to")
-        if x["act"] == BE_THERE:
+        if x["act"] in (BE_THERE, LOOK_AT):
             if target in ("me", who):
                 raise ValueError("it names no place")
+            if x["act"] == LOOK_AT:
+                return {**m, "needs": {"who": doer, "look_at": target}, **({"steps": [{"if": [], "do": ["wait", target]}]} if mine else {})}
             return {**m, "needs": {"who": doer, "at": target, **({"with": who} if doer == "me" else {})}, **({"steps": [{"if": [], "do": ["wait", target]}]} if mine else {})}
         how = nature.verbs.get(x["act"])
         if how is None or (target in ("me", who)) != (PERSON in how.get("on", ())):

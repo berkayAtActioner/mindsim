@@ -250,7 +250,7 @@ class Heed(Module):
         for e in state.get("own_events", ()):
             just = [d for d in state.get("people", {}).get(e["with"], {}).get("dealings", ())[-5:] if d["how"] != "said" and d["when"] >= self.clock - 3]
             # What was just seen being done, or said, or done by oneself, is one thing and not two.
-            if not (e["how"] in ("kept", "kept late") and (just or e["kind"] == "promised by me") or e["how"] in ("taken back", "answered", "fell away", "said anew")):
+            if not (e["how"] in ("kept", "kept late") and (just or e["kind"] == "promised by me") or e["how"] in ("taken back", "answered", "fell away", "said anew", "they say so", "turned out otherwise")):
                 see(e["text"], "found out", e["with"])
         lost = state.get("missing", ())
         new, self.lost = lost[self.lost:], len(lost)

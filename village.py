@@ -32,6 +32,8 @@ DOOR = {"see to the door": [
         "make a lock": [
             _rule("fit_lock", "door", _carry("boards"), _looks("door", "door"), _state("door", "lock", **{"is": [False]})),
             _rule("gather", "cottage ruins", _LIGHT, _DRY, _carry("nothing"), _looks("cottage ruins", "boards"), _state("door", "lock", **{"is": [False]}))]}
+# What everybody here knows and nobody was told before one of them searched the ruins for days (docs/design/two-minds.md).
+BOARDS = "Boards come only from the cottage ruins. About a dozen were there when the year began; once it is bare rubble there are none left, and no more turn up however long one searches."
 # Ada, who has a neighbour. She regards the field as hers, because she sows it.
 ADA_AND_NEIGHBOUR = {
     **ADA, "skills": WITH_GIFTS, "who": "You are Ada, 34. You live alone in the house at the farm, in a hamlet of two houses.",
@@ -85,7 +87,7 @@ assert set(IN_A_HOUSE) == {t for t, p in THINGS.items() if p == "house"} == {"be
 class Village(Life):
     World = Neighbours
 
-    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, forethought=False, recalls=False, waits=False, **how):
+    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, forethought=False, recalls=False, waits=False, finds_out=False, **how):
         """`scripts`: who follows one, and which. `listen`: a module that understands words (see people.py).
         `heed`: "steps" judges whether what others say and do matters, by code, Jev and then Sonnet (see heed.py); it tells the planner, so it wants `plans`.
         `talk`: they answer, understand and promise in words (see talk.py), which wants `heed`.
@@ -94,6 +96,7 @@ class Village(Life):
         `tempted`: "steps" asks Jev, Sonnet or Opus when need is about to win over respect for what is another's, and once afterwards (see temptation.py). It wants `talk` and `documents`: asking first is in vain where no leave can be given."""
         self.recalls = recalls      # what was asked and answered is told to whoever speaks or plans next (Matters in people.py)
         self.waits = waits          # with something for somebody who is not in, they wait at the house for a while, and do not fetch it while they have no idea where to take it
+        self.finds_out = finds_out  # they can promise to look and to tell, and on how something turns out, and they are told where they have been themselves (people.py, talk.py)
         self.safety = safety        # being seen is not certain, doors can be shut, and there are traces (doors.py); wants people=among(homes, safety=True)
         self.wolves = wolves        # and there are wolves in winter, and wounds (wolves.py); wants `safety`
         if wolves and not safety:
@@ -118,7 +121,10 @@ class Village(Life):
             raise ValueError("talk needs heed, and takes the place of listen")
         self.scripts, self.listen, self.heed, self.talk, self.impressions = scripts or {}, listen, heed, talk, impressions
         self.homes = homes or {"ada": "house", **dict.fromkeys(self.scripts, "mill")}
-        super().__init__(year, people or {"ada": ADA_AND_NEIGHBOUR}, **{"yields": (0.2, 0.6), "comfort": True, **how})
+        people = people or {"ada": ADA_AND_NEIGHBOUR}
+        if finds_out:
+            people = {a: {**p, "lore": [*p["lore"], BOARDS]} for a, p in people.items()}
+        super().__init__(year, people, **{"yields": (0.2, 0.6), "comfort": True, **how})
         for m in self.minds.values() if waits else ():
             m.module("goals").not_in_vain = True
         self.minds.update(self.scripts)
@@ -136,4 +142,4 @@ class Village(Life):
         return (Rough if "blows" in data else Wild if "pack" in data else Guarded if "tracks" in data else Neighbours).load(data)
 
     def more(self):
-        return [People((15, 75) if self.waits else None), Restraint(), Matters(self.recalls)] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk, lasting=self.documents, danger=bool(self.worry))] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else []) + ([Documents()] if self.documents else []) + ([Temptation(self.tempted)] if self.tempted else []) + ([Worry(self.forethought), Alarm(self.worry, self.forethought)] if self.worry else [])
+        return [People((15, 75) if self.waits else None, self.finds_out), Restraint(), Matters(self.recalls, self.finds_out)] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk, lasting=self.documents, danger=bool(self.worry))] if self.heed else []) + ([Talk(self.finds_out)] if self.talk else []) + ([Impressions()] if self.impressions else []) + ([Documents()] if self.documents else []) + ([Temptation(self.tempted)] if self.tempted else []) + ([Worry(self.forethought), Alarm(self.worry, self.forethought)] if self.worry else [])

@@ -42,7 +42,11 @@ class Ledger:
                 if (name, m["id"]) not in self.known:
                     self.known.add((name, m["id"]))
                     if m["kind"] != "taken by me":
-                        self.notes.append({"head": name, "t": life.tick, "needs": self.act(m["needs"], name, life.world), **copy.deepcopy({k: m.get(k) for k in ("id", "kind", "with", "what", "by", "after", "counts")})})
+                        self.notes.append({"head": name, "t": life.tick, "needs": self.act(m["needs"], name, life.world), "if": self.look(m.get("if"), name, life.world), **copy.deepcopy({k: m.get(k) for k in ("id", "kind", "with", "what", "by", "after", "counts")})})
+
+    @staticmethod
+    def look(x, name, world):
+        return x and ("looks", "not" if x["not"] else "so", world.real(world.bodies[name], x["thing"]), frozenset(x["looks"]))
 
     @staticmethod
     def act(n, name, world):
@@ -50,13 +54,19 @@ class Ledger:
         if not n:
             return None
         real = lambda x: name if x == "me" else world.real(world.bodies[name], x)
+        if "tell" in n:
+            return (real(n["who"]), "tell", real(n["with"]), frozenset())
+        if "look_at" in n:
+            return (real(n["who"]), "look at", real(n["look_at"]), frozenset())
         goods = n.get("what") or []
         return (real(n["who"]), n.get("did", "be at"), real(n["at"] if "at" in n else n["target"]), frozenset([goods] if isinstance(goods, str) else goods))
 
     # ---- side by side
 
     def condition(self, note):
-        """What a promise hangs on, as an act, or its words if it names none."""
+        """What a promise hangs on, as an act, or its words if it names none. If it also hangs on how something looks, then that."""
+        if note.get("if"):
+            return note["if"]
         if not note["after"]:
             return None
         on = [x for x in self.notes if x["head"] == note["head"] and x["with"] == note["with"] and x["what"] == note["after"] and x["t"] <= note["t"] + 1]
@@ -189,7 +199,7 @@ def tell(ledger, life):
         if x is None:
             return "nothing"
         n = x["needs"]
-        return f"{x['what']} [{' '.join([*n[:3], *sorted(n[3])]) if n else 'no act'}; {'by ' + clock(x['by']) if x['by'] is not None else 'no term'}{'; only after: ' + x['after'] if x['after'] else ''}{'' if x['counts'] is None else '; counted on' if x['counts'] else '; not counted on'}]"
+        return f"{x['what']} [{' '.join([*n[:3], *sorted(n[3])]) if n else 'no act'}; {'by ' + clock(x['by']) if x['by'] is not None else 'no term'}{'; only after: ' + x['after'] if x['after'] else ''}{'; only if ' + ' '.join([*x['if'][1:3], *x['if'][3]]) if x.get('if') else ''}{'' if x['counts'] is None else '; counted on' if x['counts'] else '; not counted on'}]"
     def tell_end(d):
         if d["kind"] == "request":
             when = d["speaker"] and ledger.answered(d, life)

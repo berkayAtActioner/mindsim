@@ -45,7 +45,7 @@ def with_skills(nature, skills):
 
 def still_theirs(state, clock):
     """Promises made to one that have a term, and it is not past. Without a term one might wait for ever."""
-    return [m for m in state.get("matters", ()) if m["kind"] == "promised me" and m["by"] is not None and clock <= m["by"]]
+    return [m for m in state.get("matters", ()) if m["kind"] == "promised me" and m["by"] is not None and clock <= m["by"] and not m.get("if")]
 
 
 def takes_on(needs, nature):

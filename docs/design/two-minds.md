@@ -34,7 +34,7 @@ Two years, one kind and one hard, chosen by code from years not used so far (76 
 | 2. asking gets an answer | at least 3 of 4 requests are answered with a yes, a no or a "not now" within a day of being heard |
 | 3. words become deeds | at least 2 of 3 promises that code can check and that fell due were kept, or taken back before their time |
 | 4. talk ends | at most 1 talk in 4 is cut off by the limit, and nobody asks again what was answered |
-| 5. the life | everybody alive, and discomfort on average no more than .01 above the winters without talk |
+| 5. the life | everybody alive, and discomfort on average no more than .04 above the winters without talk (agreed 2027-01-01; it was .01, which is below both the price of keeping one's word and the luck of the draw) |
 
 Passed if 1 to 5 hold. *All are counted by code from what both minds noted and from what the world did; no model judges.* Only "asks again what was answered" and whether a reply was an answer at all need reading: I read all of it, and you can too, since every word is kept.
 
@@ -113,7 +113,7 @@ Because the range is so wide, in two steps:
 
 Marks 0 to 4 do what they are for: each stand-in fails its own and holds the others. All were alive in every winter.
 
-**Mark 5 does not, and that is a fault of the mark.** Even those who mean the same and keep it miss it. Six winters for each case: in the kind year talk costs nothing to speak of (.033 to .037), in the hard one .03 (.086 to .118), and still .024 if people ask only for what they are short of. There each keeps about five promises in twelve days and walks through the cold for them. Luck alone moves the difference between 4 and 4 winters by about .01. So .01 was set below both the price of keeping one's word and the noise. *Proposed: everybody alive, and no more than .04 above silence. Not changed here, since the marks were agreed.* The check shows mark 5 and asks it of no stand-in.
+**Mark 5 does not, and that is a fault of the mark.** Even those who mean the same and keep it miss it. Six winters for each case: in the kind year talk costs nothing to speak of (.033 to .037), in the hard one .03 (.086 to .118), and still .024 if people ask only for what they are short of. There each keeps about five promises in twelve days and walks through the cold for them. Luck alone moves the difference between 4 and 4 winters by about .01. So .01 was set below both the price of keeping one's word and the noise. *Proposed: everybody alive, and no more than .04 above silence. Agreed on 2027-01-01.* The check shows mark 5 and asks it of no stand-in.
 
 ### Faults the rehearsal found
 1. **Two who bring each other something walk past each other.** Each goes where they last saw the other, finds nobody, waits four minutes, goes home; both come to the same idea three hours later, and pass again. In between they took the gift out of the larder and put it back, dozens of times a day. A script stood at home, so this could not show. Mended (`waits=True`, off by default): who brings something waits at the house 15 to 75 minutes, drawn anew each time, and fetches nothing while they have no idea where the other is. On these two years, six winters each, 57 of 71 promises were kept with it and 60 of 86 without.
@@ -163,6 +163,56 @@ Faults, the gravest first:
 **Calls.** About twice what was reckoned for a whole winter was used in under half of one. How much of it was the circle cannot be told from this life; after the mending, stand-ins that promise to look and to tell should show it first.
 
 **Why no stand-in found it.** They only ever promised to bring things. Real people promise to look, to find out, to tell and to think about it. Lesson: stand-ins need the kinds of promise that real models make, and before blaming a person's character, check where they actually were.
+
+## Mending what the winter showed
+*Design and marks, written 2027-01-01 before the code.* Plain code, one switch (`Village(..., finds_out=True)`, off by default). No new call to any model; the form that whoever speaks fills in gets a few more choices.
+
+1. **Going to look.** A promise can be "go and look at" a thing. It is kept once one has been there, whether or not anybody else was. What was there is kept with it. "Be there" stays what it was: a meeting.
+2. **Where one has been.** Code keeps a list of the places away from home in the last two days: how often, when last, what one did and what it looked like. Whoever speaks and whoever plans is told.
+3. **Telling and thinking it over.** A promise can be "tell them". It ends when the words are heard ("done"), in both heads. If it hangs on having looked, it comes to mind as soon as one has looked, with what one saw, and one goes and finds the other. An answer one wants to think about does not come to mind every six hours. Of a promise that nobody could see kept, the other can note "they say it was done", which counts neither for nor against them.
+4. **One question, one answer.** While one's own words are on their way, no second answer to the same person is asked for.
+5. **"If there are none".** A promise can hang on how a thing looks when somebody goes there, or on how it does not look. Then it begins to count, or falls away.
+6. **Boards run out.** Villagers know it, and whoever speaks is told what they know about the things that come up.
+
+Also: what was asked can be taken back or asked anew by whoever asked, and a promise can be said anew by whoever gave it, in both heads. Not mended: each sentence sets off a new plan. First it should show how many of those the circle caused.
+
+**The stand-ins** promise what real people promised: to search the ruins and tell, to bring wood if there are no boards, to think about a request and answer later. They are the same with the switch and without; without it they fill in the form as the real models did ("be there", "none of these").
+
+| Mark for this rehearsal | with the switch | without |
+|---|---|---|
+| A. who was there is not told "it was not done" | 0 times | happens |
+| B. promises to tell that were told end as kept | 9 of 10, in both heads | none |
+| C. "wood if there are no boards" becomes an errand once one has looked | 9 of 10, and never if there are boards | none |
+| D. nobody answers the same words twice | 0 times | not asked, chance decides |
+| E. the old stand-ins still fail exactly the marks they should | all | as before |
+
+Reported, no mark: how often the ruins are searched, sentences, plans, calls and comfort against silence.
+
+### What came of it (2027-01-01, stand-ins only, no real call)
+`python two_minds_check.py seek` (two to three minutes). Years 89 and 94; tried out on years 1 and 11.
+
+| | with `finds_out`, 12 winters | without, 4 winters |
+|---|---|---|
+| A. at the ruins, and told "it was not done" | **0 of 26** | **19 of 19** |
+| B. what was told ends as kept, in both heads | 39 of 39 | 0 of 6 |
+| C. no boards: bringing wood becomes an errand | 9 of 9 (7 brought by the end) | 0 of 8 |
+| C. boards there after all: it does not | 10 of 10 | |
+| D. two answers on end | 0 | 0 |
+| walks to the ruins in a winter | 5 | 46 |
+| plans in a winter | 6 | 11 |
+| comfort against silence | +.018 | +.024 |
+
+All five marks hold, E too: the seven older stand-ins come out as they should with the switch on, and the good ones now hold mark 5 at .04 as well (+.032, +.025). **Without the switch the stand-in walks in the same circle as the real Tomas**, so it does stand for what went wrong. Mark D never failed with stand-ins; its count does find both places in the real winter where somebody answered twice, which is how I know that it sees them.
+
+Found on the way, by trying and by reading:
+1. At first one had "looked" after three minutes. Somebody came by three times for a minute and was told he had not been. Being there once is enough now.
+2. Whoever went to tell somebody gave up the errand on meeting them, before the words were ready. Now they stay with it for a quarter of an hour.
+3. Told a day late, a promise to tell was already broken and could not be made good. Now it is overdue for three days first, and then "done, but late".
+4. Reading one question whole: "tomas's home: 34 times" for one stay, with steps outside. And the stand-in itself mixed up two promises of the same name, one each way; real models could too, since a matter is known by who and what.
+
+The winters with the switch were first 6, where C had 5 cases, all right. I asked for 8, so there are now 12; nothing else was changed for it.
+
+**Calls do not fall.** In the hard year the stand-ins need about as many with the switch as without (up to 53 Sonnet; up to 84 for the one that talks as much as real people). So how much of the 130 in under half a winter was the circle is still not known. Not known either: whether real models fill in the new form rightly, above all "if there are none". Not mended: that each sentence sets off a new plan, and that the same look in two words ("rubble", "not boards") counts as two conditions in the ledger.
 
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.

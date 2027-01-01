@@ -20,7 +20,7 @@ from learning import tell_record
 from lessons import tell_lesson
 from mind import Module
 from models import claude_request
-from people import takers, tell_people
+from people import takers, tell_been, tell_people
 from alarm import tell_resolve
 from worry import tell_worry
 
@@ -333,6 +333,7 @@ class Planner(Module):
             lines += self.tell_terms(promises, state, percept, skills)
         if "worry" in state:
             lines += ["", *tell_worry(state["worry"], self.clock)] + [f"- {tell_resolve(r, self.clock)}" for r in state.get("resolves", ())]
+        lines += [""] * ("been" in state) + tell_been(state, self.clock)
         lines += ["", describe(state, percept, goals=False), "", "Amounts, as last seen:"]
         before = then["amounts"] if then else {}
         lines += [f"- {k}: {v:g}" + (f" (was {before[k]:g}{tell_change(k, cost) if cost else ''})"
