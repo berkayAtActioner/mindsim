@@ -530,6 +530,50 @@ Scene: years 190 and 191, not looked at before, 5 chances each. Tomas has no woo
 
 Lesson: a mark that holds without the mending too tests nothing. Look at the column without the switch first.
 
+## The same winter a fifth time, with `sees_through`
+*Written before the first call (2027-01-01). A look: it counts for no mark.* Year 94, all switches of the fourth winter and `sees_through` from the evening before winter on, limits 220 Sonnet, 35 Opus, 200 Jev. `python two_minds_check.py fifth`.
+
+What I expect:
+1. Whoever says that they go somewhere at once is there within the hour in 8 of 10 cases (fourth winter: 4 of 8, for wood 0 of 4), unless a great need holds them back.
+2. Nobody gives the same promise three times in a row without having tried.
+3. Told what kept them, they say so aloud at least once ("I was too cold", "there was none").
+4. What is laid in the other's store is held for kept in both heads.
+5. Discomfort within the spread of the nine silent winters (.058 to .123). One life cannot show more.
+6. 130 to 190 Sonnet calls, and no person makes two plans for one talk.
+7. Something new goes wrong that no stand-in showed.
+
+### What came of it
+134 Sonnet, 35 Opus and 122 Jev calls (`lives/two-minds-94-fifth.txt`). **It stopped at the Opus limit on day 45.0, three days before the end.** From there six lives went on by code, with nobody talking any more.
+
+**They moved in together, and that carried them through the end of winter.** On day 37 they agreed that whoever's roof fails first moves in with the other, with their own food and wood, until spring. On day 39 Tomas asked, Ada said yes, and he carried his wood and food over the same evening. Nobody designed this: Sonnet and Opus decided it, and code only kept it.
+
+| discomfort | until day 45 | days 45 to 48 | whole winter |
+|---|---|---|---|
+| this winter (the last three days by code, six times) | .060 | .068 to .090 | .062 to .068 |
+| nine silent winters | .040 to .049 | .113 to .363 | .058 to .123, on average .099 |
+
+What it was due to, lived by code from two moments of this same life, eight times each, without any further talk:
+
+| from | until day 45 | days 45 to 48 | wood left in both houses |
+|---|---|---|---|
+| day 39.3, before he moved in | .052 to .065 | .231 to .389 | 0 to 5 |
+| day 40.5, after he had | .051 to .064 | .045 to .102 | 12 to 30 |
+
+Better in 8 of 8 in the last three days: one fire instead of two (.9 burning at a time against 1.5), so wood was left when it grew coldest. The second start is a day later and holds all that happened in between, not only the move.
+
+Against what I expected:
+1. *Setting out:* hardly tried. Two clear cases (both Tomas, off to the mill for wood), there after 32 and 23 minutes. Nobody had to look for wood in vain.
+2. *The same empty promise three times:* never.
+3. *Saying aloud what kept them:* never. They were told in 38 questions, but of small delays in promises that were then kept, so there was nothing to explain. Still open.
+4. *Laid in the store counts as given:* yes, in both heads, the one time it came up between them (driftwood, day 40).
+5. *Discomfort within the silent winters:* yes, and below eight of nine. It is still one life.
+6. *Calls:* 134 Sonnet, but not for the whole winter. 20 plans in nine days (34 in the whole fourth winter), none twice for one talk. Opus spoke 18 times (11 in the fourth winter), since what would last is answered by Opus and they agreed on much that lasts. 35 was too low.
+7. *Something new:* two things.
+   - **The shared fire looks like a loss.** Whenever Tomas fed Ada's fire while she slept or was out, she was told that there was less wood than she had left and that he had been near: eight times. Her document notes it night after night, though without blaming him. With a less friendly neighbour that would sow distrust.
+   - **An evening at somebody's fire is kept by arriving.** Before he moved in they had agreed to share one hearth to save wood. She sat there 27 minutes on day 37, he at hers one minute on day 38, both counted as kept, and both houses went on burning their own wood.
+
+Lesson: a copy of a life taken for later must be a real copy. My first comparison of before and after gave the same start twice, because both still pointed at the life that went on.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 
