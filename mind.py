@@ -150,6 +150,7 @@ class Nature:
     own_use = False     # what is in hand is worth what it can do for one's own things (older lives: for anybody's)
 
     exact = False       # promises begin when they are meant to, one's own work keeps them, and memories have an age (`exact` in village.py)
+    invited = False     # by leave one may be beside what one may not use up, sparing it gives way to need, and "I'll go" makes one go (`invited` in village.py)
     by_way = False      # a need passes its urgency on to a store that would meet it once filled (older lives: it does not)
 
     def feeds(self):
@@ -175,6 +176,7 @@ def moved(nature, instead):
         "skills": {k: moved_steps(rules, instead) for k, rules in t.get("skills", {}).items()},
         "goals": [moved_goal(g, instead) for g in t.get("goals", ())]}.items() if k in t}})
     new.exact = nature.exact
+    new.invited = nature.invited
     new.own_use = nature.own_use
     return new
 
@@ -197,7 +199,7 @@ def by_way_of(nature, state):
     if not nature.by_way or not state.get("known"):
         return {}
     spared = {t for t, b in state.get("goal_bids", {}).items() if b < 0}        # seed grain could be eaten, but that is not what it is for
-    free = [x["kind"] for t, x in state["known"].items() if t not in spared and (t not in state.get("restraint", ()) or t in state.get("let", ()))]
+    free = [x["kind"] for t, x in state["known"].items() if t not in spared and (t not in state.get("restraint", ()) or t in state.get("let", ()) or t in state.get("beside", ()))]
     met = {n for kind in free for v in nature.uses(kind) for n in nature.helped_by(v)}
     met |= set(state.get("settling", ()))       # it is being decided, or was, to turn to somebody else's (temptation.py)
     return {n: ks for n, ks in nature.feeds().items() if ks and n not in met}
@@ -325,7 +327,7 @@ class Reflex(Module):
         for name, thing in known.items():
             pull = max(0.0, *nature.pulls(thing["kind"], d, senses, lost).values())
             bids[name] = pull - 0.01 * minutes_to(thing, percept, name)
-        served = {n for name, thing in known.items() if name not in state.get("restraint", ()) or name in state.get("let", ()) for n in nature.serves(thing["kind"], senses)}
+        served = {n for name, thing in known.items() if name not in state.get("restraint", ()) or name in state.get("let", ()) or name in state.get("beside", ()) for n in nature.serves(thing["kind"], senses)}
         ways = by_way_of(nature, state)
         served |= set(state.get("settling", ())) if nature.by_way else set()
         for need in d:
@@ -616,7 +618,7 @@ class Executive(Module):
                 out[o] -= 0.01 * self.FARTHER
         for o, firm in state.get("restraint", {}).items():      # see people.py
             if o in out:
-                out[o] = state["goal_bids"][o] if self.helps_with(o, state) else out[o] - firm
+                out[o] = state["goal_bids"][o] if self.helps_with(o, state) else out[o] - max(0.0, state.get("goal_bids", {}).get(o, 0.0)) if o in state.get("beside", ()) else out[o] - firm
         return out
 
     @staticmethod
@@ -764,6 +766,8 @@ class Executive(Module):
                 self.verb = state["comfort_acts"][choice]       # just to be there
             if choice in state.get("restraint", ()) and self.helps_with(choice, state):
                 self.verb = state["goal_acts"][choice]
+            elif choice in state.get("beside", ()) and (choice in state.get("restraint", ()) or set(nature.verbs.get(self.verb, {}).get("serves", ())) & set(nature.manifest["beside"].get(thing["kind"], ()))):
+                self.verb = "wait"                  # to be there, and no more: nobody feeds another's fire that burns already
             if minutes_to(thing, percept, choice) > 0:
                 return self.command("go_to", target=choice)
         elif nature.area:

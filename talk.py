@@ -86,12 +86,16 @@ EXACT = """
 - `begins`, for every entry of `opens`: when it is to be done or to hold from. "at once": it can be done from now on, whatever it is for. "after from_hours": only after so many hours, and then `from_hours` says how many. Or the moment itself, such as "when season is spring", if \
 it is meant for then and not for now. Whoever promised sets out at the very time that stands here, so what is to be done "in spring" or "once it is dark" must not stand as "at once". Something that is done now *for* later begins at once. `by_hours` may stay 0.
 - An amount "seen" some time ago is what it was then. It may have changed, so nobody says it as if it were so now, and nobody is doubted because of it."""
+INVITED = """
+
+- `goes`: where this person goes now, if the words in `say` say that they go there at once ("I'll come and warm myself", "then I'll be off to the river"): that place or thing. They then really go, as soon as the talk is over. Otherwise "none of these". Do not put it under `opens` as well, unless it is a promise to meet or to look."""
 AT_ONCE, AFTER = "at once", "after from_hours"
 
 
 class Talk(Module):
     name = "talk"
     finds_out = False   # can they promise to look and to tell, and are they told where they have been themselves? (`finds_out` in village.py)
+    ON_THE_WAY = 120    # minutes for getting to where one said one goes
     SHOWN = 14          # of what was between the two, for whoever keeps no document
     SURE = 0.7          # below this Jev's choice of a phrase goes to Sonnet
     MOST, LONGEST = 6, 10       # utterances in one talk, both sides counted; the second if something cannot wait
@@ -128,6 +132,7 @@ class Talk(Module):
         self.since = {}         # sense -> [value, since when, {value: how long it lasted last time}]
         self.history = []
         self.notes = {"n": 0}   # what is to be written down at once (documents.py)
+        self.going = None       # where one has just said that one goes: {"to", "until"}
 
     def step(self, state, percept, rng):
         nature, thoughts, speech = percept["nature"], [], []
@@ -148,6 +153,8 @@ class Talk(Module):
                     opens += x["opens"]
                     closes += x["closes"]
                     notes += x.get("notes", [])
+                    if x.get("goes"):
+                        self.going = {"to": x["goes"], "until": self.clock + self.ON_THE_WAY}
                     self.uttered(x["with"])
                     spoke.add(x["with"])
                     self.gives_way[x["with"]] = max(self.gives_way.get(x["with"], 0), self.clock + self.WAITS)      # their turn
@@ -182,7 +189,7 @@ class Talk(Module):
                     m["words"] = words
             opens += theirs["opens"]
             closes += theirs["closes"]
-            out = {**x, "words": words, "opens": mine["opens"], "closes": mine["closes"]}
+            out = {**x, "words": words, "opens": mine["opens"], "closes": mine["closes"], **({"goes": g} if nature.invited and (g := answer.get("goes", NONE)) in self.things(state, percept) else {})}
             if "documents" in state:
                 found = self.to_write(answer, x["with"], state, refused, x["tier"])
                 out["notes"] = found if words else []       # what one has just said oneself holds once it was heard
@@ -207,7 +214,10 @@ class Talk(Module):
             self.batch = {"n": self.batch["n"] + 1, "matters": opens, "changes": closes}
         if notes:
             self.notes = {"n": self.notes["n"] + 1, "notes": notes}
-        return {**({"noted_down": self.notes} if "documents" in state else {}), "speech": speech, "understood": self.batch, "stay": self.stay(here, percept, state.get("hopes", ())), "weighed": self.weighed, "thoughts": thoughts,
+        if self.going and (self.clock > self.going["until"] or percept["seen"].get(self.going["to"], {}).get("minutes") == 0):
+            self.going = None
+        return {**({"going": [{"aim": f"go to {t}, as you said", "skill": "go there", "going": True, "steps": [{"if": [], "do": ["wait", t]}], "pull": nature.temperament.get("word", 0.7)} for t in [self.going and self.going["to"]] if t]} if nature.invited else {}),
+                **({"noted_down": self.notes} if "documents" in state else {}), "speech": speech, "understood": self.batch, "stay": self.stay(here, percept, state.get("hopes", ())), "weighed": self.weighed, "thoughts": thoughts,
                 **({"looked": self.looked} if nature.exact else {}), "comes_and_goes": {k: (v, when, dict(lasted)) for k, (v, when, lasted) in self.since.items() if isinstance(v, bool) and k != "arms_full"}}
 
     def stay(self, here, percept, hopes=()):
@@ -407,7 +417,7 @@ class Talk(Module):
         lines += ["", describe(state, percept), "", "Amounts, as last seen: " + (", ".join(self.tell_level(k, v) for k, v in sorted(amounts.items())) or "none known")]
         matters, took = [m["what"] for m in between["matters"]], any(m["kind"] == "taken by me" for m in between["matters"])
         return {"id": f"w{self.count}", "cost_ticks": nature.ticks(1), "model": tier,
-                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took + FINDS_OUT * self.finds_out + EXACT * nature.exact, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
+                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took + FINDS_OUT * self.finds_out + EXACT * nature.exact + INVITED * nature.invited, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
 
     @staticmethod
     def spoken_of(who, items, matters, state):
@@ -453,6 +463,7 @@ class Talk(Module):
                 loads={"type": "array", "items": one_of(loads) if loads else text}, from_hours=number, by_hours=number, shows=one_of([NONE, *sorted(amounts)]), only_after=text, counts_on={"type": "boolean"},
                 **({"if_thing": one_of([NONE, *known]), "if_is": one_of(["it looks so", "it does not look so"]), "if_looks": one_of([NONE, *kinds])} if more else {}),
                 **({"begins": one_of([AT_ONCE, AFTER, *self.moments(state, nature)])} if nature.exact else {}))},
+            **({"goes": one_of([NONE, *known])} if nature.invited else {}),
             closes={"type": "array", "items": thing(what=one_of(matters or [NONE]), how=one_of([*ENDS, *["done"] * more, *["told"] * any(m["kind"] == "taken by me" and m["with"] == who for m in state.get("matters", ()))]))},
             **({"notes": {"type": "array", "items": thing(section=one_of(["stand", "open"]), so=text, ends={"type": "array", "items": one_of([*state["documents"].get(who, {"lines": {}})["lines"], NONE])}, **agreed.fields(nature, (), tier == "opus", who))}} if "documents" in state else {}))
 

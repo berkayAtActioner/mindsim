@@ -27,11 +27,15 @@ class Enough(Module):
         for c in state.get("commands", ()):
             verb, thing = c.get("do"), c.get("target")
             serves = [n for n in nature.verbs.get(verb, {}).get("serves", ()) if n in lack]
+            sits = verb == "wait" and state.get("intention") in state.get("beside", ())
+            if sits:            # by somebody's fire: it warms from the minute one comes in, before one sits down
+                thing = state["intention"]
+                serves = [n for n in nature.manifest["beside"].get(state["known"].get(thing, {}).get("kind"), ()) if n in lack]
             if not serves or thing is None:
                 self.doing = None
             elif not self.doing or (self.doing["verb"], self.doing["thing"]) != (verb, thing):
                 was = self.last or lack
-                self.doing = {"verb": verb, "thing": thing, "begun": {n: was[n] for n in serves}, "before": {n: self.gain.get(n, 0.0) for n in serves}, "ticks": 0}
+                self.doing = {"verb": verb, "thing": thing, "begun": {n: was[n] for n in serves}, "before": {n: 0.0 if sits else self.gain.get(n, 0.0) for n in serves}, "ticks": 0}
         if self.last:
             self.gain = {n: self.last[n] - lack[n] for n in lack}
         self.last, bids, x = lack, {}, self.doing
@@ -41,6 +45,6 @@ class Enough(Module):
             x["ticks"] += 1
             # Is it the act that helps? Then the need falls faster than it did before.
             left = [x["begun"][n] - lack[n] for n in x["begun"] if lack[n] > self.NEARLY and (x["begun"][n] - lack[n]) / x["ticks"] > x["before"][n] + 1e-6]
-            if left and x["thing"] not in state.get("restraint", ()) and state.get("goal_bids", {}).get(x["thing"], 0.0) >= 0:
+            if left and (x["thing"] not in state.get("restraint", ()) or x["thing"] in state.get("beside", ())) and state.get("goal_bids", {}).get(x["thing"], 0.0) >= 0:
                 bids[x["thing"]] = max(left)
         return {"enough_bids": bids}

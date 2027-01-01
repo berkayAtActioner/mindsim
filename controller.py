@@ -76,7 +76,7 @@ def load_module(name, inside):
     return m
 
 
-SWITCHES = ("own_use", "by_way", "exact")       # set on a nature after it was made (villager.py); without them a restored life goes another way
+SWITCHES = ("own_use", "by_way", "exact", "invited")       # set on a nature after it was made (villager.py); without them a restored life goes another way
 
 
 def save_mind(mind):

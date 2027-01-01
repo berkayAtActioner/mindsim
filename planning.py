@@ -331,6 +331,7 @@ class Planner(Module):
         if state.get("people"):
             lines += ["", "The people you know, and what is between you:"] + [f"- {x.strip(' -')}" for x in tell_people(state, self.clock, sections=("think", "stand", "open"))]
             lines += self.tell_terms(promises, state, percept, skills)
+            lines += self.tell_leave(state, nature) if nature.invited else []
         if "worry" in state:
             lines += ["", *tell_worry(state["worry"], self.clock)] + [f"- {tell_resolve(r, self.clock)}" for r in state.get("resolves", ())]
         lines += [""] * ("been" in state) + tell_been(state, self.clock)
@@ -389,6 +390,18 @@ class Planner(Module):
     def promises(self, state):
         """What a goal can be left to: "tomas: mend your roof" -> the promise."""
         return {f"{m['with']}: {m['what']}": m for m in still_theirs(state, self.clock)} if self.leaving else {}
+
+    @staticmethod
+    def tell_leave(state, nature):
+        """What one has leave to use, and that sparing it in want means going without."""
+        out = []
+        for t, x in sorted((state.get("agreed") or {}).get("may", {}).items()):
+            keep = " and ".join(f"all the {k}" if v is None else f"{v:g} {k}" for k, v in x["keep"].items())
+            looks = state.get("known", {}).get(t, {}).get("kind")
+            rest = {kind: ns for kind, ns in nature.manifest.get("beside", {}).items() if nature.uses(kind) == nature.uses(looks)}      # a cold hearth may burn when one gets there
+            out.append(f"- {t}, {x['who']}'s" + ", when you have none of your own" * bool(x["when_short"]) + (f"; {keep} must stay" if keep else "")
+                       + "".join(f". Just being beside it while it is a {kind} helps {' and '.join(ns)} and uses nothing up, so that is allowed even if only what must stay is left" for kind, ns in rest.items()))
+        return out and ["", "What you have leave to use. Sparing it in a goal that applies when you have little of your own means going without it until the want is great:", *out]
 
     def tell_terms(self, promises, state, percept, skills):
         """What it will be like when the time of each promise is up, and what cannot be begun then."""

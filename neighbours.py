@@ -196,7 +196,7 @@ class Neighbours(Hamlet):
                 "take_out": lambda: t != "hearth" or h.pile >= 1, "mend": lambda: b.carrying == "boards"}.get(verb, lambda: True)()
 
     def manifest(self):
-        return {**super().manifest(), "counts_as": {"grain": "food"}}       # a larder gives food, and where only grain is left, that
+        return {**super().manifest(), "counts_as": {"grain": "food"}, "beside": {"burning hearth": ["warmth"]}}       # a larder gives food, and where only grain is left, that
 
     def _observe(self, b):
         far_sight = b.to is None and b.place == "hill"

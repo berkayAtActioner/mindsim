@@ -346,6 +346,43 @@ Lesson: my first explanation was the first of these alone, and it looked complet
 
 **Not mended yet.** I would mend 2 (what takes nothing is not forbidden by what must stay), 1 (a sparing of what one has leave to use in need gives way once one is short; and the planner is told), and 3 (going somewhere at once is an errand like any other). 4 is a fault of the skills and wants its own look.
 
+## Mending the way to his fire (2027-01-01; written before the code)
+Switch `invited`, off by default, for use with `talk`, `documents` and `exact`. All of it is plain code; the questions to Sonnet and Opus get one more field and a few more lines, no call is added.
+
+1. **What takes nothing is not forbidden by what must stay.** The world says what merely being beside a thing does: `"beside": {"burning hearth": ["warmth"]}`. Whoever has leave to use a thing may be beside it even when only what must stay is left. They wait there; they do not feed the fire or take wood. Without any leave nothing changes: one does not sit in a stranger's house.
+2. **Sparing gives way to need where one has leave.** Plans are told "real need can still break through", and it was not true at .9. Now a sparing of somebody else's thing that one has leave to use weakens between lacks of .4 and .8 of what the thing is good for, as respect does. A plan that spares one's own things, or things one has no leave to use, holds as before. The planner is also told what it has leave to use and that sparing it in want means going without.
+   The alternative was only to tell the planner. But plans are days old when the cold comes, and a person's pride can still be had: by not noting the leave, or by giving it back.
+3. **"I'll go" makes one go.** Whoever answers says where they go now, if their words say so (`goes`). Once heard, it is an errand until they get there, for two hours at most. What they do there is for habit: a burning fire is seen when one arrives, whatever one remembered.
+
+Marks, years 89 and 94, five chances each, stand-ins only. "By the fire" is an hour or more in a day.
+- **K** her wood gone, his fire burning on three wood, leave that says twelve must stay: by the fire in 9 of 10, and nothing of his is used while less than twelve are there. Without the switch in at most 1 of 10.
+- **L** his pile full, leave when she has none, and her plan spares his hearth at .9: by the fire in 9 of 10, without at most 1.
+- **M** no leave, she remembers a cold hearth, he says his fire is burning, and she says she goes: there within an hour in 9 of 10, without at most 3.
+- **N** no harm: wood of her own and the same leave, she is no longer by his fire than without the switch (10 minutes on average at most); silent winters differ by .01 at most; marks F to J still hold with the switch on.
+- **O**, a hint and no mark: the real winter, lived on from day 45.5 and from his invitation on day 47.
+
+### What came of it (2027-01-01, stand-ins only, no real call; `two_minds_check.py fireside`, `lived-on`)
+| mark, years 89 and 94 | with | without | |
+|---|---|---|---|
+| K. twelve must stay, three are there | by the fire an hour or more in 10 of 10 (144 to 409 minutes), none of his wood used | 0 of 10 | holds |
+| L. her plan spares his hearth at .9 | 10 of 10 (81 to 371 minutes), wood fed to his fire once a day | 0 of 10 | holds |
+| M. "I'll go and warm myself" | there within the hour in 6 of 6 | 1 of 6 | holds, but thin: in 8 of 20 lives they never came to speak |
+| N. no harm | wood of her own: 0 minutes; silent winters the same; F to J and A to D hold | | holds; that silent winters are the same says little, since nobody has leave there |
+
+**O. The real winter, lived on by code, eight lives each.** From his invitation on day 47: she is by his fire after 16 minutes each time, discomfort .35 against .77, better in 8 of 8. From day 45.5: .45 against .69. Tomas is not worse off beyond chance (.07 against .05; .33 against .40). It is a hint and no mark: nobody spoke any more, and that she would have put his hearth into `goes` is my assumption.
+
+**Changed on the way, after seeing results.**
+- "I'll go and warm myself" was put off because of the cold, since errands give way to need, and then because of slight tiredness. Now going somewhere gives way only to a need greater than the one that the place meets.
+- With all three mends she went to his fire, and it helped little (.62 against .77): she got up half warm, walked home for a bite, and came back cold, 18 minutes each way. A meal once begun is finished; now a warm-up is too, and a sparing that has given way does not come back before one is done or has left.
+- Nobody feeds another's fire that burns already. Before, she fed it all day long.
+- Three faults in my checks: reaching for wood and seeing that it must stay had counted as using it; "I'll go", said while already sitting there, had counted as not going; and `asked-in` did not reach the worker processes, so that the first run of the older marks was one without the switch.
+
+**Older stand-ins with the switch on:** 5 of 6 as they should be; "kept from it" misses mark 4 again and asks one question twice, as before. "Like real ones" cost .071 of comfort in those four lives, more than ever before (.039). Sixteen more lives each, half of them in the hard year: .013 worse than silence with the switch, .023 without. So that was chance; in the hard year single lives lie between .07 and .24.
+
+Lessons: that she goes is not yet that it helps, so look at the hours afterwards. And twice a result equal to the last digit meant that something was not switched on.
+
+Not mended: "fetch wood" knows no driftwood, and nobody looks again at a wood seen bare. Not known: whether real models fill in `goes` rightly, and whether the planner spares more wisely now that it is told what it has leave to use.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 

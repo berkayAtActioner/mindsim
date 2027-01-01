@@ -131,10 +131,15 @@ def gives(kind, nature):
     return out
 
 
-def allowed(thing, state, nature, known):
+def beside(thing, state, nature, known):
+    """May one at least be there, and does that help? Somebody else's burning fire warms whoever has leave to use it, even when all the wood left is to stay."""
+    return bool(nature.manifest.get("beside", {}).get(known.get(thing, {}).get("kind"))) and allowed(thing, state, nature, known, whatever_is_left=True)
+
+
+def allowed(thing, state, nature, known, whatever_is_left=False):
     """May one use this thing of somebody else's now?"""
     x = (state.get("agreed") or {}).get("may", {}).get(thing)
-    if x is None or not some_left(known.get(thing, {}).get("state", {}), x.get("keep") or {}, nature):
+    if x is None or not whatever_is_left and not some_left(known.get(thing, {}).get("state", {}), x.get("keep") or {}, nature):
         return False
     if not x["when_short"]:
         return True

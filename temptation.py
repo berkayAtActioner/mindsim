@@ -159,7 +159,7 @@ class Temptation(Module):
     def tempting(self, state, percept, known, worst):
         """"who need" -> the thing of theirs that the gut would turn to, were it not theirs, with a need that is about to win over respect."""
         nature = percept["nature"]
-        held = {t: x for t, x in (state.get("restraint") or {}).items() if not agreed.allowed(t, state, nature, known)}     # leave given this minute counts already
+        held = {t: x for t, x in (state.get("restraint") or {}).items() if not agreed.allowed(t, state, nature, known) and t not in state.get("beside", ())}     # leave given this minute counts already
         owner = {t: who for who, ts in nature.temperament.get("theirs", {}).items() for t in ts}
         respect = nature.temperament.get("respect", 1.0) * (1 - min(1.0, max(0.0, (worst - 0.4) / 0.4)))
         if not nature.temperament.get("respect", 1.0) or not held:

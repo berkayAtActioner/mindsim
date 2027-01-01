@@ -486,6 +486,78 @@ def test_exact_reaches_everybody_and_is_saved():
     assert all(load_mind(save_mind(m), life.world.manifest()).nature.exact for m in life.minds.values()) and not Village(1).minds["ada"].nature.exact
 
 
+# ---- to sit by another's fire, and to go where one says (`invited`)
+
+def test_what_must_stay_does_not_forbid_being_there():
+    nature = Mind({**SHOP, "beside": {"rack": ["calm"]}}, {"mine": ["my rack"], "theirs": {"ilse": ["ilse's rack"]}}).nature
+    nature.exact = True
+    known = lambda mine: {t: {"kind": "rack", "state": {"saws": x}} for t, x in (("my rack", mine), ("ilse's rack", 3))}
+    state = {"agreed": {"may": {"ilse's rack": {"when_short": True, "keep": {"saws": 12}}}}}
+    assert not agreed.allowed("ilse's rack", state, nature, known(0)) and agreed.beside("ilse's rack", state, nature, known(0))
+    assert not agreed.beside("ilse's rack", state, nature, known(3)) and not agreed.beside("ilse's rack", {}, nature, known(0))     # has some of one's own; no leave
+    nature.manifest = SHOP
+    assert not agreed.beside("ilse's rack", state, nature, known(0))        # being there does nothing
+
+
+def test_sparing_gives_way_only_to_need_and_only_by_leave():
+    nature = Village(1).minds["ada"].nature
+    may = {"agreed": {"may": {"the mill's hearth": {}}}}
+    def left(cold, state=may, thing="the mill's hearth"):
+        p = {"nature": nature, "deficit": {**dict.fromkeys(nature.body, 0.0), "warmth": cold}, "seen": {}}
+        return Goals().in_want({thing: 0.9}, state, {thing: {"kind": "burning hearth"}}, p).get(thing, 0)
+    assert left(0.3) == 0.9 and abs(left(0.6) - 0.45) < 1e-9 and left(0.9) == 0
+    assert left(0.9, {}) == 0.9 and left(0.9, thing="hearth") == 0.9
+
+
+def test_nobody_gets_up_half_warm():
+    nature, g, state = Village(1).minds["ada"].nature, Goals(), {"agreed": {"may": {"his": {}}}}
+    def spared(cold, far):
+        return bool(g.in_want({"his": 0.9}, state, {"his": {"kind": "burning hearth"}}, {"nature": nature, "deficit": {**dict.fromkeys(nature.body, 0.0), "warmth": cold}, "seen": {"his": {"minutes": far}}}))
+    assert [spared(c, 0) for c in (0.3, 0.9, 0.3, 0.15, 0.05, 0.15)] == [True, False, False, False, True, True]
+    spared(0.9, 0)
+    assert spared(0.3, 5) and spared(0.3, 0)        # once one has left, it holds again
+
+
+def test_one_stays_by_the_fire_until_one_is_warm():
+    from enough import Enough
+    nature, e, out = Village(1).minds["ada"].nature, Enough(), []
+    for i in range(40):
+        p = {"nature": nature, "deficit": {**dict.fromkeys(nature.body, 0.0), "warmth": 0.9 - i / 120}, "seen": {"his": {"minutes": 0}}}
+        out.append(e.step({"commands": [{"do": "wait"}] if i % 5 == 1 else [], "intention": "his", "beside": ["his"], "restraint": {"his": 1.0}, "known": {"his": {"kind": "burning hearth"}}}, p, None)["enough_bids"].get("his", 0.0))
+    assert out[0] == 0 and out[-1] > 0.3
+
+
+def test_sitting_by_it_takes_nothing():
+    from mind import Executive
+    state = {"known": {"his": {"kind": "rack"}}, "restraint": {"his": 1.0}, "reflex_bids": {"his": 0.8}, "goal_bids": {"his": 0.5}, "goal_acts": {"his": "take"}}
+    assert abs(Executive().totals(state)["his"] - 0.3) < 1e-9 and abs(Executive().totals({**state, "beside": ["his"]})["his"] - 0.8) < 1e-9     # what a goal would take from it does not draw
+
+
+def test_ill_go_is_asked_read_and_done():
+    life = Village(1, documents=True, heed="steps", talk=True, finds_out=True, exact=True, invited=True)
+    m = next(iter(life.minds.values()))
+    talk, state = m.module("talk"), {"known": {"river": {"kind": "river", "state": {}}}, "matters": [], "documents": {}}
+    form = lambda: talk.schema("tomas", m.nature, ["river"], {}, [], state, "sonnet")["properties"]
+    assert form()["goes"]["enum"] == ["none of these", "river"]
+    m.nature.invited = False
+    assert "goes" not in form()
+    m.nature.invited = True
+    life.step(3)
+    talk.going = {"to": "river", "until": talk.clock + 120}
+    life.step(2)
+    assert m.state["going"][0]["steps"][0]["do"] == ["wait", "river"] and any(g["aim"].startswith("go to river") and g["step"] for g in m.state["goals"])
+    for _ in range(200):
+        if talk.going is None:
+            break
+        life.step(1)
+    assert life.world.bodies["ada"].place == "river" and talk.clock < 119
+
+
+def test_invited_reaches_everybody_and_is_saved():
+    life = Village(1, documents=True, heed="steps", talk=True, exact=True, invited=True)
+    assert all(load_mind(save_mind(m), life.world.manifest()).nature.invited for m in life.minds.values()) and not Village(1).minds["ada"].nature.invited
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

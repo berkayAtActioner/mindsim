@@ -146,6 +146,7 @@ class Goals(Conditions, Module):
         self.yields, self.wholly = yields, wholly
         self.could = {}             # "verb thing" -> could it be done, when last within reach?
         self.take_nothing_yet()
+        self.began = set()          # spared things one has turned to in want, until one is done there
         self.goals = None           # a list; from the profile at first
         self.version = 0            # of the list, when a model sets it (see planning.py)
         self.set_at = 0             # when the list was set
@@ -173,7 +174,7 @@ class Goals(Conditions, Module):
         instead, own = (state.get("agreed") or {}).get("instead"), self.goals
         if instead:             # they may speak of things that others have taken the place of (agreed.py)
             own, skills = [moved_goal(g, instead) for g in own], {k: moved_steps(x, instead) for k, x in skills.items()}
-        goals = state.get("word_given", []) + state.get("errands", []) + state.get("cares", []) + own
+        goals = state.get("word_given", []) + state.get("going", []) + state.get("errands", []) + state.get("cares", []) + own
         self.since = {(g["aim"], g["skill"]): self.since.get((g["aim"], g["skill"]), self.clock)
                       for g in goals}
 
@@ -209,14 +210,18 @@ class Goals(Conditions, Module):
                 step = self.not_again(step, g["steps"], percept)
             steps.append(step)
         percept = plain
+        if nature.invited:
+            spare = self.in_want(spare, state, known, percept)
         lost = cost_of_dropping(known, felt(nature, {"left": left}, percept["deficit"]), percept, wanted)
-        needy = self.needy(known, {*spare, *state.get("restraint", ())}, percept) if self.yields else {}
+        needy = self.needy(known, {*spare, *state.get("restraint", ())} - set(state.get("beside", ())) | set(spare), percept, state.get("beside", ())) if self.yields else {}
         for g, step in zip(goals, steps):
             now.append({"aim": g["aim"], "step": step, "pull": g["pull"], **self.progress(g, profile, known, percept)})
             if step:
                 verb, thing = step
                 # An aim makes the walk worth it: make up for the gut's dislike of distance.
-                give = max((x for n, x in needy.items() if n not in nature.verbs[verb].get("serves", ()) and not percept["deficit"][n] <= percept["deficit"].get(g.get("for"), -1)), default=0.0)       # an errand for a need gives way only to a greater one
+                meets = self.good_for(known[thing].get("kind"), nature) if g.get("going") else nature.verbs[verb].get("serves", ())      # whoever goes to get warm does not put it off because of the cold
+                own_need = max((percept["deficit"].get(n, -1) for n in meets), default=-1) if g.get("going") else percept["deficit"].get(g.get("for"), -1)
+                give = max((x for n, x in needy.items() if n not in meets and not percept["deficit"][n] <= own_need), default=0.0)       # an errand for a need gives way only to a greater one
                 walk = 0.01 * minutes_to(known[thing], percept, thing)
                 if g.get("quick") and not walk and nature.verbs[verb].get("minutes", 9) <= 1:
                     give = 0.0                          # one minute before going to bed, however tired (worry.py)
@@ -271,7 +276,29 @@ class Goals(Conditions, Module):
                     rests.append(act)
         return left, rests
 
-    def needy(self, known, spare, percept):
+    NEARLY = 0.1            # a lack this small is as good as none
+    WANT = (0.4, 0.8)       # the same lack at which respect for what is another's gives way (people.py)
+
+    @staticmethod
+    def good_for(kind, nature):
+        """The needs that a thing of this kind meets, by what one does with it or by being beside it."""
+        return {n for v in nature.uses(kind) for n in nature.verbs[v].get("serves", ())} | set(nature.manifest.get("beside", {}).get(kind, ()))
+
+    def in_want(self, spare, state, known, percept):
+        """Sparing what one has leave to use gives way as one lacks what it is good for. A plan is days old when the cold comes."""
+        nature, out, may = percept["nature"], dict(spare), (state.get("agreed") or {}).get("may", {})
+        for t in set(spare) & set(may):
+            good = self.good_for(known.get(t, {}).get("kind"), nature)
+            worst, (low, high) = max((percept["deficit"][n] for n in good if n in percept["deficit"]), default=0.0), self.WANT
+            at_it = percept["seen"].get(t, {}).get("minutes") == 0
+            if worst > low and at_it:
+                self.began.add(t)                       # and what one has begun one finishes: nobody gets up half warm
+            elif not at_it or worst <= self.NEARLY:
+                self.began.discard(t)
+            out[t] *= 0.0 if t in self.began else 1 - min(1.0, max(0.0, (worst - low) / (high - low)))
+        return {t: x for t, x in out.items() if x > 0}
+
+    def needy(self, known, spare, percept, beside=()):
         """Bodily need -> how far goals give way to it, from 0 to 1. Only for needs that can be met now:
         someone hungry with an empty larder must go and fetch food, not wait beside it."""
         nature, out = percept["nature"], {}
@@ -281,7 +308,7 @@ class Goals(Conditions, Module):
                 if how.get("serves") and x["kind"] in how.get("on", ()):
                     if percept["seen"].get(thing, {}).get("minutes") == 0:
                         self.could[f"{verb} {thing}"] = (verb, thing) in can
-                    if thing in spare or not self.could.get(f"{verb} {thing}", True):
+                    if thing in spare or thing not in beside and not self.could.get(f"{verb} {thing}", True):
                         continue
                     for n in how["serves"]:
                         low, high = self.yields

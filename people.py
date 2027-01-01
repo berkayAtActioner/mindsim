@@ -282,7 +282,7 @@ class Restraint(Module):
         over, self.free = getattr(self, "free", set()) - free - set(let or ()), free      # leave that has just ended, or only what must stay is left. What one took for need is finished once begun
         meant = {} if let is None else {"meant": {t: how for g in state.get("goal_list") or () for t, how in g.get("knowing", {}).items()}}
         firm_of = lambda t: firm if let is None else 0.0 if t in let or not profile.get("respect", 1.0) else self.HOLDS
-        return {**({"hands_off": sorted(over)} if "agreed" in state else {}), "restraint": {t: firm_of(t) for t in theirs}, **meant,
+        return {**({"hands_off": sorted(over)} if "agreed" in state else {}), "restraint": {t: firm_of(t) for t in theirs}, **meant, **({"beside": [t for t in sorted({*theirs, *free}) if agreed.beside(t, state, nature, {**state.get("known", {}), **percept["seen"]})]} if nature.invited else {}),
                 "harmless": [v for v in nature.verbs if not uses_up(nature, v)]}
 
 
