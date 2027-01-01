@@ -214,6 +214,19 @@ The winters with the switch were first 6, where C had 5 cases, all right. I aske
 
 **Calls do not fall.** In the hard year the stand-ins need about as many with the switch as without (up to 53 Sonnet; up to 84 for the one that talks as much as real people). So how much of the 130 in under half a winter was the circle is still not known. Not known either: whether real models fill in the new form rightly, above all "if there are none". Not mended: that each sentence sets off a new plan, and that the same look in two words ("rubble", "not boards") counts as two conditions in the ledger.
 
+## The same winter again, with the mends
+*Written before the first call (2027-01-01). A look: it counts for no mark.* Year 94 once more, with `finds_out`, limits 200 Sonnet, 35 Opus, 200 Jev. `python two_minds_check.py again`.
+
+The autumn is the same, but from the first sentence on it is another life: models do not answer twice alike. So what differs between the two winters is the mends *and* chance, and one life each cannot part them. What can be seen plainly is whether the faults themselves come back.
+
+What I expect:
+1. The circle is gone: nobody who was at the ruins is told that it was not done, and a search is spoken of a few times, not in two sentences of three.
+2. Promises to look and to tell are noted as such in most cases, and end. Fewer notes refused by code than the 24 of last time.
+3. "If there are none" is where I expect mistakes: a condition put the wrong way round, left out, or hung on something that is no look of a thing.
+4. Fewer calls a day than last time (24 Sonnet), but still more than the stand-ins need. I expect it to get past day 44 and would not be surprised if it stops before the end.
+5. New faults behind the words, in kinds of promise that nobody has made yet.
+6. Something is really given or done for the other this time. Last time nothing was.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 

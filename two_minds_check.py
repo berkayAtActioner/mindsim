@@ -13,6 +13,7 @@ Put `old` behind any of these to do it without `finds_out` (people.py), as befor
 
     python two_minds_check.py look [dry|on] the hard winter once with real models (at most 130 Sonnet, 35 Opus, 200 Jev calls) the first time; after that only replays its log,
                                             which works only with the code of that day. `dry`: stand-ins. `on`: goes on where it was cut off
+    python two_minds_check.py again [dry|on] the same winter with `finds_out` (at most 200 Sonnet, 35 Opus, 200 Jev calls), in a log of its own
 
 The autumn is plain code and nobody speaks. From the evening before winter both minds ask models.
 """
@@ -376,7 +377,7 @@ def winter(life, seed=0):
         net += sum(" at the net " in e.get("text", "") for b in life.world.bodies.values() for e in b.events if e["type"] == "action_done")
     people = {w: life.minds[w].module("people") for w in HOME}
     spent, got = dict(life.models.spent), life.models.got
-    return {"alive": len(life.living()), "discomfort": sum(discomfort(life.log[w]) for w in HOME) / 2, "marks": book.marks(life) if life.talk else None, "net": net // 2, "spent": spent,
+    return {"there": there, "alive": len(life.living()), "discomfort": sum(discomfort(life.log[w]) for w in HOME) / 2, "marks": book.marks(life) if life.talk else None, "net": net // 2, "spent": spent,
             "gifts": Counter(d["what"] for w in HOME for d in people[w].met.get(OTHER[w], {"dealings": ()})["dealings"] if d["by"] == "me" and d["did" if "did" in d else "how"] == "give" and d["when"] >= start),
             "wood": sum(h.pile for h in life.world.houses.values()), "plans": sum(h["minute"] >= start for w in HOME for h in life.minds[w].module("planning").history),
             "sought": sought(life, book, there, start) if life.talk else None, "ledger": L.tell(book, life) if life.talk else "", "talks": book.talks(), "by system": Counter((q["model"].split("-")[1] if "claude" in q["model"] else "jev", q.get("system", "")[:30] or ("phrase" if "action" in q["questions"] else "does it matter")) for q, _ in got),
@@ -508,17 +509,24 @@ def one(style, year):
     return life, winter(life)
 
 
-LOOK = "lives/two-minds-94.jsonl"
+LOOK, AGAIN = "lives/two-minds-94.jsonl", "lives/two-minds-94-again.jsonl"
 
 
-def look(how=None):
-    """One winter with real models. A look: it counts for no mark."""
-    year = YEARS[-1]
-    life = alive(autumn((year, True))[1]).twin()
-    life.models = models("like real ones") if how == "dry" else Asked(LOOK, live=how == "on" or not os.path.exists(LOOK), cap=130, opus_cap=35, jev_cap=200)
+def look(how=None, again=False):
+    """One winter with real models. A look: it counts for no mark. `again`: with `finds_out`."""
+    year, log, caps = YEARS[-1], AGAIN if again else LOOK, {"sonnet": 200 if again else 130, "opus": 35, "jev": 200}
+    life = alive(autumn((year, True, again))[1]).twin()
+    if how == "dry":
+        life.models = models("seek" if again else "like real ones")
+    else:
+        had = Counter(json.loads(l)["client"] for l in open(log)) if os.path.exists(log) else Counter()       # what earlier parts used counts
+        left = {k: max(0, v - had[k]) for k, v in caps.items()}
+        life.models = Asked(log, live=how == "on" or not os.path.exists(log), cap=left["sonnet"], opus_cap=left["opus"], jev_cap=left["jev"])
     x = winter(life)
     print(f"year {year}: {x['alive']} of 2 alive at day {life.tick / DAY:.1f}, discomfort {x['discomfort']:.3f} ({', '.join(f'{w} {discomfort(life.log[w]):.3f}' for w in HOME)}), given {dict(x['gifts'])}, net by two {x['net']}, wood left {x['wood']:.1f}")
     print(f"calls {x['spent']}, by kind {dict(x['by system'])}\nmarks {x['marks']}, holds 0 to 4: {L.held(x['marks'])}, talks {x['talks']}")
+    if again:
+        print("\n==== promises to look, to tell, or that hang on how something looks\n" + found_out(life, x["there"]))
     print("could not be expressed:", x["cannot"], "\nrefused by code:", x["refused"])
     print("\n==== what each holds of every promise and request\n" + x["ledger"])
     print("\n==== as it went\n" + story(life))
@@ -526,6 +534,20 @@ def look(how=None):
         print(f"\n==== what {w} remembers of {OTHER[w]} at the end")
         for i, l in life.minds[w].module("documents").of.get(OTHER[w], {"lines": {}})["lines"].items():
             print(f"  [{l['section']}] {l['so']}" + "".join(f" <{k}: {l[k]}>" for k in ("leave", "instead", "cannot") if l.get(k)))
+
+
+def found_out(life, there):
+    """Every matter that is about looking or telling or has an `if`, how it ended, and how often its owner was at the ruins meanwhile."""
+    out = []
+    for w in HOME:
+        m = life.minds[w].module("matters")
+        for x in sorted([*m.over, *m.open], key=lambda x: x["from"]):
+            kinds = {k for n in x.get("needs") or () for k in ("look_at", "tell") if k in n}
+            if kinds or x.get("if") or x.get("if_was"):
+                visits = sum(b - a > 1 for a, b in zip([-9, *there[w]], there[w]) if x["from"] <= b <= (x.get("ended") or m.clock))
+                out.append(f"  {w}, day {x['from'] / DAY:.1f}: {x['kind']}: {x['what']} [{', '.join(sorted(kinds)) or 'act'}{'; if ' + json.dumps(x['if']) if x.get('if') else ''}] -> {x['state']}"
+                           f"{' on day %.1f' % (x['ended'] / DAY) if x.get('ended') else ''}, was at the ruins {visits} times, saw {x.get('saw')}")
+    return "\n".join(out)
 
 
 def story(life, start=START):
@@ -564,6 +586,8 @@ def main(args):
         rehearse(years, DOORS)
     elif rest[0] == "look" and rest[1:] in ([], ["dry"], ["on"]):
         look(*rest[1:])
+    elif rest[0] == "again" and rest[1:] in ([], ["dry"], ["on"]):
+        look(*rest[1:], again=True)
     elif rest[0] == "say":
         life, x = one(" ".join(rest[1:]), years[-1])
         print(x["ledger"], x["refused"], x["marks"], x["talks"], x["by system"], sep="\n")
