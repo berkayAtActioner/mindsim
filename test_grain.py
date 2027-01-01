@@ -111,5 +111,48 @@ class Grain(unittest.TestCase):
         self.assertEqual(Talk.steps("give", "tomas", ["grain"], known, mind.nature)[0]["if"][0]["is"], ["grain"])
 
 
+class SayingWhich(unittest.TestCase):
+    """`says_which`: out of a store that holds several things one gets what one names."""
+    def world(self, fresh, grain):
+        from neighbours import Neighbours
+        w = Neighbours(year=1)
+        w.houses["house"].larder.update(fresh=fresh, grain=grain)
+        return w, w.bodies["ada"]
+
+    def take(self, w, **what):
+        w.step({"ada": [{"id": "x", "do": "take_out", "target": "larder", **what}]})
+        seen = [e["type"] for e in w.bodies["ada"].events]
+        for _ in range(6):
+            w.step({})
+            seen += [e["type"] for e in w.bodies["ada"].events]
+        return w.bodies["ada"].carrying, "action_failed" in seen
+
+    def test_the_larder_gives_what_is_named(self):
+        both = lambda: self.world(3.0, 3.0)[0]
+        self.assertEqual(self.take(both()), ("food", False))                # as before
+        self.assertEqual(self.take(both(), what=["grain"]), ("grain", False))
+        self.assertEqual(self.take(both(), what=["food", "grain"]), ("food", False))
+        self.assertEqual(self.take(self.world(0.0, 3.0)[0], what=["food", "grain"]), ("grain", False))
+
+    def test_what_is_not_there_is_not_replaced(self):
+        w = self.world(3.0, 0.0)[0]
+        self.assertEqual(self.take(w, what=["grain"]), ("nothing", True))
+        self.assertAlmostEqual(w.houses["house"].larder["fresh"], 3.0, places=1)
+
+    def test_steps_name_what_will_do(self):
+        from mind import Nature
+        from talk import Talk
+        w = self.world(3.0, 3.0)[0]
+        n = Nature(w.manifest(), ADA_AND_NEIGHBOUR)
+        n.exact = True
+        known = {"larder": {"kind": "stocked larder", "state": {"food": 6.0, "grain": 3.0}}, "seed sack": {"kind": "empty sack", "state": {"grain": 0.0}}}
+        before = Talk.steps("give", "tomas", ["grain"], known, n)
+        self.assertFalse(any("what" in r for r in before))
+        n.says_which = True
+        named = {tuple(r["do"]): r.get("what") for r in Talk.steps("give", "tomas", ["grain"], known, n)}
+        self.assertEqual(named[("take_out", "larder")], ["grain"])
+        self.assertEqual({tuple(r["do"]): r.get("what") for r in Talk.steps("give", "tomas", ["food"], known, n)}[("take_out", "larder")], ["food", "grain"])
+
+
 if __name__ == "__main__":
     unittest.main()

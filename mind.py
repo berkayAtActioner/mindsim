@@ -150,6 +150,7 @@ class Nature:
     own_use = False     # what is in hand is worth what it can do for one's own things (older lives: for anybody's)
 
     exact = False       # promises begin when they are meant to, one's own work keeps them, and memories have an age (`exact` in village.py)
+    says_which = False  # out of a store that holds several things one names what one wants (goals.py, talk.py)
     resourceful = False # what gives the same is as good, and what was gone is looked at again (goals.py)
     invited = False     # by leave one may be beside what one may not use up, sparing it gives way to need, and "I'll go" makes one go (`invited` in village.py)
     by_way = False      # a need passes its urgency on to a store that would meet it once filled (older lives: it does not)
@@ -177,7 +178,7 @@ def moved(nature, instead):
         "skills": {k: moved_steps(rules, instead) for k, rules in t.get("skills", {}).items()},
         "goals": [moved_goal(g, instead) for g in t.get("goals", ())]}.items() if k in t}})
     new.exact = nature.exact
-    new.invited, new.resourceful = nature.invited, nature.resourceful
+    new.invited, new.resourceful, new.says_which = nature.invited, nature.resourceful, nature.says_which
     new.own_use = nature.own_use
     return new
 
@@ -588,6 +589,7 @@ class Executive(Module):
     WORTH = 0.1             # a need this nearly met is no reason to act (if it can stay put)
     URGENT = 0.8            # a bodily need this far gone breaks into an errand (with goals only)
     turns_back = False      # called while setting out: does it go back, or only stop? (older lives only stopped)
+    what = None             # what it wants out of a store that holds several things, if that matters
     FARTHER = 25            # minutes one walks to the new place rather than use the old one (agreed.py). In real need the old one will do
     GUT = ("reflex_bids", "value_bids", "habit_bids")   # what a lack of trust weakens
 
@@ -769,6 +771,7 @@ class Executive(Module):
                 self.verb = state["goal_acts"][choice]
             elif choice in state.get("beside", ()) and (choice in state.get("restraint", ()) or set(nature.verbs.get(self.verb, {}).get("serves", ())) & set(nature.manifest["beside"].get(thing["kind"], ()))):
                 self.verb = "wait"                  # to be there, and no more: nobody feeds another's fire that burns already
+            self.what = state.get("goal_loads", {}).get(choice) if self.verb == state.get("goal_acts", {}).get(choice) else None
             if minutes_to(thing, percept, choice) > 0:
                 return self.command("go_to", target=choice)
         elif nature.area:
@@ -785,7 +788,7 @@ class Executive(Module):
         target = self.current[0]
         if target in (WANDER, IDLE) or self.verb == "wait":
             return self.command(self.verb)
-        return self.command(self.verb, target=target)
+        return self.command(self.verb, target=target, **({"what": self.what} if self.what else {}))
 
     def use(self, percept):
         """Do what the errand was for, if the world allows it here."""
@@ -794,7 +797,7 @@ class Executive(Module):
                    for a in percept["affordances"]):
             return []
         self.using = True
-        return self.command(self.verb, target=target)
+        return self.command(self.verb, target=target, **({"what": self.what} if self.what and target else {}))
 
     def command(self, verb, **more):
         self.actions += 1

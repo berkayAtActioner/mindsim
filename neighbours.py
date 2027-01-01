@@ -62,7 +62,7 @@ class Neighbours(Hamlet):
     VERBS = {**VERBS,
              "fish": {**VERBS["fish"], "text": "fish, with luck; two side by side can use the net, and each catches far more"},
              "sow": {**VERBS["sow"], "spends": ["seed sack"]},      # one's own, wherever the field is
-             "take_out": {"text": "fill your arms from a larder, a woodpile or a sack", "on": [LARDER[1], *HEARTH, SACK[1]], "minutes": 5,
+             "take_out": {"text": "fill your arms from a larder, a woodpile or a sack", "on": [LARDER[1], *HEARTH, SACK[1]], "minutes": 5, "choose": True,
                           "takes": {LARDER[1]: "food", **dict.fromkeys(HEARTH, "wood"), SACK[1]: "grain"}},
              "give": {"text": "give what you carry to someone who is here", "on": ["person"], "minutes": 1},
              "say": {"text": "say something; everyone here hears it"}}
@@ -274,6 +274,8 @@ class Neighbours(Hamlet):
             self._tell(b, "action_started", "you began to give", action=c["id"])
         else:
             super()._command(b, c)
+            if c.get("what") and self.VERBS.get(verb, {}).get("choose") and b.doing and b.doing["id"] == c.get("id"):
+                b.doing["what"] = c["what"]         # what will do, best first
 
     def _act(self, b):
         job = b.doing
@@ -293,6 +295,9 @@ class Neighbours(Hamlet):
         if verb not in ("wait", "eat", "sleep", "look", "light") and not self.can(b, verb, thing):
             self._stop(b, "action_failed", "it cannot be done any more")
             return
+        if job.get("what") and not self.which(thing, job["what"]):
+            self._stop(b, "action_failed", f"there is no {' or '.join(job['what'])} in it")
+            return
         text = self._finish(b, verb, thing)
         if text is False:
             self._stop(b, "action_failed", "their arms are full")
@@ -301,6 +306,12 @@ class Neighbours(Hamlet):
         if verb in PAST or verb == "give":
             for o, name in self.watching(b, thing):
                 self._seen(name, o, verb, thing, held if verb in ("store", "give") else b.carrying)
+
+    def which(self, thing, what):
+        """What comes out if one says what will do: (load, store, part), or None if nothing of it is there."""
+        h, t = self.part(thing)
+        there = {"hearth": [("wood", vars(h), "pile")], "seed sack": [("grain", vars(h), "seed")]}.get(t) or [("food", h.larder, "fresh"), ("grain", h.larder, "grain")]
+        return next((x for w in what for x in there if x[0] == w and x[1][x[2]] > 0.05), None)
 
     def _seen(self, name, o, verb, thing, what):
         """Tell `o` what somebody has just done. `name`: None if `o` cannot tell who it was."""
@@ -328,7 +339,8 @@ class Neighbours(Hamlet):
             b.amount -= much
         elif verb == "take_out":
             # Fresh food first. Where only grain is left it comes out as grain, which keeps.
-            what, store, part = {"hearth": ("wood", vars(h), "pile"), "seed sack": ("grain", vars(h), "seed")}.get(t) or (
+            named = b.doing and b.doing.get("what")
+            what, store, part = self.which(thing, named) if named else {"hearth": ("wood", vars(h), "pile"), "seed sack": ("grain", vars(h), "seed")}.get(t) or (
                 ("food", h.larder, "fresh") if h.larder["fresh"] > 0.05 else ("grain", h.larder, "grain"))
             store[part] -= self._take(b, what, store[part])
             return f"you carry {b.carrying}"

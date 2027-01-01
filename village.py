@@ -87,7 +87,7 @@ assert set(IN_A_HOUSE) == {t for t, p in THINGS.items() if p == "house"} == {"be
 class Village(Life):
     World = Neighbours
 
-    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, forethought=False, recalls=False, waits=False, finds_out=False, exact=False, invited=False, **how):
+    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, forethought=False, recalls=False, waits=False, finds_out=False, exact=False, invited=False, says_which=False, **how):
         """`scripts`: who follows one, and which. `listen`: a module that understands words (see people.py).
         `heed`: "steps" judges whether what others say and do matters, by code, Jev and then Sonnet (see heed.py); it tells the planner, so it wants `plans`.
         `talk`: they answer, understand and promise in words (see talk.py), which wants `heed`.
@@ -131,6 +131,8 @@ class Village(Life):
             m.nature.exact = True
         for m in self.minds.values() if invited else ():
             m.nature.invited = True
+        for m in self.minds.values() if says_which else ():
+            m.nature.says_which = True          # what one fetches for a promise is named to the world, so that no fish comes out where grain is wanted (talk.py)
         for m in self.minds.values() if waits else ():
             m.module("goals").not_in_vain = True
         self.minds.update(self.scripts)

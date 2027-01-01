@@ -421,8 +421,26 @@ Marks, by code (`wood_check.py`). Scenes in winter, year 94 and 89, five chances
 - T, the hint, shows nothing: from day 42.5 Ada .183 against .190, Tomas .170 against .162. They bring home more (291 armfuls against 262) until next to nothing lies about, and it is still not enough. Late in a hard winter the trouble is no longer where to look.
 - The older marks with the switch on (`asked-in anywhere`): A to D and K to N hold, **G and H do not**: in 2 of 12 lives, both of year 89, Ada never puts the grain by, so nothing is sown. The cause is older than the switch: a larder gives fresh food before grain, and nobody can say what they want out of it, so as long as a fish lies there she takes out fish and puts it back. With the switch she fishes more just then.
   All six older stand-ins fail just where they should.
-  Not mended, since it is a matter of the world and the contract ("take out" would have to say what).
+  Mended since (next section). It was not mended here, since it is a matter of the world and the contract ("take out" would have to say what).
 - Not solved: a place that will never have anything again is still visited every eight days. Code could tell the difference only by being told.
+
+## Saying what one wants out of a store (2027-01-01; written before the code)
+Switch `says_which`, off by default. Plain code, no model. Not for larders only: a chest in a richer world holds many things, and whoever opens it wants one of them.
+
+- **World and contract.** A verb that says `"choose": true` lets a command name what will do, best first: `{"do": "take_out", "target": "larder", "what": ["grain"]}`. The world hands over the first of these that is there. If none is, the act fails and nothing is taken. Without `what` all is as before: fresh food first.
+- **Mind.** A step that fetches something for a promise carries what will do for it: what was named first, then what counts as the same. The gut and the skills name nothing.
+
+Marks:
+- **U** the check `spring` with all switches: F to J hold, in particular grain put by and sown in at least 11 of 12 lives.
+- **V** (`which_check.py`, years 188 and 189, five chances each) a neighbour asks for grain and is promised it, fish and grain lie in the larder: given within its time in 9 of 10, without the switch in at most 2. She never takes out fish for it. And asked for food with only grain there, the promise is kept as often with as without.
+- **W** no harm: `seek`, `fireside` and the older stand-ins as they were; a silent winter is the same to the minute with and without; the three real winters still replay.
+
+**What came of it** (stand-ins only). **U, V and W hold.**
+- **U** with all switches F to J hold: grain put by, sown and told in 12 of 12 lives, where 10 of 12 had it before.
+- **V** on years 188 and 189 (used now): a promise of grain with fish in the larder is kept in 10 of 10, without the switch in 0 of 10, and no fish is taken out for it. Food with only grain there: 10 of 10 either way.
+- **W** A to D and K to N hold with all switches, all six older stand-ins fail just where they should, two silent winters (89, 94) are the same to the minute, and the three real winters replay.
+- The scene of V found a second gap, which is mended under the same switch and was not in the plan above: her seed sack counted as the place for grain even when it was empty, so she never thought of the larder at all. That, and not the fish, is why it fails without the switch. Now the larder counts as well.
+- Seen, not mended: one trip too many after a gift, a quarter of an hour, since the next is begun in the minute in which the first is given. It is so with food too.
 
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.

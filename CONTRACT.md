@@ -48,6 +48,9 @@ Where hands hold one kind of thing at a time, a verb says what it puts in them, 
 Where one load will also do for another, the world says so once: `"counts_as": {"grain": "food"}` in the manifest. Then a promise of food is kept with grain,
 but one of grain not with fish. Needed wherever an act can put something else in the hands than its `takes` says, such as a larder with only grain in it.
 
+A store may hold several things. A verb that says `"choose": true` lets a command name what will do, best first: `{"do": "take_out", "target": "larder", "what": ["grain"]}`.
+The world hands over the first of these that is there; if none is, the act fails and nothing is taken. Without `what` the world decides.
+
 What merely being beside a thing does, without any act, the world may say too: `"beside": {"burning hearth": ["warmth"]}` in the manifest. It uses nothing up, so a guest may do it where the wood is not theirs to take.
 
 A verb may name what it uses of the actor's own from afar: `"spends": ["seed sack"]` for sowing. Otherwise an empty sack at home looks like a theft.

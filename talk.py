@@ -602,9 +602,13 @@ class Talk(Module):
                 return [{"if": [], "do": [verb, target]}]           # it fills the hands by itself
             found = [x for x in found if x[1] != target]            # nothing is fetched from where it is to go
         fetch = [{"if": [{"thing": t, "looks": kinds}], "do": [v, t]} for _, t, v, kinds in sorted(found, key=lambda x: (x[0], x[1], x[2])) if [v, t] != [verb, target]]
-        if nature.exact and not any(not away for away, *_ in found):
+        fits = [x for x in found if not x[0]]
+        if nature.exact and (not fits or nature.says_which):       # a sack that is meant for seed may be empty, or had better stay full
             # A store at home that gives something else may hold this as well: a larder gives food, and grain where there is only that.
             fetch = [{"if": [{"sense": "carrying", "is": ["nothing"]}, {"thing": t, "state": k, "above": 0.5}], "do": [v, t]} for t in sorted(mine - {target}) for k in loads if k in known.get(t, {}).get("state", {})
-                     for v, how in nature.verbs.items() if known[t]["kind"] in (how.get("takes") or {}) and k in nature.will_do([how["takes"][known[t]["kind"]]])] + fetch
+                     for v, how in nature.verbs.items() if known[t]["kind"] in (how.get("takes") or {}) and k in nature.will_do([how["takes"][known[t]["kind"]]]) and not (fits and k == how["takes"][known[t]["kind"]])] + fetch
         # Whatever will do may be handed over, but only what was named is fetched: nobody gives away the seed to keep a word about food.
+        if nature.says_which:
+            will = [*loads, *(x for x in nature.will_do(loads) if x not in loads)]
+            fetch = [{**r, "what": will} if nature.verbs[r["do"][0]].get("choose") else r for r in fetch]
         return [{"if": [{"sense": "carrying", "is": nature.will_do(loads)}], "do": [verb, target]}, *fetch]

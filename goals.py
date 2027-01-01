@@ -244,7 +244,7 @@ class Goals(Conditions, Module):
                       for g in goals}
 
         # What is within reach is known as it is now, the rest as last seen.
-        known, now, bids, acts = {**state.get("known", {}), **percept["seen"]}, [], {}, {}
+        known, now, bids, acts, loads = {**state.get("known", {}), **percept["seen"]}, [], {}, {}, {}
         away = {n: at for n, at in state.get("whereabouts", {}).items() if n not in percept["seen"]}
         known.update({n: {"kind": PERSON, "minutes": 0, "pos": None} for n in away})
         for name, thing in percept["seen"].items():
@@ -280,6 +280,7 @@ class Goals(Conditions, Module):
         lost = cost_of_dropping(known, felt(nature, {"left": left}, percept["deficit"]), percept, wanted)
         needy = self.needy(known, {*spare, *state.get("restraint", ())} - set(state.get("beside", ())) | set(spare), percept, state.get("beside", ())) if self.yields else {}
         for g, step in zip(goals, steps):
+            what = next((r["what"] for r in g.get("steps") or () if r["do"] == step and "what" in r), None)
             now.append({"aim": g["aim"], "step": step, "pull": g["pull"], **self.progress(g, profile, known, percept)})
             if step:
                 verb, thing = step
@@ -294,10 +295,10 @@ class Goals(Conditions, Module):
                 if nature.drops(verb, known[thing]["kind"], percept["senses"]):
                     pull -= lost
                 if pull > bids.get(thing, 0.0):
-                    bids[thing], acts[thing] = pull, verb
+                    bids[thing], acts[thing], loads[thing] = pull, verb, what
         for thing, firmly in spare.items():             # unless a goal needs it right now
             bids.setdefault(thing, -firmly)
-        return {**({"seen_as": {t: sorted(ks) for t, ks in self.seen_as.items() if len(ks) > 1}} if nature.resourceful else {}), "goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done,
+        return {**({"seen_as": {t: sorted(ks) for t, ks in self.seen_as.items() if len(ks) > 1}} if nature.resourceful else {}), "goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, **({"goal_loads": {t: w for t, w in loads.items() if w}} if nature.says_which else {}), "done_so_far": self.done,
                 "load_wanted": wanted, **({"left": left} if self.theirs else {"left": {}} if "left" in state else {}), **({"spoken_for": spoken_for} if "word_given" in state else {}), **({"in_vain": {**self.vain, **self.wrong}} if nature.exact else {})}
 
     def not_again(self, step, steps, percept):
