@@ -78,6 +78,14 @@ def test_a_sleeper_sees_nothing_change():
     assert sees(w, "ada")["larder"] != before
 
 
+def test_whoever_just_got_up_is_not_woken():
+    for i in range(300):
+        w = world(NIGHT, i, ada="house", tomas="house")
+        w.bodies["ada"].asleep, w.bodies["ada"].doing = True, None          # the sleep has just ended
+        w.step({"tomas": [{"do": "take_out", "target": "the farm's hearth", "id": "t"}]})
+        assert not w.bodies["ada"].asleep
+
+
 def test_doors():
     w = world(ada="house", tomas="river")
     assert do(w, "ada", "bar", "door")["type"] == "action_done" and w.houses["house"].door == "barred door"
@@ -265,6 +273,8 @@ def test_a_theft_in_the_dark_is_laid_at_nobodys_door():
     from three_check import put as awake
     v = home(NIGHT, ada="house", tomas="house")
     v.world.bodies["ada"].aware = {"tomas": False}
+    lives = v.minds["ada"].tick
+    v.minds["ada"].tick = lambda *a: ([], lives(*a)[1])          # she only looks on
     v.scripts["tomas"].todo = [(0, "take_out", "the farm's larder")]
     for _ in range(12):
         awake(v, "ada", "house")                 # and up, in the dark

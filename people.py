@@ -66,7 +66,7 @@ class Hands:
         for c in state.get("commands", ()):
             if c.get("target") is not None:
                 self.doing[c["id"]] = [c["do"], c["target"]]
-        for c in state.get("speech", ()):
+        for c in [*state.get("speech", ()), *(c for c in state.get("commands", ()) if c.get("do") == "say")]:      # called out (alarm.py)
             self.speaking[c["id"]] = [c.get("to"), c["words"]]
         out, said = [], []
         now = percept["senses"].get("carrying")
@@ -171,11 +171,12 @@ class People(Hands, Module):
     def read_signs(self, percept, mine, here):
         """Noises, somebody one could not make out, tracks at one's own door. What they mean is not worked out here."""
         for e in percept["events"]:
-            if e["type"] == "noise" and e.get("thing") in mine or e["type"] == "saw" and not e.get("by") and (e.get("target") == "you" or e.get("target") in mine):
+            if e["type"] == "noise" and (e.get("thing") in mine or mine.intersection(here)) or e["type"] == "saw" and not e.get("by") and (e.get("target") == "you" or e.get("target") in mine):
                 self.signs[e["text"]] = self.clock
         for x in percept["seen"].values():
             if x["kind"] == "tracks" and x["minutes"] == 0 and mine.intersection(here):
-                self.signs[f"there were tracks near your {next(t for t in here if t in mine)}, leading to {x['state']['lead_to']}"] = self.clock
+                s = x["state"]
+                self.signs[f"there were tracks {'of ' + s['of'] + ' ' if 'of' in s else ''}near your {next(t for t in here if t in mine)}" + (f", leading to {s['lead_to']}" if "lead_to" in s else "")] = self.clock
         self.signs = {s: w for s, w in self.signs.items() if self.clock - w < 1440}
 
     def lose(self, since, **what):

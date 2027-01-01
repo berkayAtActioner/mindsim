@@ -151,6 +151,9 @@ class FakeJev(Jev):
     def send(self, request):
         self.sent += 1
         p = self.answer(request)
+        if isinstance(p.get("action"), dict):       # a choice and yes/no questions in one
+            best = max(p["action"], key=p["action"].get)
+            return {"model": request["model"], "answers": {k: {"type": "choice", "choice": best, "confidence": v[best], "probabilities": v} if k == "action" else {"type": "noul", "noul": v} for k, v in p.items()}}
         if "action" not in request["questions"]:
             return {"model": request["model"], "answers": {
                 k: {"type": "noul", "noul": v} for k, v in p.items()}}

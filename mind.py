@@ -280,6 +280,8 @@ class PlaceMap(Module):
             self.known = {name: {"kind": kind, "minutes": 0, "pos": None}
                           for name, kind in nature.temperament.get("knows", {}).items()}
         self.known = {n: x for n, x in self.known.items() if x["kind"] != PERSON}      # people move
+        if ways := percept.get("paths"):            # nor what moves and has no place, such as wolves
+            self.known = {n: x for n, x in self.known.items() if n in ways or n in nature.temperament.get("knows", {})}
         for name, thing in percept["seen"].items():
             if nature.uses(thing["kind"]):          # only what it could use is an option
                 self.known[name] = thing
@@ -643,6 +645,8 @@ class Executive(Module):
         if self.current is not None and self.using and self.current[0] in state.get("hands_off", ()) and self.current[0] in state.get("restraint", ()):
             self.current = None                 # one may no longer: only what must stay is left (agreed.py)
             return {"commands": [{"cancel": self.action}], "intention": None, "episode": None}
+        if "alarm" in state and (held := self.alarmed(state, percept)) is not None:
+            return {"commands": held, "intention": None, "episode": None}
         voices = [e["by"] for e in percept["events"] if e["type"] == "heard" and "you" in (e["to"] or ())] if "stay" in state else []
         if self.current is not None and any(v not in percept["seen"] for v in voices):
             self.current = None                 # someone speaks to one, and one does not see them: half asleep, or just setting out
@@ -680,6 +684,31 @@ class Executive(Module):
                 "intention": self.current[0], "decision": self.decisions,
                 "doubt": self.doubt, **({"errand": self.verb, "held_back": self.held_back}
                                          if "goals" in state else {})}
+
+    fast = None         # (number of the alarm, id of the act under way, was it said?), see alarm.py
+
+    def alarmed(self, state, percept):
+        """A noise or a wound stops whatever one does, and what is decided in such a moment comes before everything else. None: nothing of the kind."""
+        x, out = state["alarm"], []
+        if x["say"] and (self.fast or [None])[0] != x["n"] and any(a["verb"] == "say" for a in percept["affordances"]):
+            self.actions += 1
+            out = [{"do": "say", "words": x["say"], "id": f"a{self.actions}"}]
+        ended = {e["action"] for e in percept["events"] if e["type"].startswith("action_") and e["type"] != "action_started"}
+        if not x["on"] and not any(e["type"] in ("noise", "hurt") for e in percept["events"]):
+            self.fast = (x["n"], None) if x["say"] else None
+            return out or None
+        if self.current is not None:
+            out += [{"cancel": self.action}] if self.action not in ended else []
+            self.current = None
+        new = (self.fast or [None])[0] != x["n"]
+        act = None if new else self.fast[1]
+        if x["on"] and x["do"] and (act is None or act in ended):
+            verb, target = x["do"]
+            if verb in ("go_to", "wait") and (verb == "wait" or target in percept.get("paths", {})) or any((a["verb"], a["target"]) == (verb, target) for a in percept["affordances"]):
+                out += self.command(verb, **({"target": target} if target else {}))
+                act = self.action
+        self.fast = (x["n"], act)
+        return out
 
     def up_to_date(self, state, percept):
         """Goals speak of a tick ago. Drop steps within reach that are over or cannot be done now."""

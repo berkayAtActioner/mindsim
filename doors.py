@@ -57,9 +57,9 @@ def route(more, a, b):
 class Guarded(Neighbours):
     VERBS = {**Neighbours.VERBS,
              "mend": {**Neighbours.VERBS["mend"], "text": "mend a roof with boards you carry, or a broken door with boards or firewood", "on": ["worn roof", "broken door"]},
-             "bar": {"text": "bar the door from inside; it is open again when somebody goes out", "on": ["door"], "minutes": 1},
-             "unbar": {"text": "open the door from inside to whoever comes", "on": list(SHUT), "minutes": 1},
-             "lock": {"text": "lock the door; whoever has a key still comes and goes", "on": ["door", "barred door"], "minutes": 1},
+             "bar": {"text": "bar the door from inside; it is open again when somebody goes out", "on": ["door"], "minutes": 1, "shuts": True},
+             "unbar": {"text": "open the door from inside to whoever comes", "on": list(SHUT), "minutes": 1, "opens": True},
+             "lock": {"text": "lock the door; whoever has a key still comes and goes", "on": ["door", "barred door"], "minutes": 1, "shuts": True},
              "fit_lock": {"text": "make a lock for the door out of a board you carry, with keys for all who live here or are here now", "on": ["door"], "minutes": 120},
              "knock": {"text": "knock at a shut door", "on": list(SHUT), "minutes": 1},
              "force": {"text": "break a shut door open; it is loud, and the door stays broken", "on": list(SHUT), "minutes": 10, "spoils": dict.fromkeys(SHUT, "broken door")}}
@@ -131,6 +131,8 @@ class Guarded(Neighbours):
     def _notice(self, living, walking=False):
         """Before people act: those who are in the same place. After it: those who meet on the way, which may last no longer than this minute."""
         living = [b for b in living if b.alive]
+        for b in living if not walking else ():
+            b.asleep = bool(b.doing) and b.doing["do"] == "sleep"       # since this minute's commands
         for o in living:
             close = {b.name for b in self.around(o)}
             loud = {b.name: b.doing["do"] for b in living if b.out and self.door_between(b, o) and b.doing and b.doing["do"] in ("force", "knock")}
@@ -289,8 +291,7 @@ class Guarded(Neighbours):
         return o
 
     def _act(self, b):
-        was = b.asleep
-        if not was and b.doing and b.doing["do"] == "sleep":
+        if b.asleep_to is None and b.doing and b.doing["do"] == "sleep":
             things = [{"id": self.name(b, t), "kind": self.kind(t), "minutes_away": 0, **({"state": s} if (s := self.state(t)) else {})} for t, p in self.THINGS.items() if p == b.place]
             b.asleep_to = things
         super()._act(b)

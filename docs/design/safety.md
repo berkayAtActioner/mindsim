@@ -1,6 +1,6 @@
 # Theft, danger and what they do to living together
 
-*Design, 2026-12-31. Built: step 1, more houses and a third person, and step 2, noticing, doors and traces (both at the end). Nothing else yet.* The moment of temptation, where somebody decides whether to take what is another's, is built apart from this (`neighbours.md`). This is about what happens next: does it work, is it noticed, what if they meet, and why people might then move closer together.
+*Design, 2026-12-31. Built: step 1, more houses and a third person, step 2, noticing, doors and traces, step 3, wounds and wolves, and step 4, worry, resolves and the fast moment, with stand-ins only (all at the end). Nothing else yet.* The moment of temptation, where somebody decides whether to take what is another's, is built apart from this (`neighbours.md`). This is about what happens next: does it work, is it noticed, what if they meet, and why people might then move closer together.
 
 ## In short
 - **The world decides what is physical**, in small steps, each with its own odds. From D&D comes the idea that circumstances shift the odds, not one roll for the whole deed.
@@ -268,3 +268,123 @@ Living together is still better for both: Ada .125 against .153, Mara .121 again
 So the gain is not in the shared roof but in what two agree on, and it has a price. That is something for people who talk, and no number of the world was changed to bring it about. Whoever has a door gets most of it for less.
 
 **What follows:** mark 4 stays failed as it was set. A later test of living together should not expect that moving in is enough, and should look for agreements about who stays home.
+
+
+## Step 3: wounds, contests and wolves
+Plain code, no model. Behind a further switch (`wolves.py`), on top of step 2. *Not in this step:* taking hold of a person, striking, shouting to other houses, worry, and what a mind decides within the minute.
+
+**Settled before anything was run**
+
+| | |
+|---|---|
+| A wound | from 0 to 1, each bite .3; heals by .1 a day. A badly wounded person carries half as much and takes twice as long for work. One sees one's own and others' ("wounded", "badly wounded"). A bite also costs .1 of health, and never kills by itself |
+| Strength | health, half of it weakened by hunger and tiredness and by a wound; a quarter more with wood in hand. A healthy person counts as 1. Helpers add up |
+| A contest | one minute; the chance to win is `a² / (a² + b²)` |
+| A pack | counts as 1.5, by a burning hearth as .9. So one alone wins a minute in 31%, two in 64%. Who wins drives them off for the night. Who does not is bitten in half of the minutes, one of the helpers by lot |
+| When | nights in winter, by the year's number: in 40% of nights, in years with early frost or many storms 60% |
+| Where | to houses with fresh food in the larder (nobody eats dry grain) and to people in the wood. A door that is only shut to is open to them. A shut one draws them a third as much and holds for twenty loud minutes. A fire keeps most away (.4 as much) |
+| What they do | after five minutes they eat, an armful at most, and go. They bite indoors only whoever tries to drive them off; in the wood they bite whoever is there |
+| Who wakes | a sleeper beside wolves, .2 a minute; beside a struggle .5 |
+| Afterwards | tracks in the snow, which anyone knows for those of wolves |
+
+**Mark 7, how it is read** (years 124 to 147, not used before; trying things out on years 0 to 11). An *attack* is wolves getting in where somebody is at home. A *loss* is food eaten or somebody bitten. People leave the door unbarred, and whoever is awake drives the wolves off. **Alone** (Ada at the farm): a loss in at least half of the attacks. **Two together** (from day 14): in at most a quarter. Also measured, not judged: somebody alone who bars the door.
+
+**Changed after trying it on years 0 to 11, before any fresh year was looked at:**
+- *The numbers above* gave a loss in about 46% of attacks alone and 22% with two: on the edge of both marks, so that luck would have decided. A stronger pack made it worse for both. What was missing is that wolves go for a bare back: **whoever has somebody beside them is bitten half as often** (a quarter of the minutes that are not won, and not half). And a fire weakens a pack that is already inside less than I had it (1.2 and not .9).
+  On the trial years that gives 54% and 21%. These are numbers chosen so that the difference is there; whether it holds on other years is what the mark can still say.
+- *How it is judged:* in ordinary years somebody alone is attacked about twice a winter, some 45 times in 24 years, and that is too few. So each of the years 124 to 147 is lived once up to winter, and the winter then twice with three visits a night, people healed before each. Ordinary years (124 to 135) are reported beside it.
+
+**Result (2026-12-31): mark 7 holds, its first half only just.** (`wolves_check.py`)
+
+| Years 124 to 147 | Attacks | With a loss | Asked |
+|---|---|---|---|
+| alone | 323 | 50.2% (± 2.8) | at least 50% |
+| two together | 548 | 18.1% (± 1.6) | at most 25% |
+
+So two are clearly safer than one. That one alone loses half the time and not a little less is luck as much as truth. Most losses are bites; with two, food is hardly ever lost (2% against 33%).
+
+*Ordinary winters* (years 124 to 135, two people; how many of 12 live to the end, and food eaten by wolves in a year):
+
+| | Ada | Tomas | Eaten |
+|---|---|---|---|
+| together, no wolves | 12 | 12 | 0 |
+| together, they fight | 12 | 12 | 0.6 |
+| together, they let them eat | 12 | 12 | 3.7 |
+| apart, no wolves | 12 | 12 | 0 |
+| apart, they fight | 12 | **9** | 1.6 |
+| apart, they let them eat | 12 | **9** | 6.4 |
+
+- **Wolves can cost somebody living apart the winter, and nobody living together.** Three lives, so a hint. This is a reason to live together that nobody wrote into a mind, but part of it is the shared larder and fire.
+- **Fighting them is hardly worth it.** Whoever lets them eat an armful does as well as whoever drives them off. So it is an open choice and not a duty, and models may rightly choose either.
+- A barred door kept them out in most cases: 4 attacks instead of 12.
+- Wolves that find people in the wood are rare, one case in all these years, since nobody is there at night.
+
+*In the mind:* wolves are noticed, never remembered as a place to go to, and told as what they were, by tracks too, so that no neighbour is blamed. A sleeper is woken. Nothing in a mind makes it fight, bar the door or call for help yet: that is step 4. Three minds lived four years with them (0, 3, 6, 10), all alive, about as well as without; each visit cost them an armful.
+
+*Contests* are built for any two sides (`wins` in `wolves.py`), but people cannot take hold of each other yet.
+
+*Found on the way:* for one minute after waking somebody still counted as asleep, in the world of step 2 as well (mended; its marks 1, 3, 4 and 6, run again on years 112 to 123, come out the same: a door 52.8 to 15.4, two together 56% of apart).
+
+**Next: step 4**, worry, what one resolved beforehand, and Jev in the fast moment. That is the first step here that needs models, with stand-ins first.
+
+
+## Step 4: worry, resolves, and the fast moment
+In the mind only; the world stays as it is. Off by default (`worry.py`, `alarm.py`, `Village(..., worry="steps")`). *Not in this step:* stopping or holding anybody, shouting to other houses, watches agreed with others.
+
+**Settled before anything was run**
+
+| Piece | Who | What it does |
+|---|---|---|
+| Worry | code | A level from 0 to 1 with its causes. A loss, a broken door, somebody unknown at home, an animal in the house, a wound raise it; so does what others tell of a danger, half as much (one more yes/no question to Jev when somebody speaks). It halves in two quiet days |
+| What worry does by itself | code | It pulls towards *seeing to the door*: mend it if broken, lock it if there is a lock, bar it at night once all who live here are in. Nothing else |
+| What it tells | code | The planner hears of it once when it passes .4, and always reads its causes. A lock is a skill the planner may choose; code does not |
+| Resolve | Sonnet, Opus if somebody was hurt or worry is above .6 | At night, only after a day that brought something new: "if this happens again, I will ...", at most four, from the same few acts the fast moment offers |
+| At once | code | A noise or a wound stops whatever one is doing |
+| Within the minute | Jev | Let it be, watch, keep them out, open, go at them, get away: only what can be done there. And: call out or not. It is told what one had resolved and how it went before |
+| If Jev is unsure (below .6), or silent for two minutes | code | What one had resolved, if it can be done; else what Jev leaned to. There is no time to ask Sonnet |
+| Afterwards | code | Notes what one did and how it ended, for the night. Talk goes on as before |
+
+An answer holds until something changes: another noise, a bite, somebody recognised, ten minutes. Who gets away stays away for an hour.
+
+**Two things from Part 3 that I leave out**
+- *Sleeping badly.* The world already decides who wakes. Getting up twice a night would cost rest and catch almost nobody.
+- *Feeling safer with trusted people near.* It would write into code the very answer the comparison in step 6 asks about: whether danger brings people together. They can come to it by what they live through.
+
+**Marks for the rehearsal, set before** (`safety_check.py`; stand-ins only, so they show that things reach each other, and nothing about judgement)
+
+| | |
+|---|---|
+| 1. worry comes and goes | after a loss the door is barred that night, and no longer after 12 quiet days: 8 of 8. Without danger: no worry, no question, and the same life minute for minute as without the module |
+| 2. what was resolved reaches the deed | the same night with wolves, once resolved to go at them and once to let them be: the deed differs in 8 of 8 |
+| 3. and by nothing else | a Jev that ignores resolves: no difference in 8 of 8. An unsure Jev: the resolve decides, 8 of 8 |
+| 4. a resolve is no order | resolved to go at them, but badly wounded: a Jev that reads the facts gets away, 8 of 8 |
+| 5. in time | from the noise to the deed at most 3 minutes, in all of these |
+| 6. cheap | in winters with wolves at most 3 Jev calls and .3 slow ones for each person and day |
+| 7. no harm | whole years 148 to 155 with wolves: nobody dies who lives without the module, and discomfort rises by at most .01 |
+| 8. it is of use | beside a scripted thief, the same years: with a plan that makes a lock when worried, at most half is lost; hours spent on the door at most 5% of waking ones |
+
+**Changed after trying it on years 0 to 3, before any fresh year was looked at:**
+- *A one-minute job at hand does not give way to need.* Goals give way to hunger and tiredness, so somebody tired went to bed beside the open door and did not bar it. This holds only for worry's own errand.
+- *The night settles only what is possible in each case*, one field for each. At first it could resolve to "go at" a noise.
+- *It is asked again about more of the same only after four days*, or if somebody was hurt. Otherwise it was asked on 33 nights in a year beside a thief.
+- *People are told what anyone knows of wolves* (what they come for, whom they bite), not how likely anything is, nor that two do better than one.
+- *Mark 8 asks about a lock and calling out together.* My stand-in never called out; the people of step 2 did, and that thief stays away for days once spoken to. Both are measured apart as well.
+- *In the dark "somebody" is first taken for the one who lives there too.* Otherwise a housemate who came home at night was an alarm and a worry. It can be wrong, as it can with people: a thief may pass for him.
+- *Lives with doors or wolves can be restored from a snapshot.* Until now they could be saved but not loaded.
+
+### What came out (2026-12-31, stand-ins only, years 148 to 155, which are used now)
+Seven of eight marks hold.
+
+| | |
+|---|---|
+| 1 to 4 | 8 of 8 on every line |
+| 5. in time | 2 minutes at most, 1.4 on average, 56 deeds |
+| 6. cheap | .19 Jev and .11 slow calls for each person and winter day. Beside a thief about 19 Jev calls and 12 nights in a year |
+| 7. no harm | **missed by a hair.** Nobody died, but where people settle to go at the wolves Tomas's discomfort rose from .051 to .061 (+.0101, allowed .01). With "let them be": +.003 and -.003 |
+| 8. of use | food lost to the thief 76.6 without, 23.2 with a lock and calling out; 2.3% of waking hours on the door. Calling without a lock 43.3, a lock without calling 51.1 |
+
+- *Mark 7 is one life in one year.* In 149 Tomas went at the wolves, was bitten three times, worked slowly and nearly starved (+.08); across the eight years it is +.010, give or take .010, so chance cannot be told from harm. Seeing to the door was not what cost him. It is the wound, and step 3 had already found that fighting them does not pay. Nothing was changed to save the mark.
+- *A lock alone helps little,* as the thief breaks it while she is out, and then the boards run out. What helps most is being spoken to, and that rests on my scripted thief, who then stays away for days. A real mind may not.
+- *One scene was at fault, not the mind:* whoever was moved by hand in the middle of a meal went on thinking that they ate, and took the theft for their own meal. Mark 1 was judged again after that was put right.
+- *Seen on the way, not mended:* starving, with an empty larder at the end of winter, Tomas walked about for hours with an armful of wood.
+- *Not known:* everything about judgement. Whether Jev weighs a wound against a resolve, whether its doubt tells here, and whether Sonnet and Opus settle sensible things at night.

@@ -11,14 +11,26 @@ from impressions import Impressions
 from neighbours import HOUSES, IN_A_HOUSE, WHERE, Neighbours
 from people import Matters, People, Restraint
 from talk import Talk
+from wolves import Wild
+from worry import Worry
+from alarm import Alarm
 from temptation import Temptation
-from villager import ADA, GOALS, LORE, SKILLS, Life, _carry, _rule
+from villager import _DARK, _DRY, _LIGHT, ADA, GOALS, LORE, SKILLS, Life, _carry, _looks, _rule, _state
 
 THEIRS = [f"{HOUSES['mill']}'s {t}" for t in IN_A_HOUSE]
 # Alone, one only ever carries what one went out for. Whoever is given something must put it away first, or no step of an errand
 # fits any more: somebody who was handed wood stood at home with it for four days, with an empty larder.
 WITH_GIFTS = {**SKILLS, "gather food": [_rule("store", "hearth", _carry("wood")), *SKILLS["gather food"]],
               **{k: [_rule("store", "larder", _carry("food")), *SKILLS[k]] for k in ("fetch wood", "fetch wood at any hour")}}
+# What can be done for one's safety at home. Worry turns to the first by itself (worry.py); a lock is for whoever plans.
+DOOR = {"see to the door": [
+            _rule("mend", "door", _carry("wood", "boards"), _looks("door", "broken door")),
+            _rule("lock", "door", {"at": "door"}, _looks("door", "door"), _state("door", "lock", **{"is": [True]})),
+            _rule("bar", "door", _DARK, {"at": "door"}, _looks("door", "door")),
+            _rule("take_out", "hearth", _carry("nothing"), _looks("door", "broken door"), _state("hearth", "wood", above=1))],
+        "make a lock": [
+            _rule("fit_lock", "door", _carry("boards"), _looks("door", "door"), _state("door", "lock", **{"is": [False]})),
+            _rule("gather", "cottage ruins", _LIGHT, _DRY, _carry("nothing"), _looks("cottage ruins", "boards"), _state("door", "lock", **{"is": [False]}))]}
 # Ada, who has a neighbour. She regards the field as hers, because she sows it.
 ADA_AND_NEIGHBOUR = {
     **ADA, "skills": WITH_GIFTS, "who": "You are Ada, 34. You live alone in the house at the farm, in a hamlet of two houses.",
@@ -42,6 +54,8 @@ MARA = {
     "holds": ["Nobody should go hungry beside a full larder, whoever filled it.", "What you take you take openly, and you say so. Your own door is open to everyone.", "You do not like people who hoard."],
     "knows": {**ADA["knows"], "seed sack": "empty sack", "roof": "worn roof", "driftwood": "firewood"}}
 WHO = {"ada": (ADA_AND_NEIGHBOUR, "Ada, 34"), "tomas": (TOMAS, "Tomas, 24"), "mara": (MARA, "Mara, 47")}
+# What anyone here knows of them. Not how likely anything is, and not that two do better than one (docs/design/safety.md).
+WOLVES_ARE = "Wolves come on winter nights for the fresh food in a larder, grain they leave, and go when they have had about an armful. In a house they bite only whoever goes at them; in the wood they bite whoever is there. They fear fire, and a shut door holds them up."
 NUMBER = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 
 
@@ -58,6 +72,7 @@ def among(homes, empty=(), who=WHO, safety=False):
         lives = [f"{who[o][1]}, lives {'with you' if h == home else 'at ' + WHERE[h]}." for o, h in homes.items() if o != a] + [f"Nobody lives at {WHERE[h]}." for h in empty]
         out[a] = {**profile, "mine": [*inside, *outside(a)], "theirs": {o: [*(called(h) if h != home else []), *outside(o)] for o, h in homes.items() if o != a},
                   "knows": {**{t: k for t, k in profile["knows"].items() if t not in old}, **{world.name(b, f"{h} {t}"): world.kind(f"{h} {t}") for h in world.houses if h != home for t in inside}, **{t: world.kind(t) for t in world.drifts()}, **({"door": "door"} if safety else {})},
+                  **({"skills": {**profile["skills"], **DOOR}, "about": {"wolves": WOLVES_ARE}, "guard": "see to the door", "door": "door", "with": [o for o, h in homes.items() if o != a and h == home]} if safety else {}),
                   "who": " ".join([profile["who"].replace("a hamlet of two houses", f"a hamlet of {NUMBER[len(world.houses)]} houses"), *lives])}
     return out
 
@@ -68,7 +83,7 @@ assert set(IN_A_HOUSE) == {t for t, p in THINGS.items() if p == "house"} == {"be
 class Village(Life):
     World = Neighbours
 
-    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, **how):
+    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, worry=None, **how):
         """`scripts`: who follows one, and which. `listen`: a module that understands words (see people.py).
         `heed`: "steps" judges whether what others say and do matters, by code, Jev and then Sonnet (see heed.py); it tells the planner, so it wants `plans`.
         `talk`: they answer, understand and promise in words (see talk.py), which wants `heed`.
@@ -76,6 +91,12 @@ class Village(Life):
         `documents`: in place of that, a memory document about each person, rewritten every night (see documents.py).
         `tempted`: "steps" asks Jev, Sonnet or Opus when need is about to win over respect for what is another's, and once afterwards (see temptation.py). It wants `talk` and `documents`: asking first is in vain where no leave can be given."""
         self.safety = safety        # being seen is not certain, doors can be shut, and there are traces (doors.py); wants people=among(homes, safety=True)
+        self.wolves = wolves        # and there are wolves in winter, and wounds (wolves.py); wants `safety`
+        if wolves and not safety:
+            raise ValueError("wolves need safety")
+        if worry and not (safety and heed):
+            raise ValueError("worry needs safety and heed")
+        self.worry = worry          # "steps": losses and strangers make them worry, and in the moment itself Jev decides, or what they resolved at night (worry.py, alarm.py). "code": that to the letter
         self.empty = empty          # houses in which nobody lives (neighbours.py)
         if tempted and not (talk and documents):
             raise ValueError("tempted needs talk and documents")
@@ -93,9 +114,14 @@ class Village(Life):
         self.log.update({a: [] for a in self.scripts})
 
     def make_world(self, people, year):
-        world = (Guarded if self.safety else Neighbours)(self.homes, year, self.empty)
+        world = (Wild if self.wolves else Guarded if self.safety else Neighbours)(self.homes, year, self.empty)
         world.shows_grain = self.documents
         return world
 
+    @classmethod
+    def load_world(cls, data):
+        """Which of the three worlds it was shows in what was saved."""
+        return (Wild if "pack" in data else Guarded if "tracks" in data else Neighbours).load(data)
+
     def more(self):
-        return [People(), Restraint(), Matters()] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk, lasting=self.documents)] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else []) + ([Documents()] if self.documents else []) + ([Temptation(self.tempted)] if self.tempted else [])
+        return [People(), Restraint(), Matters()] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk, lasting=self.documents, danger=bool(self.worry))] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else []) + ([Documents()] if self.documents else []) + ([Temptation(self.tempted)] if self.tempted else []) + ([Worry(), Alarm(self.worry)] if self.worry else [])

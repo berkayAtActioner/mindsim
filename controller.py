@@ -228,13 +228,17 @@ class Controller:
         return json.loads(json.dumps(bundle))       # a copy, and proof that it is plain
 
     @classmethod
+    def load_world(cls, data):
+        return cls.World.load(data)
+
+    @classmethod
     def restore(cls, bundle, models=None):
         """Go on from a snapshot. Give it a Models on the same log to stay the same life."""
         if bundle["contract"] != VERSION:
             raise ValueError(f"snapshot is from contract {bundle['contract']}, not {VERSION}")
         bundle = copy.deepcopy(bundle)
         new = cls.__new__(cls)
-        world = cls.World.load(bundle["world"])
+        world = cls.load_world(bundle["world"])
         rngs = {w: random.Random() for w in bundle["rngs"]}
         for w, r in rngs.items():
             r.setstate(unpack(bundle["rngs"][w]))

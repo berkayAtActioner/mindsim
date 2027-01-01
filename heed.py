@@ -46,17 +46,21 @@ CLAIMS = _ask("Does the speaker in `just_now` say that something was done or has
 LASTING = _ask("Does the speaker in `just_now` ask, offer, decide or end something that would change how the person lives from now on?",
                "It would last, and touch most of their days: where or with whom they live, what they live from, sharing or giving up for good something they depend on, leaving, or the end of such an arrangement.",
                "It is over with one act or in a few days: a gift, a favour, a task, a visit, a promise with a term, a single use of something. Or it is news, small talk, or a question about something already settled.")
+# Only for a mind that worries (worry.py).
+DANGER = _ask("Does the speaker in `just_now` tell of a danger or a loss that could come to the person too?",
+              "The speaker tells of theft, a break-in, prowling strangers, wild animals or an attack, near here and lately, or warns of it.",
+              "It is about hunger, weather, work or somebody's health, about long ago or far away, or about something else.")
 SOON, BINDS = 0.45, 0.3     # they count from here: a miss costs more than a false alarm
 
 
-def questions(facts, talks=False, lasting=False):
+def questions(facts, talks=False, lasting=False, danger=False):
     """Only words said to one can leave something open between the two."""
-    return {**QUESTIONS, **({"claims": CLAIMS} if talks else {}), **({"lasting": LASTING} if lasting else {})} if facts["how_they_know"].startswith("said to them") else {k: v for k, v in QUESTIONS.items() if k != "binds"}
+    return {**QUESTIONS, **({"claims": CLAIMS} if talks else {}), **({"lasting": LASTING} if lasting else {}), **({"danger": DANGER} if danger else {})} if facts["how_they_know"].startswith("said to them") else {k: v for k, v in QUESTIONS.items() if k != "binds"}
 
 
 def also(facts, answer):
     """The two lesser answers, from Jev (probabilities) or Sonnet (yes or no)."""
-    return {"soon": answer["soon"] >= SOON, "binds": facts["how_they_know"].startswith("said to them") and answer["binds"] >= BINDS, **{k: answer[k] >= BINDS for k in ("claims", "lasting") if k in answer}}
+    return {"soon": answer["soon"] >= SOON, "binds": facts["how_they_know"].startswith("said to them") and answer["binds"] >= BINDS, **{k: answer[k] >= BINDS for k in ("claims", "lasting", "danger") if k in answer}}
 
 
 SYSTEM = """Someone in some world has just heard, seen or found out something. You get the facts as they know them. Say what a sensible person in their place would do with it:
@@ -82,6 +86,12 @@ That somebody stands there and waits for an answer is not meant: false for a que
 LASTS = {**TALKS, "required": [*TALKS["required"], "lasting"], "properties": {**TALKS["properties"],
     "lasting": {"type": "boolean", "description": "true if the speaker asks, offers, decides or ends something that would change how the person lives from now on, for most of their days: where or with whom they live, what they live from, \
 sharing or giving up for good something they depend on. False for gifts, favours, tasks and promises with a term"}}}
+
+
+def form(talks, lasting, danger):
+    """What Sonnet is to answer."""
+    f = LASTS if lasting else TALKS if talks else ANSWER
+    return f if not danger else {**f, "required": [*f["required"], "danger"], "properties": {**f["properties"], "danger": {"type": "boolean", "description": "true if somebody tells them of a theft, a break-in, prowling strangers, wild animals or an attack, near here and lately, that could come to them too"}}}
 
 
 def level(p):
@@ -119,10 +129,14 @@ class Heed(Module):
 
     lasting = False     # also asked whether it would change how one lives from now on
 
-    def __init__(self, ask="steps", talks=False, lasting=False):
+    danger = False      # and whether somebody tells of a danger (worry.py)
+
+    def __init__(self, ask="steps", talks=False, lasting=False, danger=False):
         if ask not in ("steps", "jev", "sonnet", "rule", "nobody"):       # nobody: takes down what it would ask
             raise ValueError(ask)
         self.ask, self.talks, self.lasting = ask, talks, lasting        # `talks`: also asked whether something is only said to be so
+        if danger:
+            self.danger = True
         self.clock, self.count, self.missed = 0, 0, 0
         self.queue = []             # noticed, not asked yet
         self.asking = {}            # question id -> what it is about
@@ -171,20 +185,20 @@ class Heed(Module):
                 thoughts.append(self.up({**x, "jev": {}}, nature))
             else:
                 self.asking[f"h{x['n']}"] = x
-                thoughts.append({"id": f"h{x['n']}", "cost_ticks": nature.ticks(1 / 60), "model": "jev", "request": jev_request(x["facts"], questions(x["facts"], self.talks, self.lasting))})
+                thoughts.append({"id": f"h{x['n']}", "cost_ticks": nature.ticks(1 / 60), "model": "jev", "request": jev_request(x["facts"], questions(x["facts"], self.talks, self.lasting, self.danger))})
         judging = {x["by"] for x in [*self.queue, *self.asking.values()] if x["by"] and x["to_me"]}
         return {"thoughts": thoughts, "heeded": done, "judging": sorted(judging)}
 
     def up(self, x, nature):
         self.asking[f"h{x['n']}+"] = x
         return {"id": f"h{x['n']}+", "cost_ticks": nature.ticks(0.2), "model": "sonnet",
-                "request": claude_request("sonnet", SYSTEM, json.dumps(x["facts"], indent=1), LASTS if self.lasting else TALKS if self.talks else ANSWER)}
+                "request": claude_request("sonnet", SYSTEM, json.dumps(x["facts"], indent=1), form(self.talks, self.lasting, self.danger))}
 
     def verdict(self, x, what, more, who):
         if who != "code" and x["key"]:
-            self.usual[x["key"]] = [*self.usual.get(x["key"], []), None if more["binds"] or more.get("claims") or more.get("lasting") else what][-self.USUAL:]      # what leaves something open is never routine
+            self.usual[x["key"]] = [*self.usual.get(x["key"], []), None if more["binds"] or more.get("claims") or more.get("lasting") or more.get("danger") else what][-self.USUAL:]      # what leaves something open is never routine
         out = {"n": x["n"], "minute": x["minute"], "level": what, "text": x["text"], "by": x["by"], "to_me": x["to_me"],
-               "soon": more["soon"], "binds": more["binds"], "why": more["why"], "who_judged": who, "how": x["how"], "facts": x["facts"], **({"claims": more.get("claims", False)} if self.talks else {}), **({"lasting": True} if more.get("lasting") else {})}
+               "soon": more["soon"], "binds": more["binds"], "why": more["why"], "who_judged": who, "how": x["how"], "facts": x["facts"], **({"claims": more.get("claims", False)} if self.talks else {}), **({"lasting": True} if more.get("lasting") else {}), **({"danger": True} if more.get("danger") else {})}
         self.history.append({**out, "decided": self.clock, "jev": x.get("jev")})
         return out
 

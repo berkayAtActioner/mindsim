@@ -21,6 +21,8 @@ from lessons import tell_lesson
 from mind import Module
 from models import claude_request
 from people import takers, tell_people
+from alarm import tell_resolve
+from worry import tell_worry
 
 SYSTEM = """You decide what a person is out to do in the coming days and weeks. You do not choose \
 their single acts. Their gut does that by itself: each need pulls them towards what serves it, with \
@@ -95,6 +97,7 @@ class Planner(Module):
     MINUTES = {"sonnet": 15, "opus": 30}
     MOST = 12                       # goals at a time
     DAY = 1440
+    WORRIED, worried = 0.4, False   # once when worry passes this, and again only after it has gone
     SOON_OVER = 180                 # minutes: with less light than this left, say what cannot be begun in the dark
     SOON = 60                       # minutes between thoughts when something said or done cannot wait
 
@@ -145,7 +148,7 @@ class Planner(Module):
             if self.reasons and not self.waiting and not self.held_up(state, percept) and (
                     self.last is None or self.clock - self.last >= self.gap
                     or "danger" in self.reasons
-                    or any(k.startswith(("skill ", "unease ")) for k in self.reasons)
+                    or any(k.startswith(("skill ", "unease ", "worry")) for k in self.reasons)
                     or self.clock - self.last >= self.SOON and any(k.startswith("heed!") for k in self.reasons)):
                 grave = "danger" in self.reasons or any(k.startswith("again") for k in self.reasons)
                 thoughts = [self.think("; ".join(self.reasons.values()),
@@ -213,6 +216,11 @@ class Planner(Module):
         if (x := state.get("unease")) and x["n"] > self.felt:           # see unease.py
             self.felt = x["n"]
             self.reasons[f"unease {x['n']}"] = f"you noticed: {x['what']} What might help: {x['instead']}"
+        if (x := state.get("worry")) and x["level"] >= self.WORRIED and not self.worried:      # see worry.py
+            self.worried = True
+            self.reasons["worry"] = "you no longer feel safe: " + x["causes"][-1]["text"]
+        elif x and x["level"] < self.WORRIED / 2:
+            self.worried = False
         goals = state.get("goals", ())
         for lack in [k for k in self.told if not any(g.get("short") and g["lacks"] == k for g in goals)]:
             if self.clock - self.told[lack][1] >= 2 * self.again:
@@ -323,6 +331,8 @@ class Planner(Module):
         if state.get("people"):
             lines += ["", "The people you know, and what is between you:"] + [f"- {x.strip(' -')}" for x in tell_people(state, self.clock, sections=("think", "stand", "open"))]
             lines += self.tell_terms(promises, state, percept, skills)
+        if "worry" in state:
+            lines += ["", *tell_worry(state["worry"], self.clock)] + [f"- {tell_resolve(r, self.clock)}" for r in state.get("resolves", ())]
         lines += ["", describe(state, percept, goals=False), "", "Amounts, as last seen:"]
         before = then["amounts"] if then else {}
         lines += [f"- {k}: {v:g}" + (f" (was {before[k]:g}{tell_change(k, cost) if cost else ''})"

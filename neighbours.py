@@ -11,7 +11,7 @@ import copy
 import random
 from dataclasses import asdict, dataclass, field
 
-from hamlet import (ARMFUL, DAY, FIELD, HEARTH, LARDER, PATHS, PLACES, SACK, THINGS, VERBS, Body, Hamlet,
+from hamlet import (DAY, FIELD, HEARTH, LARDER, PATHS, PLACES, SACK, THINGS, VERBS, Body, Hamlet,
                     distances)
 
 HOUSES = {"house": "the farm", "mill": "the mill"}
@@ -208,7 +208,7 @@ class Neighbours(Hamlet):
                     "state": {"doing": self.busy(b, o), "carrying": o.carrying, "looks": self.looks(o), **({"asleep": True} if o.asleep else {})}} for o in others]
         return {"tick": self.t, "body": b.needs(),
                 "senses": {"dark": self.dark(), "season": self.season(), "sky": sky, "carrying": b.carrying,
-                           "arms_full": b.carrying != "nothing" and b.amount > ARMFUL[b.carrying] - 0.1},
+                           "arms_full": b.carrying != "nothing" and b.amount > self.most(b, b.carrying) - 0.1},
                 "things": things,
                 "paths": {self.name(b, t): self.minutes(b, p) for t, p in self.THINGS.items()},
                 "affordances": [{"verb": "go_to", "target": "any"}, {"verb": "wait", "target": None}, {"verb": "wander", "target": None}]
@@ -322,7 +322,7 @@ class Neighbours(Hamlet):
         h, t = self.part(thing) if thing else (None, None)
         if verb == "give":
             o = self.bodies[thing]
-            if o.carrying not in ("nothing", b.carrying) or o.amount >= ARMFUL[b.carrying] - 1e-9:
+            if o.carrying not in ("nothing", b.carrying) or o.amount >= self.most(o, b.carrying) - 1e-9:
                 return False
             much = self._take(o, b.carrying, b.amount)
             b.amount -= much

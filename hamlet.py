@@ -238,7 +238,7 @@ class Hamlet:
         return {"tick": self.t, "body": b.needs(),
                 "senses": {"dark": self.dark(), "season": self.season(), "sky": sky,
                            "carrying": b.carrying, "arms_full": b.carrying != "nothing"
-                           and b.amount > ARMFUL[b.carrying] - 0.1},
+                           and b.amount > self.most(b, b.carrying) - 0.1},
                 "things": things,
                 "paths": {t: self.minutes(b, p) for t, p in self.THINGS.items()},
                 "affordances": [{"verb": "go_to", "target": "any"}, {"verb": "wait", "target": None},
@@ -335,11 +335,15 @@ class Hamlet:
             bite = min(want, self.stock[thing])
             self.stock[thing], b.food = self.stock[thing] - bite, b.food + bite
 
+    def most(self, b, what):
+        """How much of it this person can carry."""
+        return ARMFUL[what]
+
     def _take(self, b, what, amount):
         """Into the arms. Anything else there is put down and lost."""
         if b.carrying != what:
             b.carrying, b.amount = what, 0.0
-        got = min(amount, ARMFUL[what] - b.amount)
+        got = max(0.0, min(amount, self.most(b, what) - b.amount))
         b.amount += got
         if b.amount <= 0:
             b.carrying = "nothing"
