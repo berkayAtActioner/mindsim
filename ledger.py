@@ -42,7 +42,7 @@ class Ledger:
                 if (name, m["id"]) not in self.known:
                     self.known.add((name, m["id"]))
                     if m["kind"] != "taken by me":
-                        self.notes.append({"head": name, "t": life.tick, "needs": self.act(m["needs"], name, life.world), "if": self.look(m.get("if"), name, life.world), **copy.deepcopy({k: m.get(k) for k in ("id", "kind", "with", "what", "by", "after", "counts")})})
+                        self.notes.append({"head": name, "t": life.tick, "needs": self.act(m["needs"], name, life.world), "if": self.look(m.get("if"), name, life.world), **copy.deepcopy({k: m.get(k) for k in ("id", "kind", "with", "what", "by", "after", "counts")}), **({"start": (m["when"], m["from"])} if "when" in m else {})})
 
     @staticmethod
     def look(x, name, world):
@@ -82,7 +82,17 @@ class Ledger:
             out.append("condition")
         if (a["by"] is None) != (b["by"] is None) or a["by"] is not None and abs(a["by"] - b["by"]) > APART:
             out.append("term")
+        if "start" in a and "start" in b and self.starts(a, b):
+            out.append("start")
         return out
+
+    @staticmethod
+    def starts(a, b):
+        """Does one think that it is to be done now, and the other later? That "in spring" is in so many hours is the same thing said twice."""
+        (when, at), (when_, at_) = a["start"], b["start"]
+        if when and when_:
+            return when != when_
+        return bool(when or at - a["t"] > APART) != bool(when_ or at_ - b["t"] > APART)
 
     def pair(self, kind):
         """[(the speaker's note or None, the hearer's or None)]"""

@@ -20,7 +20,7 @@ from learning import tell_record
 from lessons import tell_lesson
 from mind import Module
 from models import claude_request
-from people import takers, tell_been, tell_people
+from people import how_long_ago, takers, tell_been, tell_people
 from alarm import tell_resolve
 from worry import tell_worry
 
@@ -336,7 +336,8 @@ class Planner(Module):
         lines += [""] * ("been" in state) + tell_been(state, self.clock)
         lines += ["", describe(state, percept, goals=False), "", "Amounts, as last seen:"]
         before = then["amounts"] if then else {}
-        lines += [f"- {k}: {v:g}" + (f" (was {before[k]:g}{tell_change(k, cost) if cost else ''})"
+        age = lambda k: f" (seen {how_long_ago(self.clock - t)})" if (t := state.get("looked", {}).get(k.rpartition(" ")[0])) is not None and self.clock - t >= 60 else ""
+        lines += [f"- {k}: {v:g}{age(k)}" + (f" (was {before[k]:g}{tell_change(k, cost) if cost else ''})"
                                           if k in before and (before[k] != v or cost and
                                                               tell_change(k, cost)) else "")
                   for k, v in amounts.items()]

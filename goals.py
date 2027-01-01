@@ -45,7 +45,7 @@ def with_skills(nature, skills):
 
 def still_theirs(state, clock):
     """Promises made to one that have a term, and it is not past. Without a term one might wait for ever."""
-    return [m for m in state.get("matters", ()) if m["kind"] == "promised me" and m["by"] is not None and clock <= m["by"] and not m.get("if")]
+    return [m for m in state.get("matters", ()) if m["kind"] == "promised me" and m["by"] is not None and clock <= m["by"] and not m.get("if") and not m.get("when")]
 
 
 def takes_on(needs, nature):
@@ -131,6 +131,9 @@ class Goals(Conditions, Module):
     """Works out the next step of each goal and pulls towards it."""
     name = "goals"
     wholly = False              # for lives saved before there was a choice
+    vain = {}                   # "verb thing" -> when one stood before it and it could not be done
+    wrong = {}                  # and "verb thing" -> when it brought something else than what it was done for
+    RESTS = 360                 # minutes for which a word is left alone that could not be kept when one stood before the thing
     WORRIES = (0.4, 0.8)        # between these lacks of the worst vital need, the gut takes back what was left to others
 
     not_in_vain = False         # does it leave a gift where it is as long as nobody knows where to find whom it is for? (older lives took it out and put it back)
@@ -202,6 +205,8 @@ class Goals(Conditions, Module):
                 step = None                                 # nobody to take it to just now
             if step and step[1] in away:                    # first find them
                 step = ["wait", away[step[1]]] if away[step[1]] in known else None
+            if nature.exact and "steps" in g:
+                step = self.not_again(step, g["steps"], percept)
             steps.append(step)
         percept = plain
         lost = cost_of_dropping(known, felt(nature, {"left": left}, percept["deficit"]), percept, wanted)
@@ -223,7 +228,22 @@ class Goals(Conditions, Module):
         for thing, firmly in spare.items():             # unless a goal needs it right now
             bids.setdefault(thing, -firmly)
         return {"goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done,
-                "load_wanted": wanted, **({"left": left} if self.theirs else {"left": {}} if "left" in state else {}), **({"spoken_for": spoken_for} if "word_given" in state else {})}
+                "load_wanted": wanted, **({"left": left} if self.theirs else {"left": {}} if "left" in state else {}), **({"spoken_for": spoken_for} if "word_given" in state else {}), **({"in_vain": {**self.vain, **self.wrong}} if nature.exact else {})}
+
+    def not_again(self, step, steps, percept):
+        """What could not be done a moment ago cannot be done now either: nobody walks to a field all night with nothing to sow."""
+        # To fetch grain and come away with fish, and to put it back and try again, is no better. What was fetched must fit the act that it is for.
+        if not all(self.holds(x, {}, percept) for x in steps[0]["if"] if x.get("sense") == "carrying"):
+            self.wrong = {**self.wrong, **{k: self.clock for k in (" ".join(s["do"]) for s in steps[1:]) if k in self.just}}
+        if not step:
+            return None
+        key, (verb, thing) = " ".join(step), step
+        if verb not in ("wait", "go_to") and percept["seen"].get(thing, {}).get("minutes") == 0:
+            if any((a["verb"], a["target"]) == (verb, thing) for a in percept["affordances"]):
+                self.vain.pop(key, None)
+            elif key not in self.vain or self.clock - self.vain[key] >= self.RESTS:
+                self.vain = {**self.vain, key: self.clock}
+        return None if any(self.clock - x.get(key, -self.RESTS) < self.RESTS for x in (self.vain, self.wrong)) else step
 
     def leave(self, known, percept, skills, state, own=None):
         """What is left to others who have promised it: ({concern: how firmly}, the acts that goals from before the promise leave too).

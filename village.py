@@ -87,7 +87,7 @@ assert set(IN_A_HOUSE) == {t for t, p in THINGS.items() if p == "house"} == {"be
 class Village(Life):
     World = Neighbours
 
-    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, forethought=False, recalls=False, waits=False, finds_out=False, **how):
+    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, forethought=False, recalls=False, waits=False, finds_out=False, exact=False, **how):
         """`scripts`: who follows one, and which. `listen`: a module that understands words (see people.py).
         `heed`: "steps" judges whether what others say and do matters, by code, Jev and then Sonnet (see heed.py); it tells the planner, so it wants `plans`.
         `talk`: they answer, understand and promise in words (see talk.py), which wants `heed`.
@@ -97,6 +97,7 @@ class Village(Life):
         self.recalls = recalls      # what was asked and answered is told to whoever speaks or plans next (Matters in people.py)
         self.waits = waits          # with something for somebody who is not in, they wait at the house for a while, and do not fetch it while they have no idea where to take it
         self.finds_out = finds_out  # they can promise to look and to tell, and on how something turns out, and they are told where they have been themselves (people.py, talk.py)
+        self.exact = exact          # a promise says when it begins, one's own work keeps it, what cannot be done rests, and what one remembers of a place is told with its age (people.py, talk.py, goals.py, agreed.py)
         self.safety = safety        # being seen is not certain, doors can be shut, and there are traces (doors.py); wants people=among(homes, safety=True)
         self.wolves = wolves        # and there are wolves in winter, and wounds (wolves.py); wants `safety`
         if wolves and not safety:
@@ -125,6 +126,8 @@ class Village(Life):
         if finds_out:
             people = {a: {**p, "lore": [*p["lore"], BOARDS]} for a, p in people.items()}
         super().__init__(year, people, **{"yields": (0.2, 0.6), "comfort": True, **how})
+        for m in self.minds.values() if exact else ():
+            m.nature.exact = True
         for m in self.minds.values() if waits else ():
             m.module("goals").not_in_vain = True
         self.minds.update(self.scripts)

@@ -149,6 +149,7 @@ class Nature:
 
     own_use = False     # what is in hand is worth what it can do for one's own things (older lives: for anybody's)
 
+    exact = False       # promises begin when they are meant to, one's own work keeps them, and memories have an age (`exact` in village.py)
     by_way = False      # a need passes its urgency on to a store that would meet it once filled (older lives: it does not)
 
     def feeds(self):
@@ -173,6 +174,7 @@ def moved(nature, instead):
         "concerns": {k: {**c, "thing": instead.get(c.get("thing"), c.get("thing"))} for k, c in t.get("concerns", {}).items()},
         "skills": {k: moved_steps(rules, instead) for k, rules in t.get("skills", {}).items()},
         "goals": [moved_goal(g, instead) for g in t.get("goals", ())]}.items() if k in t}})
+    new.exact = nature.exact
     new.own_use = nature.own_use
     return new
 

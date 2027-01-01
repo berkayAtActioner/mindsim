@@ -254,6 +254,53 @@ Other faults, the gravest first:
 
 Lessons: a promise has a season as well as a deed, and a stand-in that only ever promises for tomorrow never shows it. And look at the nights: twelve days of walking in the dark were in no count.
 
+## Mending a promise for later
+*Design and marks, written 2027-01-01 before the code.* Plain code, one switch (`Village(..., exact=True)`, off by default). No new call to any model; the form for whoever speaks gets one more question.
+
+1. **When it begins.** Every promise and request must say so: at once, after so many hours, or when something that one can sense is so ("when season is spring"). Before that it is no errand and no worry, and it is told as not begun yet. Code does not guess from the word "spring": "put five grain by *for* spring" begins at once.
+2. **One's own work counts.** What one has done to one's own things keeps a promise about it.
+3. **What cannot be done rests.** Who stands before the thing and cannot do it leaves that errand for six hours, and whoever speaks is told that it was tried in vain.
+4. **Steps that can be carried out.** An act that itself fills the hands needs nothing in them first. Nothing is fetched from where it is to be put. Grain may come from a larder that holds grain.
+5. **Memories have an age.** An amount that one has not seen for an hour or more is told with when one saw it, for whoever speaks and plans.
+6. **"When short of one's own" looks at how much there is.** Found while reading for this: the leave to use Tomas's fire never held, since code went by the kind of thing and an empty hearth is a "cold hearth" like any other. So Ada, freezing and invited, was held back by respect. An empty larder has a kind of its own, which is why no test showed it.
+
+**The stand-in** ("for spring") says what they said: Ada will sow in spring and tell him, she will put grain by in the seed sack, and each may use the other's fire when their own wood is gone. Without the switch it fills in the form as Opus did, with no start.
+
+| Mark | with | without |
+|---|---|---|
+| F. sown in winter | never | nearly always |
+| G. sown in the first two days of spring, and the promise ends as kept | 9 of 10 | not asked |
+| H. grain put by ends as kept in the head of who promised | 9 of 10 | never |
+| I. hours on the road a day, Ada in winter | at most 1 more than in silence | at least 3 more |
+| I, added after the first trial on years 1 and 11: hours spent taking out and putting away | at most half an hour more in any winter | not asked |
+| J. whoever has leave, no wood at home and is cold sits at the other's fire within a day (wood taken from her by hand) | 9 of 10 | at most 1 in 10 |
+| E. the older stand-ins and `seek` come out as before, with mark 5 at .04 | all | as before |
+
+By unit tests: the steps, the age of memories, and that an errand that cannot be done rests.
+
+### Result, 2027-01-01, with stand-ins only
+Tried on years 1 and 11, then run on 89 and 94. Numbers are for 89 and 94. The scene with the fire is set by hand and is not part of what the stand-in says.
+
+| Mark | with | without |
+|---|---|---|
+| F. sown in winter | 0 of 8 | 4 of 4 |
+| G. sown in spring and kept | 12 of 12 | 0 of 8 |
+| H. grain put by ends as kept | 12 of 12 | 0 of 8 |
+| I. on the road (in silence 2.8 hours a day) | 2.9 | 8.0 |
+| I. taking out and putting away | at most .1 hour more | |
+| J. an hour or more by his lit fire | 10 of 10, 2.3 to 4.3 hours | 0 of 10 |
+| E. older stand-ins and `seek` | `seek`: A to D hold. Older stand-ins: 5 of 6 as they should be, "kept from it" missed mark 4 (see below); the three of `doors` too. Mark 5: at most +.039 | |
+
+Keeping these promises costs no comfort (-.000 against silence; without the switch +.017).
+
+**One fault was found on the way, by a number no mark asked for.** In the first trial all marks held and discomfort was still .033 worse. Ada spent five hours a day on her larder: she wanted grain for the sack, the larder gives fresh food first, so she came away with fish, put it back and tried again. Now an errand also rests when what was fetched does not fit it (`wrong` in `goals.py`), and the second line of mark I was added. So that line was set after seeing the fault, before the years it is judged on. Lesson: when all marks hold, still look at what the days were spent on.
+
+**Mark E is not wholly met.** "Kept from it" asked one question twice in four winters, where none is allowed. Two sentences reached Ada at once, the stand-in answered one and never noted the promise in the other; nothing came, and she asked again. That is a limit of the stand-in and would be sensible in a person, so nothing was changed for it.
+
+**The count for mark C was mended.** At first `seek` showed only 5 cases where 8 are asked. It looked for a visit to the ruins after the promise begins, but what hangs on a look begins in the very minute of the look, so whoever left at once was not counted. Now it counts from when the promise was made: 12 of 12 became an errand, 11 were kept. The table further up was made with the old count.
+
+Not known: whether Opus and Sonnet fill in `begins` rightly. Not mended: a wrong word noted when both speak at once, and a new call for each sentence that was not heard.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 

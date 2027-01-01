@@ -2,6 +2,7 @@
 import random
 from types import SimpleNamespace as N
 
+import agreed
 from controller import load_mind, save_mind
 from goals import Goals
 from ledger import Ledger, held, same_act
@@ -368,6 +369,121 @@ def test_the_switch_reaches_everybody_and_is_saved():
         assert m.module("matters").finds_out and m.module("people").finds_out and m.module("talk").finds_out and any("bare rubble" in x for x in m.nature.temperament["lore"])
     old = Village(1, documents=True, heed="steps", talk=True).minds["ada"]
     assert not (old.module("matters").finds_out or old.module("people").finds_out or old.module("talk").finds_out) and not any("bare rubble" in x for x in old.nature.temperament["lore"])
+
+
+# ---- promises for later, one's own work, and how old a memory is (`exact`)
+
+class Loft(Yard):
+    """The same, and there is a light that one can see go on."""
+    def __init__(self, exact=True):
+        super().__init__()
+        self.mind.nature.exact, self.lit, self.can, self.asked = exact, False, [], []
+
+    def tick(self, *things, events=(), **understood):
+        if understood:
+            self.n += 1
+            self.mind.state["understood"] = {"n": self.n, **understood}
+        o = {"tick": self.t, "body": {"strength": 100, "calm": 90}, "senses": {"carrying": "nothing", "lit": self.lit},
+             "things": [{"id": n, "kind": k, "minutes_away": 0, "state": s} for n, k, s in things], "paths": {"my rack": 0, "ilse's rack": 3, "ilse's tea": 3},
+             "affordances": [{"verb": v, "target": t} for v, t in self.can], "events": [*events, *({"type": "action_done", "action": c["id"], "text": "done"} for c in self.asked)]}
+        self.t += 1
+        self.asked = [c for c in self.mind.tick(o, self.rng)[0] if "id" in c]
+        return self.mind.state
+
+
+OIL = {"with": "ilse", "kind": "promised by me", "what": "oil my rack", "from": 1, "by": None, "needs": {"who": "me", "did": "oil", "target": "my rack"}, "steps": [{"if": [], "do": ["oil", "my rack"]}]}
+LIT = {"sense": "lit", "is": [True]}
+
+
+def test_what_is_meant_for_later_is_nothing_to_do_before():
+    s = Loft()
+    s.can = [("oil", "my rack")]
+    state = s.at(30, RACK, ILSE, matters=[{**OIL, "when": LIT}])
+    assert state["word_given"] == [] and s.how("oil my rack") == "open" and "it begins when it is lit" in "\n".join(tell_people(state, s.t))
+    s.lit = True
+    s.at(20, RACK, ILSE)
+    assert s.how("oil my rack") == "kept"
+
+
+def test_ones_own_work_keeps_ones_word():
+    def one(exact):
+        s = Loft(exact)
+        s.can = [("oil", "my rack")]
+        s.at(20, RACK, ILSE, matters=[OIL])
+        return s.how("oil my rack")
+    assert one(True) == "kept" and one(False) == "open"
+
+
+def test_what_cannot_be_done_rests_and_is_told():
+    def one(exact):
+        s = Loft(exact)
+        s.at(20, RACK, ILSE, matters=[OIL])
+        return next(g["step"] for g in s.mind.state["goals"] if "oil my rack" in g["aim"]), "could not be done" in "\n".join(tell_people(s.mind.state, s.t))
+    assert one(True) == (None, True) and one(False) == (["oil", "my rack"], False)
+    s = Loft()
+    s.at(20, RACK, ILSE, matters=[OIL])
+    s.can = [("oil", "my rack")]
+    s.at(5, RACK, ILSE)
+    assert s.how("oil my rack") == "kept"        # one sees that it can be done now
+
+
+def test_what_brought_the_wrong_thing_is_not_fetched_again_at_once():
+    g, steps = Goals(), [{"if": [{"sense": "carrying", "is": ["oil"]}], "do": ["put", "tin"]}, {"if": [], "do": ["pour", "can"]}]
+    g.take_nothing_yet()
+    p = lambda what: {"seen": {}, "affordances": [], "senses": {"carrying": what}}
+    assert g.not_again(["pour", "can"], steps, p("nothing")) == ["pour", "can"]
+    g.just = ["pour can"]
+    assert g.not_again(["pour", "can"], steps, p("fuel")) is None
+    g.just, g.clock = [], 361
+    assert g.not_again(["pour", "can"], steps, p("nothing")) == ["pour", "can"]
+    g.just = ["pour can"]
+    assert g.not_again(["put", "tin"], steps, p("oil")) == ["put", "tin"] and g.not_again(["pour", "can"], steps, p("oil")) == ["pour", "can"]
+
+
+def test_steps_that_can_be_carried_out():
+    nature = Mind({**SHOP, "verbs": {**SHOP["verbs"], "put": {"on": ["tin"]}, "pour": {"on": ["tin", "can"], "takes": {"tin": "oil", "can": "fuel"}}}, "counts_as": {"oil": "fuel"}}, {**ME, "mine": ["my tin", "my can"]}).nature
+    known = {"my tin": {"kind": "tin", "state": {"oil": 0}}, "my can": {"kind": "can", "state": {"fuel": 3, "oil": 2}}}
+    steps = lambda *a: [r["do"] for r in Talk.steps(*a, known, nature)]
+    assert ["pour", "my tin"] in steps("put", "my tin", ["oil"])        # from where it is to go
+    nature.exact = True
+    assert steps("put", "my tin", ["oil"]) == [["put", "my tin"], ["pour", "my can"]] and steps("pour", "my can", ["fuel"]) == [["pour", "my can"]]
+
+
+def test_an_old_memory_is_told_with_its_age():
+    talk = Talk(True)
+    talk.clock, talk.levels, talk.looked = 10000, {"her rack saws": [[8500, 9], [9000, 9]], "my rack saws": [[8500, 9]]}, {"her rack": 200, "my rack": 9990}
+    assert talk.tell_level("her rack saws", 9) == "her rack saws 9 (seen 6.8 days ago)" and talk.tell_level("my rack saws", 5) == "my rack saws 5 (25 hours ago 9)"
+
+
+def test_an_empty_store_is_no_store():
+    nature = Mind(SHOP, {"mine": ["my rack"], "theirs": {"ilse": ["ilse's rack"]}}).nature
+    state, known = {"agreed": {"may": {"ilse's rack": {"when_short": True}}}}, lambda n: {t: {"kind": "rack", "state": {"saws": x}} for t, x in (("my rack", n), ("ilse's rack", 5))}
+    assert not agreed.allowed("ilse's rack", state, nature, known(0))
+    nature.exact = True
+    assert agreed.allowed("ilse's rack", state, nature, known(0)) and not agreed.allowed("ilse's rack", state, nature, known(3))
+
+
+def test_when_it_begins_is_asked_and_read():
+    talk, nature = Talk(True), Mind(SHOP, ME).nature
+    talk.clock, talk.since = 100, {"lit": [False, 0, {}]}
+    state = {"known": {"my rack": {"kind": "rack", "state": {}}}, "matters": []}
+    x = {"whose": "you promise them", "what": "oil it", "act": "oil", "thing": "my rack", "loads": [], "from_hours": 5, "by_hours": 0, "shows": "none of these", "only_after": "", "counts_on": True, "if_thing": "none of these", "if_is": "it looks so", "if_looks": "none of these"}
+    read = lambda **more: talk.meaning({"opens": [{**x, **more}], "closes": []}, {"with": "ilse"}, state, nature)[1]["opens"][0]
+    form = lambda: talk.schema("ilse", nature, ["my rack"], {}, [], state, "sonnet")["properties"]["opens"]["items"]["properties"]
+    assert "begins" not in form() and "when" not in read()
+    nature.exact = True
+    assert set(form()["begins"]["enum"]) == {"at once", "after from_hours", "when it is lit", "when it is not lit"}
+    assert (read(begins="at once")["from"], read(begins="after from_hours")["from"]) == (100, 400) and read(begins="when it is lit")["when"] == LIT and read(begins="when it is lit")["from"] == 100
+
+
+def test_now_and_later_is_a_difference():
+    one = lambda a, b: Ledger.starts({"t": 0, "start": a}, {"t": 0, "start": b})
+    assert one((LIT, 0), (None, 0)) and not one((LIT, 0), (None, 16000)) and not one((None, 0), (None, 60)) and not one((LIT, 0), (LIT, 5))
+
+
+def test_exact_reaches_everybody_and_is_saved():
+    life = Village(1, people=None, documents=True, heed="steps", talk=True, finds_out=True, exact=True)
+    assert all(load_mind(save_mind(m), life.world.manifest()).nature.exact for m in life.minds.values()) and not Village(1).minds["ada"].nature.exact
 
 
 if __name__ == "__main__":

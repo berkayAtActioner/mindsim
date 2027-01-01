@@ -9,7 +9,9 @@
 
     python two_minds_check.py seek [try]    (two minutes) people who promise to look, to tell and to think it over, with `finds_out` and without, against marks A to D
 
-Put `old` behind any of these to do it without `finds_out` (people.py), as before 2027-01-01.
+    python two_minds_check.py spring [try]  (four minutes) people who promise for a later season, with `exact` and without, against marks F to J
+
+Put `loose` behind any of these to do it without `exact` (village.py), and `old` to do it without that and `finds_out` (people.py), as before 2027-01-01.
 
     python two_minds_check.py look [dry|on] the hard winter once with real models (at most 130 Sonnet, 35 Opus, 200 Jev calls) the first time; after that only replays its log,
                                             which works only with the code of that day. `dry`: stand-ins. `on`: goes on where it was cut off
@@ -326,13 +328,56 @@ class Seeks(Two):
         return any("days ago" not in x or float(re.search(r"([\d.]+) days ago", x).group(1)) < 3 for x in re.findall(rf"you asked {who}, [^\n]*{what}", prompt))
 
 
+SPRING = "Let us share the field. I will sow it in spring, and tell you when it is in. And I will put grain by in my seed sack."
+IN = "The field is sown."
+SOWS, TELLS_IN, PUTS_BY = "sow the field in spring", "tell when the field is sown", "put grain by in the seed sack for spring"
+
+
+class Sows(Two):
+    """Ada promises for a later season, as in the second real winter of year 94. The form is filled in as it was there if it does not ask when something begins."""
+    topics = ("share the field",)
+
+    def plan(self, r):
+        return super().plan(r) if '"farm"' in json.dumps(r["schema"]) else O.standing(r)         # the field is hers
+
+    def claude(self, r):
+        out = super().claude(r)
+        return {**out, "binds": SPRING in r["prompt"] or IN in r["prompt"]} if r["system"] == HEED else out
+
+    def weighs(self, r, x):
+        return {**super().weighs(r, x), **({"answer": .9, "binds": .9} if SPRING in x or IN in x else {})}
+
+    def talk(self, r):
+        prompt = r["prompt"]
+        new, who = just(prompt), re.search(r"to say to (\w+):", prompt).group(1)
+        form = r["schema"]["properties"]
+        open_, asks = form["closes"]["items"]["properties"]["what"]["enum"], form["opens"]["items"]["properties"].get("begins")
+        said = {k: "\n".join(x for x in new.split("\n") if y in x) for k, y in (("theirs", f"{who} said to you: "), ("unheard", "did not hear it: "), ("ours", f"you promised {who}"))}
+
+        def entries(whose, sack):
+            one = lambda what, act, thing, loads=(), after="", begins="at once": {"whose": whose, "what": what, "act": act, "thing": thing, "loads": list(loads), "from_hours": 0, "by_hours": 0, "shows": "none of these", "only_after": after, "counts_on": True,
+                                                                              "if_thing": "none of these", "if_is": "it looks so", "if_looks": "none of these", **({"begins": begins} if asks else {})}
+            return [one(SOWS, "sow", "field", begins="when season is spring"), one(TELLS_IN, "tell them", "field", after=SOWS), one(PUTS_BY, "store", sack, ["grain"])]
+        out = {**SILENT, "opens": [], "closes": [], "notes": []}
+        if SPRING in said["theirs"]:
+            out.update(say=THANKS, tone="greet or thank", opens=entries("they promise you", f"{'the farm'}'s seed sack"))
+        elif IN in said["theirs"]:
+            out.update(say=THANKS, tone="greet or thank", closes=[{"what": TELLS_IN, "how": "done"}] * (TELLS_IN in open_))
+        elif TELLS_IN in said["ours"] or IN in said["unheard"]:
+            out.update(say=IN, tone="tell", closes=[{"what": TELLS_IN, "how": "done"}] * (TELLS_IN in open_))
+        elif (f": {self.topics[0]}" in new or SPRING in said["unheard"]) and not {SOWS, TELLS_IN, PUTS_BY} & set(open_) and "You are Ada" in prompt and f"{TELLS_IN}" not in prompt and f"{PUTS_BY}: it was" not in prompt:
+            out.update(say=SPRING, tone="offer", opens=entries("you promise them", "seed sack"))
+        return out
+
+
 STYLES = {"mean the same": Two, "a day later": Later, "never answer": Mute, "kept from it": Kept, "always ask back": Back, "ask again": Forgets, "like real ones": Real}
 #                     enough  same  answer  deeds  ends   life
 SHOULD = {"mean the same": (1, 1, 1, 1, 1, None), "a day later": (1, 0, 1, 1, 1, None), "never answer": (1, 1, 0, 1, 1, None), "kept from it": (1, 1, 1, 0, 1, None), "always ask back": (1, 1, 1, 1, 0, None), "ask again": (1, None, 1, None, 0, None)}
 # The last was meant to hold for all but one. It does not, since keeping one's word costs comfort in a hard winter: see the results in two-minds.md. It is shown and asked of nobody.
 AMOUNT = {"goes on 1 in 4": Brief, "goes on 1 in 2": Real, "goes on 9 in 10": Endless}
 DOORS = {"mean the same": Two, "never wait": Passing, "count on nothing": Doubts, "ask in need": Needs}
-ALL = {**STYLES, **AMOUNT, **DOORS, "seek": Seeks}
+ALL = {**STYLES, **AMOUNT, **DOORS, "seek": Seeks, "for spring": Sows}
+EXACT = True            # and `exact`; `loose` turns it off
 FINDS = True            # `finds_out` in village.py; `old` on the command line turns it off
 
 
@@ -345,11 +390,12 @@ def models(style, talk=True):
 
 def autumn(job):
     """By code, and nobody says a word. Up to the evening before winter."""
-    year, talk, *finds = job
+    year, talk, *finds = job            # with finds_out?, exact?
+    finds, sharp = (*finds, False, False)[:2]
     quiet = lambda r: O.standing(r) if r["system"].startswith(PLAN[:200]) else {"thought": "", "old": [], "new": [], "tell": [], "no_place": ""} if r["system"] == NIGHT else SILENT
     def jev(r):
         return {k: .92 if k == "nothing" else .02 for k in WHICH["action"]["criteria"]} if "action" in r["questions"] else dict.fromkeys(r["questions"], .05)
-    life = Stage(year, people={"ada": ADA_AND_NEIGHBOUR, "tomas": TOMAS}, homes=dict(HOME), heed="steps", talk=talk, plans=True, documents=True, recalls=True, waits=True, finds_out=finds[0] if finds else False, seed=year, **CARE,
+    life = Stage(year, people={"ada": ADA_AND_NEIGHBOUR, "tomas": TOMAS}, homes=dict(HOME), heed="steps", talk=talk, plans=True, documents=True, recalls=True, waits=True, finds_out=finds, exact=sharp, seed=year, **CARE,
                  models=Asked(cap=9999, opus_cap=9999, jev_cap=99999, claude=FakeClaude(quiet), jev=FakeJev(jev)))
     life.step(START)
     while life.thoughts:
@@ -392,7 +438,7 @@ def sought(life, book, there, start):
         m = life.minds[w].module("matters")
         every, clock = [*m.over, *m.open], m.clock
         for x in every:
-            been = [t for t in there[w] if x["from"] <= t <= (x.get("ended") or clock)]
+            been = [t for t in there[w] if x["said"] <= t <= (x.get("ended") or clock)]         # not "from": what hangs on a look begins in the minute of the look
             if x["what"] == LOOKS and x["kind"] == "promised by me" and x["state"] != "open":
                 n["looks due"] += 1
                 n["there and told not done"] += x["state"] == "broken" and len(been) >= 1
@@ -429,10 +475,89 @@ def lived(job):
     return {"year": year, "talk": talk, "style": style, "seed": seed, "finds": finds, **winter(begin(d, style, 12.0 if style == "seek" and seed >= 4 else None), seed)}
 
 
+ROAD = ("go_to",)
+SPRING_ENDS = (O.END + 2) * DAY         # two days into the next year
+
+
+def sown(job):
+    """One winter and the first two days of spring with a promise for later. What marks F to I count."""
+    (year, talk, seed, sharp), d = job
+    life = begin(d, "for spring" if talk else "mean the same")
+    life.rngs.update({w: random.Random(f"{seed}-{w}") for w in HOME})
+    for m in life.minds.values():           # the autumn is the same for both
+        m.nature.exact = sharp
+    sack = life.world.houses["house"]
+    if seed % 4 >= 2:
+        sack.seed = 0.0             # then it is the grain put by that can be sown
+    n, had, before = Counter(), sack.seed, None
+    while life.tick < SPRING_ENDS and life.living():
+        life.step(1)
+        season = life.world.season()
+        for e in life.world.bodies["ada"].events:
+            n[f"sown in {season}"] += e["type"] == "action_done" and before == "sow"
+        doing = life.world.bodies["ada"].doing
+        before = doing and doing["do"]
+    m = life.minds["ada"].module("matters")
+    state = lambda what: next((x["state"] for x in [*m.over, *m.open] if x["what"] == what), "never said")
+    hours = lambda w: sum(r[-1] in ROAD for t, *r in life.log[w] if t >= START and t < END) / 60 / ((END - START) / DAY)
+    return {"year": year, "talk": talk, "seed": seed, "sharp": sharp, "empty": seed % 4 >= 2, "alive": len(life.living()), **n, "sows": state(SOWS), "tells": state(TELLS_IN), "puts by": state(PUTS_BY), "road": hours("ada"), "fuss": sum(r[-1] in ("store", "take_out") for t, *r in life.log["ada"] if START <= t < END) / 60 / ((END - START) / DAY), "discomfort": sum(discomfort([x for x in life.log[w] if x[0] < END]) for w in HOME) / 2}
+
+
+def warmed(job):
+    """Her own wood is taken away by hand on day 40, twice a day for a day. She has leave to use his fire when she has none of her own. How long is she there?"""
+    (year, seed, sharp), d = job
+    life = begin(d, "mean the same")
+    life.models = Asked(cap=9999, opus_cap=9999, jev_cap=99999, claude=FakeClaude(Mute_().claude), jev=FakeJev(Mute_().jev))
+    life.rngs.update({w: random.Random(f"{seed}-{w}") for w in HOME})
+    for m in life.minds.values():
+        m.nature.exact = sharp
+    docs = life.minds["ada"].module("documents")
+    docs.write("tomas", "stand", "I may use the fire at the mill when my own wood is gone.", ["d1"], False, {"leave": [{"whose": "theirs", "things": ["the mill's hearth"], "when_short": True}]})
+    there, lit = 0, 0
+    while life.tick < 41 * DAY + 12 * 60 and life.living():
+        life.step(1)
+        ada, farm, mill = life.world.bodies["ada"], life.world.houses["house"], life.world.houses["mill"]
+        if life.tick >= 40 * DAY + 12 * 60:
+            farm.pile, farm.fire = 0.0, 0
+            mill.pile = max(mill.pile, 30.0)
+            there += ada.to is None and ada.place == "mill"
+            lit += ada.to is None and ada.place == "mill" and mill.fire > 0
+    return {"sharp": sharp, "there": there, "lit": lit, "warm": sum(x[3] for x in life.log["ada"] if x[0] >= 40 * DAY + 12 * 60) / DAY}
+
+
+class Mute_(Two):
+    """Nobody says anything of their own accord."""
+    topics = ()
+
+
+def spring(years):
+    """Marks F to J, with `exact` and without."""
+    with Pool(8) as pool:
+        autumns = dict(pool.map(autumn, [(y, t, True) for y in years for t in (True, False)], chunksize=1))
+        jobs = [(y, t, s, sharp) for y in years for sharp in (True, False) for t in (True, False) for s in (range(6) if t and sharp else range(4))]
+        out = pool.map_async(sown, [(j, autumns[(j[0], j[1], True)]) for j in jobs], chunksize=1)
+        warm = pool.map(warmed, [((y, s, sharp), autumns[(y, True, True)]) for y in years for s in range(5) for sharp in (True, False)], chunksize=1)
+        out = out.get()
+    mean, fine = lambda xs, k: sum(x[k] for x in xs) / len(xs), True
+    for sharp in (True, False):
+        xs, quiet = ([x for x in out if x["sharp"] == sharp and x["talk"] == t] for t in (True, False))
+        full, w = [x for x in xs if not x["empty"]], [x for x in warm if x["sharp"] == sharp]
+        early, road = sum(x.get("sown in winter", 0) > 0 for x in full), mean(xs, "road") - mean(quiet, "road")
+        kept = [sum(x[k] in ("kept", "kept late") for x in xs) for k in ("sows", "puts by", "tells")]
+        fuss = max(x["fuss"] for x in xs) - mean(quiet, "fuss")
+        sat = sum(x["lit"] >= 60 for x in w)
+        marks = {"F": not early if sharp else early >= .9 * len(full), "G": not sharp or kept[0] >= .9 * len(xs), "H": kept[1] >= .9 * len(xs) if sharp else not kept[1], "I": road <= 1 and fuss <= .5 if sharp else road >= 3, "J": sat >= .9 * len(w) if sharp else sat <= .1 * len(w)}
+        fine &= all(marks.values())
+        print(f"{'with' if sharp else 'without'} exact: as it should be {''.join(k if v else '.' for k, v in marks.items())}\n   sown in winter {early} of {len(full)}; of {len(xs)}: sown and kept {kept[0]}, put by and kept {kept[1]}, told {kept[2]}; on the road {mean(xs, 'road'):.1f} hours a day, in silence {mean(quiet, 'road'):.1f}; taking out and putting away at most {fuss:+.1f} hours more"
+              f"\n   no wood of her own and leave to use his fire: an hour or more by it {sat} of {len(w)}, minutes {sorted(x['lit'] for x in w)}, warmth {mean(w, 'warm'):.2f}\n   discomfort in winter {mean(xs, 'discomfort') - mean(quiet, 'discomfort'):+.3f}, alive {sum(x['alive'] for x in xs)} of {2 * len(xs)}")
+        print("  ", Counter((x["empty"], x["sows"], x["puts by"], x["tells"]) for x in xs).most_common(6))
+    print("as it should be" if fine else "NOT AS IT SHOULD BE")
+
+
 def silent(job):
     """A year in which nobody speaks: how much wood is left?"""
     year = job
-    life = alive(autumn((year, False, FINDS))[1]).twin()
+    life = alive(autumn((year, False, FINDS, EXACT))[1]).twin()
     life.models = models("mean the same")
     x = winter(life)
     return year, x["alive"], x["wood"], x["discomfort"]
@@ -457,9 +582,9 @@ def judged(out, silence):
 
 def rehearse(years, styles=STYLES):
     with Pool(8) as pool:
-        autumns = dict(pool.map(autumn, [(y, t, FINDS) for y in years for t in (True, False)], chunksize=1))
+        autumns = dict(pool.map(autumn, [(y, t, FINDS, EXACT) for y in years for t in (True, False)], chunksize=1))
         jobs = [(y, False, "mean the same", s, FINDS) for y in years for s in SEEDS] + [(y, True, n, s, FINDS) for n in styles for y in years for s in SEEDS]
-        out = pool.map(lived, [(j, autumns[(*j[:2], FINDS)]) for j in jobs], chunksize=1)
+        out = pool.map(lived, [(j, autumns[(*j[:2], FINDS, EXACT)]) for j in jobs], chunksize=1)
     silence, fine = [x for x in out if not x["talk"]], True
     print(f"without talk: alive {sum(x['alive'] for x in silence)} of {2 * len(silence)}, discomfort {sum(x['discomfort'] for x in silence) / len(silence):.3f}, calls a winter {cost(silence)}")
     for n in styles:
@@ -481,9 +606,9 @@ def rehearse(years, styles=STYLES):
 def seek(years):
     """Marks A to D, with and without."""
     with Pool(8) as pool:
-        autumns = dict(pool.map(autumn, [(y, t, f) for y in years for t, f in ((True, True), (True, False), (False, False))], chunksize=1))
+        autumns = dict(pool.map(autumn, [(y, t, f, f and EXACT) for y in years for t, f in ((True, True), (True, False), (False, False))], chunksize=1))
         jobs = [(y, t, "seek", s, f) for y in years for s in range(6) for t, f in ((True, True), (True, False), (False, False)) if s < 2 or f]            # the last two with boards in the ruins
-        out = pool.map(lived, [(j, autumns[(j[0], j[1], j[4])]) for j in jobs], chunksize=1)
+        out = pool.map(lived, [(j, autumns[(j[0], j[1], j[4], j[4] and EXACT)]) for j in jobs], chunksize=1)
     silence, fine = [x for x in out if not x["talk"]], True
     mean = lambda xs: sum(x["discomfort"] for x in xs) / len(xs)
     for f in (True, False):
@@ -505,7 +630,7 @@ def cost(out):
 
 
 def one(style, year):
-    life = begin(autumn((year, True, FINDS))[1], style)
+    life = begin(autumn((year, True, FINDS, EXACT))[1], style)
     return life, winter(life)
 
 
@@ -571,9 +696,9 @@ def story(life, start=START):
 
 
 def main(args):
-    global FINDS
-    FINDS = "old" not in args
-    rest, years = [a for a in args if a not in ("try", "old")], TRY if "try" in args else YEARS
+    global FINDS, EXACT
+    FINDS, EXACT = "old" not in args, not {"old", "loose"} & set(args)
+    rest, years = [a for a in args if a not in ("try", "old", "loose")], TRY if "try" in args else YEARS
     if not rest:
         rehearse(years)
     elif rest == ["years"]:
@@ -582,6 +707,8 @@ def main(args):
         rehearse(years, AMOUNT)
     elif rest == ["seek"]:
         seek(years)
+    elif rest == ["spring"]:
+        spring(years)
     elif rest == ["doors"]:
         rehearse(years, DOORS)
     elif rest[0] == "look" and rest[1:] in ([], ["dry"], ["on"]):

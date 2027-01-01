@@ -85,7 +85,7 @@ def test_a_gift_to_one_does_not_keep_a_promise_to_another():
     promise = {"kind": "promised by me", "with": "mara", "what": "give her food", "from": 0, "by": 99, "needs": {"who": "me", "did": "give", "target": "mara", "what": "food"}}
     class P(dict):
         pass
-    nature = type("N", (), {"tick_minutes": 1, "temperament": {}, "verbs": {}})
+    nature = type("N", (), {"tick_minutes": 1, "exact": False, "temperament": {}, "verbs": {}})
     percept = {"nature": nature, "seen": {}, "events": [], "senses": {}, "paths": {}}
     gift = lambda to: [{"by": "me", "did": "give", "target": to, "what": "food", "id": "d1"}]
     m.step({"understood": {"n": 1, "matters": [promise]}}, percept, None)

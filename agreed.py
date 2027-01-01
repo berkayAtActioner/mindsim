@@ -140,7 +140,13 @@ def allowed(thing, state, nature, known):
         return True
     kind = lambda t: known.get(t, {}).get("kind") or nature.temperament.get("knows", {}).get(t)
     wanted = gives(kind(thing), nature)
-    return not any(wanted <= gives(kind(t), nature) for t in nature.temperament.get("mine", ()))
+    return not any(wanted <= gives(kind(t), nature) and not (nature.exact and used_up(known.get(t, {}))) for t in nature.temperament.get("mine", ()))
+
+
+def used_up(x, least=0.05):
+    """Is there nothing left of it? An empty hearth is a cold hearth like any other, so the kind does not always show it."""
+    much = [v for v in x.get("state", {}).values() if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    return bool(much) and all(v <= least for v in much)
 
 
 def some_left(amounts, keep, nature, least=0.05):

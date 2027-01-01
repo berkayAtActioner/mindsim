@@ -16,9 +16,10 @@ Not in MODULES: pass it as an extra, together with people.py and heed.py (`Villa
 """
 import agreed
 from describe import describe
+from goals import skills_of
 from mind import PERSON, Module
 from models import claude_request, jev_request
-from people import how_long_ago, names, tell_been, tell_matter, tell_people, told_of
+from people import how_long_ago, names, tell_been, tell_matter, tell_people, tell_when, told_of
 
 PHRASES = {"greet": "Good day.", "thank": "Thank you.", "no harm": "No harm done.", "nothing": "", "own words": None}
 WHICH = {"action": {
@@ -80,6 +81,14 @@ Three more things that words can commit to:
 - "taken back" and "said anew" also for a question or request, by the one who asked. Use "said anew" only if the new one stands under `opens`, and do not put a promise or request there a second time that is open already and has not changed."""
 
 
+EXACT = """
+
+- `begins`, for every entry of `opens`: when it is to be done or to hold from. "at once": it can be done from now on, whatever it is for. "after from_hours": only after so many hours, and then `from_hours` says how many. Or the moment itself, such as "when season is spring", if \
+it is meant for then and not for now. Whoever promised sets out at the very time that stands here, so what is to be done "in spring" or "once it is dark" must not stand as "at once". Something that is done now *for* later begins at once. `by_hours` may stay 0.
+- An amount "seen" some time ago is what it was then. It may have changed, so nobody says it as if it were so now, and nobody is doubted because of it."""
+AT_ONCE, AFTER = "at once", "after from_hours"
+
+
 class Talk(Module):
     name = "talk"
     finds_out = False   # can they promise to look and to tell, and are they told where they have been themselves? (`finds_out` in village.py)
@@ -89,6 +98,7 @@ class Talk(Module):
     QUIET = 20          # minutes without a word, and it is another talk
     REST = 60           # after a talk that was cut off
     OF_OTHERS = 6       # how many of the last things between oneself and a third person are shown when they come up
+    looked = {}         # thing -> when one last saw how much there was (only with `exact`)
     WAITS = 4           # minutes one stands still for an answer, one's own or the other's
     URGENT = 0.8        # not with a bodily need this far gone
     night_said = 0      # the last of what the night wants said (documents.py)
@@ -198,7 +208,7 @@ class Talk(Module):
         if notes:
             self.notes = {"n": self.notes["n"] + 1, "notes": notes}
         return {**({"noted_down": self.notes} if "documents" in state else {}), "speech": speech, "understood": self.batch, "stay": self.stay(here, percept, state.get("hopes", ())), "weighed": self.weighed, "thoughts": thoughts,
-                "comes_and_goes": {k: (v, when, dict(lasted)) for k, (v, when, lasted) in self.since.items() if isinstance(v, bool) and k != "arms_full"}}
+                **({"looked": self.looked} if nature.exact else {}), "comes_and_goes": {k: (v, when, dict(lasted)) for k, (v, when, lasted) in self.since.items() if isinstance(v, bool) and k != "arms_full"}}
 
     def stay(self, here, percept, hopes=()):
         """`hopes`: whom one has asked for help with that very need (temptation.py). From them one waits for the answer, however bad it is."""
@@ -243,7 +253,7 @@ class Talk(Module):
                     and not any(i["key"] == m["id"] for x in self.asking.values() for i in x["items"]) and self.clock - self.taken_up.get(m["id"], -self.LATER) >= self.LATER:
                 self.taken_up[m["id"]] = self.clock
                 add(m["with"], f"{m['with']} asked you something, and you have not answered yet: {m['what']}", False, key=m["id"])
-            elif m["kind"] == "promised by me" and not m["steps"] and not m.get("after") and not m.get("if") and self.clock - max(m["said"], m["from"]) >= self.VAGUE and self.clock - self.taken_up.get(m["id"], -self.KEEPS) >= self.KEEPS:
+            elif m["kind"] == "promised by me" and not m["steps"] and not m.get("after") and not m.get("if") and not m.get("when") and self.clock - max(m["said"], m["from"]) >= self.VAGUE and self.clock - self.taken_up.get(m["id"], -self.KEEPS) >= self.KEEPS:
                 self.taken_up[m["id"]] = self.clock
                 add(m["with"], f"you promised {m['with']}: {m['what']}. It has not been settled what exactly, so nothing has come of it yet", False, key=m["id"])
 
@@ -251,7 +261,7 @@ class Talk(Module):
 
     def remind(self, m, state, add):
         """Something one has promised to tell comes to mind once one has found it out, when it gets late, and otherwise every other day."""
-        if m.get("after") or m.get("if") or any(i["key"] == m["id"] for i in [*self.items.get(m["with"], ()), *(i for x in self.asking.values() for i in x["items"])]):
+        if m.get("after") or m.get("if") or m.get("when") or any(i["key"] == m["id"] for i in [*self.items.get(m["with"], ()), *(i for x in self.asking.values() for i in x["items"])]):
             return
         last, hurry = self.taken_up.get(m["id"]), "free" in m or m["by"] is not None and self.clock >= m["by"] - self.HURRY
         if self.clock - (m["said"] if last is None else last) >= (0 if hurry and (last is None or last < m.get("free", m["by"] and m["by"] - self.HURRY)) else self.LATER if hurry else self.KEEPS):
@@ -302,6 +312,8 @@ class Talk(Module):
     # ---- asking
 
     def keep_levels(self, state, percept):
+        if percept["nature"].exact:
+            self.looked = {**self.looked, **{n: self.clock for n, x in percept["seen"].items() if x["kind"] != PERSON and x.get("state")}}
         for k, v in self.amounts(state, percept).items():
             was = self.levels.setdefault(k, [])
             if not was or self.clock - was[-1][0] >= 240:
@@ -310,6 +322,9 @@ class Talk(Module):
 
     def tell_level(self, k, v):
         """How much there is, and how much there was about a day ago: only so can one tell what has changed."""
+        seen = self.looked.get(k.rpartition(" ")[0])
+        if self.looked and (seen is None or self.clock - seen >= 60):
+            return f"{k} {v:.3g} ({'not seen lately' if seen is None else 'seen ' + how_long_ago(self.clock - seen)})"
         old = [x for x in self.levels.get(k, ()) if self.clock - x[0] >= 240]
         old = [x for x in old if self.clock - x[0] >= 1260][-1:] or old[:1]
         return f"{k} {v:.3g}" + (f" ({(self.clock - old[0][0]) / 60:.0f} hours ago {old[0][1]:.3g})" if old else "")
@@ -392,7 +407,7 @@ class Talk(Module):
         lines += ["", describe(state, percept), "", "Amounts, as last seen: " + (", ".join(self.tell_level(k, v) for k, v in sorted(amounts.items())) or "none known")]
         matters, took = [m["what"] for m in between["matters"]], any(m["kind"] == "taken by me" for m in between["matters"])
         return {"id": f"w{self.count}", "cost_ticks": nature.ticks(1), "model": tier,
-                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took + FINDS_OUT * self.finds_out, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
+                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took + FINDS_OUT * self.finds_out + EXACT * nature.exact, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
 
     @staticmethod
     def spoken_of(who, items, matters, state):
@@ -436,9 +451,16 @@ class Talk(Module):
             opens={"type": "array", "items": thing(
                 whose=one_of(KINDS), what=text, act=one_of([*verbs, BE_THERE, *[LOOK_AT, TELL] * more, NONE]), thing=one_of([*known, who, "you", NONE]),
                 loads={"type": "array", "items": one_of(loads) if loads else text}, from_hours=number, by_hours=number, shows=one_of([NONE, *sorted(amounts)]), only_after=text, counts_on={"type": "boolean"},
-                **({"if_thing": one_of([NONE, *known]), "if_is": one_of(["it looks so", "it does not look so"]), "if_looks": one_of([NONE, *kinds])} if more else {}))},
+                **({"if_thing": one_of([NONE, *known]), "if_is": one_of(["it looks so", "it does not look so"]), "if_looks": one_of([NONE, *kinds])} if more else {}),
+                **({"begins": one_of([AT_ONCE, AFTER, *self.moments(state, nature)])} if nature.exact else {}))},
             closes={"type": "array", "items": thing(what=one_of(matters or [NONE]), how=one_of([*ENDS, *["done"] * more, *["told"] * any(m["kind"] == "taken by me" and m["with"] == who for m in state.get("matters", ()))]))},
             **({"notes": {"type": "array", "items": thing(section=one_of(["stand", "open"]), so=text, ends={"type": "array", "items": one_of([*state["documents"].get(who, {"lines": {}})["lines"], NONE])}, **agreed.fields(nature, (), tier == "opus", who))}} if "documents" in state else {}))
+
+    def moments(self, state, nature):
+        """"when season is spring" -> what one can sense then: every value that one has lived through or that a skill of one's own speaks of."""
+        said = [(x["sense"], v) for rules in skills_of(state, nature).values() for r in rules for x in r["if"] if "sense" in x for v in x["is"]]
+        lived = [(k, v) for k, runs in self.runs.items() for v, _ in runs] + [(k, v) for k, (now, _, lasted) in self.since.items() if isinstance(now, bool) for v in (True, False)]
+        return {f"when {tell_when(x)}": x for k, v in sorted({*said, *lived}, key=str) if k not in ("carrying", "arms_full") for x in [{"sense": k, "is": [v]}]}
 
     # ---- what the words mean
 
@@ -453,6 +475,10 @@ class Talk(Module):
                 m["after"] = hangs[m["what"]] or None
                 if self.finds_out and x.get("if_thing", NONE) != NONE:
                     m["if"] = self.on_what(x, state, nature)
+                if nature.exact:
+                    m["when"] = self.moments(state, nature).get(x.get("begins"))
+                    if x.get("begins") == AT_ONCE or m["when"]:
+                        m["from"] = self.clock
                 if m["after"] and (m["after"] not in hangs or m["after"] == m["what"] or hangs[m["after"]] == m["what"]):
                     raise ValueError(f"it hangs on nothing that is open: {m['after']}")          # better no promise than one without its condition
             except (ValueError, TypeError, KeyError) as e:
@@ -559,6 +585,15 @@ class Talk(Module):
             found += [(t not in mine, t, v, kinds) for t in sorted({*known, *profile.get("knows", {})} - theirs) if kinds
                       and {known.get(t, {}).get("kind"), profile.get("knows", {}).get(t)} & set(kinds)]
         # A full store at home first; then whatever lies about.
+        if nature.exact:
+            takes = nature.verbs[verb].get("takes") or {}
+            if {takes.get(k) for k in (known.get(target, {}).get("kind"), profile.get("knows", {}).get(target))} & set(loads):
+                return [{"if": [], "do": [verb, target]}]           # it fills the hands by itself
+            found = [x for x in found if x[1] != target]            # nothing is fetched from where it is to go
         fetch = [{"if": [{"thing": t, "looks": kinds}], "do": [v, t]} for _, t, v, kinds in sorted(found, key=lambda x: (x[0], x[1], x[2])) if [v, t] != [verb, target]]
+        if nature.exact and not any(not away for away, *_ in found):
+            # A store at home that gives something else may hold this as well: a larder gives food, and grain where there is only that.
+            fetch = [{"if": [{"sense": "carrying", "is": ["nothing"]}, {"thing": t, "state": k, "above": 0.5}], "do": [v, t]} for t in sorted(mine - {target}) for k in loads if k in known.get(t, {}).get("state", {})
+                     for v, how in nature.verbs.items() if known[t]["kind"] in (how.get("takes") or {}) and k in nature.will_do([how["takes"][known[t]["kind"]]])] + fetch
         # Whatever will do may be handed over, but only what was named is fetched: nobody gives away the seed to keep a word about food.
         return [{"if": [{"sense": "carrying", "is": nature.will_do(loads)}], "do": [verb, target]}, *fetch]
