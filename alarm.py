@@ -17,7 +17,7 @@ from mind import PERSON, Module
 from models import claude_request, jev_request
 from people import how_long_ago, near, tell_people, tell_taken, uses_up
 from temptation import Temptation
-from worry import at_home, creatures, strangers, tell_worry
+from worry import at_home, creatures, strangers, takers, tell_worry
 
 LET, WATCH, KEEP, OPEN, GO, AWAY = "let it be", "watch", "keep them out", "open", "go at them", "get away"
 BLOCK, SEIZE, STRIKE, GIVE = "bar their way", "take hold of them", "strike them", "give it back"       # only where people can lay hands on each other (struggle.py)
@@ -42,7 +42,8 @@ EXCEPT = {WOUNDED: "you are badly wounded", HURT: "they have hurt you this time"
 # Only with forethought, and only where one sees who it is. The profile says under "signs" what such a look is.
 NEEDY, BLEEDS = "they are in need", "they are badly wounded"
 LOOKS = {NEEDY: "they look as if they were starving, freezing or ill", BLEEDS: "they look badly wounded"}
-TOLD = {**EXCEPT, **LOOKS}
+TAKEN = "you took from them"        # only for "held": being caught is not the same as being attacked
+TOLD = {**EXCEPT, **LOOKS, TAKEN: "you have taken something of theirs without leave"}
 WORDS = {"noise": "Who is there?", "somebody": "Who is there?", "taking": "Leave that alone!", "held": "Let me go!"}
 
 QUESTION = "The person who is called `you` in the facts must act within the minute. What does this person do, being who they are, in the state they are in, and with what they had resolved for such a case?"
@@ -193,13 +194,8 @@ class Alarm(Module):
 
     @staticmethod
     def taking(state, percept):
-        nature, lets = percept["nature"], (state.get("agreed") or {}).get("lets", {})
-        for n, x in sorted(percept["seen"].items()):
-            if x["kind"] != PERSON or x["minutes"] != 0 or n in nature.temperament.get("with", ()):
-                continue
-            verb, _, thing = str(x.get("state", {}).get("doing", "")).partition(", ")
-            if thing in nature.temperament.get("mine", ()) and uses_up(nature, verb.replace(" ", "_")) and not granted(lets, thing, n):
-                return {"kind": "taking", "name": n, "text": f"{n} is taking or using what is in your {thing}, without having asked you"}
+        for n, thing in takers(state, percept):
+            return {"kind": "taking", "name": n, "text": f"{n} is taking or using what is in your {thing}, without having asked you"}
         return None
 
     def follow(self, state, percept):
@@ -331,6 +327,8 @@ class Alarm(Module):
                 out.add(LITTLE)
         if self.forethought and x and x["kind"] != "animal":
             looks = str(percept["seen"].get(x["name"], {}).get("state", {}).get("looks", ""))
+            if x["kind"] == "held" and any(m["kind"] == "taken by me" and m["with"] == x["name"] for m in state.get("matters", ())):
+                out.add(TAKEN)
             out |= {e for e, signs in nature.temperament.get("signs", {}).items() if any(s in looks for s in signs)}
         return out
 
@@ -454,13 +452,13 @@ class Alarm(Module):
         can = {w: [*self.possible(w), NOTHING] for w in whens}
         cases = "\n".join(f"- {w}: {HELD_IS if w == 'held' else WHENS.get(w, f'{w} are where you are')}. Possible: {', '.join(can[w])}" for w in whens)
         acts = "\n".join(f"- {k}: {v}" for k, v in {**ACTS, **(HANDS if self.hands else {})}.items() if k != GIVE or "held" in whens)
-        ifs = {w: [e for e in EXCEPT if e != BROKEN or w in ("noise", "somebody")] + [e for e in LOOKS if self.forethought and w in ("taking", "held")] for w in whens}
+        ifs = {w: [e for e in EXCEPT if e != BROKEN or w in ("noise", "somebody")] + [e for e in LOOKS if self.forethought and w in ("taking", "held")] + [TAKEN] * (self.forethought and w == "held") for w in whens}
         system = FIRST if first else SYSTEM
         if self.forethought:
             system = system.replace("at most two", "at most three").replace("takes the place of all that was resolved before", "takes the place of what was resolved before for the same case, and the rest stays as it was")
         other = lambda w: {"type": "object", "additionalProperties": False, "required": ["if", "do", "call", "so"], "properties": {
             "if": {"type": "string", "enum": ifs[w]}, "do": {"type": "string", "enum": can[w][:-1]}, "call": {"type": "boolean"}, "so": {"type": "string", "description": "one sentence"}}}
-        rest = "\n".join(f"- {k}: {v}" + (f" (enough for less than {self.LEAST} days)" if k == LITTLE else "") for k, v in (TOLD if self.forethought else EXCEPT).items())
+        rest = "\n".join(f"- {k}: {v}" + (f" (enough for less than {self.LEAST} days)" if k == LITTLE else "") for k, v in (TOLD if self.forethought else EXCEPT).items() if k != TAKEN or "held" in whens)
         one = lambda w: {"type": "object", "additionalProperties": False, "required": ["do", "call", "so", "unless"], "properties": {
             "unless": {"type": "array", "items": other(w), "description": "what they do instead if an exception is true; empty if it changes nothing"},
             "do": {"type": "string", "enum": can[w]}, "call": {"type": "boolean", "description": "whether they call out as well"}, "so": {"type": "string", "description": "one sentence, as the person would put it to themselves"}}}

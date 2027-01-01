@@ -697,3 +697,26 @@ So the division of work holds: who somebody is should be settled slowly and befo
 - **Opus settles sensible things for people who have lived through none of it**, in each one's own voice, and the exceptions carry much of the character.
 - **What it cost:** Tomas was held *because* he had her food in his arms. Opus did not think of that: the case says only "somebody takes hold of you", and it pictured an attack. With nothing settled Jev had him give it back (.58); now he runs off with it (.96), he who holds that what belongs to others is theirs. Something settled for the wrong picture is worse than nothing settled, since Jev follows it like an order.
 - So *held* is two cases: caught with what is theirs, and laid hands on for no reason that one knows of. Not built. What one took without leave is already known to code (`what_you_took_from_them_without_leave`), so it could be an exception like the others: "you have taken something of theirs".
+
+#### Caught, or laid hands on for nothing; and a theft stopped in time
+Both are part of `forethought=True`, plain code, no new call.
+
+1. **One more exception, for *held* only:** "you have taken something of theirs without leave". It is true as long as that is an open matter with whoever holds one, so not any more once it is given back. Code knows it, nobody has to judge it.
+2. **An attempt worries too.** If somebody was at one's stores without leave and then leaves off without having got anything as far as one saw, that raises a worry of .15 (a theft: .2), enough for the night to think about it. If they did get something, the theft counts and not the attempt as well.
+
+**Marks, set before** (`safety_check.py before`, stand-ins only; four years, both people)
+
+| | |
+|---|---|
+| 7. caught | settled "get away, but if you took from them give it back": held with the food in their arms they give it back and do not tear loose, 8 of 8 |
+| 8. for nothing | the same people, held although they took nothing: they get away, 8 of 8 |
+| 9. stopped in time | the owner worries, knows why, and is asked that night, 8 of 8 |
+| 10. not twice | after a theft that succeeded there is one cause of worry for it, the theft, 8 of 8 |
+| 11. nothing else changes | quiet lives the same minute for minute (mark 1 again), no worry where there was leave, and without the switch every earlier question word for word |
+
+**Result: rehearsed with stand-ins only, all marks hold**, 8 of 8 on each line (years 0 to 3, 50 seconds).
+
+- **After the first run I changed the scenes and the check, not the mind.** In 7 the check forbade going home *after* giving it back, which the mark does not; and whoever is gripped has the food taken back in the same minute in which they decide to give it, so there it is asked whether the food is back and nobody tore loose. In 8 it was night, so nobody knew who was there, and then the grip was too weak to hold.
+- **What they do:** caught, they give it back, stand still, and go home once the matter is closed. Held for nothing, they tear loose.
+- `lives/safety-before.jsonl` replays only at commit `38de9ba`, since Opus is now told of one exception more. Without the switch every earlier question is the same.
+- **Not known:** whether Opus uses the exception, and what it has Tomas do then.

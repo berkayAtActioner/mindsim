@@ -19,7 +19,7 @@ from multiprocessing import Pool
 import doors_check as D
 import ordinary_check as O
 import temptation_check as T
-from alarm import AWAY, BLEEDS, BLOCK, BROKEN, FIRST, GIVE, GO, HURT, KEEP, LET, LITTLE, NEEDY, OPEN, SEIZE, STRIKE, SYSTEM, WATCH, WOUNDED
+from alarm import AWAY, BLEEDS, BLOCK, BROKEN, FIRST, GIVE, GO, HURT, KEEP, LET, LITTLE, NEEDY, OPEN, SEIZE, STRIKE, SYSTEM, TAKEN, WATCH, WOUNDED
 from hamlet import DAY, YEAR
 from mind import IDLE
 from models import FakeJev, Models, NotInLog
@@ -567,15 +567,15 @@ def excepts(path="lives/safety-except.jsonl", dry=False):
 OWNER, TAKER = {"ada": "house", "tomas": "mill"}, {"ada": "tomas", "tomas": "ada"}
 
 
-def meet(year, owner, does, taker_does, minutes=40, late=False, holds=(), bodies=(), starving=False, strong=None, quick=False, fore=None, settled=None):
+def meet(year, owner, does, taker_does, minutes=40, late=False, holds=(), bodies=(), starving=False, strong=None, quick=False, fore=None, settled=None, follow=None):
     """By day the other, with an empty larder at home, fills their arms from the owner's larder before the owner's eyes. Both have minds; what each does is fixed.
     The owner is much the stronger: here it is asked whether what was decided is carried out, and luck is the world's (struggle_check.py).
     `late`: the food is in the taker's arms before the owner can do anything, and the taker lingers for three minutes.
-    `holds`, `bodies`: what somebody holds to, and how they are, by name. `starving`: the taker has nothing at home. `strong`: who has the strength, if not the owner. `quick`: it was taken in a minute, before the owner could look. `fore`: what the owner settled before anything had happened, {case: {"do", "unless"}}, and then does to the letter. `settled`: the same by name, for whoever is asked; what they do is fixed."""
+    `holds`, `bodies`: what somebody holds to, and how they are, by name. `starving`: the taker has nothing at home. `strong`: who has the strength, if not the owner. `quick`: it was taken in a minute, before the owner could look. `fore`: what the owner settled before anything had happened, {case: {"do", "unless"}}, and then does to the letter. `settled`: the same by name, for whoever is asked; what they do is fixed, but `follow` does to the letter what they settled."""
     taker, holds, bodies = TAKER[owner], dict(holds), dict(bodies)
     def decides(facts, options):
         what = does if facts["who_you_are"].startswith(f"You are {owner.title()}") else taker_does
-        if what == does and fore is not None:
+        if fore is not None and what == does or follow and facts["who_you_are"].startswith(f"You are {follow.title()}"):
             return letter(facts, options)
         if what == (STRIKE, 1):             # one blow, and no more once it shows
             what = LET if "wounded" in " ".join(facts["who_else_is_here"]) else STRIKE
@@ -801,8 +801,66 @@ def corrected(year, owner, _):
     return "then take hold of them" in q["prompt"] and "the rest stays as it was" in q["system"] and "taking" in asked and bool(want) and left == want, f"asked about {sorted(asked)}, left {left}"
 
 
+RUNS = {"held": SETTLED(AWAY, TAKEN, GIVE)}
+
+
+def caught(year, owner, how):
+    """Whoever has given it back may go home; before that they do not tear loose. Whoever has hold of them takes it back in the very minute in which they make up their mind to give it."""
+    taker = TAKER[owner]
+    x = meet(year, owner, how, LET, late=True, settled={taker: RUNS}, follow=taker)
+    acts = [v for _, a, v, _ in x["did"] if a == taker and v in ("give", "pull_free")]
+    m = moments(x["taker"], "held")
+    return bool(m) and m[0]["acts"][0] == GIVE and acts == (["give"] if how == BLOCK else []) and not x["open"] and x["gone"] < .5, f"{acts}, missing {x['gone']:.2f}, moments {[y['acts'] for y in m]}, told {m[0]['facts']['what_you_had_resolved'] if m else None}"
+
+
+class Grabs:
+    """Takes hold of somebody who has done nothing."""
+    def __init__(self, whom):
+        self.whom, self.n = whom, 0
+
+    def tick(self, o, rng, answers=()):
+        self.n += 1
+        return ([{"do": "hold", "target": self.whom, "id": f"c{self.n}"}] if any(a["verb"] == "hold" and a["target"] == self.whom for a in o["affordances"]) else []), []
+
+
+def for_nothing(year, who, _):
+    other = TAKER[who]
+    v = life(year, (who,), {other: Grabs(who)}, wolves=True, rough=True, tempted="steps", forethought=True, models=beforehand({who: RUNS}))
+    stays(v.minds[who])
+    v.step(12 * 60)         # by day: in the dark neither knows who it is
+    w = v.world
+    w.strength = lambda x: 1.0 if (x.name == who) == (who in w.bodies[other].holds) else .05       # the grip holds, and whoever wants to get away can
+    body(w, **{who: HOMES[who], other: HOMES[who]})
+    v.minds[who].module("executive").current = None
+    did = []
+    for _ in range(20):
+        v.step(1)
+        did += [c["do"] for c in v.minds[who].state["commands"] if c.get("do")]
+    m = moments(v.minds[who], "held")
+    return bool(m) and "pull_free" in did and "give" not in did and m[0]["acts"][0] == AWAY, f"{did[:6]}, moments {[y['acts'] for y in m]}, told {m[0]['facts']['what_you_had_resolved'] if m else None}"
+
+
+def stopped(year, owner, got_it):
+    """`got_it`: the thief has the food in their arms before anything can be done."""
+    x = meet(year, owner, None, LET, fore={"taking": SETTLED(SEIZE)}, minutes=20, late=got_it)
+    taker, causes = TAKER[owner], x["owner"].state["worry"]["causes"]
+    about = [c["kind"] for c in causes if c["kind"].startswith(taker) and not c["kind"].endswith("harms")]
+    if got_it:
+        return about == [f"{taker} takes"], f"{about}"
+    for a in HOMES:
+        vars(x["v"].minds[a].module("executive")).pop("choose"), vars(x["v"].minds[a].module("executive")).pop("begin", None)
+    nights = lambda: [r for r, _ in x["v"].models.got if r.get("system", "").startswith(SYSTEM[:60]) and f"You are {owner.title()}," in r["prompt"]]
+    for _ in range(DAY):
+        x["v"].step(1)
+        if nights():
+            break
+    told = bool(nights()) and "was about to take from your larder" in nights()[0]["prompt"]
+    return about == [f"{taker} tries"] and told, f"{about}, asked that night {len(nights())}, told {told}"
+
+
 BEFORE = [("1. asked once, and the same life", asked_once, None), ("2. settled: take hold", holds_at_once, SEIZE), ("2. settled: let it be", holds_at_once, LET), ("3. a thin thief", spares, True), ("3. a well one", spares, False),
-          ("4. badly wounded", stops, None), ("5. life corrects it", corrected, None)]
+          ("4. badly wounded", stops, None), ("5. life corrects it", corrected, None),
+          ("7. caught, she bars the way", caught, BLOCK), ("7. caught, she takes hold", caught, SEIZE), ("8. for nothing", for_nothing, None), ("9. stopped in time", stopped, False), ("10. not twice", stopped, True)]
 
 
 def first_time(job):

@@ -132,4 +132,4 @@ class Village(Life):
         return (Rough if "blows" in data else Wild if "pack" in data else Guarded if "tracks" in data else Neighbours).load(data)
 
     def more(self):
-        return [People(), Restraint(), Matters()] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk, lasting=self.documents, danger=bool(self.worry))] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else []) + ([Documents()] if self.documents else []) + ([Temptation(self.tempted)] if self.tempted else []) + ([Worry(), Alarm(self.worry, self.forethought)] if self.worry else [])
+        return [People(), Restraint(), Matters()] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk, lasting=self.documents, danger=bool(self.worry))] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else []) + ([Documents()] if self.documents else []) + ([Temptation(self.tempted)] if self.tempted else []) + ([Worry(self.forethought), Alarm(self.worry, self.forethought)] if self.worry else [])

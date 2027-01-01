@@ -6,8 +6,9 @@ profile names under "guard"). The planner and the night are told of it, and what
 Published: state["worry"] = {"level": 0 to 1, "n": how often something of one's own raised it, "causes": [{"when", "kind", "text", "much", "own"}]}
            state["cares"] = goals of its own (Goals reads them)
 """
+from agreed import granted
 from mind import PERSON, Module
-from people import how_long_ago, near
+from people import how_long_ago, near, uses_up
 
 NOT_THEMSELVES = (PERSON, "somebody", "tracks")     # kinds of things that are not in `paths` and no animals either
 
@@ -36,14 +37,32 @@ def strangers(percept):
     return unknown_here(percept)[len(away(percept)):]
 
 
+def takers(state, percept):
+    """Who is taking or using up what is one's own right now, without leave: [(who, thing)]."""
+    nature, lets = percept["nature"], (state.get("agreed") or {}).get("lets", {})
+    out = []
+    for n, x in sorted(percept["seen"].items()):
+        if x["kind"] != PERSON or x["minutes"] != 0 or n in nature.temperament.get("with", ()):
+            continue
+        verb, _, thing = str(x.get("state", {}).get("doing", "")).partition(", ")
+        if thing in nature.temperament.get("mine", ()) and uses_up(nature, verb.replace(" ", "_")) and not granted(lets, thing, n):
+            out.append((n, thing))
+    return out
+
+
 class Worry(Module):
     name = "worry"
     HALF = 2 * 1440         # minutes in which it halves
     AGAIN = 360             # the same kind of thing counts once in so long
     ACTS = 0.15             # from here on one sees to the door
     FORGET = 0.02
+    LEFT_OFF = 3            # minutes: what somebody took is known a moment after they have done it
 
-    def __init__(self):
+    tries = False           # whether somebody who was stopped in time counts as well
+
+    def __init__(self, tries=False):
+        if tries:
+            self.tries, self.at = True, {}          # who -> [which thing, when last seen at it]
         self.clock, self.n, self.lost, self.warned = 0, 0, 0, 0
         self.causes = []        # {"when", "kind", "text", "much", "own"}
 
@@ -74,6 +93,8 @@ class Worry(Module):
                 self.raise_(f"{d['who']} takes", .2, d["text"])
             elif d["how"] == "harmed me" and nature.verbs.get(d["did"], {}).get("harms"):
                 self.raise_(f"{d['who']} harms", .4 if d["did"] == "strike" else .2, d["text"])
+        if self.tries:
+            self.attempts(state, percept)
         beasts = creatures(percept)
         for e in percept["events"]:
             if e["type"] == "noise" and (e.get("thing") in beasts or home and e.get("thing") in mine):
@@ -92,6 +113,17 @@ class Worry(Module):
             level *= 1 - self.now(c)
         level = round(1 - level, 3)
         return {"worry": {"level": level, "n": self.n, "causes": [{k: c[k] for k in ("when", "kind", "text", "much", "own")} for c in self.causes[-6:]]}, "cares": self.cares(level, profile, state, percept)}
+
+    def attempts(self, state, percept):
+        for d in state.get("dealt", ()):
+            if d["how"] == "used me":           # they got it: that is counted above
+                self.at.pop(d["who"], None)
+        for who, thing in takers(state, percept):
+            self.at[who] = [thing, self.clock]
+        for who, (thing, when) in list(self.at.items()):
+            if self.clock - when >= self.LEFT_OFF:
+                del self.at[who]
+                self.raise_(f"{who} tries", .15, f"{who} was about to take from your {thing} without having asked you, and as far as you saw got nothing")
 
     def now(self, c):
         return c["much"] * .5 ** ((self.clock - c["when"]) / self.HALF)

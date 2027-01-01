@@ -1,13 +1,13 @@
 """Worry, resolves and the fast moment (worry.py, alarm.py). No model is called."""
 import copy
 
-from alarm import AWAY, BLEEDS, CALL, CAN, GO, KEEP, LET, NEEDY, NOTHING, OPEN, SYSTEM, WATCH, Alarm, tell_resolve
+from alarm import AWAY, BLEEDS, CALL, CAN, GO, KEEP, LET, NEEDY, NOTHING, OPEN, SYSTEM, TAKEN, WATCH, Alarm, tell_resolve
 from heed import DANGER, form, questions
 from hamlet import DAY
 from safety_check import SEIZE, SETTLED, beforehand, NIGHT, RESOLVES, Comes, Out, at_home, body as put, fixed, life, models, moment, night, stays
 from village import among
 from wolves import WOLVES
-from worry import Worry, tell_worry
+from worry import Worry, takers, tell_worry
 
 
 def test_worry_fades_and_the_same_thing_does_not_pile_up():
@@ -254,6 +254,35 @@ def test_what_was_settled_beforehand_is_kept_when_a_night_is_not_asked_about_it(
     assert {k: n for k, n in vars(v.minds["ada"].nature).items() if isinstance(n, bool)} == {k: n for k, n in vars(b.minds["ada"].nature).items() if isinstance(n, bool)}       # switches set on a nature were lost once
     v.step(100), b.step(100)
     assert b.minds["ada"].module("alarm").forethought and v.log == b.log and len(b.minds["ada"].module("alarm").nights) == 2
+
+
+def test_an_attempt_worries_only_without_leave_and_not_beside_the_theft_itself():
+    v, mind, w = at_home()
+    nature = mind.nature
+    percept = {"nature": nature, "seen": {"tomas": {"kind": "person", "minutes": 0, "state": {"doing": "take out, larder"}}}}
+    gone = {"nature": nature, "seen": {}}
+    def after(state, dealt=()):
+        x = Worry(tries=True)
+        x.clock = 10
+        x.attempts(state, percept)
+        x.clock = 12
+        x.attempts({**state, "dealt": dealt}, gone)
+        assert not x.causes             # it may still turn out that they got something
+        x.clock = 13
+        x.attempts(state, gone)
+        return [c["kind"] for c in x.causes]
+    assert after({}) == ["tomas tries"] and after({}, [{"how": "used me", "who": "tomas"}]) == []
+    assert takers({}, percept) == [("tomas", "larder")]
+    nature.temperament = {**nature.temperament, "with": ["tomas"]}
+    assert after({}) == [] and "tries" not in vars(Worry()) and "at" not in vars(Worry())
+
+
+def test_being_caught_is_an_exception_for_being_held_and_for_nothing_else():
+    v = life(3, wolves=True, rough=True, forethought=True, models=beforehand({}))
+    v.step(40)
+    r = next(r for r, _ in v.models.got if r.get("system", "").startswith("Nothing of the kind"))
+    ifs = {w: x["properties"]["unless"]["items"]["properties"]["if"]["enum"] for w, x in r["schema"]["properties"]["resolves"]["properties"].items()}
+    assert [w for w, e in ifs.items() if TAKEN in e] == ["held"]
 
 
 if __name__ == "__main__":
