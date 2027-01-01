@@ -72,6 +72,8 @@ class Worry(Module):
         for d in state.get("dealt", ()):
             if d["how"] == "used me" and not d.get("leave") and d["who"] not in profile.get("with", ()):
                 self.raise_(f"{d['who']} takes", .2, d["text"])
+            elif d["how"] == "harmed me" and nature.verbs.get(d["did"], {}).get("harms"):
+                self.raise_(f"{d['who']} harms", .4 if d["did"] == "strike" else .2, d["text"])
         beasts = creatures(percept)
         for e in percept["events"]:
             if e["type"] == "noise" and (e.get("thing") in beasts or home and e.get("thing") in mine):

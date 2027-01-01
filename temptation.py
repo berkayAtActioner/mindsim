@@ -225,7 +225,7 @@ class Temptation(Module):
     def stands(self, who, state):
         """What there is between the two that could change such an answer. Small talk does not."""
         lines = state.get("documents", {}).get(who, {"lines": {}})["lines"]
-        return [i for i, x in lines.items() if x["section"] == "stand"] + [d["id"] for d in self.dealings(who, state) if d["how"] in ("used me", "helped me") and self.clock - d["when"] <= self.HOLDS]
+        return [i for i, x in lines.items() if x["section"] == "stand"] + [d["id"] for d in self.dealings(who, state) if d["how"] in ("used me", "helped me", "harmed me") and self.clock - d["when"] <= self.HOLDS]
 
     @staticmethod
     def said_since(who, state, since):
@@ -357,7 +357,7 @@ class Temptation(Module):
             self.using = None
             now = amounts(x["thing"])
             gone = {k: round(x["before"][k] - v, 2) for k, v in now.items() if k in x["before"] and x["before"][k] - v > 0.005}
-            if end != "action_rejected" and not x["leave"] and (gone or end == "action_done" or x["minutes"] > 2):
+            if end != "action_rejected" and not x["leave"] and (gone or end == "action_done" or x["minutes"] > 2 and not nature.verbs[x["verb"]].get("takes")):
                 load = self.load(x["kind"], nature)
                 out.append({"do": "taken", "with": x["who"], "thing": x["thing"], "load": load, "seen": any(x["saw"]), "much": max(gone.values(), default=0.0),
                             "a_day": nature.temperament.get("a_day_uses", {}).get(load), "what": f"{load} from {x['thing']}" if load else f"the use of {x['thing']}"})

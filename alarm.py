@@ -15,24 +15,31 @@ import json
 from agreed import granted
 from mind import PERSON, Module
 from models import claude_request, jev_request
-from people import how_long_ago, near, uses_up
+from people import how_long_ago, near, tell_people, tell_taken, uses_up
 from temptation import Temptation
 from worry import at_home, creatures, strangers, tell_worry
 
 LET, WATCH, KEEP, OPEN, GO, AWAY = "let it be", "watch", "keep them out", "open", "go at them", "get away"
+BLOCK, SEIZE, STRIKE, GIVE = "bar their way", "take hold of them", "strike them", "give it back"       # only where people can lay hands on each other (struggle.py)
 ACTS = {LET: "They pay it no more heed, and go on with what they were doing or go back to sleep.",
         WATCH: "They stay up and on their guard where they are, and do nothing else for now.",
         KEEP: "They shut the way in.",
         OPEN: "They open to whoever is there.",
         GO: "They go at them to drive them off.",
         AWAY: "They leave at once and stay away for a while."}
+HANDS = {BLOCK: "They stand in the doorway so that nobody gets out past them without pushing, and lay no hand on anybody.",
+         SEIZE: "They take hold of them, take back what is their own, and let go again. The other may pull free or strike.",
+         STRIKE: "They strike them. A blow wounds, a wound takes days to heal, and the other may strike back.",
+         GIVE: "They hand over what they carry."}
+HELD = {LET: "They stay as they are and do not resist.", AWAY: "They pull free or push past if they must, leave at once and stay away for a while."}        # what these two mean to somebody who is held
 WHENS = {"noise": "a noise at your own door or things, and you do not see who or what makes it", "somebody": "somebody is at your home and you cannot make out who", "taking": "somebody you know takes or uses what is yours before your eyes, without leave"}
+HELD_IS = "somebody takes hold of you, does not let you out, or strikes you"
 CAN = {"noise": (LET, WATCH, KEEP, OPEN, AWAY), "somebody": (LET, WATCH, KEEP, AWAY), "taking": (LET, WATCH, AWAY)}       # an animal: all but shutting it out, for it is here
 WITH_ANIMALS, NOTHING = (LET, WATCH, GO, AWAY), "nothing settled"
 # When a resolve no longer holds. The night chooses which and what then; code only looks whether it is so. Jev passed over such a condition when it stood in a sentence.
 WOUNDED, HURT, BROKEN, LITTLE = "badly wounded", "hurt", "broken in", "little food"
 EXCEPT = {WOUNDED: "you are badly wounded", HURT: "they have hurt you this time", BROKEN: "they have forced their way in", LITTLE: "little food is left"}
-WORDS = {"noise": "Who is there?", "somebody": "Who is there?", "taking": "Leave that alone!"}
+WORDS = {"noise": "Who is there?", "somebody": "Who is there?", "taking": "Leave that alone!", "held": "Let me go!"}
 
 QUESTION = "The person who is called `you` in the facts must act within the minute. What does this person do, being who they are, in the state they are in, and with what they had resolved for such a case?"
 CALL = {"type": "noul", "instructions": "Does this person call out in this moment, so that whoever is near hears it?",
@@ -64,7 +71,11 @@ class Alarm(Module):
     MINUTES = 30
     ANEW = 4 * 1440         # minutes before the night looks again at more of the same
 
+    hands = False           # can people lay hands on each other in this world?
+
     def __init__(self, ask="steps"):
+        self.took = {}          # who -> {"when", "thing", "what"}: what was taken before one's eyes, and may still be in their arms
+        self.harmed = None      # {"by", "text", "when"}: who last laid hands on one
         if ask not in ("steps", "code"):
             raise ValueError(ask)
         self.ask = ask          # "code": what was resolved is done to the letter, and without a resolve it is let be
@@ -86,6 +97,7 @@ class Alarm(Module):
     def step(self, state, percept, rng):
         nature, thoughts = percept["nature"], []
         self.clock += nature.tick_minutes
+        self.hands = "hold" in nature.verbs
         if self.resolves is None:
             self.resolves = [{"call": False, "so": "", "minute": 0, "unless": [], **r} for r in nature.temperament.get("resolves", ())]
         for a in percept["answers"]:
@@ -119,6 +131,10 @@ class Alarm(Module):
                 self.met.append(beasts[0])
             return {"kind": "animal", "name": beasts[0], "text": self.heard["text"] if self.heard and self.heard["thing"] == beasts[0] else f"{beasts[0]} are here"}
         home = at_home(percept)
+        if self.hands:
+            self.see_hands(state, percept)
+            if (x := (self.still_has(percept) if home else None) or self.held(percept)):
+                return x
         near_by = self.heard and self.heard["thing"] in mine and self.clock - self.heard["when"] <= self.HOLDS
         if home and near_by and any(percept["nature"].verbs[a["verb"]].get("opens") and a["target"] == self.heard["thing"] for a in percept["affordances"]):
             return {"kind": "noise", "name": self.heard["thing"], "text": self.heard["text"]}       # the way in is still shut: whoever it is stands outside
@@ -129,6 +145,34 @@ class Alarm(Module):
         if home and (who := self.taking(state, percept)):
             return who
         return None
+
+    FRESH = 3               # minutes for which a blow or a grip is still what one has to do with
+    GRAB = 15               # and for which what was taken is asked back on the spot
+
+    def see_hands(self, state, percept):
+        """Who took what before one's eyes, and who laid hands on one."""
+        nature, lets, mine = percept["nature"], (state.get("agreed") or {}).get("lets", {}), percept["nature"].temperament.get("mine", ())
+        for e in percept["events"]:
+            by = e.get("by")
+            if e["type"] != "saw" or not by:
+                continue
+            if e.get("target") == "you" and nature.verbs.get(e["did"], {}).get("harms"):
+                self.harmed = {"by": by, "text": e["text"], "when": self.clock}
+            elif e.get("target") in mine and uses_up(nature, e["did"]) and e.get("what") and not granted(lets, e["target"], by, e["what"]) and by not in nature.temperament.get("with", ()):
+                self.took[by] = {"when": self.clock, "thing": e["target"], "what": e["what"]}
+        self.took = {n: x for n, x in self.took.items() if self.clock - x["when"] <= self.GRAB}
+
+    def still_has(self, percept):
+        for n, x in sorted(self.took.items()):
+            if (y := percept["seen"].get(n)) and y["kind"] == PERSON and y["minutes"] == 0 and y["state"].get("carrying") == x["what"]:
+                return {"kind": "taking", "name": n, "text": f"{n} has taken {x['what']} out of your {x['thing']} without having asked you, and is still here with it"}
+
+    def held(self, percept):
+        by, h = percept["senses"].get("held_by"), self.harmed
+        if by:
+            return {"kind": "held", "name": by, "text": h["text"] if h and h["by"] == by and self.clock - h["when"] <= self.FRESH and "struck" in h["text"] else f"{by} holds you, and you cannot leave"}
+        if h and self.clock - h["when"] <= self.FRESH and percept["seen"].get(h["by"], {}).get("minutes") == 0:
+            return {"kind": "held", "name": h["by"], "text": h["text"]}
 
     @staticmethod
     def taking(state, percept):
@@ -145,7 +189,7 @@ class Alarm(Module):
         """What happens while it lasts, for the record of how it went."""
         m = self.moment
         if m:
-            m["events"] += [e["text"] for e in percept["events"] if e["type"] in ("noise", "hurt") and e["text"] not in m["events"]]
+            m["events"] += [e["text"] for e in percept["events"] if (e["type"] in ("noise", "hurt") or self.hands and (e["type"] == "saw" or e["type"] == "action_done" and percept["nature"].verbs.get((self.act["do"] or [None])[0], {}).get("harms"))) and e["text"] not in m["events"]]
             m["wounds"] += sum(e["type"] == "hurt" for e in percept["events"])
             if m["deed"] is None and any(c.get("do") for c in state.get("commands", ())) and self.act["on"] and self.act["do"] and m["did"]:
                 m["deed"] = self.clock - 1
@@ -169,7 +213,8 @@ class Alarm(Module):
         """If this changes, it is a new question."""
         worst = max((percept["deficit"][k] for k in percept["nature"].vital), default=0.0)
         r = self.holding(x)
-        return [x["kind"], x["name"], x["text"] if x["kind"] != "taking" else "", self.moment["wounds"] if self.moment else 0, worst >= .6, percept["senses"].get("wound"), *([r["because"]] if r and r.get("because") else [])]
+        return [x["kind"], x["name"], x["text"] if x["kind"] != "taking" else "", self.moment["wounds"] if self.moment else 0, worst >= .6, percept["senses"].get("wound"), *([r["because"]] if r and r.get("because") else []),
+                *([looks] if self.hands and (looks := percept["seen"].get(x["name"], {}).get("state", {}).get("looks")) else [])]       # whoever sees that they have hurt somebody thinks again before the next blow
 
     def go_on(self, x, state, percept, thoughts):
         story = []
@@ -199,6 +244,8 @@ class Alarm(Module):
             self.asking = {"id": f"q{self.count}", "minute": self.clock}
             thoughts.append({"id": f"q{self.count}", "cost_ticks": percept["nature"].ticks(1 / 60), "model": "jev", "request": jev_request(m["facts"], {
                 "action": {"type": "choice", "instructions": QUESTION, "criteria": {k: o["text"] for k, o in options.items()}}, "call": CALL})})
+        elif self.hands and m["did"] in options and m["did"] != LET:
+            self.set(options[m["did"]]["do"])               # the next step of the same deed: hold, take it back, let go
 
     def options(self, x, percept):
         """What can be done here now: {act: {"do", "text"}}."""
@@ -211,10 +258,35 @@ class Alarm(Module):
                 out[what] = {"do": [a["verb"], t], "text": f"{ACTS[what]} ({how['text']})"}
         if OPEN in out and KEEP not in out and (self.holding(x) or {}).get("do") == KEEP:
             out[KEEP] = {"do": ["wait", None], "text": "They keep the way in shut, as it is, and stay on their guard."}
+        if self.hands:
+            self.with_hands(x, percept, out)
         if to := self.refuge(percept):
             far = percept["paths"][to]
-            out[AWAY] = {"do": ["go_to", to], "text": f"{ACTS[AWAY]} (the nearest roof is {far:.0f} minutes away, {'your own' if to in mine else 'not your own'})"}
+            out[AWAY] = {"do": next((["pull_free", a["target"]] for a in percept["affordances"] if a["verb"] == "pull_free"), ["go_to", to]), "text": f"{(HELD if x['kind'] == 'held' else ACTS)[AWAY]} (the nearest roof is {far:.0f} minutes away, {'your own' if to in mine else 'not your own'})"}
         return out
+
+    def with_hands(self, x, percept, out):
+        can = {(a["verb"], a["target"]) for a in percept["affordances"]}
+        mine, who = percept["nature"].temperament.get("mine", ()), x["name"]
+        if x["kind"] == "held":
+            del out[WATCH]
+            out[LET]["text"] = HELD[LET]
+            if ("give", who) in can:
+                out[GIVE] = {"do": ["give", who], "text": f"{HANDS[GIVE]} ({percept['senses']['carrying']})"}
+        elif x["kind"] in ("taking", "somebody"):
+            if door := next((t for v, t in sorted(can, key=str) if v == "block" and t in mine), None):
+                out[BLOCK] = {"do": ["block", door], "text": HANDS[BLOCK]}
+            step = next(([v, who] for v in ("take_from", "hold") if (v, who) in can), ["wait", None] if ("let_go", who) in can else None)
+            if step:
+                out[SEIZE] = {"do": step, "text": HANDS[SEIZE]}
+        if x["kind"] in ("held", "taking", "somebody") and ("strike", who) in can:
+            out[STRIKE] = {"do": ["strike", who], "text": HANDS[STRIKE]}
+
+    def possible(self, when):
+        """What can be settled for such a case."""
+        if when == "held":
+            return LET, GIVE, AWAY, STRIKE
+        return (*CAN[when], *((BLOCK, SEIZE, STRIKE) if self.hands and when in ("somebody", "taking") else ())) if when in CAN else WITH_ANIMALS
 
     @staticmethod
     def refuge(percept):
@@ -302,16 +374,24 @@ class Alarm(Module):
     def facts(self, x, options, state, percept):
         nature, seen, m = percept["nature"], percept["seen"], self.moment
         look = lambda t: self.look(nature, t, seen[t])
-        people = [f"{n}, {'asleep' if y['state'].get('asleep') else y['state'].get('doing', 'here')}, looking {y['state'].get('looks', 'as usual')}" for n, y in sorted(seen.items()) if y["kind"] == PERSON]
+        people = [f"{n}, {'asleep' if y['state'].get('asleep') else y['state'].get('doing', 'here')}, looking {y['state'].get('looks', 'as usual')}" + (f", carrying {y['state'].get('carrying', 'nothing')}" if self.hands else "") for n, y in sorted(seen.items()) if y["kind"] == PERSON]
         name = x["name"] if x["kind"] == "animal" else x["kind"]
         return {**self.self_(nature), "just_now": x["text"], "how_long": how_long_ago(self.clock - m["minute"]), **({"since_it_began": list(m["events"])} if len(m["events"]) > 1 else {}),
                 **({"what_you_have_done_so_far": f"{', then '.join(m['acts'])}, and now things have changed or ten minutes have passed"} if m["did"] else {}),
                 "now": "; ".join(k if v is True else f"not {k}" if v is False else f"{k}: {v}" for k, v in sorted(percept["senses"].items()) if isinstance(v, (bool, str)) and k != "arms_full"),
                 "your_body_0_to_100": {k: f"{100 * (1 - nature.concerns[k].deficit(v)):.0f}" + " (you die at 0)" * (k in nature.vital) for k, v in percept["body"].items()},
                 **({"what_you_know_of_it": about} if (about := nature.temperament.get("about", {}).get(name)) else {}),
-                "who_else_is_here": people or ["nobody you know of"], "what_is_here": [look(t) for t in near(percept)],
+                **(self.between(x["name"], state) if self.hands else {}), "who_else_is_here": people or ["nobody you know of"], "what_is_here": [look(t) for t in near(percept)],
                 "what_you_had_resolved": [tell_resolve({**r, "unless": []}, self.clock)] if (r := self.holding(x)) else ["nothing"],
                 "how_it_went_before": self.before(name) or ["it is the first time"]}
+
+    def between(self, who, state):
+        """Somebody one knows is not anybody."""
+        mine = {**{k: state[k] for k in ("documents", "impressions", "settled") if k in state}, "people": {who: state["people"][who]} if who in state.get("people", {}) else {},
+                "matters": [m for m in state.get("matters", ()) if m["with"] == who and m["kind"] != "taken by me"]}
+        took = [tell_taken(m, self.clock) for m in state.get("matters", ()) if m["with"] == who and m["kind"] == "taken by me"]
+        lines = [l.strip(" -") for l in tell_people(mine, self.clock, last=5, sections=("think", "stand", "open"))]
+        return {**({"what_you_took_from_them_without_leave": took} if took else {}), **({"what_is_between_you": lines} if lines else {})}
 
     def before(self, name=None):
         was = []
@@ -335,7 +415,7 @@ class Alarm(Module):
 
     def think(self, worry, state, percept):
         nature = percept["nature"]
-        whens = [*WHENS, *self.met]
+        whens = [*WHENS, *(["held"] if any(h["kind"] == "held" for h in self.history) else []), *self.met]
         hurt = any(h["wounds"] for h in self.history if h["minute"] > self.looked)
         tier = "opus" if hurt or worry["level"] >= self.GRAVE else "sonnet"
         self.looked, self.covered = self.clock, self.now
@@ -347,9 +427,9 @@ class Alarm(Module):
         facts = {**self.self_(nature), **({"what_you_know": about} if about else {}), "how_safe_you_feel": tell_worry(worry, self.clock), "how_it_went_the_last_times": self.before() or ["you did not see it happen"],
                  "your_body_0_to_100": {k: round(100 * (1 - nature.concerns[k].deficit(v))) for k, v in percept["body"].items()}, **({"wound": percept["senses"]["wound"]} if "wound" in percept["senses"] else {}),
                  "what_is_yours": own, "what_you_had_resolved": [tell_resolve(r, self.clock) for r in self.resolves] or ["nothing"]}
-        can = {w: [*CAN.get(w, WITH_ANIMALS), NOTHING] for w in whens}
-        cases = "\n".join(f"- {w}: {WHENS.get(w, f'{w} are where you are')}. Possible: {', '.join(can[w])}" for w in whens)
-        acts = "\n".join(f"- {k}: {v}" for k, v in ACTS.items())
+        can = {w: [*self.possible(w), NOTHING] for w in whens}
+        cases = "\n".join(f"- {w}: {HELD_IS if w == 'held' else WHENS.get(w, f'{w} are where you are')}. Possible: {', '.join(can[w])}" for w in whens)
+        acts = "\n".join(f"- {k}: {v}" for k, v in {**ACTS, **(HANDS if self.hands else {})}.items() if k != GIVE or "held" in whens)
         ifs = {w: [e for e in EXCEPT if e != BROKEN or w in ("noise", "somebody")] for w in whens}
         other = lambda w: {"type": "object", "additionalProperties": False, "required": ["if", "do", "call", "so"], "properties": {
             "if": {"type": "string", "enum": ifs[w]}, "do": {"type": "string", "enum": can[w][:-1]}, "call": {"type": "boolean"}, "so": {"type": "string", "description": "one sentence"}}}
@@ -369,11 +449,11 @@ class Alarm(Module):
         for w, r in answer["resolves"].items():
             if r.get("do") == NOTHING:
                 continue
-            if w not in x["whens"] or r.get("do") not in CAN.get(w, WITH_ANIMALS):
+            if w not in x["whens"] or r.get("do") not in self.possible(w):
                 refused.append({w: r})
                 continue
             new.append({"when": w, "do": r["do"], "call": bool(r.get("call")), "so": self.short(r), "minute": self.clock,
-                        "unless": [{"if": u["if"], "do": u["do"], "call": bool(u.get("call")), "so": self.short(u)} for u in r.get("unless", ()) if u.get("if") in EXCEPT and u.get("do") in CAN.get(w, WITH_ANIMALS)][:2]})
+                        "unless": [{"if": u["if"], "do": u["do"], "call": bool(u.get("call")), "so": self.short(u)} for u in r.get("unless", ()) if u.get("if") in EXCEPT and u.get("do") in self.possible(w)][:2]})
         self.resolves = new
         self.nights.append({"minute": x["minute"], "tier": x["tier"], "why": answer["why"], "resolves": new, "refused": refused})
 

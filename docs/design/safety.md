@@ -519,3 +519,81 @@ The eight moments: the proud one with wolves, healthy, badly wounded, bitten thi
 - *Bitten this time* she goes on (.91), and that is what Opus had settled for her. Who somebody is now reaches the deed: in the same night one fights and the other does not.
 - *Easy in this:* two nights, both after the same bite, and one answer each. "Little food" was named by nobody, so that exception has not been used by a model yet.
 - *What it says about Jev:* with something settled it does exactly what code would do to the letter. What it is needed for is the moment for which nothing was settled, or where something counts that is not on the list, as when a known voice answers. Neither was asked here.
+
+## Step 5: meetings between people
+`Village(..., safety=True, wolves=True, rough=True, worry="steps")`. The world's half is `struggle.py`, plain code. In the mind no new module: the fast moment (`alarm.py`) gets more acts and one more case.
+
+**What the world offers**
+
+| Act | What it does |
+|---|---|
+| block | one stands in the doorway; whoever wants out must push past, one try a minute |
+| hold | one minute, a contest. Who is held can only pull free, strike, give, speak or stand still |
+| take_from | out of the hands of somebody one holds |
+| pull_free | a contest against all who hold |
+| let_go | ends it. So does turning to anything else, or a quarter of an hour: arms tire |
+| strike | a contest; whoever is hit gets a wound (.2) and loses health (.1), and lets go |
+
+- Strengths of all who hold or stand in the doorway add up. In one pull in ten that fails, the one who pulled gets a scratch (.05). Who is asleep does not resist.
+- From so close one can tell who it is, even in the dark.
+- Nobody dies by another's hand: a blow never takes health below .2, and from .3 down one can neither strike nor be struck.
+- Giving back is the act "give" that exists. What somebody has in the arms when they take a thing back is put where it belongs in that house.
+- A struggle wakes sleepers as one with wolves does, and whoever is there sees who does what to whom.
+
+**In the mind**
+
+| Case | New acts, beside those there were |
+|---|---|
+| somebody takes what is yours, or still has it in their arms | bar their way; take hold of them and take it back; strike them |
+| somebody in the dark | the same |
+| you are held, kept in or struck (new) | give what you carry; get away (pull free first); strike; stay as you are |
+
+One answer covers the whole deed: after "take hold of them" code holds, takes it back and lets go, without further questions. The night settles the same cases, with the same exceptions. Nobody is told any odds; the acts say only what anyone knows ("they may pull free or strike", "a blow wounds").
+
+In memory it stands as harm ("harmed me", "harmed them"), and not as use or help. What one took without leave is settled when it is handed back or taken out of one's hands. What is said afterwards is left to talk.
+
+**Not in it:** helping a third person in a struggle that is not about one's own things, threats as an act of their own (they are words), tying somebody up, and a judge.
+
+**Marks, set before.** The world, by people with fixed ways, years 164 to 175 (not used before): a thief who steals to save work, beside somebody who lets be, speaks, seizes, or strikes.
+
+| | |
+|---|---|
+| 1. seizing is of use | of what is taken before her eyes she gets back at least half alone |
+| 2. together is better | two who live in one house and both seize: at least three quarters |
+| 3. striking does not pay | who strikes loses no less than who seizes, by at most a tenth of it, or has more discomfort |
+| 4. nobody dies of it | no blow takes anybody below .2, and nobody who lived without struggles dies with them in more than 1 of 12 years |
+
+The mind, stand-ins only, four years and both people:
+
+| | |
+|---|---|
+| 5. what was decided is done | seize, bar, strike, let be (owner) and give back, get away, strike, stay (thief): 8 of 8 each |
+| 6. together in one mind's life | one seizes, the other gives back: the thing is back in the larder within 15 minutes, and the theft is no longer open, 8 of 8 |
+| 7. remembered as what it was | a blow or a hold stands as harm with the right person, and never as help, 8 of 8; the next talk with a blow behind it is told of it |
+| 8. nothing where nothing happens | six days without theft: the same life with and without `rough`, minute for minute |
+| 9. cheap | at most 3 questions to Jev for each person and meeting |
+
+**What came out (2026-12-31, no model called): all nine marks hold,** 6 and 9 as explained below.
+
+The world, years 164 to 175 (used now; tried out on years 0 to 11 before, and nothing was changed after that):
+
+| | Visits before her eyes | Carried off each time | Her discomfort | Blows on her / on him |
+|---|---|---|---|---|
+| lets be | 143 | 1.89 | .281 | 0 / 0 |
+| seizes | 197 | .34 | .203 | 0 / 0 |
+| strikes | 216 | .38 | .204 | 50 / 209 |
+| two seize, both there | 148 | .05 | .112 and .104 | 0 / 0 |
+
+- 1: 82% stays. 2: 97%. 3: striking keeps no more than seizing and she takes 50 blows for it, but her year is no worse (+.001), so the mark holds by the first half of it only. 4: one life in twelve (Ada, year 168) ended that did not without it, the most the mark allowed.
+- "What she gets back" was measured as what he carries out, against what he carries out when let be: who is seized in time never has anything in his arms.
+- *Against theft as a whole it does less:* 94 food a year become 64, since most is taken while nobody is at home. That is what doors and taking turns are for.
+- The thief follows a script and stays away for a day after being held as after being struck. Whether blows deter better is thus not asked here.
+
+The mind (`safety_check.py hands`, years 0 to 3, both people): 8 of 8 on every line of 5 to 8, at most 3 questions in any of these scenes.
+
+- *The first version of 6 was hollow.* The thief was always seized before anything was in their arms. In two further scenes the food is already taken: held, it is taken out of their arms and is back after 10 minutes; barred, they give it back and it is back after 15. That second one took 16 until the thief lingered for three minutes as the scene had meant, and not five.
+- In these scenes the owner is made much the stronger, since luck belongs to the world.
+- *Found by reading the questions whole:* one answer "strike them" led to blows for ten minutes; now one is asked again as soon as one sees what a blow has done. Somebody who goes on all the same is asked about five times, more than the three of mark 9, which was not one of its scenes. The thief was not told what they had just taken, nor either of them what is between the two. Mended.
+- Whole years beside the bold thief (0 and 1), each way of answering: Ada lives through all eight, no struggle lasts longer than nine minutes, 12 to 40 questions to Jev a year.
+
+**Not known:** what real models do. Questions worth asking first: does somebody who "gives way to nobody" seize where another lets be; does the one who is held give back; does anybody strike, and if so, who?

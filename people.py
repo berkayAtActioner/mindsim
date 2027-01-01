@@ -120,7 +120,7 @@ class People(Hands, Module):
         def deal(who, by, verb, target, what, text):
             owner = "me" if target in ("me", *mine) else theirs.get(target) or (target if target in self.met else None)
             touches = owner == "me" if by != "me" else owner == who
-            how = "seen" if not touches else ("used " if uses_up(nature, verb) else "helped ") + ("me" if by != "me" else "them")
+            how = "seen" if not touches else ("used " if uses_up(nature, verb) else "harmed " if nature.verbs.get(verb, {}).get("harms") else "helped ") + ("me" if by != "me" else "them")
             x = {"by": by, "did": verb, "target": target, "what": what, "how": how, "text": text}
             if how == "used me" and agreed.granted(lets, target, who, what) or how == "used them" and target in may and what not in may[target].get("keep", ()):
                 x.update(leave=True, text=f"{text} (as agreed)")
@@ -272,6 +272,11 @@ class Matters(Conditions, Module):
         for m in list(self.open):
             if not self.hangs(m, state, percept, events):
                 self.look(m, state, percept, events)
+        for m in [m for m in self.open if m["kind"] == "taken by me"]:          # from hand to hand, before it was ever put away
+            for d in state.get("dealt", ()):
+                if d["who"] == m["with"] and m["load"] and d["what"] in percept["nature"].will_do([m["load"]]) and (d["by"], d["did"]) in (("me", "give"), (d["who"], "take_from")):
+                    self.settle(m, "given back" if d["by"] == "me" else "taken off you", events)
+                    break
         for m in self.over:
             if m["state"] == "broken" and "did" in (m["needs"] or {}) and self.clock <= m["ended"] + self.LATE and self.met(m, state, percept):
                 self.count_it(m, state)
@@ -399,7 +404,7 @@ class Matters(Conditions, Module):
 
 ENDS = {"kept": "it was done", "kept late": "it was done, but late", "taken back": "it was taken back", "answered": "it was answered",
         "not known": "you do not know whether it was done", "fell away": "nothing came of it, because what it hung on was not done", "said anew": "you agreed on something more exact",
-        "told": "you have told them", "given back": "you have brought it back"}
+        "told": "you have told them", "taken off you": "they took it out of your hands again", "given back": "you have brought it back"}
 
 
 def worth(much, a_day):
@@ -506,7 +511,8 @@ def tell_people(state, clock, last=6, sections=None, ids=False):
         ends = [m["state"] for m in sorted(state.get("settled", ()), key=lambda m: m["ended"]) if not written and m["with"] == name and m["kind"] == "promised me"]
         words = {k: ends.count(k) for k in dict.fromkeys(ends)}
         say = {"helped me": "did something for you or gave you something", "used me": "took or used something of yours",
-               "helped them": "you did something for them", "used them": "you took or used something of theirs"}
+               "helped them": "you did something for them", "used them": "you took or used something of theirs",
+               "harmed me": "laid hands on you or stood in your way", "harmed them": "you laid hands on them or stood in their way"}
         out += [f"  {say[k.split(', ')[0]]}{', as agreed' * (', ' in k)}: {n} times" for k, n in sums.items()]
         if words:
             out.append("  promises to you: " + ", ".join(f"{n} {k}" for k, n in words.items())

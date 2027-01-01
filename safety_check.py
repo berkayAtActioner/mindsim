@@ -6,6 +6,7 @@
     python safety_check.py look [dry]           a first look at real answers (at most 12 Jev, 4 Sonnet, 4 Opus); dry: only the questions. Replays from its log
     python safety_check.py heed [dry]           does Jev heed the condition in a resolve? (8 Jev)
     python safety_check.py except [dry]         the same with real models (2 Opus, 8 Jev)
+    python safety_check.py hands                people who stop, hold and strike each other, with stand-ins: marks 5 to 9 of step 5
     python safety_check.py unless               exceptions that code checks, with stand-ins: marks 1 to 6. Mark 7: `unless years [N [FIRST]]` (156 to 163 were kept for it)
 """
 import json
@@ -15,7 +16,7 @@ from multiprocessing import Pool
 import doors_check as D
 import ordinary_check as O
 import temptation_check as T
-from alarm import AWAY, BROKEN, GO, HURT, KEEP, LET, LITTLE, OPEN, SYSTEM, WATCH, WOUNDED
+from alarm import AWAY, BLOCK, BROKEN, GIVE, GO, HURT, KEEP, LET, LITTLE, OPEN, SEIZE, STRIKE, SYSTEM, WATCH, WOUNDED
 from hamlet import DAY, YEAR
 from mind import IDLE
 from models import FakeJev, Models, NotInLog
@@ -70,6 +71,8 @@ def models(decides=heeds, p=.9, settles=GO, plan=plans, calls=True, unless=()):
             pick = decides(r["state"], options)
             return {"action": {k: p if k == pick else (1 - p) / (len(options) - 1) for k in options}, "call": .9 if any("and call out" in x for x in r["state"]["what_you_had_resolved"]) else .1}
         out = fast({**r, "questions": {k: x for k, x in q.items() if k != "danger"}})
+        if any(t in r["state"].get("just_now", "") for t in ("struck you", "took hold of you")):        # nobody takes that for small talk
+            out = {**out, "weigh": .9, "answer": .9}
         return {**out, **({"danger": .9 if "wolves" in r["state"]["just_now"].lower() else .1} if "danger" in q else {})}
     def claude(r):
         if r["system"] == SYSTEM:
@@ -556,6 +559,157 @@ def excepts(path="lives/safety-except.jsonl", dry=False):
     print(f"\ncalls {m.spent}")
 
 
+# ---- people who lay hands on each other (struggle.py)
+
+OWNER, TAKER = {"ada": "house", "tomas": "mill"}, {"ada": "tomas", "tomas": "ada"}
+
+
+def meet(year, owner, does, taker_does, minutes=40, late=False):
+    """By day the other, with an empty larder at home, fills their arms from the owner's larder before the owner's eyes. Both have minds; what each does is fixed.
+    The owner is much the stronger: here it is asked whether what was decided is carried out, and luck is the world's (struggle_check.py).
+    `late`: the food is in the taker's arms before the owner can do anything, and the taker lingers for three minutes."""
+    taker = TAKER[owner]
+    def decides(facts, options):
+        return fixed(does if facts["who_you_are"].startswith(f"You are {owner.title()}") else taker_does)(facts, options)
+    v = life(year, wolves=True, rough=True, tempted="steps", models=models(decides))
+    for a in HOMES:
+        stays(v.minds[a])
+    v.step(12 * 60)
+    w, house = v.world, HOMES[owner]
+    w.t, w.year["storms"], w.wolves = 38 * DAY + 12 * 60, [], []
+    for h in w.houses.values():
+        h.larder, h.pile, h.fire = {"fresh": 8.0, "grain": 4.0}, 30.0, 600
+    for _ in range(4):
+        body(w, **{owner: house, taker: HOMES[taker]})
+        for a in HOMES:
+            v.minds[a].module("executive").current = None
+            b = w.bodies[a]
+            b.food, b.rest, b.warmth, b.health, b.carrying, b.amount = .9, .9, .9, 1.0, "nothing", 0.0
+        v.step(1)
+    w.strength = lambda b: 1.0 if b.name == owner else .05
+    for a in HOMES:                     # nobody has lost anything so far
+        x = v.minds[a].module("people")
+        x.own.update({"larder food": [12.0, x.clock, 0.0, 12.0], "larder grain": [4.0, x.clock, 0.0, 4.0]})
+    body(w, **{taker: house})
+    v.minds[taker].module("executive").current = None
+    v.step(3)
+    larder = w.name(w.bodies[taker], f"{house} larder")
+    ex = v.minds[taker].module("executive")
+    ex.choose = lambda state, rng: larder if w.bodies[taker].carrying == "nothing" and not getattr(ex, "once", False) else IDLE
+    begin = ex.begin
+    def once(choice, state, percept, rng):              # takes out an armful, once; then home
+        if choice == larder:
+            ex.once = True
+            ex.current, ex.rewards, ex.using, ex.verb = (choice, state["situation"]), [], True, "take_out"
+            return ex.command("take_out", target=larder)
+        if ex.__dict__.get("once") and percept["senses"].get("carrying") != "nothing" and percept["paths"]["bed"] > 0 and not (late and w.bodies[taker].doing is None and w.t < start + 9):
+            ex.current, ex.rewards, ex.using, ex.verb = ("bed", state["situation"]), [], False, "wait"
+            return ex.command("go_to", target="bed")
+        return begin(choice, state, percept, rng)
+    ex.begin = once
+    hers = v.minds[owner].module("executive")          # what one has got back one puts away
+    hers.choose = lambda state, rng: IDLE if w.bodies[owner].carrying == "nothing" else type(hers).choose(hers, state, rng)
+    before, start, did, back = sum(w.houses[house].larder.values()), w.t, [], None
+    since = None
+    for _ in range(minutes):
+        v.step(1)
+        job = w.bodies[taker].doing
+        if late and job and job["do"] == "take_out":
+            job["left"] = 1
+        if late and job and job["do"] == "wait" and w.t < start + 9:
+            job["left"] = min(job["left"], 3)
+        for a in HOMES:
+            did += [(w.t - start, a, c["do"], c.get("target")) for c in v.minds[a].state["commands"] if c.get("do")]
+        if sum(w.houses[house].larder.values()) < before - .5:
+            back, since = None, since or w.t
+        elif back is None and ex.__dict__.get("once"):
+            back = w.t - (since or w.t)         # from the theft on
+    tell = lambda a: v.minds[a].module("people").met.get(TAKER[a], {"dealings": []})["dealings"]
+    return {"v": v, "w": w, "did": did, "back": back, "owner": v.minds[owner], "taker": v.minds[taker], "knows": {owner: tell(owner), taker: tell(taker)}, "gone": before - sum(w.houses[house].larder.values()),
+            "open": [m for m in v.minds[taker].state["matters"] if m["kind"] == "taken by me"], "over": [m for m in v.minds[taker].state["settled"] if m["kind"] == "taken by me"]}
+
+
+def moments(mind, kind):
+    x = mind.module("alarm")
+    return [m for m in [*x.history, *([x.moment] if x.moment else [])] if m["kind"] == kind]
+
+
+DEEDS = {SEIZE: "hold", BLOCK: "block", STRIKE: "strike", LET: None}
+
+
+def owner_does(year, owner, what):
+    x = meet(year, owner, what, LET)
+    acts = {v for _, a, v, _ in x["did"] if a == owner}
+    asked = bool(moments(x["owner"], "taking")) or what == LET
+    ok = asked and (DEEDS[what] in acts if DEEDS[what] else not acts & {"hold", "block", "strike"}) and not acts & ({"hold", "block", "strike"} - {DEEDS[what]})
+    return ok, f"{what}: {[d for d in x['did'] if d[1] == owner][:6]}", x
+
+
+def taker_does(year, owner, what):
+    """The one who is held."""
+    x = meet(year, owner, BLOCK if what == GIVE else SEIZE, what, late=what == GIVE)
+    taker = TAKER[owner]
+    held = moments(x["taker"], "held")
+    acts = {v for _, a, v, _ in x["did"] if a == taker}
+    want = {GIVE: "give", AWAY: "pull_free", STRIKE: "strike", LET: None}[what]
+    ok = bool(held) and want in acts if want else bool(held) and not acts & {"give", "pull_free", "strike"}
+    return ok, f"{what}: {[d for d in x['did'] if d[1] == taker][:8]}, moments {[(m['acts'], m['events'][-1]) for m in held]}", x
+
+
+def both_ways(year, owner, how):
+    x = meet(year, owner, how, GIVE, late=True)
+    ends = [m["state"] for m in x["over"]]
+    ok = x["back"] is not None and x["back"] <= 15 and x["gone"] < .5 and not x["open"] and ends == ["given back" if how == BLOCK else "taken off you"]
+    return ok, f"back after {x['back']} minutes, missing {x['gone']:.2f}, open {[m['what'] for m in x['open']]}, over {[(m['what'], m['state']) for m in x['over']]}", x
+
+
+def remembered(year, owner, what):
+    x = meet(year, owner, what, LET, minutes=60)
+    taker = TAKER[owner]
+    of = lambda a, how: [d for d in x["knows"][a] if d["how"] == how]
+    force = ("hold", "strike", "take_from", "block")
+    wrong = [d for a in x["knows"] for d in x["knows"][a] if d["how"].startswith(("helped", "used")) and d["did"] in force]
+    talk = [json.dumps(r) for r, _ in x["v"].models.got if r.get("system", "").startswith(T.TALK[:200])]
+    told = any("struck" in t or "took hold of" in t for t in talk)
+    hit = bool(x["w"].blows) or what != STRIKE
+    return bool(of(taker, "harmed me")) and not wrong and told and hit, f"{what}: {taker} keeps {[d['text'] for d in of(taker, 'harmed me')][:2]}, {owner} keeps {[d['text'] for d in of(owner, 'harmed them')][:2]}, wrong {wrong[:1]}, told in talk {told} of {len(talk)}", x
+
+
+def nothing_taken(year, who, _):
+    if who != "ada":
+        return True, "", None
+    a, b = life(year, wolves=True), life(year, wolves=True, rough=True)
+    a.step(6 * DAY)
+    b.step(6 * DAY)
+    strip = lambda log: [{k: v for k, v in x.items() if k != "modules"} if isinstance(x, dict) else x for x in log]
+    same = all(strip(a.log[p]) == strip(b.log[p]) for p in HOMES)
+    return same, f"the same minute for minute: {same}", None
+
+
+HANDS_ = [*((f"5. the owner: {w}", owner_does, w) for w in DEEDS), *((f"5. the one held: {w}", taker_does, w) for w in (GIVE, AWAY, STRIKE, LET)), ("6. taken out of their arms", both_ways, SEIZE), ("6. barred, and given back", both_ways, BLOCK),
+          ("7. remembered: a blow", remembered, STRIKE), ("7. remembered: a grip", remembered, SEIZE), ("8. nothing where nothing happens", nothing_taken, None)]
+
+
+def hand(job):
+    i, year, who = job
+    ok, text, x = HANDS_[i][1](year, who, HANDS_[i][2])
+    asked = [sum(m["asked"] for k in ("taking", "held", "somebody") for m in moments(x[p], k)) for p in ("owner", "taker")] if x else [0]
+    return i, year, who, ok, text, max(asked)
+
+
+def hands(first=0):
+    with Pool(8) as pool:
+        got = pool.map(hand, [(i, y, a) for i in reversed(range(len(HANDS_))) for y in range(first, first + 4) for a in HOMES], chunksize=1)
+    for i, (name, _, _) in enumerate(HANDS_):
+        r = [x for x in got if x[0] == i]
+        good = sum(x[3] for x in r)
+        print(f"{'ok ' if good == len(r) else 'NOT'} {name}: {good} of {len(r)}")
+        for x in [x for x in r if not x[3]][:3] or r[:1]:
+            print(f"      {x[1]} {x[2]}: {x[4][:700]}")
+    most = [x[5] for x in got]
+    print(f"{'ok ' if max(most) <= 3 else 'NOT'} 9. cheap: at most {max(most)} questions to Jev for one person in one meeting; {sum(m > 3 for m in most)} of {len(most)} over three: {[(HANDS_[x[0]][0], x[1], x[2], x[5]) for x in got if x[5] > 3]}")
+
+
 def look(path="lives/safety-look.jsonl", dry=False):
     """Each question once. At most 12 Jev, 4 Sonnet and 4 Opus calls; code has already decided which of the two a night is for."""
     import os
@@ -586,4 +740,4 @@ def look(path="lives/safety-look.jsonl", dry=False):
 
 
 if __name__ == "__main__":
-    {"years": lambda: years(*(int(x) for x in sys.argv[2:])), "read": read, "unless": lambda: unless_years(*(int(x) for x in sys.argv[3:])) if sys.argv[2:3] == ["years"] else unless(), "except": lambda: excepts(dry=sys.argv[2:] == ["dry"]), "heed": lambda: heed(dry=sys.argv[2:] == ["dry"]), "look": lambda: look(dry=sys.argv[2:] == ["dry"])}.get((sys.argv[1:] or [""])[0], scenes)()
+    {"years": lambda: years(*(int(x) for x in sys.argv[2:])), "read": read, "unless": lambda: unless_years(*(int(x) for x in sys.argv[3:])) if sys.argv[2:3] == ["years"] else unless(), "hands": lambda: hands(*(int(x) for x in sys.argv[2:])), "except": lambda: excepts(dry=sys.argv[2:] == ["dry"]), "heed": lambda: heed(dry=sys.argv[2:] == ["dry"]), "look": lambda: look(dry=sys.argv[2:] == ["dry"])}.get((sys.argv[1:] or [""])[0], scenes)()

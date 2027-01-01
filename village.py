@@ -11,6 +11,7 @@ from impressions import Impressions
 from neighbours import HOUSES, IN_A_HOUSE, WHERE, Neighbours
 from people import Matters, People, Restraint
 from talk import Talk
+from struggle import Rough
 from wolves import Wild
 from worry import Worry
 from alarm import Alarm
@@ -83,7 +84,7 @@ assert set(IN_A_HOUSE) == {t for t, p in THINGS.items() if p == "house"} == {"be
 class Village(Life):
     World = Neighbours
 
-    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, worry=None, **how):
+    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, **how):
         """`scripts`: who follows one, and which. `listen`: a module that understands words (see people.py).
         `heed`: "steps" judges whether what others say and do matters, by code, Jev and then Sonnet (see heed.py); it tells the planner, so it wants `plans`.
         `talk`: they answer, understand and promise in words (see talk.py), which wants `heed`.
@@ -94,6 +95,9 @@ class Village(Life):
         self.wolves = wolves        # and there are wolves in winter, and wounds (wolves.py); wants `safety`
         if wolves and not safety:
             raise ValueError("wolves need safety")
+        self.rough = rough          # and people can stop, hold and strike each other (struggle.py); wants `wolves`
+        if rough and not wolves:
+            raise ValueError("rough needs wolves")
         if worry and not (safety and heed):
             raise ValueError("worry needs safety and heed")
         self.worry = worry          # "steps": losses and strangers make them worry, and in the moment itself Jev decides, or what they resolved at night (worry.py, alarm.py). "code": that to the letter
@@ -114,14 +118,14 @@ class Village(Life):
         self.log.update({a: [] for a in self.scripts})
 
     def make_world(self, people, year):
-        world = (Wild if self.wolves else Guarded if self.safety else Neighbours)(self.homes, year, self.empty)
+        world = (Rough if self.rough else Wild if self.wolves else Guarded if self.safety else Neighbours)(self.homes, year, self.empty)
         world.shows_grain = self.documents
         return world
 
     @classmethod
     def load_world(cls, data):
-        """Which of the three worlds it was shows in what was saved."""
-        return (Wild if "pack" in data else Guarded if "tracks" in data else Neighbours).load(data)
+        """Which of the four worlds it was shows in what was saved."""
+        return (Rough if "blows" in data else Wild if "pack" in data else Guarded if "tracks" in data else Neighbours).load(data)
 
     def more(self):
         return [People(), Restraint(), Matters()] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk, lasting=self.documents, danger=bool(self.worry))] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else []) + ([Documents()] if self.documents else []) + ([Temptation(self.tempted)] if self.tempted else []) + ([Worry(), Alarm(self.worry)] if self.worry else [])

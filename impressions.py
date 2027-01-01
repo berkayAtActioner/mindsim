@@ -67,7 +67,7 @@ class Impressions(Module):
             if d["id"] in deeds:            # told with the promise that it kept: one thing between two people counts once
                 continue
             how, theirs = d["how"], d["by"] == who
-            weight = {"used me": 3, "helped me": 2, "helped them": .5, "used them": .5, "seen": 0}.get(how, 2 if d.get("claim") else .2 if theirs else 0)
+            weight = {"used me": 3, "harmed me": 3, "harmed them": 2, "helped me": 2, "helped them": .5, "used them": .5, "seen": 0}.get(how, 2 if d.get("claim") else .2 if theirs else 0)
             beside = f" (you have only their word for it{'; you knew then: ' + d['beside'] if d.get('beside') else ''})" if d.get("claim") else ""
             weight = .5 if d.get("leave") else weight
             out.append((d["id"], d["when"], weight, how == "used me" and not d.get("leave"), d["by"], how == "said", tell_deal(d) + beside))
