@@ -312,6 +312,40 @@ What I expect:
 5. Nothing that is for spring can be seen to be *kept*, since the life ends with winter.
 6. New faults in what nobody has promised yet.
 
+### What came of it (2027-01-01; `lives/two-minds-94-exact.txt`)
+121 Sonnet, 18 Opus and 93 Jev calls, the whole winter, both alive. 53 sentences.
+
+| | in silence | second winter | this one |
+|---|---|---|---|
+| discomfort, Ada | .105 | .261 | .166 |
+| discomfort, Tomas | .067 | .087 | .091 |
+| worse than silence, on average | | .088 | .043 (mark 5 allows .04) |
+| Ada on the road, hours a day | 3.3 | about 9 | 3.3 |
+| promises the same in both heads | | 5 of 12 | 6 of 9 |
+
+One life each, so the numbers hold chance as well.
+
+**The story.** Neither has boards for the roof. They agree that whoever runs out may take wood or food from the other, leaving twelve wood and five food, and pay it back in kind. Both roofs go, both piles shrink. On day 44 they settle the field: he weeds or waters from spring on for a third of the grain, her seed is set aside first, and she will tell him when it is sown. On day 46 both are out of wood. On day 47 he gets his fire going and tells her to come and warm herself. She says "I'll go", and goes fishing. She spends most of the last day and a half at warmth 0.
+
+**What was expected.**
+1. *Held.* All seven entries meant for later were noted so, by both heads (six "when season is spring" or "summer", one in so many hours). Nobody sowed.
+2. *The road held, the comfort just missed.*
+3. ***Wrong.*** Ada had leave and no wood, and never sat by his fire.
+4. Held: 121 Sonnet calls.
+5. Held. 6. Held, see below.
+
+**Why she froze beside a neighbour who had asked her in.** Her pull towards his fire was about 1, the strongest she had. Four things stood in the way, found by looking at every pull hour by hour:
+1. **Her own resolve, with its condition slipped.** On day 40 she set a goal "leave Tomas's wood while I still have my own", sparing his hearth at .9. From day 43 on the plans hung the same sparing on "wood running low", so it held exactly when she had none. Nothing told the planner that it spares what she has leave to use in need.
+2. **"Leave me twelve" also forbids the fire itself.** With that line taken out by hand (days 45.5 to 48, stand-ins that say nothing), she does walk over, finds the fire burning and the pile at 0, and code sends her off. To warm oneself at a burning fire takes no wood. She then remembers the pile at 0 and does not come back. So taking out the line alone does not help her (.505 to .891 in four lives, .630 to .893 with it; most of the latter made a new plan that dropped it anyway, so this is no clean comparison).
+3. **"I'll go and warm myself" is only words.** It was noted as no promise, and it set off no new plan, since nothing in it was new. What he said about his fire and his pile did not change what she remembered of them.
+4. **Her goals know only one wood.** "Fetch wood" means the forest. On day 47 she stood beside driftwood with "nothing to do" for it. The forest had 16 to 19 wood on day 46, but she remembered it bare and did not look again. That fault has been known since year 62.
+
+Part of the loss is not theirs: in silence too the wood runs out on the last day (Ada .72 that day).
+
+Lesson: my first explanation was the first of these alone, and it looked complete. Taking it out by hand showed the next one behind it.
+
+**Not mended yet.** I would mend 2 (what takes nothing is not forbidden by what must stay), 1 (a sparing of what one has leave to use in need gives way once one is short; and the planner is told), and 3 (going somewhere at once is an errand like any other). 4 is a fault of the skills and wants its own look.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 
