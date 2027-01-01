@@ -689,7 +689,7 @@ So the division of work holds: who somebody is should be settled slowly and befo
 | | |
 |---|---|
 | (a) Opus as expected | 3 of 4. Missed: Tomas, if held, tears loose, where I expected him to give it back |
-| (b) names a look | 4 of 4, both looks; seven exceptions in all |
+| (b) names a look | 4 of 4, nine times in all; the proud one only "badly wounded", the others both |
 | (c) each pair differs | *held*: yes (gets away, strikes). *Theft*: Ada and the proud one both take hold; they part only in the exceptions (Ada lets somebody in need have it, the proud one names no need and hits back when hurt) |
 | (d) Jev does what was settled | 8 of 8, at .82 or more, mostly above .93; without a resolve the same moments lay around .5 to .6 |
 | (e) no hand laid on anybody in 2 and 5 | both: the starving man is let be (.93), the badly wounded one only stands in the doorway (.93) |
