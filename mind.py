@@ -88,6 +88,7 @@ class Nature:
         self.matter = sorted({s for c in self.beyond.values() for h in c.helps
                               for part in ("if", "unless") for s in h.get(part, ())})
         self.known_serves = {}
+        self.used = {}              # kind -> what can be done with it
         self.fed = None
 
     def ticks(self, minutes):
@@ -114,7 +115,9 @@ class Nature:
         return sum(self.weight[k] * d ** 2 for k, d in deficit.items())
 
     def uses(self, kind):
-        return [v for v, d in self.verbs.items() if kind in d.get("on", ())]
+        if kind not in self.used:           # asked some hundred times a minute, and the world's acts do not change
+            self.used[kind] = [v for v, d in self.verbs.items() if kind in d.get("on", ())]
+        return list(self.used[kind])
 
     def helped_by(self, verb, senses=None, kind=None):
         """Concerns this act helps right now. Without `senses`, only bodily needs."""

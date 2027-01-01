@@ -89,7 +89,12 @@ class People(Hands, Module):
     LATELY = 360        # who was seen in the hours before something went missing
     KEEP = 300          # how many words and sightings of each person are kept; what touched one's own is kept for good
 
-    def __init__(self):
+    LINGERS = None      # (least, most) minutes one waits at somebody's house with what one brings them, drawn anew each time, or two who bring each other something pass on the road for days (`waits` in village.py)
+
+    def __init__(self, lingers=None):
+        if lingers:
+            self.LINGERS = lingers
+        self.at_door = {}       # person -> [since when one waits at their house, how long one will]
         self.clock = 0
         self.noted = 0
         self.met = {}           # person -> {"seen": where and how last, "dealings": [...], "vain": {thing: when}}
@@ -130,9 +135,11 @@ class People(Hands, Module):
         for name, x in percept["seen"].items():
             if x["kind"] == PERSON:
                 self.person(name).update(seen={"when": self.clock, "at": here, **x.get("state", {})}, vain={})
+        if self.LINGERS:
+            self.wait_at_doors(state, percept, here, profile, rng)
         for name, p in self.met.items():
             if name not in percept["seen"]:
-                p["vain"] = {t: w for t, w in {**p["vain"], **dict.fromkeys(here, self.clock)}.items()
+                p["vain"] = {t: w for t, w in {**p["vain"], **dict.fromkeys(() if self.waits_for(name) else here, self.clock)}.items()
                              if self.clock - w < self.AGAIN}
         for e in percept["events"]:
             if e["type"] == "saw" and e.get("by"):
@@ -160,9 +167,24 @@ class People(Hands, Module):
         return {"people": self.met, "dealt": dealt, "missing": self.missing, "whereabouts": {
             n: self.where(n, profile, percept) for n in {*self.met, *profile.get("theirs", {})} if n not in percept["seen"]}}
 
+    def waits_for(self, name):
+        since, long = self.at_door.get(name, (0, -1))
+        return self.clock - since < long
+
+    def wait_at_doors(self, state, percept, here, profile, rng):
+        for name in self.met:
+            home = profile.get("theirs", {}).get(name, ())
+            brings = state.get("spoken_for") is not None and any(name == s["do"][1] for g in state.get("word_given", ()) for s in g["steps"])
+            if name in percept["seen"] or not brings or not set(home) & set(here):
+                self.at_door.pop(name, None)
+            elif name not in self.at_door and self.clock - self.met[name]["vain"].get(home[0], -self.AGAIN) >= self.AGAIN:
+                self.at_door[name] = [self.clock, rng.randint(*self.LINGERS)]
+
     def where(self, name, profile, percept):
         """The thing to go to if one wants to find them, or None: no idea just now."""
         p, home = self.met.get(name) or {"seen": None, "vain": {}}, profile.get("theirs", {}).get(name, ())
+        if self.waits_for(name):
+            return home[0]
         last, guesses = p["seen"], list(home[:1])
         if last and last["at"]:
             guesses.insert(0 if self.clock - last["when"] < self.SOON else 1, last["at"][0])
@@ -244,7 +266,11 @@ class Matters(Conditions, Module):
     own_read = 0            # the last batch of one's own doings (temptation.py)
     THERE = 0.9             # one can say that nothing happened only after being there for this share of the time
 
-    def __init__(self):
+    answers = False         # also keeps what was asked and what came of it, for whoever speaks or plans next (`recalls` in village.py)
+
+    def __init__(self, answers=False):
+        if answers:
+            self.answers = True
         self.take_nothing_yet()
         self.open, self.over, self.heard_of, self.count = [], [], 0, 0
         self.counted = []       # what was done just now and has settled something: one gift does not keep two promises
@@ -261,13 +287,15 @@ class Matters(Conditions, Module):
                                   "said": self.clock, "there": 0, "minutes": 0, "own": False})
             for c in new.get("changes", ()):
                 for m in [m for m in self.open if (m["with"], m["what"]) == (c["with"], c["what"])][:1]:
+                    self.keep_reply(m, c["to"], state, c.get("words"))
                     self.settle(m, c["to"], events)
         if (mine := state.get("own_matters") or {"n": 0})["n"] != self.own_read:
             self.own_read = mine["n"]
             for c in mine["changes"]:
                 self.own_doing(c)
         for m in [m for m in self.open if m["kind"] == "promised me"]:        # a yes to what one asked for: from now on it is a promise
-            for q in [q for q in self.open if q["kind"] == "asked by me" and q["with"] == m["with"] and q["needs"] and self.same(q["needs"], m["needs"])]:
+            for q in [q for q in self.open if q["kind"] == "asked by me" and q["with"] == m["with"] and q["needs"] and self.alike(q["needs"], m["needs"])]:
+                self.keep_reply(q, "answered", state, m.get("words"))
                 self.settle(q, "answered", events)
         for m in list(self.open):
             if not self.hangs(m, state, percept, events):
@@ -284,11 +312,18 @@ class Matters(Conditions, Module):
                 for x in [x for x in self.over if x["state"] == "fell away" and x["with"] == m["with"] and x.get("hung") == m["what"]]:
                     self.over.remove(x)         # one owes it after all, but how is to be thought about again
                     self.open.append({**x, "state": "open", "steps": None, "from": self.clock, "by": None})
-        return {"matters": self.open, "settled": self.over, "own_events": events, "word_given": [
+        return {**({"asked_before": [m for m in self.over if m["kind"].startswith("asked") and m["state"] in ("answered", "kept")]} if self.answers else {}), "matters": self.open, "settled": self.over, "own_events": events, "word_given": [
             {"aim": f"keep your word to {m['with']}: {m['what']}", "skill": m["id"], "steps": m["steps"], "pull": percept["nature"].temperament.get("word", 0.7)}
             for m in self.open if m["kind"] == "promised by me" and m["steps"] and m["state"] == "open" and not m.get("after") and self.clock >= m["from"] - self.way(m, percept)] + [
             {"aim": f"give back to {m['with']} what you took: {m['what']}", "skill": m["id"], "steps": m["steps"], "pull": percept["nature"].temperament.get("word", 0.7)}
             for m in self.open if m["kind"] == "taken by me" and m["steps"]]}
+
+    def keep_reply(self, m, how, state, words=None):
+        """The words with which a question was answered. The record of them is long gone by the time somebody wants to ask it again.
+        `words`: those that were taken for the answer (talk.py). If nobody says, the last that were spoken."""
+        if self.answers and how == "answered" and m["kind"].startswith("asked"):
+            by = "me" if m["kind"] == "asked me" else m["with"]
+            m["reply"] = words or next((d["text"] for d in reversed(state.get("people", {}).get(m["with"], {"dealings": ()})["dealings"]) if d["how"] == "said" and d["by"] == by and d["when"] >= m["said"] - 1), None)
 
     def own_doing(self, c):
         """What one took without leave stays open until one has told them or given it back. Taking again adds to it."""
@@ -307,6 +342,11 @@ class Matters(Conditions, Module):
     def same(a, b):
         return all((a or {}).get(k) == (b or {}).get(k) for k in ("who", "did", "target", "at"))
 
+    def alike(self, a, b):
+        """The same act, and not food where wood was asked for. (Without `answers`, as in older lives, goods are not looked at.)"""
+        goods = lambda n: {n["what"]} if isinstance(n.get("what"), str) else set(n.get("what") or ())
+        return self.same(a, b) and not (self.answers and goods(a) and goods(b) and not goods(a) & goods(b))
+
     def hangs(self, m, state, percept, events):
         """Does this still wait for something else to be done first?"""
         if not m.get("after"):
@@ -320,7 +360,7 @@ class Matters(Conditions, Module):
             span = m["by"] and min(m["by"] - m["said"], 1440)
             m.update({"after": None, "from": max(m["from"], self.clock), "by": m["by"] and max(m["by"], self.clock + span)})
             return False
-        yes = [x for x in self.open if them and x["kind"] == "promised me" and x["with"] == m["with"] and self.same(x["needs"], them[-1]["needs"]) and x["needs"]]
+        yes = [x for x in self.open if them and x["kind"] == "promised me" and x["with"] == m["with"] and x["needs"] and them[-1]["needs"] and self.alike(x["needs"], them[-1]["needs"])]
         if yes:                                 # they said yes to what one asked for, in words of their own
             m["after"] = yes[0]["what"]
             return True
@@ -467,6 +507,24 @@ def tell_document(state, name, clock, sections, ids):
     return out + [f"  promises, {x}" for x in tell_promises(state, name, clock)]
 
 
+def tell_asked(state, name, clock, most=12):
+    """What was asked between the two and is settled, the latest last. Asked twice, only what came of it last."""
+    last = {}
+    for m in state.get("asked_before", ()):
+        if m["with"] == name:
+            n = m["needs"] or {}
+            key = m["kind"], *((n.get("did"), n.get("target"), n.get("at"), str(n.get("what"))) if n else (m["what"],))
+            last.pop(key, None)
+            last[key] = m
+    out = []
+    for m in list(last.values())[-most:]:
+        me = m["kind"] == "asked by me"
+        what = f"you asked {name}" if me else f"{name} asked you"
+        end = "it was done" if m["state"] == "kept" else f"{name if me else 'you'} answered: \"{m['reply']}\"" if m.get("reply") else "it was answered"
+        out.append(f"{what}, {how_long_ago(clock - m['said'])}: {m['what']}. {end[0].upper() + end[1:] if end.startswith('it') else end}")
+    return out
+
+
 def since_then(dealings, doc, last):
     """What is not in the document yet, and always the last few: one goes on from where one was."""
     new = [d for d in dealings if doc and d["when"] > doc["minute"]]
@@ -517,6 +575,8 @@ def tell_people(state, clock, last=6, sections=None, ids=False):
         if words:
             out.append("  promises to you: " + ", ".join(f"{n} {k}" for k, n in words.items())
                        + (f" (in this order, the latest last: {', '.join(ends[-12:])})" if len(words) > 1 and len(ends) > 2 else ""))
+        asked = tell_asked(state, name, clock)
+        out += ["  asked and settled, the latest last:"] * bool(asked) + [f"  - {x}" for x in asked]
         out += [f"  - {ago(d['when'])}: {tell_deal(d)}" + " (you have only their word for it)" * bool(d.get("claim"))
                 for d in (p["dealings"][-last:] if not written else since_then(p["dealings"], state["documents"].get(name), last))]
     out += [f"open: {tell_matter(m, clock)}" for m in state.get("matters", ())]

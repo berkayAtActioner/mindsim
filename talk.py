@@ -147,9 +147,15 @@ class Talk(Module):
             else:
                 answer = a["answer"]
             theirs, mine, refused = self.meaning(answer, x, state, nature)
+            words = answer["say"].strip()[:400]
+            if "asked_before" in state:         # the very words that did it, for whoever asks again (people.py)
+                heard_ = " / ".join(i["text"].split(" said to you: ", 1)[1] for i in x["items"] if i["text"].startswith(f"{x['with']} said to you: "))
+                for m in (*theirs["opens"], *theirs["closes"]):
+                    m["words"] = heard_
+                for m in (*mine["opens"], *mine["closes"]):
+                    m["words"] = words
             opens += theirs["opens"]
             closes += theirs["closes"]
-            words = answer["say"].strip()[:400]
             out = {**x, "words": words, "opens": mine["opens"], "closes": mine["closes"]}
             if "documents" in state:
                 found = self.to_write(answer, x["with"], state, refused, x["tier"])
@@ -327,7 +333,7 @@ class Talk(Module):
         self.asking[f"w{self.count}"] = {"with": who, "items": items, "tier": tier, "speak": speak}
         known, amounts = self.things(state, percept), self.amounts(state, percept)
         between = {"people": {who: state["people"][who]} if who in state.get("people", {}) else {}, "settled": state.get("settled", ()),
-                   "matters": [m for m in state.get("matters", ()) if m["with"] == who], "missing": state.get("missing", ()), "impressions": state.get("impressions", {}), **({"documents": state["documents"]} if "documents" in state else {})}
+                   "matters": [m for m in state.get("matters", ()) if m["with"] == who], "missing": state.get("missing", ()), "impressions": state.get("impressions", {}), **{k: state[k] for k in ("documents", "asked_before") if k in state}}
         others = [m for m in state.get("matters", ()) if m["with"] != who and m["kind"] == "promised by me"]
         lines = [f"Who you are: {profile['who']}"] if profile.get("who") else []
         lines += [f"What you hold to: {x}" for x in profile.get("holds", ())]

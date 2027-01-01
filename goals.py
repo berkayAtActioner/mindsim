@@ -133,6 +133,7 @@ class Goals(Conditions, Module):
     wholly = False              # for lives saved before there was a choice
     WORRIES = (0.4, 0.8)        # between these lacks of the worst vital need, the gut takes back what was left to others
 
+    not_in_vain = False         # does it leave a gift where it is as long as nobody knows where to find whom it is for? (older lives took it out and put it back)
     puts_away = False           # does it still put away what it holds of a thing that somebody else is to bring? (older lives did not)
 
     def __init__(self, yields=None, wholly=False):
@@ -197,6 +198,8 @@ class Goals(Conditions, Module):
                     wanted = max(wanted, g["pull"])     # it has a use for what the hands hold
                     if "steps" in g:                    # a word given: it is meant for somebody
                         spoken_for = percept["senses"].get("carrying")
+            if step and self.not_in_vain and "steps" in g and step[1] not in away and any(s["do"][1] in away and away[s["do"][1]] is None for s in g["steps"]):
+                step = None                                 # nobody to take it to just now
             if step and step[1] in away:                    # first find them
                 step = ["wait", away[step[1]]] if away[step[1]] in known else None
             steps.append(step)

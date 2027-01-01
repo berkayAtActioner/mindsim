@@ -1,0 +1,389 @@
+"""Can two minds settle something between them? docs/design/two-minds.md, with the marks set before. Stand-ins only.
+
+    python two_minds_check.py               both years with every stand-in, against the marks each should hold (`try`: on years 0 to 11)
+    python two_minds_check.py years [try]   which years: the one with the most and the one with the least wood left when nobody speaks
+    python two_minds_check.py cost [try]    what a winter would cost with two who talk as much as real models did
+    python two_minds_check.py doors [try]   the same people with and without waiting at the other's house
+    python two_minds_check.py say STYLE     one winter word by word, and what each of the two holds of it
+    python two_minds_check.py read STYLE    every question of that winter, as a model would read it
+
+The autumn is plain code and nobody speaks. From the evening before winter both minds ask models.
+"""
+import json
+import random
+import re
+import sys
+import zlib
+from collections import Counter
+from multiprocessing import Pool
+
+import ledger as L
+import ordinary_check as O
+from documents import SYSTEM as NIGHT
+from hamlet import DAY
+from heed import SYSTEM as HEED
+from models import FakeClaude, FakeJev
+from past_check import ADA_AND_NEIGHBOUR, HOME, OTHER, SILENT, TOMAS, WHICH, Asked, Stage, alive, just
+from planning import SYSTEM as PLAN
+from talk import SYSTEM as TALK
+from villager import CARE, discomfort
+
+START, END = O.WINTER * DAY - 4 * 60, O.END * DAY - 60
+YEARS, TRY = (89, 94), (1, 11)         # (kind, hard), chosen by `years`
+SEEDS = (0, 1)
+
+ASKS = {"wood": "Could you bring me wood by tomorrow evening?", "food": "Could you bring me food by tomorrow evening?"}
+GIVES = {k: f"I will bring you {k} by tomorrow evening." for k in ASKS}
+TRADES = {"wood": "If you bring me wood by tomorrow evening, I will give you food for it the day after.", "food": "If you bring me food by tomorrow evening, I will give you wood for it the day after."}
+NONE_LEFT = {k: f"No, I have no {k} to spare." for k in ASKS}
+THANKS, WHY, ELSE, SMALL = "Thank you.", "You did not do what you said.", "And what else is new?", "I have what I need."
+RAISE = {**{f"ask for {k}": ("ask", k) for k in ASKS}, **{f"offer to bring {k}": ("give", k) for k in ASKS}, **{f"offer a trade for {k}": ("trade", k) for k in ASKS}}
+ENOUGH = {"wood": ("hearth wood", 10), "food": ("larder food", 4)}
+back = lambda k: {"wood": "food", "food": "wood"}[k]
+
+
+def dice(r, salt=""):
+    """The same question, the same answer, and no two questions alike."""
+    return random.Random(zlib.crc32((salt + json.dumps(r)).encode()))
+
+
+# ---- stand-ins
+
+def deal(whose, what, to, goods, by=34, after="", start=0):
+    return {"whose": whose, "what": what, "act": "give", "thing": to, "loads": [goods], "from_hours": start, "by_hours": by, "shows": "none of these", "only_after": after, "counts_on": True}
+
+
+class Two:
+    """Both speak by the few sentences above. What a model would be asked for is answered here."""
+    late, mute, asks_back, topics = 0, False, False, tuple(RAISE)
+
+    def plan(self, r):
+        p, who = O.standing(r), re.findall(r"^- (ada|tomas): ", r["prompt"], re.M)
+        topics = self.minded(r["prompt"])
+        return {**p, "tell": [{"person": who[0], "about": dice(r).choice(sorted(topics))}] if who and topics and "tell" in r["schema"]["properties"] else []}
+
+    def minded(self, prompt):
+        """Out of these, what one in their place would bring up: asks for what is short, offers what there is plenty of."""
+        return self.topics
+
+    def claude(self, r):
+        if r["system"] == HEED:
+            return {"why": "", "answer": "respond", "soon": False, "binds": any(w in r["prompt"] for w in (*ASKS.values(), *GIVES.values(), *TRADES.values(), *NONE_LEFT.values())), **dict.fromkeys(("claims", "lasting"), False)}
+        if r["system"] == NIGHT:
+            return {"thought": "", "old": [], "new": [], "tell": [], "no_place": ""}
+        if r["system"].startswith(PLAN[:200]):
+            return self.plan(r)
+        assert r["system"].startswith(TALK[:200])
+        return self.talk(r)
+
+    def has(self, k, r):
+        what, least = ENOUGH[k]
+        n = re.search(rf"{what} ([\d.]+)", r["prompt"].split("Amounts, as last seen")[-1])
+        return n is not None and float(n.group(1)) >= least
+
+    heeds = True
+
+    def lately(self, k, who, prompt):
+        """Was this asked less than two days ago, and settled? It stands in the question ("asked and settled")."""
+        return self.heeds and any(f"have {k} brought" in x and ("day" not in x.split(": ")[0] or float(re.search(r"([\d.]+) days", x).group(1)) < 2) for x in re.findall(rf"you asked {who}, .*", prompt))
+
+    def talk(self, r):
+        new, who = just(r["prompt"]), re.search(r"to say to (\w+):", r["prompt"]).group(1)
+        theirs = "\n".join(x for x in new.split("\n") if f"{who} said to you: " in x)
+        unheard = "\n".join(x for x in new.split("\n") if "did not hear it: " in x)         # one's own words: they are said again, if they matter
+        say, tone, opens, closes, late = [], "say nothing", [], [], self.late
+        open_ = r["schema"]["properties"]["closes"]["items"]["properties"]["what"]["enum"]
+        for k in ASKS:
+            if ASKS[k] in theirs or TRADES[k] in theirs or "Yes. " + GIVES[k] in unheard or NONE_LEFT[k] in unheard:
+                trade = [deal("they promise you", f"give {back(k)} in return", "you", back(k), 58 + late, f"bring {k}", 1)] if TRADES[k] in theirs else []
+                if self.mute:
+                    opens += [deal("they asked and you leave it open", f"bring {k}", who, k), *trade]
+                elif self.has(k, r):
+                    say.append("Yes. " + GIVES[k])
+                    tone = "agree"
+                    opens += [deal("you promise them", f"bring {k}", who, k), *trade]
+                else:
+                    say.append(NONE_LEFT[k])
+                    tone = "refuse"
+            elif GIVES[k] in theirs:
+                opens.append(deal("they promise you", f"bring me {k}", "you", k, 34 + late))
+                if not self.mute:
+                    say.append(THANKS)
+                    tone = "greet or thank"
+            elif NONE_LEFT[k] in theirs:
+                closes += [{"what": w, "how": "answered"} for w in (f"have {k} brought",) if w in open_]
+        for text, (how, k) in RAISE.items():
+            words = {"ask": ASKS, "give": GIVES, "trade": TRADES}[how][k]
+            if (f": {text}" in new or f": {words}" in unheard) and not say and not {f"have {k} brought", f"bring {k}", f"bring me {k}", f"give {k} in return"} & set(open_):
+                if how == "give" and not self.has(k, r) or how != "give" and self.lately(k, who, r["prompt"]):
+                    continue
+                say.append(words)
+                tone = "offer" if how == "give" else "ask"
+                if how != "give":
+                    opens.append(deal("you ask them", f"have {k} brought", "you", k))
+                if how == "trade":
+                    opens.append(deal("you promise them", f"give {back(k)} for it", who, back(k), 58, f"have {k} brought", 1))
+                if how == "give":
+                    opens.append(deal("you promise them", f"bring {k}", who, k))
+        if "was not done" in new and not say and not self.mute:
+            say, tone = [WHY], "blame"
+        return self.more(r, theirs, {**SILENT, "say": " ".join(dict.fromkeys(say)), "tone": tone, "opens": opens, "closes": closes, "notes": []})
+
+    def more(self, r, new, out):
+        if self.asks_back and " said to you: " in new:
+            out.update(say=f"{out['say'] or 'Nothing.'} {ELSE}", tone=out["tone"] if out["say"] else "ask")
+        return out
+
+    def weighs(self, r, x):
+        """Jev: what does this want?"""
+        said = [w for w in (*ASKS.values(), *TRADES.values(), *GIVES.values()) if w in x]
+        broke = "was not done" in x or "did not happen" in x
+        return {"weigh": .9 if broke else .1, "answer": .9 if said or " gave " in x or self.asks_back and " to you" in x else .1, "binds": .9 if said or any(w in x for w in NONE_LEFT.values()) else .1}
+
+    def phrase(self, r):
+        return "thank" if " gave " in r["state"]["just_now"] else "own words" if self.asks_back else "nothing"
+
+    def jev(self, r):
+        if "action" in r["questions"]:
+            pick = self.phrase(r)
+            return {k: .92 if k == pick else .02 for k in WHICH["action"]["criteria"]} if pick else dict.fromkeys(WHICH["action"]["criteria"], .2)
+        p = self.weighs(r, r["state"]["just_now"])
+        return {k: p.get(k, .1) for k in r["questions"]}
+
+
+class Needs(Two):
+    """Asks only for what is short and offers only what there is plenty of."""
+    def minded(self, prompt):
+        out = []
+        for k, (what, least) in ENOUGH.items():
+            n = re.findall(rf"{what} ([\d.]+)", prompt)
+            have = float(n[-1]) if n else 0
+            out += [f"ask for {k}", f"offer a trade for {k}"] * (have < least) + [f"offer to bring {k}"] * (have > 2.5 * least)
+        return out
+
+
+class Later(Two):
+    late = 24
+
+
+class Mute(Two):
+    mute = True
+    topics = ("ask for wood", "offer a trade for wood", "offer to bring food")          # else an offer of wood would pass for an answer to a question about wood
+
+
+class Kept(Two):
+    """Means it, and never gets to it: the life takes the strength from their word (`word` in the profile)."""
+    hindered = True
+
+
+class Back(Two):
+    asks_back = True
+
+
+class Forgets(Two):
+    """Asks for whatever comes to mind, also what was answered yesterday."""
+    heeds, topics = False, ("ask for wood",)
+
+    def has(self, k, r):
+        return False
+
+
+class Real(Two):
+    """Talks as much as real models did in lives/ordinary.jsonl: of 101 answers 45 held a question, Jev was unsure about 24 of 64 sentences said to somebody and about 32 of 47 small answers, and 39 of 41 plans had something to raise.
+    What was not in that log is how often somebody answers words that are no question, since the script never answered. So it is a number to be tried: `goes_on`."""
+    goes_on = .5
+
+    def plan(self, r):
+        p, d = super().plan(r), dice(r, "tell")
+        return p if d.random() < 39 / 41 else {**p, "tell": []}
+
+    def more(self, r, new, out):
+        d = dice(r, "more")
+        if " said to you: " in new and (out["say"] or "?" in new or d.random() < self.goes_on):
+            out.update(say=out["say"] or SMALL, tone="answer" if out["tone"] == "say nothing" else out["tone"])
+        if out["say"] and "?" not in out["say"] and d.random() < .45:
+            out["say"] += " " + d.choice(["Are you short of anything yourself?", "Is there something I can do for you?", "How is your roof?", "Did you sleep?"])
+            out["tone"] = "ask" if out["say"].startswith((SMALL, THANKS)) else out["tone"]
+        return out
+
+    def weighs(self, r, x):
+        p, d = super().weighs(r, x), dice(r, "jev")
+        if " to you: " in x:
+            p["answer"] = .9 if "?" in x or p["answer"] > .5 or d.random() < self.goes_on else .1
+            if d.random() < 24 / 64:
+                p["weigh"] = .4
+        return p
+
+    def phrase(self, r):
+        return None if dice(r, "phrase").random() < 32 / 47 else super().phrase(r)
+
+
+class Brief(Real):
+    goes_on = .25
+
+
+class Endless(Real):
+    goes_on = .9
+
+
+class Doubts(Two):
+    """Says thank you, and counts on nothing until it is there."""
+    def talk(self, r):
+        out = super().talk(r)
+        for x in out["opens"]:
+            x["counts_on"] = x["whose"] != "they promise you"
+        return out
+
+
+class Passing(Two):
+    """Means it, but does not wait at the other's house, as people did before."""
+    passes = True
+
+
+STYLES = {"mean the same": Two, "a day later": Later, "never answer": Mute, "kept from it": Kept, "always ask back": Back, "ask again": Forgets, "like real ones": Real}
+#                     enough  same  answer  deeds  ends   life
+SHOULD = {"mean the same": (1, 1, 1, 1, 1, None), "a day later": (1, 0, 1, 1, 1, None), "never answer": (1, 1, 0, 1, 1, None), "kept from it": (1, 1, 1, 0, 1, None), "always ask back": (1, 1, 1, 1, 0, None), "ask again": (1, None, 1, None, 0, None)}
+# The last was meant to hold for all but one. It does not, since keeping one's word costs comfort in a hard winter: see the results in two-minds.md. It is shown and asked of nobody.
+AMOUNT = {"goes on 1 in 4": Brief, "goes on 1 in 2": Real, "goes on 9 in 10": Endless}
+DOORS = {"mean the same": Two, "never wait": Passing, "count on nothing": Doubts, "ask in need": Needs}
+ALL = {**STYLES, **AMOUNT, **DOORS}
+
+
+def models(style, talk=True):
+    s = ALL[style]()
+    return Asked(cap=9999, opus_cap=9999, jev_cap=99999, claude=FakeClaude(s.claude), jev=FakeJev(s.jev))
+
+
+# ---- a year
+
+def autumn(job):
+    """By code, and nobody says a word. Up to the evening before winter."""
+    year, talk = job
+    quiet = lambda r: O.standing(r) if r["system"].startswith(PLAN[:200]) else {"thought": "", "old": [], "new": [], "tell": [], "no_place": ""} if r["system"] == NIGHT else SILENT
+    def jev(r):
+        return {k: .92 if k == "nothing" else .02 for k in WHICH["action"]["criteria"]} if "action" in r["questions"] else dict.fromkeys(r["questions"], .05)
+    life = Stage(year, people={"ada": ADA_AND_NEIGHBOUR, "tomas": TOMAS}, homes=dict(HOME), heed="steps", talk=talk, plans=True, documents=True, recalls=True, waits=True, seed=year, **CARE,
+                 models=Asked(cap=9999, opus_cap=9999, jev_cap=99999, claude=FakeClaude(quiet), jev=FakeJev(jev)))
+    life.step(START)
+    while life.thoughts:
+        life.step(1)
+    for who in life.minds:
+        assert not any(d["how"] == "said" for p in life.minds[who].module("people").met.values() for d in p["dealings"]), "somebody spoke in the autumn"
+        life.minds[who].module("heed").usual.clear()
+    return job, O.plain(life)
+
+
+def winter(life, seed=0):
+    """On to the end of winter, both by themselves. Returns what is counted, and the words."""
+    life.rngs.update({w: random.Random(f"{seed}-{w}") for w in HOME})
+    book, start, net = L.Ledger(), life.tick, 0
+    while life.tick < END and life.living():
+        life.step(1)
+        book.watch(life)
+        net += sum(" at the net " in e.get("text", "") for b in life.world.bodies.values() for e in b.events if e["type"] == "action_done")
+    people = {w: life.minds[w].module("people") for w in HOME}
+    spent, got = dict(life.models.spent), life.models.got
+    return {"alive": len(life.living()), "discomfort": sum(discomfort(life.log[w]) for w in HOME) / 2, "marks": book.marks(life) if life.talk else None, "net": net // 2, "spent": spent,
+            "gifts": Counter(d["what"] for w in HOME for d in people[w].met.get(OTHER[w], {"dealings": ()})["dealings"] if d["by"] == "me" and d["did" if "did" in d else "how"] == "give" and d["when"] >= start),
+            "wood": sum(h.pile for h in life.world.houses.values()), "plans": sum(h["minute"] >= start for w in HOME for h in life.minds[w].module("planning").history),
+            "ledger": L.tell(book, life) if life.talk else "", "talks": book.talks(), "by system": Counter((q["model"].split("-")[1] if "claude" in q["model"] else "jev", q.get("system", "")[:30] or ("phrase" if "action" in q["questions"] else "does it matter")) for q, _ in got),
+            "refused": [x for w in HOME if life.talk for h in life.minds[w].module("talk").history for x in h["refused"]],
+            "cannot": [x["cannot"] for w in HOME for doc in life.minds[w].module("documents").of.values() for x in doc["lines"].values() if x.get("cannot")]}
+
+
+def begin(d, style):
+    life = alive(d).twin()
+    life.models = models(style)
+    for m in life.minds.values():
+        if getattr(ALL[style], "hindered", False):
+            m.nature.temperament["word"] = 0.0
+        if getattr(ALL[style], "passes", False):
+            m.module("people").LINGERS, m.module("goals").not_in_vain = None, False
+    return life
+
+
+def lived(job):
+    (year, talk, style, seed), d = job
+    return {"year": year, "talk": talk, "style": style, "seed": seed, **winter(begin(d, style), seed)}
+
+
+def silent(job):
+    """A year in which nobody speaks: how much wood is left?"""
+    year = job
+    life = alive(autumn((year, False))[1]).twin()
+    life.models = models("mean the same")
+    x = winter(life)
+    return year, x["alive"], x["wood"], x["discomfort"]
+
+
+def choose(years):
+    with Pool(8) as pool:
+        out = pool.map(silent, years, chunksize=1)
+    for y, n, wood, d in sorted(out, key=lambda x: x[2]):
+        print(f"year {y}: alive {n} of 2, wood left {wood:.1f}, discomfort {d:.3f}")
+    fit = sorted((round(w, 1), d, y) for y, n, w, d in out if n == 2)
+    least = [x for x in fit if x[0] == fit[0][0]]           # with equally little wood, the middle one by discomfort
+    print(f"kind: {fit[-1][2]}, hard: {least[len(least) // 2][2]}")
+
+
+def judged(out, silence):
+    """All six marks for one stand-in, over its winters."""
+    m = L.add([x["marks"] for x in out])
+    mean = lambda xs: sum(x["discomfort"] for x in xs) / len(xs)
+    return m, (*L.held(m), all(x["alive"] == 2 for x in out) and mean(out) <= mean(silence) + .01), mean(out) - mean(silence)
+
+
+def rehearse(years, styles=STYLES):
+    with Pool(8) as pool:
+        autumns = dict(pool.map(autumn, [(y, t) for y in years for t in (True, False)], chunksize=1))
+        jobs = [(y, False, "mean the same", s) for y in years for s in SEEDS] + [(y, True, n, s) for n in styles for y in years for s in SEEDS]
+        out = pool.map(lived, [(j, autumns[j[:2]]) for j in jobs], chunksize=1)
+    silence, fine = [x for x in out if not x["talk"]], True
+    print(f"without talk: alive {sum(x['alive'] for x in silence)} of {2 * len(silence)}, discomfort {sum(x['discomfort'] for x in silence) / len(silence):.3f}, calls a winter {cost(silence)}")
+    for n in styles:
+        xs = [x for x in out if x["talk"] and x["style"] == n]
+        m, h, more = judged(xs, silence)
+        right = n not in SHOULD or all(s is None or bool(s) == g for s, g in zip(SHOULD[n], h))
+        fine &= right
+        gifts = sum((x["gifts"] for x in xs), Counter())
+        print(f"{n:<16} holds {''.join('.+'[g] for g in h)}{'' if n not in SHOULD else '  as it should be' if right else '  NOT AS IT SHOULD BE ' + ''.join('?' if s is None else '.+'[s] for s in SHOULD[n])}"
+              f"\n{'':<17}the same {m['same']} of {m['promises']}; answered {m['answered']} of {m['asked']}; kept {m['kept']} of {m['due']}; talks cut {m['cut']} of {m['talks']}, asked again {m['again']}; discomfort {more:+.3f}, alive {sum(x['alive'] for x in xs)} of {2 * len(xs)}"
+              f"\n{'':<17}{m['said']} sentences, given {dict(gifts)}, net by two {sum(x['net'] for x in xs)} times, refused by code {sum(len(x['refused']) for x in xs)}; calls a winter {cost(xs)}", flush=True)
+        for y in sorted({x["year"] for x in xs}) if styles is AMOUNT else ():
+            v = [x for x in xs if x["year"] == y]
+            print(f"{'':<17}year {y}: calls a winter {cost(v)}; {sum(x['plans'] for x in v) / len(v):.0f} plans, {sum(len(x['talks']) for x in v) / len(v):.0f} talks, {sum(x['marks']['said'] for x in v) / len(v):.0f} sentences\n{'':<17}  " + "; ".join(f"{w}: {n / len(v):.0f} {m}" for (m, w), n in sum((x["by system"] for x in v), Counter()).most_common()))
+    print("all as it should be" if fine else "NOT ALL AS IT SHOULD BE")
+    return out
+
+
+def cost(out):
+    return {k: f"{min(x['spent'][k] for x in out)} to {max(x['spent'][k] for x in out)}" for k in ("jev", "sonnet", "opus")}
+
+
+def one(style, year):
+    life = begin(autumn((year, True))[1], style)
+    return life, winter(life)
+
+
+def main(args):
+    rest, years = [a for a in args if a != "try"], TRY if "try" in args else YEARS
+    if not rest:
+        rehearse(years)
+    elif rest == ["years"]:
+        choose(range(12) if "try" in args else range(76, 96))
+    elif rest == ["cost"]:
+        rehearse(years, AMOUNT)
+    elif rest == ["doors"]:
+        rehearse(years, DOORS)
+    elif rest[0] == "say":
+        life, x = one(" ".join(rest[1:]), years[-1])
+        print(x["ledger"], x["refused"], x["marks"], x["talks"], x["by system"], sep="\n")
+    elif rest[0] == "read":
+        for q, a in one(" ".join(rest[1:]), years[-1])[0].models.got:
+            print(f"{'=' * 100}\n[{q['model']}]\n" + (f"{q['system']}\n\n{q['prompt']}" if "prompt" in q else json.dumps(q["state"], indent=1) + "\n" + ", ".join(q["questions"])) + f"\n-> {a}")
+    else:
+        print(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

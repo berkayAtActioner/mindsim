@@ -42,6 +42,27 @@ Passed if 1 to 5 hold. *All are counted by code from what both minds noted and f
 
 *Stand-ins for the rehearsal, and what each should fail:* two who mean the same and keep it (passes); one who understands every promise a day later (fails 1); one who never answers (fails 2); two who promise and are kept from doing it (fails 3); two who always ask back (fails 4). If these do not come out so, the marks are worthless.
 
+## How each mark is counted (2026-12-31, before the code was written and before any rehearsal)
+The marks above stay. This says what code does where they left room.
+
+- **A promise** is one deal, however many heads hold it. Code takes what each mind noted at the minute it noted it, turns "me" and each person's own names for things into the same names, and pairs a note of the one who promised with a note of the other that was made at most a day later. Same act and thing first, then the fewest differences, then the nearest in time. What only one head holds is a promise that is *not* the same in both.
+- **The same** means: the same doer, act and thing; if goods were named, at least one in common, and none named by only one; both hang on a condition or neither, and it is the same act and thing; both name a term at most 6 hours apart, or neither names one.
+- **An offer that was turned down** is no promise: the one who made it may still hold it, but the other noted nothing and answered that very sentence with a refusal. It is counted apart.
+- **Promises without an act** ("I will help you some time", noted in both heads as "none of these") cannot be compared by code. They do not count for marks 1 and 3. They are listed, to be read, among what could not be expressed.
+- **Mark 0** counts promises and requests for which at least one head noted an act.
+- **Mark 2, answered:** within a day of being heard the one who asked holds it for answered or done, *or* the other answered that very sentence aloud and called it agreeing, refusing, putting off or answering. Asking back is no answer. A question heard less than a day before the end of winter does not count.
+- **Mark 3** goes by the head of the one who promised, who knows what they did, and by the other's only if the first holds no such promise. Kept late is not kept. Replaced by a more exact promise, or fallen away because its condition was not met, does not count, nor what nobody could see.
+- **Mark 4, cut off:** a talk is words with no gap of more than 20 minutes, and one that reached the limit of 6 counts as cut off, whether or not somebody still wanted to speak. **Asked again:** the same person asks for the same act and thing (or, without an act, in the same words) less than two days after it was answered, while the answer still stands. If what was promised in answer has since been done, broken or taken back, it is a new question. Code can miss one put in other words, so the questions are read as well.
+- **Mark 5:** the mean over both people and all winters, against the same winters without talk.
+
+**The stand-in that understands "a day later"** takes "by tomorrow evening" for the evening after. Each stand-in must fail its own mark *and hold the others*; else it does not show that the mark sees what it is for. Mark 5 is asked of all but the one whose promises are not kept, about which nothing is said beforehand.
+
+**Years:** things are tried out on years 0 to 11. The two years are then chosen by code from 76 to 95: of the years in which both live to the end in silence, the one with the most and the one with the least wood left at the two hearths. (Added after looking at years 0 to 11, where five of twelve end with none: of years with equally little, the middle one by discomfort. At first I took the worst of them, and that made year 9 the trial year. There people who hurt nobody live or die by chance, so mark 5 would have been a coin toss.) The rehearsal that counts is on those two.
+
+**Three of these rules were put right after first tries on years 1 and 9**, before any of the years 76 to 95 was looked at: fewest differences before nearest in time (two offers that cross leave two notes of the same act in each head), the offer that was turned down, and asking anew once the answer is used up. In each case the code had called something a fault that a reader would not.
+
+**Settled at the handover.** The evening before winter, what Heed took for routine in the autumn is forgotten, because it was a stand-in that judged it.
+
 ## What I expect to go wrong
 - **They agree on what no task can hold.** "Take from my larder when you need it" and "come and live here for the winter" are the most sensible things to say in a hard winter. `memory.md` gives them a place, and is built first. What they want to agree on and still cannot express is counted.
 - **Politeness.** Two kind models thank each other and offer things nobody needs. In the ordinary winter "is there something I can do for you?" came again and again.
@@ -72,6 +93,45 @@ Because the range is so wide, in two steps:
 2. Answered questions are told to whoever speaks next.
 3. The test with its five stand-ins and the one that talks like real people.
 4. The look at one real winter. *Asked for separately, as always.*
+
+## Built and rehearsed (2026-12-31, stand-ins only, no real call)
+**The ledger** (`ledger.py`, plain code, seen by no mind): takes down what each mind notes at the minute it notes it and lays the two side by side. `python two_minds_check.py say STYLE` prints a winter that way.
+
+**Answers are remembered** (`Village(..., recalls=True)`, off by default): "you asked tomas, 2.1 days ago: have wood brought. tomas answered: "No, I have no wood to spare."" It is told to whoever speaks and whoever plans, for as long as the matter is remembered, and only the last answer to the same question.
+
+**The winter** (`two_minds_check.py`). Years chosen by the rule above: **89 (kind) and 94 (hard)**. Two winters each:
+
+| stand-in | 0 enough | 1 same | 2 answered | 3 kept | 4 talk ends | 5 comfort against silence |
+|---|---|---|---|---|---|---|
+| mean the same, and keep it | + | 25 of 25 | 16 of 16 | 24 of 25 | 1 of 34 talks cut | +.020 |
+| understand a day later | + | **0 of 28** | 15 of 15 | 22 of 26 | 1 of 34 | +.028 |
+| never answer | + | 22 of 22 | **0 of 16** | 12 of 14 | 0 of 27 | +.016 |
+| kept from doing it | + | 44 of 45 | 23 of 23 | **0 of 29** | 2 of 29 | +.036 |
+| always ask back | + | 29 of 30 | 12 of 12 | 25 of 29 | **30 of 30** | +.014 |
+| ask again what was answered (added) | + | none | 28 of 28 | none | **12 times** | -.003 |
+| talk as much as real ones | + | 26 of 27 | 15 of 15 | 22 of 26 | 4 of 20 | +.054 |
+
+Marks 0 to 4 do what they are for: each stand-in fails its own and holds the others. All were alive in every winter.
+
+**Mark 5 does not, and that is a fault of the mark.** Even those who mean the same and keep it miss it. Six winters for each case: in the kind year talk costs nothing to speak of (.033 to .037), in the hard one .03 (.086 to .118), and still .024 if people ask only for what they are short of. There each keeps about five promises in twelve days and walks through the cold for them. Luck alone moves the difference between 4 and 4 winters by about .01. So .01 was set below both the price of keeping one's word and the noise. *Proposed: everybody alive, and no more than .04 above silence. Not changed here, since the marks were agreed.* The check shows mark 5 and asks it of no stand-in.
+
+### Faults the rehearsal found
+1. **Two who bring each other something walk past each other.** Each goes where they last saw the other, finds nobody, waits four minutes, goes home; both come to the same idea three hours later, and pass again. In between they took the gift out of the larder and put it back, dozens of times a day. A script stood at home, so this could not show. Mended (`waits=True`, off by default): who brings something waits at the house 15 to 75 minutes, drawn anew each time, and fetches nothing while they have no idea where the other is. On these two years, six winters each, 57 of 71 promises were kept with it and 60 of 86 without.
+2. **An offer of food counted as the answer to a request for wood**, since goods were not compared, and the request was gone from the asker's mind. The ledger showed it. Mended together with `recalls`.
+3. **The wrong words were remembered as the answer** ("have food brought. tomas answered: "Thank you.""). No mark showed it; reading one question whole did. Mended: whoever works out what words mean passes them on.
+
+In what order: the counting rules and faults 1 and 2 were settled on years 1, 9 and 11, before 89 and 94 were lived with talk. After a first rehearsal on those two only fault 3 was mended, and the stand-ins were no longer asked to hold mark 5. Marks 0 to 4 came out the same both times.
+
+### What a real winter would cost
+From the stand-in that talks as much as real models did. What the old log cannot say is how often somebody answers words that are no question, so three rates were tried (1 in 4, 1 in 2, 9 in 10). It hardly matters:
+
+| one winter of both | Jev | Sonnet | Opus |
+|---|---|---|---|
+| hard year (94) | 77 to 115 | 62 to 80 | 20 to 25 |
+| kind year (89) | 21 to 32 | 9 to 11 | 2 to 4 |
+| without talk | 9 to 21 | 2 to 9 | 0 to 2 |
+
+Where it goes in the hard year: about 47 Sonnet calls speak, 12 judge where Jev was unsure, 12 plan; 16 Opus calls are nights, 3 speak, 2 plan. The kind year is surely too low: a stand-in plans only when something happens, and has little to bring up. Last time the real thing took twice the Sonnet calls reckoned. So for the first look at the hard year the limits named above stay: **130 Sonnet, 35 Opus, 200 Jev.**
 
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.

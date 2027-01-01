@@ -85,13 +85,15 @@ assert set(IN_A_HOUSE) == {t for t, p in THINGS.items() if p == "house"} == {"be
 class Village(Life):
     World = Neighbours
 
-    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, forethought=False, **how):
+    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, forethought=False, recalls=False, waits=False, **how):
         """`scripts`: who follows one, and which. `listen`: a module that understands words (see people.py).
         `heed`: "steps" judges whether what others say and do matters, by code, Jev and then Sonnet (see heed.py); it tells the planner, so it wants `plans`.
         `talk`: they answer, understand and promise in words (see talk.py), which wants `heed`.
         `impressions`: at night Opus draws from the record what to make of the other (see impressions.py).
         `documents`: in place of that, a memory document about each person, rewritten every night (see documents.py).
         `tempted`: "steps" asks Jev, Sonnet or Opus when need is about to win over respect for what is another's, and once afterwards (see temptation.py). It wants `talk` and `documents`: asking first is in vain where no leave can be given."""
+        self.recalls = recalls      # what was asked and answered is told to whoever speaks or plans next (Matters in people.py)
+        self.waits = waits          # with something for somebody who is not in, they wait at the house for a while, and do not fetch it while they have no idea where to take it
         self.safety = safety        # being seen is not certain, doors can be shut, and there are traces (doors.py); wants people=among(homes, safety=True)
         self.wolves = wolves        # and there are wolves in winter, and wounds (wolves.py); wants `safety`
         if wolves and not safety:
@@ -117,6 +119,8 @@ class Village(Life):
         self.scripts, self.listen, self.heed, self.talk, self.impressions = scripts or {}, listen, heed, talk, impressions
         self.homes = homes or {"ada": "house", **dict.fromkeys(self.scripts, "mill")}
         super().__init__(year, people or {"ada": ADA_AND_NEIGHBOUR}, **{"yields": (0.2, 0.6), "comfort": True, **how})
+        for m in self.minds.values() if waits else ():
+            m.module("goals").not_in_vain = True
         self.minds.update(self.scripts)
         self.rngs.update(dict.fromkeys(self.scripts))
         self.log.update({a: [] for a in self.scripts})
@@ -132,4 +136,4 @@ class Village(Life):
         return (Rough if "blows" in data else Wild if "pack" in data else Guarded if "tracks" in data else Neighbours).load(data)
 
     def more(self):
-        return [People(), Restraint(), Matters()] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk, lasting=self.documents, danger=bool(self.worry))] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else []) + ([Documents()] if self.documents else []) + ([Temptation(self.tempted)] if self.tempted else []) + ([Worry(self.forethought), Alarm(self.worry, self.forethought)] if self.worry else [])
+        return [People((15, 75) if self.waits else None), Restraint(), Matters(self.recalls)] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk, lasting=self.documents, danger=bool(self.worry))] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else []) + ([Documents()] if self.documents else []) + ([Temptation(self.tempted)] if self.tempted else []) + ([Worry(self.forethought), Alarm(self.worry, self.forethought)] if self.worry else [])
