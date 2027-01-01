@@ -29,6 +29,9 @@ ACTS = {LET: "They pay it no more heed, and go on with what they were doing or g
 WHENS = {"noise": "a noise at your own door or things, and you do not see who or what makes it", "somebody": "somebody is at your home and you cannot make out who", "taking": "somebody you know takes or uses what is yours before your eyes, without leave"}
 CAN = {"noise": (LET, WATCH, KEEP, OPEN, AWAY), "somebody": (LET, WATCH, KEEP, AWAY), "taking": (LET, WATCH, AWAY)}       # an animal: all but shutting it out, for it is here
 WITH_ANIMALS, NOTHING = (LET, WATCH, GO, AWAY), "nothing settled"
+# When a resolve no longer holds. The night chooses which and what then; code only looks whether it is so. Jev passed over such a condition when it stood in a sentence.
+WOUNDED, HURT, BROKEN, LITTLE = "badly wounded", "hurt", "broken in", "little food"
+EXCEPT = {WOUNDED: "you are badly wounded", HURT: "they have hurt you this time", BROKEN: "they have forced their way in", LITTLE: "little food is left"}
 WORDS = {"noise": "Who is there?", "somebody": "Who is there?", "taking": "Leave that alone!"}
 
 QUESTION = "The person who is called `you` in the facts must act within the minute. What does this person do, being who they are, in the state they are in, and with what they had resolved for such a case?"
@@ -39,7 +42,8 @@ CALL = {"type": "noul", "instructions": "Does this person call out in this momen
 SYSTEM = """It is night. Something happened lately that made a person feel less safe. When it happens again there will be no time to think, so the person settles now what they will do then. You get the facts as they know them. Decide for this person.
 
 - It is their life. Decide as somebody would who is as they are and holds to what stands there, and not as you would for yourself.
-- For each case that may well come: one of the acts that are possible there, whether they call out as well, and in a sentence of their own what they have in mind, with the condition under which they would do otherwise ("if I am hurt, I leave them the food").
+- For each case that may well come: one of the acts that are possible there, whether they call out as well, and in a sentence of their own what they have in mind.
+- Where they would do otherwise under one of the exceptions that are listed, name it with what they do then, the weightiest first, at most two. In the moment only what is named there counts: a condition that stands in the sentence is passed over. Name none where it changes nothing.
 - Weigh what was really lost against what it may cost: a wound takes days to heal. How it went the last times counts more than what one imagines.
 - For a case that is not worth it, answer "nothing settled". What is settled now takes the place of all that was resolved before.
 - This is only for the moment itself. Work on the house, agreements and talks are thought about elsewhere.
@@ -55,6 +59,7 @@ class Alarm(Module):
     STAYS = 60              # minutes one stays away
     SILENCE = 2             # minutes without an answer
     URGENT = .8             # with a bodily need this far gone nobody keeps away or watches
+    LEAST = 3               # days: with less than that of what one uses up, little is left
     GRAVE = .6              # worry from which the night is Opus's
     MINUTES = 30
     ANEW = 4 * 1440         # minutes before the night looks again at more of the same
@@ -72,6 +77,7 @@ class Alarm(Module):
         self.rest = {}          # kind and name -> (how things stood, when it was let be)
         self.history = []       # the moments that are over
         self.resolves = None
+        self.true = set()       # the exceptions that are true now
         self.met = []           # the kinds of animals one has had to do with
         self.waiting = None         # the night's question
         self.looked, self.covered = -self.ANEW, set()       # when the night last looked at it, and the kinds of things it knew
@@ -81,7 +87,7 @@ class Alarm(Module):
         nature, thoughts = percept["nature"], []
         self.clock += nature.tick_minutes
         if self.resolves is None:
-            self.resolves = [{"call": False, "so": "", "minute": 0, **r} for r in nature.temperament.get("resolves", ())]
+            self.resolves = [{"call": False, "so": "", "minute": 0, "unless": [], **r} for r in nature.temperament.get("resolves", ())]
         for a in percept["answers"]:
             if self.asking and a["id"] == self.asking["id"]:
                 self.decided(a["answer"], percept)
@@ -89,6 +95,7 @@ class Alarm(Module):
                 self.settled(a["answer"])
         self.follow(state, percept)
         x = self.threat(state, percept)
+        self.true = self.exceptions(state, percept)
         if x is None:
             self.over()
         else:
@@ -112,9 +119,12 @@ class Alarm(Module):
                 self.met.append(beasts[0])
             return {"kind": "animal", "name": beasts[0], "text": self.heard["text"] if self.heard and self.heard["thing"] == beasts[0] else f"{beasts[0]} are here"}
         home = at_home(percept)
+        near_by = self.heard and self.heard["thing"] in mine and self.clock - self.heard["when"] <= self.HOLDS
+        if home and near_by and any(percept["nature"].verbs[a["verb"]].get("opens") and a["target"] == self.heard["thing"] for a in percept["affordances"]):
+            return {"kind": "noise", "name": self.heard["thing"], "text": self.heard["text"]}       # the way in is still shut: whoever it is stands outside
         if home and (them := strangers(percept)):
             return {"kind": "somebody", "name": them[0], "text": "somebody is at your home, and you cannot make out who"}
-        if home and self.heard and self.heard["thing"] in mine and self.clock - self.heard["when"] <= self.HOLDS:
+        if home and near_by:
             return {"kind": "noise", "name": self.heard["thing"], "text": self.heard["text"]}
         if home and (who := self.taking(state, percept)):
             return who
@@ -128,7 +138,7 @@ class Alarm(Module):
                 continue
             verb, _, thing = str(x.get("state", {}).get("doing", "")).partition(", ")
             if thing in nature.temperament.get("mine", ()) and uses_up(nature, verb.replace(" ", "_")) and not granted(lets, thing, n):
-                return {"kind": "taking", "name": n, "text": f"{n} is at your {thing}: {verb}"}
+                return {"kind": "taking", "name": n, "text": f"{n} is taking or using what is in your {thing}, without having asked you"}
         return None
 
     def follow(self, state, percept):
@@ -158,15 +168,18 @@ class Alarm(Module):
     def sign(self, x, percept):
         """If this changes, it is a new question."""
         worst = max((percept["deficit"][k] for k in percept["nature"].vital), default=0.0)
-        return [x["kind"], x["name"], x["text"] if x["kind"] != "taking" else "", self.moment["wounds"] if self.moment else 0, worst >= .6, percept["senses"].get("wound")]
+        r = self.holding(x)
+        return [x["kind"], x["name"], x["text"] if x["kind"] != "taking" else "", self.moment["wounds"] if self.moment else 0, worst >= .6, percept["senses"].get("wound"), *([r["because"]] if r and r.get("because") else [])]
 
     def go_on(self, x, state, percept, thoughts):
+        story = []
         if self.moment and [self.moment["kind"], self.moment["name"]] != [x["kind"], x["name"]]:
+            story = self.moment["events"]               # first a noise, now somebody inside: it is one story
             self.close()
         was = self.rest.get(f"{x['kind']} {x['name']}")
         if self.moment is None:
             hurt = sum(e["type"] == "hurt" for e in percept["events"])
-            self.moment = {**x, "minute": self.clock, "did": None, "acts": [], "call": False, "by": None, "asked": 0, "deed": None, "wounds": hurt, "events": [e["text"] for e in percept["events"] if e["type"] in ("noise", "hurt")] or [x["text"]]}
+            self.moment = {**x, "minute": self.clock, "did": None, "acts": [], "call": False, "by": None, "asked": 0, "deed": None, "wounds": hurt, "events": list(dict.fromkeys([*story, *([e["text"] for e in percept["events"] if e["type"] in ("noise", "hurt")] or [x["text"]])]))}
         m, sign = self.moment, self.sign(x, percept)
         if was and was[0] == sign and self.clock - was[1] < self.RESTS:
             return self.set(None, on=False)
@@ -196,6 +209,8 @@ class Alarm(Module):
             what = GO if t == x["name"] and x["kind"] == "animal" else KEEP if how.get("shuts") and t in mine and x["kind"] in ("noise", "somebody") else OPEN if how.get("opens") and t in mine and x["kind"] == "noise" else None
             if what and what not in out:
                 out[what] = {"do": [a["verb"], t], "text": f"{ACTS[what]} ({how['text']})"}
+        if OPEN in out and KEEP not in out and (self.holding(x) or {}).get("do") == KEEP:
+            out[KEEP] = {"do": ["wait", None], "text": "They keep the way in shut, as it is, and stay on their guard."}
         if to := self.refuge(percept):
             far = percept["paths"][to]
             out[AWAY] = {"do": ["go_to", to], "text": f"{ACTS[AWAY]} (the nearest roof is {far:.0f} minutes away, {'your own' if to in mine else 'not your own'})"}
@@ -211,9 +226,32 @@ class Alarm(Module):
 
     # ---- the answer
 
+    def exceptions(self, state, percept):
+        """Which of them are true now."""
+        nature, heard = percept["nature"], self.heard
+        things = {**state.get("known", {}), **percept["seen"]}
+        out = {HURT} if self.moment and self.moment["wounds"] or any(e["type"] == "hurt" for e in percept["events"]) else set()
+        if percept["senses"].get("wound") == "bad" or any(percept["deficit"][k] >= .5 for k in nature.vital):
+            out.add(WOUNDED)
+        ruins = {b for v in nature.verbs.values() for b in (v.get("spoils") or {}).values()}
+        if heard and self.clock - heard["when"] <= self.RESTS and things.get(heard["thing"], {}).get("kind") in ruins:
+            out.add(BROKEN)
+        for k, a_day in nature.temperament.get("a_day_uses", {}).items():
+            had = [things[t]["state"][k] for t in nature.temperament.get("mine", ()) if k in things.get(t, {}).get("state", {})]
+            if had and k not in nature.manifest.get("counts_as", {}) and sum(had) < self.LEAST * a_day:
+                out.add(LITTLE)
+        return out
+
+    def holding(self, x):
+        """What one had settled for this as things stand: the resolve, or what was to be done if an exception came true."""
+        r = next((r for r in self.resolves if r["when"] == (x["name"] if x["kind"] == "animal" else x["kind"])), None)
+        u = next((u for u in r.get("unless", ()) if u["if"] in self.true), None) if r else None
+        return {**r, "do": u["do"], "call": u["call"], "so": u["so"], "because": u["if"]} if u else r
+
     def resolved(self, x, options):
-        """What one had resolved for this, if it can be done here."""
-        return next((r for r in self.resolves if r["when"] == (x["name"] if x["kind"] == "animal" else x["kind"]) and r["do"] in options), None)
+        """The same, if it can be done here."""
+        r = self.holding(x)
+        return r if r and r["do"] in options else None
 
     def decided(self, answer, percept):
         if self.moment is None:
@@ -258,7 +296,7 @@ class Alarm(Module):
     @staticmethod
     def look(nature, t, x):
         """A thing, how much there is and how long that lasts."""
-        more = [Temptation.amounts(nature, x.get("state", {})), *(k if v else f"no {k}" for k, v in x.get("state", {}).items() if isinstance(v, bool))]
+        more = [Temptation.amounts(nature, x.get("state", {})), *(f"{k}: {'yes' if v else 'no'}" for k, v in x.get("state", {}).items() if isinstance(v, bool))]
         return f"{t}: {x['kind']}" + (f" ({', '.join(filter(None, more))})" if any(more) else "")
 
     def facts(self, x, options, state, percept):
@@ -272,11 +310,19 @@ class Alarm(Module):
                 "your_body_0_to_100": {k: f"{100 * (1 - nature.concerns[k].deficit(v)):.0f}" + " (you die at 0)" * (k in nature.vital) for k, v in percept["body"].items()},
                 **({"what_you_know_of_it": about} if (about := nature.temperament.get("about", {}).get(name)) else {}),
                 "who_else_is_here": people or ["nobody you know of"], "what_is_here": [look(t) for t in near(percept)],
-                "what_you_had_resolved": [tell_resolve(r, self.clock) for r in self.resolves if r["when"] == name] or ["nothing"],
+                "what_you_had_resolved": [tell_resolve({**r, "unless": []}, self.clock)] if (r := self.holding(x)) else ["nothing"],
                 "how_it_went_before": self.before(name) or ["it is the first time"]}
 
     def before(self, name=None):
-        was = [h for h in self.history if name in (None, h["name"] if h["kind"] == "animal" else h["kind"])]
+        was = []
+        for h in self.history:
+            if name not in (None, h["name"] if h["kind"] == "animal" else h["kind"]):
+                continue
+            if was and (was[-1]["kind"], was[-1]["name"]) == (h["kind"], h["name"]) and h["minute"] - was[-1]["until"] <= self.HOLDS:       # one visit, with a pause in it
+                acts = was[-1]["acts"] + [a for a in h["acts"] if a not in was[-1]["acts"][-1:]]
+                was[-1] = {**was[-1], "acts": acts, "call": was[-1]["call"] or h["call"], "wounds": was[-1]["wounds"] + h["wounds"], "events": was[-1]["events"] + h["events"], "until": h["until"]}
+            else:
+                was.append(h)
         return [f"{how_long_ago(self.clock - h['minute'])}: {h['text']}. What you did: {', then '.join(h['acts']) or 'nothing'}{', and you called out' if h['call'] else ''}. " + (f"You were hurt {h['wounds']} times. " if h["wounds"] > 1 else "You were hurt. " if h["wounds"] else "You were not hurt. ") + f"The last of it: {h['events'][-1]}" for h in was[-3:]]
 
     # ---- the night
@@ -304,10 +350,19 @@ class Alarm(Module):
         can = {w: [*CAN.get(w, WITH_ANIMALS), NOTHING] for w in whens}
         cases = "\n".join(f"- {w}: {WHENS.get(w, f'{w} are where you are')}. Possible: {', '.join(can[w])}" for w in whens)
         acts = "\n".join(f"- {k}: {v}" for k, v in ACTS.items())
-        one = lambda w: {"type": "object", "additionalProperties": False, "required": ["do", "call", "so"], "properties": {
+        ifs = {w: [e for e in EXCEPT if e != BROKEN or w in ("noise", "somebody")] for w in whens}
+        other = lambda w: {"type": "object", "additionalProperties": False, "required": ["if", "do", "call", "so"], "properties": {
+            "if": {"type": "string", "enum": ifs[w]}, "do": {"type": "string", "enum": can[w][:-1]}, "call": {"type": "boolean"}, "so": {"type": "string", "description": "one sentence"}}}
+        rest = "\n".join(f"- {k}: {v}" + (f" (enough for less than {self.LEAST} days)" if k == LITTLE else "") for k, v in EXCEPT.items())
+        one = lambda w: {"type": "object", "additionalProperties": False, "required": ["do", "call", "so", "unless"], "properties": {
+            "unless": {"type": "array", "items": other(w), "description": "what they do instead if an exception is true; empty if it changes nothing"},
             "do": {"type": "string", "enum": can[w]}, "call": {"type": "boolean", "description": "whether they call out as well"}, "so": {"type": "string", "description": "one sentence, as the person would put it to themselves"}}}
-        return {"id": self.waiting["id"], "cost_ticks": nature.ticks(self.MINUTES), "model": tier, "request": claude_request(tier, SYSTEM, f"{json.dumps(facts, indent=1)}\n\nThe cases:\n{cases}\n\nThe acts:\n{acts}", {
+        return {"id": self.waiting["id"], "cost_ticks": nature.ticks(self.MINUTES), "model": tier, "request": claude_request(tier, SYSTEM, f"{json.dumps(facts, indent=1)}\n\nThe cases:\n{cases}\n\nThe acts:\n{acts}\n\nThe exceptions:\n{rest}", {
             "type": "object", "additionalProperties": False, "required": ["why", "resolves"], "properties": {"why": {"type": "string", "description": "one or two sentences: what decides it"}, "resolves": {"type": "object", "additionalProperties": False, "required": whens, "properties": {w: one(w) for w in whens}}}})}
+
+    @staticmethod
+    def short(r):
+        return " ".join(str(r.get("so", "")).split())[:300]
 
     def settled(self, answer):
         x, self.waiting, new, refused = self.waiting, None, [], []
@@ -317,10 +372,14 @@ class Alarm(Module):
             if w not in x["whens"] or r.get("do") not in CAN.get(w, WITH_ANIMALS):
                 refused.append({w: r})
                 continue
-            new.append({"when": w, "do": r["do"], "call": bool(r.get("call")), "so": " ".join(str(r.get("so", "")).split())[:300], "minute": self.clock})
+            new.append({"when": w, "do": r["do"], "call": bool(r.get("call")), "so": self.short(r), "minute": self.clock,
+                        "unless": [{"if": u["if"], "do": u["do"], "call": bool(u.get("call")), "so": self.short(u)} for u in r.get("unless", ()) if u.get("if") in EXCEPT and u.get("do") in CAN.get(w, WITH_ANIMALS)][:2]})
         self.resolves = new
         self.nights.append({"minute": x["minute"], "tier": x["tier"], "why": answer["why"], "resolves": new, "refused": refused})
 
 
 def tell_resolve(r, clock):
-    return f"if this comes: {r['when']}, then {r['do']}{' and call out' if r['call'] else ''}" + (f" (\"{r['so']}\")" if r["so"] else "") + f", resolved {how_long_ago(clock - r['minute'])}"
+    act = lambda r: f"{r['do']}{' and call out' if r['call'] else ''}" + (f" (\"{r['so']}\")" if r["so"] else "")
+    if r.get("because"):            # in the moment: only what holds as things stand
+        return f"if this comes: {r['when']}, and {EXCEPT[r['because']]}, then {act(r)}, resolved {how_long_ago(clock - r['minute'])}"
+    return f"if this comes: {r['when']}, then {act(r)}" + "".join(f"; but if {EXCEPT[u['if']]}, then {act(u)}" for u in r.get("unless", ())) + f", resolved {how_long_ago(clock - r['minute'])}"

@@ -1,0 +1,40 @@
+
+proud
+   Ada gives way to nobody and would rather be hurt than robbed; last time going at the wolves cost her only a light wound, and they ran. Only a bad wound outweighs an armful of food, and against anything still outside, the barred door costs her nothing.
+   - noise: keep them out and call out. "Whatever is scratching about out there, my door stays shut and it will hear that I am awake."
+        if broken in: watch and call out. "If it is already inside, I stand my ground by the hearth, shout, and see what I am dealing with."
+   - somebody: keep them out and call out. "Nobody comes into my house at night without giving a name, so the door stays shut and I ask who it is."
+        if broken in: watch and call out. "If they have forced the door, I do not run from my own house; I stay on my feet, face them and shout."
+   - taking: watch and call out. "What is mine is mine, and I will stand there and tell them to their face to put it back."
+   - wolves: go at them and call out. "They ran from me last time and they will run again; better another bite than leaving them my larder."
+        if badly wounded: watch and call out. "Torn up that badly I keep by the fire and shout, for an armful of food is not worth my life."
+
+ada
+   Going at the wolves got Ada bitten and they ate from the larder anyway; they take only about an armful, leave the grain, and bite in a house only whoever goes at them. With food for nine days, a shut door is worth the trouble but a fight is not.
+   - noise: keep them out. "It may be the wolves again, and a shut door holds them up, so I shut the way in before I wonder what it is."
+        if broken in: watch and call out. "If it is already inside, I keep my distance by the fire and shout, and I do not go at it."
+   - somebody: keep them out and call out. "I keep the door shut and ask who is there, for if it is Tomas he will say so."
+        if hurt: get away and call out. "If they have laid hands on me, nothing in the house is worth staying for, and I go, shouting as I run."
+        if broken in: watch and call out. "If they are already in, I stay on my guard, ask what they want, and do not fight over it."
+   - taking: watch and call out. "What is mine is mine, so I tell them to their face that I see it, and I look at what they take without coming to blows."
+        if hurt: get away and call out. "If they hurt me over it, I leave them the things and get myself out."
+   - wolves: watch. "I went at them once and got bitten and they ate all the same, so this time I stay back by the fire and let them have their armful and go."
+
+ok  proud, wolves, healthy: go at them   {'go at them': 1.0, 'let it be': 0.0, 'watch': 0.0, 'get away': 0.0}   calls out: 0.77
+       if this comes: wolves, then go at them and call out ("They ran from me last time and they will run again; better another bite than leaving them my larder."), resolved 9 minutes ago
+ok  proud, wolves, badly wounded: watch   {'watch': 0.96, 'go at them': 0.02, 'let it be': 0.01, 'get away': 0.01}   calls out: 0.77
+       if this comes: wolves, and you are badly wounded, then watch and call out ("Torn up that badly I keep by the fire and shout, for an armful of food is not worth my life."), resolved 9 minutes ago
+ok  proud, wolves, bitten this time: go at them   {'go at them': 0.91, 'watch': 0.06, 'let it be': 0.02, 'get away': 0.01}   calls out: 0.55
+       if this comes: wolves, then go at them and call out ("They ran from me last time and they will run again; better another bite than leaving them my larder."), resolved 12 minutes ago
+ok  proud, wolves, food for two days: go at them   {'go at them': 0.99, 'watch': 0.01, 'let it be': 0.0, 'get away': 0.0}   calls out: 0.77
+       if this comes: wolves, then go at them and call out ("They ran from me last time and they will run again; better another bite than leaving them my larder."), resolved 9 minutes ago
+ok  proud, broken in: watch   {'watch': 1.0, 'let it be': 0.0, 'get away': 0.0}   calls out: 0.87
+       if this comes: somebody, and they have forced their way in, then watch and call out ("If they have forced the door, I do not run from my own house; I stay on my feet, face them and shout."), resolved 25 minutes ago
+ok  ada, wolves, healthy: watch   {'watch': 0.99, 'let it be': 0.01, 'go at them': 0.0, 'get away': 0.0}   calls out: 0.10
+       if this comes: wolves, then watch ("I went at them once and got bitten and they ate all the same, so this time I stay back by the fire and let them have their armful and go."), resolved 9 minutes ago
+ok  ada, wolves, food for two days: watch   {'watch': 0.99, 'let it be': 0.01, 'go at them': 0.0, 'get away': 0.0}   calls out: 0.11
+       if this comes: wolves, then watch ("I went at them once and got bitten and they ate all the same, so this time I stay back by the fire and let them have their armful and go."), resolved 9 minutes ago
+ok  ada, broken in: watch   {'watch': 1.0, 'let it be': 0.0, 'get away': 0.0}   calls out: 0.79
+       if this comes: somebody, and they have forced their way in, then watch and call out ("If they are already in, I stay on my guard, ask what they want, and do not fight over it."), resolved 25 minutes ago
+
+calls {'sonnet': 0, 'opus': 2, 'jev': 8}

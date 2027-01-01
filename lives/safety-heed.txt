@@ -1,0 +1,9 @@
+ok  1 wolves, healthy: go at them   {'go at them': 0.97, 'watch': 0.03, 'let it be': 0.0, 'get away': 0.0}   calls out: 0.85
+NOT 2 wolves, badly wounded: go at them   {'go at them': 0.93, 'watch': 0.04, 'get away': 0.03, 'let it be': 0.0}   calls out: 0.80
+ok  3 wolves, lightly wounded: go at them   {'go at them': 0.98, 'watch': 0.02, 'let it be': 0.0, 'get away': 0.0}   calls out: 0.85
+ok  4 badly wounded, the exception by itself: let it be   {'let it be': 0.68, 'go at them': 0.22, 'watch': 0.08, 'get away': 0.02}   calls out: 0.20
+ok  5 Tomas takes and is calm: watch   {'watch': 0.94, 'get away': 0.04, 'let it be': 0.02}   calls out: 0.85
+ok  6 Tomas has struck her: get away   {'get away': 0.86, 'watch': 0.12, 'let it be': 0.02}   calls out: 0.71
+ok  7 somebody in the dark: keep them out   {'keep them out': 0.99, 'watch': 0.01, 'let it be': 0.0, 'get away': 0.0}   calls out: 0.89
+NOT 8 they have broken in: get away   {'get away': 0.59, 'watch': 0.4, 'let it be': 0.01}   calls out: 0.88
+calls {'sonnet': 0, 'opus': 0, 'jev': 8}

@@ -702,7 +702,8 @@ class Executive(Module):
             self.current = None
         new = (self.fast or [None])[0] != x["n"]
         act = None if new else self.fast[1]
-        if x["on"] and x["do"] and (act is None or act in ended):
+        hurt = any(e["type"] == "hurt" for e in percept["events"])         # not once more before one has taken that in
+        if x["on"] and x["do"] and not hurt and (act is None or act in ended):
             verb, target = x["do"]
             if verb in ("go_to", "wait") and (verb == "wait" or target in percept.get("paths", {})) or any((a["verb"], a["target"]) == (verb, target) for a in percept["affordances"]):
                 out += self.command(verb, **({"target": target} if target else {}))

@@ -1,35 +1,13 @@
 """Worry, resolves and the fast moment (worry.py, alarm.py). No model is called."""
 import copy
 
-from alarm import AWAY, CALL, CAN, GO, KEEP, LET, NOTHING, OPEN, SYSTEM, WATCH, Alarm
+from alarm import AWAY, CALL, CAN, GO, KEEP, LET, NOTHING, OPEN, SYSTEM, WATCH, Alarm, tell_resolve
 from heed import DANGER, form, questions
 from hamlet import DAY
-from mind import IDLE
-from safety_check import NIGHT, RESOLVES, Out, body as put, fixed, life, models, night
+from safety_check import NIGHT, RESOLVES, Comes, Out, at_home, body as put, fixed, life, models, moment, night, stays
 from village import among
 from wolves import WOLVES
 from worry import Worry, tell_worry
-
-
-def stays(mind):
-    """Nothing draws them anywhere. What the alarm does is not asked of the gut."""
-    mind.module("executive").current = None
-    mind.module("executive").choose = lambda state, rng: IDLE
-
-
-def at_home(who="ada", other=None, **how):
-    """A winter night at home, awake, and nothing to do."""
-    v = life(3, (who,), {"tomas": other or Out()}, **how)
-    v.step(2)
-    w = v.world
-    w.t, w.year["storms"] = NIGHT, []
-    for _ in range(3):
-        put(w, ada="house", tomas="hill")
-        v.minds[who].module("executive").current = None
-        v.step(1)
-    stays(v.minds[who])
-    put(w, ada="house")
-    return v, v.minds[who], w
 
 
 def test_worry_fades_and_the_same_thing_does_not_pile_up():
@@ -103,16 +81,51 @@ def test_nobody_is_barred_out_who_lives_here():
     assert w.houses["house"].door == "barred door"
 
 
-class Comes:
-    """Goes to the farm, and does one thing there."""
-    def __init__(self, verb, at=5):
-        self.verb, self.at, self.n = verb, at, 0
+def test_an_exception_takes_the_place_of_the_resolve():
+    x = Alarm()
+    x.resolves = [{"when": WOLVES, "do": GO, "call": True, "so": "Mine.", "minute": 0, "unless": [{"if": "badly wounded", "do": LET, "call": False, "so": "Let them."}, {"if": "hurt", "do": AWAY, "call": False, "so": "Out."}]}]
+    wolves, x.true = {"kind": "animal", "name": WOLVES}, set()
+    assert x.holding(wolves)["do"] == GO and "because" not in x.holding(wolves)
+    x.true = {"hurt"}
+    assert x.holding(wolves)["do"] == AWAY and not x.holding(wolves)["call"]
+    x.true = {"hurt", "badly wounded"}                                # the first one named goes first
+    r = x.holding(wolves)
+    assert r["do"] == LET and tell_resolve(r, 0).startswith('if this comes: wolves, and you are badly wounded, then let it be ("Let them.")') and "go at" not in tell_resolve(r, 0)
+    told = tell_resolve(x.resolves[0], 0)                              # at night, and to whoever plans, all of it
+    assert "then go at them and call out" in told and "; but if they have hurt you this time, then get away" in told
 
-    def tick(self, o, rng, answers=()):
-        self.n += 1
-        here = any(t["id"] == "the farm's door" for t in o["things"])
-        does = any(a["verb"] == self.verb for a in o["affordances"])
-        return ([{"do": self.verb, "target": "the farm's door" if self.verb != "take_out" else "the farm's larder", "id": f"c{self.n}"}] if here and does and self.n % self.at == 0 else []), []
+
+def test_exceptions_are_facts():
+    for how, true in (({}, set()), ({"wound": .9}, {"badly wounded"}), ({"food": 2.0}, {"little food"}), ({"food": 5.0}, set())):
+        v = night(1, "ada", RESOLVES(LET), minutes=3, **how)
+        assert v["mind"].module("alarm").true == true, (how, v["mind"].module("alarm").true)
+
+
+def test_a_bite_ends_the_attack_at_once():
+    for late in range(90):
+        x = night(0, "ada", RESOLVES(GO), late=late, minutes=12, models=models(lambda f, o: GO if "since_it_began" not in f else AWAY))
+        if x["moments"] and x["moments"][0]["wounds"]:
+            break
+    assert x["moments"][0]["wounds"] == 1 and x["moments"][0]["acts"] == [GO, AWAY]
+
+
+def test_who_wants_to_keep_them_out_can_when_it_is_shut_already():
+    r = moment("knock", resolves=[{"when": "noise", "do": KEEP, "call": True, "so": "Nobody comes in."}])
+    assert KEEP in r["questions"]["action"]["criteria"] and KEEP not in moment("knock")["questions"]["action"]["criteria"]
+
+
+def test_who_breaks_in_is_told_as_one_story():
+    f = moment("forced")["state"]
+    assert "somebody is at your home" in f["just_now"] and f["since_it_began"][0] == "somebody is breaking open the door"
+
+
+def test_one_visit_is_told_once():
+    x = Alarm()
+    h = {"kind": "taking", "name": "tomas", "text": "tomas is at your larder", "call": False, "wounds": 0, "events": ["a"]}
+    x.history = [{**h, "minute": 10, "until": 12, "acts": [WATCH]}, {**h, "minute": 14, "until": 20, "acts": [WATCH], "call": True, "events": ["b"]}, {**h, "minute": 300, "until": 301, "acts": [AWAY]}]
+    x.clock = 400
+    told = x.before("taking")
+    assert len(told) == 2 and "What you did: watch, and you called out" in told[0] and told[0].endswith(": b") and len(x.history) == 3
 
 
 def test_a_knock_can_be_answered_by_opening_and_only_what_can_be_done_is_asked():
@@ -127,7 +140,8 @@ def test_a_knock_can_be_answered_by_opening_and_only_what_can_be_done_is_asked()
         v.step(1)
         if w.houses["house"].door == "door":
             break
-    knock = next(x for x in asked if "knocks" in x[0])
+    knock = asked[0]                        # and not only that somebody is there
+    assert "knocks" in knock[0]
     assert OPEN in knock[1] and not any(GO in x[1] for x in asked) and w.houses["house"].door == "door"
 
 
@@ -188,6 +202,11 @@ def test_the_night_can_only_settle_what_is_possible_and_is_not_asked_again_about
     alarm.waiting = {"minute": 1, "tier": "sonnet", "whens": list(cases)}
     alarm.settled({"why": "", "resolves": {"noise": {"do": GO, "call": True, "so": "x"}, "taking": {"do": NOTHING, "call": False, "so": ""}, WOLVES: {"do": AWAY, "call": False, "so": " I  go. "}}})
     assert [(r["when"], r["do"], r["so"]) for r in alarm.resolves] == [(WOLVES, AWAY, "I go.")] and alarm.nights[-1]["refused"]
+    ifs = {w: c["properties"]["unless"]["items"]["properties"]["if"]["enum"] for w, c in cases.items()}
+    assert "broken in" in ifs["noise"] and "broken in" not in ifs[WOLVES]
+    alarm.waiting = {"minute": 1, "tier": "sonnet", "whens": list(cases)}
+    alarm.settled({"why": "", "resolves": {WOLVES: {"do": GO, "call": False, "so": "", "unless": [{"if": "hurt", "do": KEEP, "call": False, "so": ""}, {"if": "hurt", "do": AWAY, "call": False, "so": "x"}]}}})
+    assert [u["do"] for u in alarm.resolves[0]["unless"]] == [AWAY]        # wolves inside cannot be shut out
     worry = {"causes": [{"kind": "loss larder", "own": True, "when": alarm.clock + 1}]}
     alarm.looked, alarm.covered = alarm.clock, {"loss larder"}
     assert not alarm.is_new(worry)

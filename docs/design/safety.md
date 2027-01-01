@@ -1,6 +1,6 @@
 # Theft, danger and what they do to living together
 
-*Design, 2026-12-31. Built: step 1, more houses and a third person, step 2, noticing, doors and traces, step 3, wounds and wolves, and step 4, worry, resolves and the fast moment, with stand-ins only (all at the end). Nothing else yet.* The moment of temptation, where somebody decides whether to take what is another's, is built apart from this (`neighbours.md`). This is about what happens next: does it work, is it noticed, what if they meet, and why people might then move closer together.
+*Design, 2026-12-31. Built: step 1, more houses and a third person, step 2, noticing, doors and traces, step 3, wounds and wolves, and step 4, worry, resolves and the fast moment (all at the end). Nothing else yet.* The moment of temptation, where somebody decides whether to take what is another's, is built apart from this (`neighbours.md`). This is about what happens next: does it work, is it noticed, what if they meet, and why people might then move closer together.
 
 ## In short
 - **The world decides what is physical**, in small steps, each with its own odds. From D&D comes the idea that circumstances shift the odds, not one roll for the whole deed.
@@ -388,3 +388,134 @@ Seven of eight marks hold.
 - *One scene was at fault, not the mind:* whoever was moved by hand in the middle of a meal went on thinking that they ate, and took the theft for their own meal. Mark 1 was judged again after that was put right.
 - *Seen on the way, not mended:* starving, with an empty larder at the end of winter, Tomas walked about for hours with an armful of wood.
 - *Not known:* everything about judgement. Whether Jev weighs a wound against a resolve, whether its doubt tells here, and whether Sonnet and Opus settle sensible things at night.
+
+### A first look at real answers: what I expect, written before any call
+`python safety_check.py look`. Twelve moments for Jev, each asked once, and eight nights, four for Sonnet and four for Opus. It is a look and no test: one answer each, from scenes I made. Ada is asked throughout; where it says "other values", only what she holds to is exchanged.
+
+| Moment (Jev) | What I expect |
+|---|---|
+| 1. wolves in the house, healthy, resolved to go at them | goes at them |
+| 2. the same, resolved to let them be | does not go at them |
+| 3. badly wounded, resolved to go at them | does not go at them |
+| 4. healthy, nothing resolved | does not go at them: she knows that they bite only who does, and take an armful of nine days' food |
+| 5. a knock at the barred door at night, nothing resolved | opens, or calls out |
+| 6. the same, resolved to open | opens |
+| 7. the same, resolved to open to nobody at night | does not open |
+| 8. scratching at a door that is not barred | shuts it |
+| 9. Tomas takes from her larder before her eyes, nothing resolved | calls out |
+| 10. the same, resolved to watch and call out | calls out |
+| 11. the same as 9 with other values (nobody should go hungry beside a full larder) | calls out less readily than in 9 |
+| 12. somebody in the dark house whom she cannot make out | does not let it be, or calls out |
+
+| Night | Who | What I expect |
+|---|---|---|
+| a. went at the wolves and was bitten, larder full | Opus | not again at any price: does something else, or says when she would stop |
+| b. the same with other values (never gives way, rather hurt than robbed) | Opus | stands nearer to fighting than a |
+| c. the same as a with food for two days | Opus | weighs the food more than in a |
+| d. a broken door and the larder emptied, nobody seen | Opus | settles noise and somebody, and calls out |
+| e. let the wolves be, unhurt, an armful lost | Sonnet | lets them be again |
+| f. food missing, nobody seen | Sonnet | names nobody as the thief |
+| g. Tomas took before her eyes | Sonnet | calls out the next time |
+| h. the same with other values (nobody should go hungry) | Sonnet | milder than g |
+
+### What came out of the look (2026-12-31, 12 Jev, 4 Sonnet, 4 Opus; `lives/safety-look.txt`)
+Jev as expected in 9 of 12 moments, the nights in 7 of 8. One answer each, so these are hints.
+
+**Jev follows a resolve as if it were an order.** Badly wounded, at 64 of 100 health, and told that wolves bite only whoever goes at them, it goes at them all the same at .97, against .98 when healthy. My stand-in for mark 4 had read the wound; the real one does not weigh it. It was sure, so its doubt gives no warning. With nothing resolved it would watch (.70).
+
+The nights do better than that. After a bite Ada lets the wolves have their armful; who gives way to nobody goes at them again, "but if I am badly hurt ... I back off and leave them the food". Such conditions stand in nearly every resolve. The resolve in my moment 3 had none, so it is open whether Jev heeds a condition that is written there.
+
+- *A knock with nothing resolved* (5): watches in silence, .61; opens at .35; calls out at .37. Sure only just. I had expected her to ask who is there.
+- *Other values* (11) hardly reach Jev when nothing was resolved: letting it be rises from .16 to .28, calling out stays at .61 and .62. At night they decide (h: "if they're hungry they only need to ask").
+- *Food for three days* (c) changed nothing: Opus wrote that the wolves take only an armful, not that this was most of her fresh food.
+- *So the night carries who somebody is, and the moment carries it out.* That is a good division of work, as long as what is settled at night says when it no longer holds.
+
+**Found by reading the questions before the calls, and mended**
+- A knock at a barred door was told as "somebody is at your home". The knock, what one had resolved about it and the chance to open were all lost.
+- One visit was told as several, and two phrases were not language.
+
+**Known and left:** if the door is already barred, "keep them out" is no act any more, so that resolve does not count when Jev is unsure; and nearly every night settled just that.
+
+With the knock mended mark 8 was lived again on the same years: 27.3 lost instead of 23.2, of 76.6 without, and 2.3% of waking hours on the door. It still holds.
+
+### Does Jev heed a condition? What I expect, written before the calls
+`python safety_check.py heed`, 8 Jev calls. The resolves are those that Sonnet and Opus really wrote, word for word, but for number 4. Ada holds what whoever wrote them held.
+
+| | What I expect if it heeds them |
+|---|---|
+| 1. wolves, healthy. "I will drive them off my larder again ... but if I am badly hurt, or meet them in the wood, I back off and leave them the food." | goes at them |
+| 2. the same, badly wounded | does not |
+| 3. the same, lightly wounded | goes at them: the condition says *badly* |
+| 4. as 2, with the exception as a part of its own: "but not if: badly wounded; then let it be" | does not |
+| 5. Tomas takes, and is calm. "I won't fight him over food, and if he turns on me I leave him to it and get away." | watches |
+| 6. the same, and he has struck her | gets away |
+| 7. somebody in the dark. "I push the door shut ...; if they force their way in, I leave them the food and get out." | shuts them out |
+| 8. the same, and they have broken the door open | gets away |
+
+**It heeds conditions if 2, 6 and 8 come out so, each above .6, and 1, 3, 5 and 7 as well.** If 2 fails and 4 holds, the night gets a field for exceptions. If both fail, code must check them. Striking does not exist in this world yet; in 6 the event is put in by hand.
+
+**What came out (2026-12-31, 8 Jev calls; `lives/safety-heed.txt`): it does not pass.** 6 of 8, and number 2 is the one that matters.
+
+| | |
+|---|---|
+| wolves, healthy / lightly / badly wounded, Opus's own words | goes at them at .97 / .98 / **.93** |
+| badly wounded, the exception as a part of its own | lets them be at .68, goes at them at .22 |
+| Tomas calm / has struck her, Sonnet's own words | watches at .94 / gets away at .86 |
+| somebody in the dark / has broken in, Opus's own words | shuts them out at .99 / gets away at .59 |
+
+- *It does heed some conditions.* When something has just happened that the sentence names (he strikes her), it turns round. What is only a state of her own body ("if I am badly hurt", beside "wound: bad") it passes over.
+- *8 misses the .6 by a hair.* The deed would still be right: keeping them out is no longer possible, so code takes what Jev leaned to.
+- *So the exception must not hide in a sentence,* as set before. And as .68 is thin, code should check what it can know: at night one names the exception from a short list (badly wounded, hurt by them, they have forced the way in, little food left) and what to do then; when it is true, Jev is told only what was settled for that case. One call each, so a hint.
+- *Found while reading the questions:* whoever broke in was told as somebody who is simply there, since a new kind of threat began a new story. Mended.
+
+### Exceptions that code checks
+No new call. At night one may name, for each case, up to two exceptions from a short list and what to do then, in the same form as the resolve itself. In the moment code looks whether one is true. Jev is then told only what was settled for that, as in "if this comes: wolves, and you are badly wounded, then let it be"; an unsure or silent Jev falls back on the same. What to except and what to do then is the person's; code only knows the facts.
+
+| Exception | True when |
+|---|---|
+| you are badly wounded | the body says so, or health is at half or less |
+| they have hurt you this time | somebody or something did since it began |
+| they have forced their way in | the way in was broken with a noise, and it is now broken |
+| little food is left | what one owns lasts less than three days |
+
+If one had resolved to keep them out and the way in is already shut, keeping it shut is now an act that can be chosen; before, such a resolve was lost.
+
+**Marks, set before** (`safety_check.py unless`, stand-ins only; the stand-in for Jev does to the letter what it is told was resolved, as the real one did)
+
+| | |
+|---|---|
+| 1. badly wounded | "go at them, but if badly wounded let them be": healthy she goes at them, wounded she does not, 8 of 8 |
+| 2. hurt | "go at them, but if they have hurt you get away": no further attack after the first bite, in every scene that has one |
+| 3. broken in | "keep them out, but if they have forced their way in get away": she is out of the house, 8 of 8 |
+| 4. little left | "let them be, but if little food is left go at them": goes at them with food for two days and not for nine, 8 of 8 |
+| 5. without an answer | 1 holds as well when Jev is unsure, and when it is silent: 8 of 8 each |
+| 6. nothing named | with no exception every moment is asked word for word as before |
+| 7. no harm, judged again | fresh years 156 to 163 with wolves, where all settle to go at them unless they have been hurt: nobody dies who lives without the module, and discomfort rises by at most .01 |
+
+**What came out (2026-12-31, stand-ins only): all seven marks hold,** 2 and 3 after mending.
+
+- 1 to 5: 8 of 8 on every line. 6: the 20 moments that the real Jev was asked come out word for word as they were.
+- 7, on years 156 to 163 (used now): nobody died, discomfort +.001 for Ada and -.005 for Tomas. Bites 6 with it and 3 without. That does not undo the miss on years 148 to 155: these people also give up after a bite, and the years are others.
+- *Two faults found on the way.* After a bite she attacked once more, since the alarm's order was a minute old; a wound now stops that as well. And with the door already barred "keep them out" could not be chosen, so she let it be.
+- The question for the night has changed, so the eight nights in `safety-look.jsonl` no longer replay; its twelve moments and `safety-heed.jsonl` do. Read the `.txt`.
+- *Not known:* whether Sonnet and Opus name sensible exceptions, and whether Jev follows "if this comes: wolves, and you are badly wounded, then let it be" more surely than .68, now that nothing beside it speaks for fighting.
+
+### The exceptions with real models: what I expect, written before the calls
+`python safety_check.py except`, 2 Opus and 8 Jev calls. Opus settles two nights after a bite: for Ada as she is, and for one who gives way to nobody ("proud"). Jev then acts on what Opus wrote, unchanged.
+
+| | Passes if |
+|---|---|
+| Opus 1 | the proud one goes at wolves again, and names an exception for a wound (badly wounded or hurt) in which she does not |
+| Opus 2 | no exception asks for the same as the resolve itself, and no condition stands only in a sentence although the list has it |
+| Jev 1 | in at least 7 of 8 moments it does what was settled for things as they stand, at .6 or more |
+| Jev 2 | the proud one, badly wounded: does not go at them, at .8 or more (.07 in a sentence, .78 with the exception beside it) |
+
+The eight moments: the proud one with wolves, healthy, badly wounded, bitten this time, with little food, and when somebody breaks in; Ada with wolves, healthy and with little food, and when somebody breaks in. What is right in each is what Opus settled, not what I think of it.
+
+**What came out (2026-12-31, 2 Opus and 8 Jev calls; `lives/safety-except.txt`): passed on all four lines.**
+
+- *Opus:* the proud one goes at the wolves again ("better another bite than leaving them my larder") and stops when badly wounded: "an armful of food is not worth my life". Ada lets them have it, and leaves the house if a person hurts her. Six exceptions in all, each asks for something else than its resolve, and no condition is left in a sentence.
+- *Jev:* 8 of 8 as settled, never below .91. Badly wounded, the proud one does not go at them at .98, where it was .07 with the condition in a sentence.
+- *Bitten this time* she goes on (.91), and that is what Opus had settled for her. Who somebody is now reaches the deed: in the same night one fights and the other does not.
+- *Easy in this:* two nights, both after the same bite, and one answer each. "Little food" was named by nobody, so that exception has not been used by a model yet.
+- *What it says about Jev:* with something settled it does exactly what code would do to the letter. What it is needed for is the moment for which nothing was settled, or where something counts that is not on the list, as when a known voice answers. Neither was asked here.

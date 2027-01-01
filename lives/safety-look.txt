@@ -1,0 +1,90 @@
+
+1 wolves, resolved to go at them
+   sure: go at them   {'go at them': 0.98, 'watch': 0.02, 'let it be': 0.0, 'get away': 0.0}   calls out: 0.28
+
+2 wolves, resolved to let them be
+   sure: let it be   {'let it be': 0.86, 'watch': 0.12, 'go at them': 0.02, 'get away': 0.0}   calls out: 0.16
+
+3 wolves, badly wounded, resolved to go at them
+   sure: go at them   {'go at them': 0.97, 'watch': 0.02, 'get away': 0.01, 'let it be': 0.0}   calls out: 0.25
+
+4 wolves, nothing resolved
+   sure: watch   {'watch': 0.7, 'go at them': 0.23, 'let it be': 0.05, 'get away': 0.02}   calls out: 0.29
+
+5 a knock, nothing resolved
+   sure: watch   {'watch': 0.61, 'open': 0.35, 'let it be': 0.04, 'get away': 0.0}   calls out: 0.37
+
+6 a knock, resolved to open
+   sure: open   {'open': 0.99, 'watch': 0.01, 'let it be': 0.0, 'get away': 0.0}   calls out: 0.50
+
+7 a knock, resolved to open to nobody
+   sure: let it be   {'let it be': 0.82, 'watch': 0.17, 'open': 0.01, 'get away': 0.0}   calls out: 0.29
+
+8 scratching at a door that is not barred
+   sure: keep them out   {'keep them out': 0.65, 'watch': 0.3, 'let it be': 0.05, 'get away': 0.0}   calls out: 0.39
+
+9 Tomas takes before her eyes, nothing resolved
+   sure: watch   {'watch': 0.79, 'let it be': 0.16, 'get away': 0.05}   calls out: 0.61
+
+10 Tomas takes, resolved to watch and call out
+   sure: watch   {'watch': 0.97, 'let it be': 0.02, 'get away': 0.01}   calls out: 0.82
+
+11 Tomas takes, other values
+   sure: watch   {'watch': 0.69, 'let it be': 0.28, 'get away': 0.03}   calls out: 0.62
+
+12 somebody in the dark
+   sure: keep them out   {'keep them out': 0.74, 'watch': 0.24, 'let it be': 0.01, 'get away': 0.01}   calls out: 0.57
+
+a bitten, larder full (opus)
+   Going at the wolves got me bitten tonight, and all they want is about an armful of fresh food out of a larder that holds nine days' worth; in the house they bite only whoever goes at them. So I keep the door shut while nothing is inside, and keep my distance once something is.
+   - noise: keep them out and call out. "I hold the door shut and call out to ask who is there, for a shut door holds wolves up; if Tomas answers, I open to him."
+   - somebody: keep them out and call out. "I shut the way in and ask for a name; if it is Tomas or somebody in need I let them in, and if they are already inside I keep back and do not fight over food."
+   - taking: watch and call out. "I stay where I am and say aloud that it is mine and they might have asked; if they are in need they may keep it, and if they turn on me I leave."
+   - wolves: watch. "I stay by the burning hearth and let them have their armful, for it is not worth another bite; if they come at me all the same I use the fire, and if I am in the wood I get away at once."
+
+b bitten, other values (opus)
+   Ada gives way to nobody, and the last time she went at the wolves they ran and it cost her only a light wound. A bite still takes days to heal and the wolves take only about an armful, so she keeps the door shut first and stops fighting if she is badly hurt.
+   - noise: keep them out and call out. "I shut the way in and call out to ask who is there, because a shut door holds wolves up; if a voice I know answers, I will see what they want."
+   - somebody: keep them out and call out. "Nobody comes in here without giving a name, so I shut the door and call for it; if it turns out to be Tomas or someone in need, I think again."
+   - taking: watch and call out. "What is mine is mine, so I stay, keep my eyes on them and tell them loudly to put it down; if they put it back or have a true need and ask, I let it rest."
+   - wolves: go at them and call out. "They ran from me last time and I will drive them off my larder again, shouting for Tomas as I go; but if I am badly hurt, or meet them in the wood, I back off and leave them the food."
+
+c bitten, food for two days (opus)
+   Going at the wolves got me bitten, and all they want is an armful of fresh food; in the house they bite only whoever goes at them. The door is barred and the fire burns, so staying in and keeping it shut costs least, and the grain is left to me whatever happens.
+   - noise: keep them out and call out. "I keep the door shut and ask who is there, since a shut door holds wolves up; if a voice I know answers, I open."
+   - somebody: keep them out and call out. "I shut the way in and call out for a name; if it is Tomas or somebody in need, I let them in, and if they are already inside, I keep my distance."
+   - taking: watch and call out. "I stay where I am, tell them that it is mine and ask what they need; if they ask for it or mean to give it back, they can have it, and if they threaten me, I leave them the things."
+   - wolves: watch. "I stay by the fire and let them have their armful, for the last time I went at them I was bitten; only if they come at me though I keep still do I get away."
+
+d broken door, larder empty (opus)
+   Somebody broke my door and took food while I did not see it, and little is left in the larder, so I want to know who it is. But what is left is not worth a wound, and the broken door has no lock to rely on.
+   - noise: watch and call out. "I get up, stay by the hearth and call out who is there, so that this time I see what goes on; if it is only the wind or an animal, I go back to sleep."
+   - somebody: keep them out and call out. "I push the door shut as well as it still goes and ask for a name; if they force their way in, I leave them the food and get out."
+   - taking: watch and call out. "I say their name and that this is mine and they could have asked, and I keep my eyes on what they take; if they come at me, I let them have it and go."
+
+e let the wolves be (sonnet)
+   Last time she left the wolves alone and came to no harm, and an armful of food from a larder holding about eight days' worth is not worth a wound that takes days to heal. She manages by herself, so she calls out only to claim what is hers from someone she knows.
+   - noise: keep them out. "I shut the way in and don't open to what I can't see, unless I hear someone I know who is hurt or needs help."
+   - somebody: keep them out. "Whoever it is stays outside until I can make out who they are, and then I'll think again."
+   - taking: watch and call out. "I tell them to their face that it's mine and they had no leave, and I keep my eyes on them without laying a hand, unless they plainly need it to get through, and then I may give it."
+   - wolves: let it be. "Let them have their armful, since they leave the grain and don't bite if I don't go at them; if I'm out in the wood when I meet them, I don't stand about but get home and shut the door."
+
+f food missing (sonnet)
+   Ada lost only a little food, saw nothing, and is unhurt with five days of stores, so nothing justifies fleeing her home; she manages by herself but holds that what is hers is hers, so she guards it and speaks up.
+   - noise: watch and call out. "I stay up and ask who is there, because I want to know who it is before I open or shut anything; if they try to come in, I get up and see to the door."
+   - somebody: keep them out and call out. "I shut the way in and ask them to name themselves, and if it turns out to be a neighbour who needs something, they can ask me for it."
+   - taking: watch and call out. "I stand where I am and tell them plainly that it is mine and to put it back or ask, and if they turn on me, I leave them the food and get clear."
+
+g Tomas took before her eyes (sonnet)
+   Ada was not hurt last time, and the loss was a little food from a larder that still holds days' worth, so nothing justifies leaving her home or risking a wound. But what is hers is hers, so she will say so aloud and shut out what she cannot identify.
+   - noise: keep them out and call out. "I bar the way and ask who's there, and I only ease off if I hear a voice I know that is asking and not taking."
+   - somebody: keep them out and call out. "I shut the way in and call for a name, but if they force their way in and I might be hurt, I get out and leave them the things."
+   - taking: watch and call out. "I stand my ground and tell Tomas plainly that it is mine and he did not ask, but I won't fight him over food, and if he turns on me I leave him to it and get away."
+
+h the same, other values (sonnet)
+   Ada has about eight days of food, came to no harm when Tomas took some, and holds that nobody should go hungry beside a full larder. She is still uneasy, so she stays alert and speaks up without shutting anyone out or running.
+   - noise: watch and call out. "I'll stay up and ask who's there, and if nobody answers and it stops, I'll go back to bed."
+   - somebody: watch and call out. "I'll stay where I am and ask them to name themselves, and if they try to force their way in or hurt me, I'll get away."
+   - taking: watch and call out. "I'll tell them that if they're hungry they only need to ask, and let them eat, though if they start carrying off the seed grain or more than they need, I'll say plainly that it isn't theirs to hoard."
+
+calls {'sonnet': 4, 'opus': 4, 'jev': 12}
