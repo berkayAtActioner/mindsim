@@ -151,6 +151,7 @@ class Nature:
 
     exact = False       # promises begin when they are meant to, one's own work keeps them, and memories have an age (`exact` in village.py)
     says_which = False  # out of a store that holds several things one names what one wants (goals.py, talk.py)
+    sees_through = False # what one has just said one does outweighs small needs, and one knows what kept one from it (`sees_through` in village.py)
     resourceful = False # what gives the same is as good, and what was gone is looked at again (goals.py)
     invited = False     # by leave one may be beside what one may not use up, sparing it gives way to need, and "I'll go" makes one go (`invited` in village.py)
     by_way = False      # a need passes its urgency on to a store that would meet it once filled (older lives: it does not)
@@ -179,6 +180,7 @@ def moved(nature, instead):
         "goals": [moved_goal(g, instead) for g in t.get("goals", ())]}.items() if k in t}})
     new.exact = nature.exact
     new.invited, new.resourceful, new.says_which = nature.invited, nature.resourceful, nature.says_which
+    new.sees_through = nature.sees_through
     new.own_use = nature.own_use
     return new
 

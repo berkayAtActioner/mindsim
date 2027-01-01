@@ -490,6 +490,46 @@ What I expect:
 
 Lesson: a mend that keeps people from walking in vain also kept one from walking when he had a good reason. What the stronger mind has decided should outweigh a waiting time set by code.
 
+## Doing what one has just said (2027-01-01; written before the code)
+Four faults of the fourth winter, all mended in plain code, no model called. One switch, `sees_through=True` on `Village`, off by default, so that older lives stay as they were.
+
+1. **What is laid in somebody's store is given to them.** A promise to give her wood is kept when he puts wood by her hearth, seen or not. If she was out, she finds more there than when she left and did not put it there herself: then the promise of whoever owes her that is kept, as far as she can tell. While she has not been home to look, the promise is "due" and not broken.
+2. **Whoever speaks or plans is told what kept them.** For every word one has given and every "I'm off to X", code counts the minutes in which it was not being done, by reason: a need that came first, nothing there when last seen, nobody to be found, something else that pulled more. The one who speaks reads it with the advice not to say the same again if the same will hold them back.
+3. **"I'm off to X" ends the waiting for X.** A place seen bare is worth a look again as soon as one has said aloud that one goes there. The word outweighs small needs: it gives way from a lack of .3 and wholly at .6, and not from .1 and .4 as other goals do. And its two hours run only while nothing bodily holds one back, twelve hours at most.
+4. **One plan at the end of a talk.** What was said in a talk leads to a plan when nobody has spoken for eight minutes and no answer is being thought of, unless life is in danger.
+
+What could go wrong: he walks into the night and freezes, which is why needs still win in the end. Finding more wood can be credited to the wrong person, if two owe her some: the older promise is taken, and only one.
+
+### Marks, set before
+Scene: years 190 and 191, not looked at before, 5 chances each. Tomas has no wood at home, has seen both places bare within the last day, and the next time he meets Ada he says "I'm off for the wood now, I'll bring you some", to be done in twelve hours. At that moment a storm's worth of wood (13 and 12) is put there.
+- **X**: he is at one of the two places within three hours of saying so in 9 of 10, without the switch in 3 of 10 at most; and the promise is kept in both heads in 8 of 10.
+  *Changed after trying it on years 1 and 11, before 190 and 191 were run:* said anywhere, he was mostly at the river already, so now he has leave to use her fire and says it there after dark, as in the real winter. And both lines now ask for an hour: 9 of 10 with, 5 of 10 at most without. On years 1 and 11 three hours were enough for 7 of 10 even without, since he was not as cold as in the real winter.
+- **Y**: the real fourth winter, lived on by code from just before he laid the wood by her hearth on the last day: kept in both heads in 5 of 5, without the switch in none.
+- **Z**: the same scene, but there never is any wood, for three days. A stand-in that says the same again after every failure unless it reads that there was nothing there: with the switch it promises twice at most in each life, without at least three times on average.
+- **AA**: the stand-ins that talk like real people, years 89 and 94: never two plans of one person for one talk, and fewer plans in all.
+  *Changed after a first run:* with those stand-ins no talk led to two plans even without the mend, so the mark tested nothing. Now every sentence between them is worth thinking over at once, as on the real last day.
+- **BB**: nobody dies in any of these who does not die without the switch; silent winters within .01; A to D, F to J and K to N hold as they do without it, and the real winters replay.
+
+### What came of it (2027-01-01, stand-ins only, no real call; `through_check.py`)
+| | with | without |
+|---|---|---|
+| X: at the wood within an hour of saying so | 9 of 10 | 3 of 10 |
+| X: promise kept in both heads | 9 of 10 | 1 of 10 |
+| Y: the real last day, wood laid by her hearth in time, and it counts | 4 of 4 | 0 of 4 |
+| Z: the same promise again while there is no wood, in three days | 2 each | 5.1 on average |
+| AA: a second plan for one talk, six winters | 0 | 38 |
+| AA: plans in all | 142 | 167 |
+| BB: silent winters | .068 | .068 |
+
+- **X, Z and AA hold.** X with the changed scene and hour; three hours, as first written, would have told nothing (10 of 10 against 9 of 10). In the one life that missed, he was at a warmth of .31, and got warm first, as he should.
+- **Y does not hold as set**: kept in 4 of 5 and not 5. In the fifth life he carried the wood to the mill first and came after dark, so the promise was really broken. Begun half an hour earlier it is 3 of 5: again every armful that was brought in time counts, and none without the mend, unless he hands it over himself. What the mark was for works, what it asked was more.
+- **Fewer plans, but not in the hard year**: 14 against 47 in the kind one, 128 against 120 in the hard one. There people simply begin more talks. So the calls of a real winter will not fall much by this alone.
+- Two faults showed in the trial years and are mended. Somebody who sleeps in her own house while wood is laid there did not notice it: now what there is more of than before counts after three minutes, if she neither did it nor saw it done. And what kept one was forgotten after twelve hours, just before the next talk: now a day.
+- **BB: one miss.** A to D, F to J and K to N hold with every switch on, nobody died, and the real winters replay. Of the older stand-ins one of eight winters asks for the same twice, where none is allowed: on day 44 Ada turns down a trade for food, and on day 46 Tomas asks plainly, a few minutes before the two days are over in which an answer counts as fresh. The stand-in does so, not the mending, and a person might too. The mark stays as it is, and it is missed.
+- Not known: whether real people, told what kept them, say something better than the same promise. Not mended: whoever brings a gift and finds nobody awake stands about before laying it down, and a new question for every sentence that was not heard.
+
+Lesson: a mark that holds without the mending too tests nothing. Look at the column without the switch first.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 

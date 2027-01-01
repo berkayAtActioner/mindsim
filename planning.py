@@ -20,7 +20,7 @@ from learning import tell_record
 from lessons import tell_lesson
 from mind import Module
 from models import claude_request
-from people import how_long_ago, takers, tell_been, tell_people
+from people import how_long_ago, takers, tell_been, tell_kept_from, tell_people
 from alarm import tell_resolve
 from worry import tell_worry
 
@@ -99,6 +99,7 @@ class Planner(Module):
     DAY = 1440
     WORRIED, worried = 0.4, False   # once when worry passes this, and again only after it has gone
     SOON_OVER = 180                 # minutes: with less light than this left, say what cannot be begun in the dark
+    HEARS_OUT = 60                  # minutes at most that a plan waits for a talk to end (only with `sees_through`)
     SOON = 60                       # minutes between thoughts when something said or done cannot wait
 
     def __init__(self, gap=1440, again=4 * 1440, stuck=2 * 1440, danger=0.4, expecting=False, learning=False, talking=False, leaving=None):
@@ -180,6 +181,8 @@ class Planner(Module):
 
     def held_up(self, state, percept):
         """What the night taught comes first, unless life is in danger."""
+        if state.get("in_talk") and self.clock - self.noticed < self.HEARS_OUT and all(k.startswith("heed") for k in self.reasons):
+            return True             # what was said in one talk is thought over once, at its end
         return self.expecting and "danger" not in self.reasons and (
             state.get("reflecting") or state.get("learning") or self.clock - self.noticed < 2 * percept["nature"].tick_minutes)
 
@@ -335,6 +338,7 @@ class Planner(Module):
         if "worry" in state:
             lines += ["", *tell_worry(state["worry"], self.clock)] + [f"- {tell_resolve(r, self.clock)}" for r in state.get("resolves", ())]
         lines += [""] * ("been" in state) + tell_been(state, self.clock)
+        lines += tell_kept_from(state)
         lines += ["", describe(state, percept, goals=False), "", "Amounts, as last seen:"]
         before = then["amounts"] if then else {}
         age = lambda k: f" (seen {how_long_ago(self.clock - t)})" if (t := state.get("looked", {}).get(k.rpartition(" ")[0])) is not None and self.clock - t >= 60 else ""

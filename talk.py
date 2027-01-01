@@ -19,7 +19,7 @@ from describe import describe
 from goals import skills_of
 from mind import PERSON, Module
 from models import claude_request, jev_request
-from people import how_long_ago, names, tell_been, tell_matter, tell_people, tell_when, told_of
+from people import how_long_ago, names, tell_been, tell_kept_from, tell_matter, tell_people, tell_when, told_of
 
 PHRASES = {"greet": "Good day.", "thank": "Thank you.", "no harm": "No harm done.", "nothing": "", "own words": None}
 WHICH = {"action": {
@@ -89,12 +89,17 @@ it is meant for then and not for now. Whoever promised sets out at the very time
 INVITED = """
 
 - `goes`: where this person goes now, if the words in `say` say that they go there at once ("I'll come and warm myself", "then I'll be off to the river"): that place or thing. They then really go, as soon as the talk is over. Otherwise "none of these". Do not put it under `opens` as well, unless it is a promise to meet or to look."""
+SEES_THROUGH = """
+
+- What has kept this person from what they said they would do is written below, if anything has. If the same will keep them from it again, they do not say once more that they do it now. They say what stands in the way and when they can, or they take it back. What is laid in the other's store counts as given, also when the other is out."""
 AT_ONCE, AFTER = "at once", "after from_hours"
 
 
 class Talk(Module):
     name = "talk"
     finds_out = False   # can they promise to look and to tell, and are they told where they have been themselves? (`finds_out` in village.py)
+    AT_MOST = 720       # and at most so many, if a bodily need holds one back meanwhile (only with `sees_through`)
+    OVER = 8            # minutes without a word, and what was said in a talk can be thought over as a whole
     ON_THE_WAY = 120    # minutes for getting to where one said one goes
     SHOWN = 14          # of what was between the two, for whoever keeps no document
     SURE = 0.7          # below this Jev's choice of a phrase goes to Sonnet
@@ -154,7 +159,7 @@ class Talk(Module):
                     closes += x["closes"]
                     notes += x.get("notes", [])
                     if x.get("goes"):
-                        self.going = {"to": x["goes"], "until": self.clock + self.ON_THE_WAY}
+                        self.going = {"to": x["goes"], "until": self.clock + self.ON_THE_WAY, **({"said": self.clock} if nature.sees_through else {})}
                     self.uttered(x["with"])
                     spoke.add(x["with"])
                     self.gives_way[x["with"]] = max(self.gives_way.get(x["with"], 0), self.clock + self.WAITS)      # their turn
@@ -214,9 +219,12 @@ class Talk(Module):
             self.batch = {"n": self.batch["n"] + 1, "matters": opens, "changes": closes}
         if notes:
             self.notes = {"n": self.notes["n"] + 1, "notes": notes}
+        if self.going and "said" in self.going and state.get("kept_from", {}).get(f"go to {self.going['to']}, as you said", {}).get("now") == "need" and self.clock - self.going["said"] < self.AT_MOST:
+            self.going["until"] += nature.tick_minutes          # first warm, then off
         if self.going and (self.clock > self.going["until"] or percept["seen"].get(self.going["to"], {}).get("minutes") == 0):
             self.going = None
-        return {**({"going": [{"aim": f"go to {t}, as you said", "skill": "go there", "going": True, "steps": [{"if": [], "do": ["wait", t]}], "pull": nature.temperament.get("word", 0.7)} for t in [self.going and self.going["to"]] if t]} if nature.invited else {}),
+        return {**({"going": [{"aim": f"go to {t}, as you said", "skill": "go there", "going": True, **({"said": self.going["said"]} if "said" in self.going else {}), "steps": [{"if": [], "do": ["wait", t]}], "pull": nature.temperament.get("word", 0.7)} for t in [self.going and self.going["to"]] if t]} if nature.invited else {}),
+                **({"in_talk": bool(self.asking or self.speaking) or any(self.clock - last <= self.OVER for _, last in self.talks.values())} if nature.sees_through else {}),
                 **({"noted_down": self.notes} if "documents" in state else {}), "speech": speech, "understood": self.batch, "stay": self.stay(here, percept, state.get("hopes", ())), "weighed": self.weighed, "thoughts": thoughts,
                 **({"looked": self.looked} if nature.exact else {}), "comes_and_goes": {k: (v, when, dict(lasted)) for k, (v, when, lasted) in self.since.items() if isinstance(v, bool) and k != "arms_full"}}
 
@@ -412,12 +420,13 @@ class Talk(Module):
             about = " ".join([i["text"] for i in items] + [m["what"] for m in between["matters"]])
             lore = [x for x in profile.get("lore", ()) if any(names(t, x) and names(t, about) for t in {*known, *(k.partition(" ")[2] for k in amounts), *self.loads(nature)})]
             lines += ["", "What you know about it, living here:"] * bool(lore) + [f"- {x}" for x in lore]
+        lines += tell_kept_from(state)
         if (t := self.tell_time()):
             lines += [""] + t
         lines += ["", describe(state, percept), "", "Amounts, as last seen: " + (", ".join(self.tell_level(k, v) for k, v in sorted(amounts.items())) or "none known")]
         matters, took = [m["what"] for m in between["matters"]], any(m["kind"] == "taken by me" for m in between["matters"])
         return {"id": f"w{self.count}", "cost_ticks": nature.ticks(1), "model": tier,
-                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took + FINDS_OUT * self.finds_out + EXACT * nature.exact + INVITED * nature.invited, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
+                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took + FINDS_OUT * self.finds_out + EXACT * nature.exact + INVITED * nature.invited + SEES_THROUGH * nature.sees_through, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
 
     @staticmethod
     def spoken_of(who, items, matters, state):

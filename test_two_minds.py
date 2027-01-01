@@ -7,7 +7,7 @@ from controller import load_mind, save_mind
 from goals import Goals
 from ledger import Ledger, held, same_act
 from mind import PERSON, Mind
-from people import Matters, People, Restraint, tell_been, tell_people, tell_promises
+from people import Matters, People, Restraint, tell_been, tell_kept_from, tell_matter, tell_people, tell_promises
 from talk import Talk
 from test_people import ILSE, ME, RACK, SHOP
 from village import Village
@@ -556,6 +556,111 @@ def test_ill_go_is_asked_read_and_done():
 def test_invited_reaches_everybody_and_is_saved():
     life = Village(1, documents=True, heed="steps", talk=True, exact=True, invited=True)
     assert all(load_mind(save_mind(m), life.world.manifest()).nature.invited for m in life.minds.values()) and not Village(1).minds["ada"].nature.invited
+
+
+# ---- doing what one has just said (`sees_through`)
+
+def through(**more):
+    s = Shop()
+    s.mind.nature.sees_through = True
+    s.tick(RACK, ILSE, matters=[{"with": "ilse", "kind": "promised me", "what": "bring saws", "from": 1, "by": 60, "needs": {"who": "ilse", "did": "give", "target": "me", "what": ["saws"]}, **more}])
+    return s
+
+
+def how(s, what="bring saws"):
+    m = s.mind.module("matters")
+    return [x["state"] for x in [*m.over, *m.open] if x["what"] == what]
+
+
+def test_what_is_laid_in_ones_store_is_given():
+    s = through()
+    for _ in range(9):
+        s.tick(ILSE)
+    s.mind.module("people").doing.clear()       # she is not at work on it herself: nothing ever ends in this shop
+    s.tick(("my rack", "rack", {"saws": 14}))
+    assert how(s) == ["open"]                   # somebody may still be seen to have done it
+    for _ in range(7):
+        s.tick(("my rack", "rack", {"saws": 14}))
+    assert how(s) == ["kept"] and "you did not see it done" in tell_matter(s.mind.module("matters").over[0])
+
+
+def test_a_life_saved_before_there_was_a_switch_goes_on():
+    s = through()
+    for name in ("found", "more", "brought"):
+        s.mind.module("people").__dict__.pop(name, None)
+    s.tick(("my rack", "rack", {"saws": 12}))
+    assert how(s) == ["open"] and People.more == [] and People.brought == {}
+
+
+def test_what_one_sees_put_there_is_given_too_and_settles_one_matter():
+    s = through()
+    s.mind.module("matters").open.append({**s.mind.module("matters").open[0], "id": "m9", "what": "bring more saws"})
+    s.tick(("my rack", "rack", {"saws": 10}), ILSE)
+    s.tick(("my rack", "rack", {"saws": 14}), ILSE, events=[{"type": "saw", "by": "ilse", "did": "oil", "target": "my rack", "what": "saws", "text": "ilse put saws in my rack"}])
+    for _ in range(9):
+        s.tick(("my rack", "rack", {"saws": 14}), ILSE)
+    assert sorted(how(s) + how(s, "bring more saws")) == ["kept", "open"]
+
+
+def test_without_the_switch_only_from_hand_to_hand():
+    s = through()
+    s.mind.nature.sees_through = False
+    for _ in range(9):
+        s.tick(ILSE)
+    for _ in range(60):
+        s.tick(("my rack", "rack", {"saws": 14}))
+    assert how(s) == ["broken"]
+
+
+def test_who_has_not_been_home_does_not_call_it_broken():
+    s = through()
+    for _ in range(70):
+        s.tick(ILSE)
+    assert how(s) == ["due"]
+    for _ in range(9):
+        s.tick(RACK)
+    assert how(s) == ["broken"]                 # home, and nothing there
+
+
+def test_having_said_so_ends_the_waiting():
+    g = Goals()
+    g.looked = {"shed": (100, "bare", 1440)}
+    g.clock = 200
+    assert not g.may_be_back("shed", {}, {"seen": {}})
+    g.said_to_go = {"shed": 150}
+    assert g.may_be_back("shed", {}, {"seen": {}})
+    g.looked = {"shed": (180, "bare", 1440)}            # one has been there since
+    assert not g.may_be_back("shed", {}, {"seen": {}})
+
+
+def test_what_kept_one_is_told():
+    life = Village(1, documents=True, heed="steps", talk=True, finds_out=True, exact=True, invited=True, sees_through=True)
+    m = life.minds["ada"]
+    talk = m.module("talk")
+    life.step(3)
+    talk.going = {"to": "fallen wood", "until": talk.clock + 120, "said": talk.clock}
+    life.world.bodies["ada"].warmth = .2
+    for _ in range(8):
+        life.world.bodies["ada"].warmth = .2
+        life.step(1)
+    assert talk.going["until"] - talk.going["said"] > 120        # the time does not run while the cold keeps her
+    assert "your warmth was low and came first" in " ".join(tell_kept_from(m.state)) and tell_kept_from({}) == []
+
+
+def test_one_talk_one_plan():
+    from planning import Planner
+    p = Planner(talking=True)
+    p.clock, p.noticed, p.reasons = 100, 95, {"heed! 1": "she said"}
+    assert p.held_up({"in_talk": True}, None) and not p.held_up({"in_talk": False}, None) and not p.held_up({}, None)
+    p.noticed = 10
+    assert not p.held_up({"in_talk": True}, None)         # not for ever
+    p.noticed, p.reasons = 95, {"heed! 1": "she said", "danger": "x"}
+    assert not p.held_up({"in_talk": True}, None)
+
+
+def test_sees_through_reaches_everybody_and_is_saved():
+    life = Village(1, documents=True, heed="steps", talk=True, exact=True, invited=True, sees_through=True)
+    assert all(load_mind(save_mind(m), life.world.manifest()).nature.sees_through for m in life.minds.values()) and not Village(1).minds["ada"].nature.sees_through
 
 
 if __name__ == "__main__":

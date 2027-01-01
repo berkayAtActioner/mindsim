@@ -164,6 +164,8 @@ class Goals(Conditions, Module):
     WORRIES = (0.4, 0.8)        # between these lacks of the worst vital need, the gut takes back what was left to others
 
     not_in_vain = False         # does it leave a gift where it is as long as nobody knows where to find whom it is for? (older lives took it out and put it back)
+    said_to_go = {}             # thing -> when one last said that one goes there (only with `sees_through`)
+    kept_from = {}              # aim -> {"why": {reason: minutes}, "said": [when one said so], "last", "now"}
     puts_away = False           # does it still put away what it holds of a thing that somebody else is to bring? (older lives did not)
 
     def __init__(self, yields=None, wholly=False):
@@ -210,7 +212,33 @@ class Goals(Conditions, Module):
 
     def may_be_back(self, thing, known, percept):
         when, _, wait = self.looked.get(thing, (0, None, self.AGAIN))
-        return thing not in percept["seen"] and self.clock - when >= wait
+        return thing not in percept["seen"] and (self.clock - when >= wait or self.said_to_go.get(thing, -1) > when)      # one has said that one goes there, and one's word ends the waiting
+
+    FIRM = (0.3, 0.6)           # lacks between which what one has just said gives way to a need (`yields` is for all other goals)
+    REMEMBERS = 1440            # minutes for which one knows what kept one from what one said
+
+    def note_kept_from(self, goals, steps, gives, known, away, state, percept):
+        """For each word given and each "I'm off to X": the minutes in which it was not being done, by what stood in the way. For whoever speaks or plans next."""
+        was, minutes, here = state.get("intention"), percept["nature"].tick_minutes, [n for n, x in percept["seen"].items() if x["minutes"] == 0]
+        for g, step, (give, need) in zip(goals, steps, gives):
+            if not (g.get("going") or "steps" in g and g["aim"].startswith("keep your word")):
+                continue
+            key = g["aim"]
+            if g.get("going") and g["steps"][0]["do"][1] in here:
+                self.kept_from.pop(key, None)
+                continue
+            x = self.kept_from.setdefault(key, {"why": {}, "said": []})
+            if g.get("going") and g["said"] not in x["said"]:
+                x["said"] = [*x["said"], g["said"]]
+            bare = [] if step else sorted({t["thing"] for r in g["steps"] for t in r["if"] if "looks" in t and t["thing"] == r["do"][1] and known.get(t["thing"], {}).get("kind") not in t["looks"] and t["thing"] in known})
+            lost = [] if step else [n for n in away if away[n] is None and any(r["do"][1] == n for r in g["steps"])]
+            why = f"your {need} was low and came first" if step and give > 0.5 else None if step and was == step[1] else f"something else drew you more: {was}" if step and was \
+                else f"you did not know where to find {lost[0]}" if lost else f"there was nothing to be had when you last saw it: {' and '.join(bare)}" if bare else None if step else "there was nothing you could do for it just then"
+            x["last"], x["now"] = self.clock, "need" if step and give > 0.5 else ""
+            if why:
+                x["why"] = {**x["why"], why: x["why"].get(why, 0) + minutes}
+        self.kept_from = {k: x for k, x in self.kept_from.items() if self.clock - x.get("last", self.clock) <= self.REMEMBERS}
+        return {k: dict(x) for k, x in self.kept_from.items()}
 
     def keep_looks(self, percept):
         """When each thing was last seen and how it looked. Whoever comes back and finds no change waits twice as long the next time."""
@@ -239,6 +267,10 @@ class Goals(Conditions, Module):
         instead, own = (state.get("agreed") or {}).get("instead"), self.goals
         if instead:             # they may speak of things that others have taken the place of (agreed.py)
             own, skills = [moved_goal(g, instead) for g in own], {k: moved_steps(x, instead) for k, x in skills.items()}
+        sees_through, off_to = percept["nature"].sees_through, {g["steps"][0]["do"][1] for g in state.get("going", ()) if "said" in g}
+        if sees_through:
+            self.said_to_go = {**self.said_to_go, **{g["steps"][0]["do"][1]: g["said"] for g in state.get("going", ())}}
+        gives = []
         goals = state.get("word_given", []) + state.get("going", []) + state.get("errands", []) + state.get("cares", []) + own
         self.since = {(g["aim"], g["skill"]): self.since.get((g["aim"], g["skill"]), self.clock)
                       for g in goals}
@@ -282,12 +314,18 @@ class Goals(Conditions, Module):
         for g, step in zip(goals, steps):
             what = next((r["what"] for r in g.get("steps") or () if r["do"] == step and "what" in r), None)
             now.append({"aim": g["aim"], "step": step, "pull": g["pull"], **self.progress(g, profile, known, percept)})
+            gives.append((0.0, None))
             if step:
                 verb, thing = step
                 # An aim makes the walk worth it: make up for the gut's dislike of distance.
                 meets = self.good_for(known[thing].get("kind"), nature) if g.get("going") else nature.verbs[verb].get("serves", ())      # whoever goes to get warm does not put it off because of the cold
                 own_need = max((percept["deficit"].get(n, -1) for n in meets), default=-1) if g.get("going") else percept["deficit"].get(g.get("for"), -1)
-                give = max((x for n, x in needy.items() if n not in meets and not percept["deficit"][n] <= own_need), default=0.0)       # an errand for a need gives way only to a greater one
+                over = needy
+                if sees_through and thing in off_to:        # one has just said so: small needs can wait
+                    low, high = self.FIRM
+                    over = {n: min(x, max(0.0, (percept["deficit"][n] - low) / (high - low))) for n, x in needy.items()}
+                give, need = max(((x, n) for n, x in over.items() if n not in meets and not percept["deficit"][n] <= own_need), default=(0.0, None))       # an errand for a need gives way only to a greater one
+                gives[-1] = give, need
                 walk = 0.01 * minutes_to(known[thing], percept, thing)
                 if g.get("quick") and not walk and nature.verbs[verb].get("minutes", 9) <= 1:
                     give = 0.0                          # one minute before going to bed, however tired (worry.py)
@@ -296,9 +334,10 @@ class Goals(Conditions, Module):
                     pull -= lost
                 if pull > bids.get(thing, 0.0):
                     bids[thing], acts[thing], loads[thing] = pull, verb, what
+        told = {"kept_from": self.note_kept_from(goals, steps, gives, known, away, state, percept)} if sees_through else {}
         for thing, firmly in spare.items():             # unless a goal needs it right now
             bids.setdefault(thing, -firmly)
-        return {**({"seen_as": {t: sorted(ks) for t, ks in self.seen_as.items() if len(ks) > 1}} if nature.resourceful else {}), "goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, **({"goal_loads": {t: w for t, w in loads.items() if w}} if nature.says_which else {}), "done_so_far": self.done,
+        return {**({"seen_as": {t: sorted(ks) for t, ks in self.seen_as.items() if len(ks) > 1}} if nature.resourceful else {}), **told, "goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, **({"goal_loads": {t: w for t, w in loads.items() if w}} if nature.says_which else {}), "done_so_far": self.done,
                 "load_wanted": wanted, **({"left": left} if self.theirs else {"left": {}} if "left" in state else {}), **({"spoken_for": spoken_for} if "word_given" in state else {}), **({"in_vain": {**self.vain, **self.wrong}} if nature.exact else {})}
 
     def not_again(self, step, steps, percept):
