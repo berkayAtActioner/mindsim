@@ -33,7 +33,34 @@ from mind import PERSON, Module, cost_of_dropping, felt, minutes_to, moved_goal,
 
 def skills_of(state, nature):
     """Every skill the actor has: those of its profile, and those it learned (learning.py)."""
-    return state.get("skills") or nature.temperament.get("skills", {})
+    skills = state.get("skills") or nature.temperament.get("skills", {})
+    return {k: from_elsewhere(rules, state, nature) for k, rules in skills.items()} if nature.resourceful else skills
+
+
+def from_elsewhere(rules, state, nature):
+    """The same skill, with a step for every other source of the same: what the same act takes from a thing of the same kind is as good.
+    Steps that differ only in the source carry the same number (`or`). Not from one's own stores, and not from what is somebody else's."""
+    t, known = nature.temperament, state.get("known", {})
+    kept_out = {*t.get("mine", ()), *(x for xs in t.get("theirs", {}).values() for x in xs), *(c.thing for c in nature.beyond.values())}
+    kinds = {n: {t.get("knows", {}).get(n), known.get(n, {}).get("kind"), *state.get("seen_as", {}).get(n, ())} for n in {*t.get("knows", {}), *known} - kept_out}
+    had, out = {tuple(r["do"]) for r in rules}, []
+    for i, r in enumerate(rules):
+        verb, source = r["do"]
+        wanted = wants(r, nature)
+        others = sorted(n for n, ks in kinds.items() if wanted & ks and (verb, n) not in had) if wanted and source not in kept_out else ()
+        out.append({**r, "or": i} if others else r)
+        swap = lambda x, n: {**x, **{k: n for k in ("thing", "at") if x.get(k) == source}, **({"last": [n if y == source else y for y in x["last"]]} if "last" in x else {})}
+        out += [{**r, "if": [swap(x, n) for x in r["if"]], "do": [verb, n], "or": i} for n in others]
+    return out
+
+
+def wants(rule, nature):
+    """How the source of a step must look for the act to fill the hands there, if the step asks for that. Empty: it is no such step."""
+    verb, source = rule["do"]
+    how = nature.verbs.get(verb, {})
+    takes = how.get("takes") if isinstance(how.get("takes"), dict) and not how.get("forever") else {}
+    looks = {k for x in rule["if"] if x.get("thing") == source for k in x.get("looks", ())}
+    return looks if looks and looks <= set(takes or ()) else set()
 
 
 def with_skills(nature, skills):
@@ -146,6 +173,7 @@ class Goals(Conditions, Module):
         self.yields, self.wholly = yields, wholly
         self.could = {}             # "verb thing" -> could it be done, when last within reach?
         self.take_nothing_yet()
+        self.looked, self.seen_as = {}, {}      # thing -> (when last seen, how it looked, minutes until it is worth another look), and every way it ever looked
         self.began = set()          # spared things one has turned to in want, until one is done there
         self.goals = None           # a list; from the profile at first
         self.version = 0            # of the list, when a model sets it (see planning.py)
@@ -158,12 +186,49 @@ class Goals(Conditions, Module):
     def next_step(self, skill, known, percept):
         """[verb, thing], or None if there is nothing to do."""
         return next((r["do"] for r in skill if r["do"][1] in known and all(
-            self.holds(x, known, percept) for x in r["if"])), None)
+            self.holds(x, known, percept) for x in r["if"])), None) if not percept["nature"].resourceful else self.best_step(skill, known, percept)
+
+    def best_step(self, skill, known, percept):
+        """The first step that can be done. Among several sources of the same: the nearest that had some when last seen, and if none had, the nearest that is worth another look."""
+        def can(r):
+            """2: as far as one knows. 1: if what was gone is back."""
+            wanted, hoped = wants(r, percept["nature"]), False
+            for x in r["if"]:
+                if not self.holds(x, known, percept):
+                    if not ("looks" in x and wanted and x["thing"] == r["do"][1] and self.may_be_back(x["thing"], known, percept)):
+                        return 0
+                    hoped = True
+            return 1 if hoped else 2
+        can_be = [(r, c) for r in skill if r["do"][1] in known and (c := can(r))]
+        if not can_be:
+            return None
+        first = can_be[0][0]
+        same = [(r, c) for r, c in can_be if r is first or "or" in first and r.get("or") == first["or"]]
+        return min(same, key=lambda x: (-x[1], minutes_to(known[x[0]["do"][1]], percept, x[0]["do"][1])))[0]["do"]
+
+    AGAIN, SELDOM = 1440, 8 * 1440      # minutes until a source that had nothing is worth another look: at first, and at most
+
+    def may_be_back(self, thing, known, percept):
+        when, _, wait = self.looked.get(thing, (0, None, self.AGAIN))
+        return thing not in percept["seen"] and self.clock - when >= wait
+
+    def keep_looks(self, percept):
+        """When each thing was last seen and how it looked. Whoever comes back and finds no change waits twice as long the next time."""
+        for t, x in percept["seen"].items():
+            when, kind, wait = self.looked.get(t, (self.clock, None, self.AGAIN))
+            if kind is not None and kind != x["kind"]:
+                wait = self.AGAIN
+            elif self.clock - when >= wait:
+                wait = min(2 * wait, self.SELDOM)
+            self.looked[t] = (self.clock, x["kind"], wait)
+            self.seen_as.setdefault(t, set()).add(x["kind"])
 
     def step(self, state, percept, rng):
         profile = percept["nature"].temperament
         skills = skills_of(state, percept["nature"])
         self.take_note(state, percept)
+        if percept["nature"].resourceful:
+            self.keep_looks(percept)
         for what in self.just:
             self.done = {**self.done, what: self.done.get(what, 0) + 1}
         if self.goals is None:
@@ -232,7 +297,7 @@ class Goals(Conditions, Module):
                     bids[thing], acts[thing] = pull, verb
         for thing, firmly in spare.items():             # unless a goal needs it right now
             bids.setdefault(thing, -firmly)
-        return {"goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done,
+        return {**({"seen_as": {t: sorted(ks) for t, ks in self.seen_as.items() if len(ks) > 1}} if nature.resourceful else {}), "goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, "done_so_far": self.done,
                 "load_wanted": wanted, **({"left": left} if self.theirs else {"left": {}} if "left" in state else {}), **({"spoken_for": spoken_for} if "word_given" in state else {}), **({"in_vain": {**self.vain, **self.wrong}} if nature.exact else {})}
 
     def not_again(self, step, steps, percept):

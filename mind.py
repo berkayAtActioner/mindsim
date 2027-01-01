@@ -150,6 +150,7 @@ class Nature:
     own_use = False     # what is in hand is worth what it can do for one's own things (older lives: for anybody's)
 
     exact = False       # promises begin when they are meant to, one's own work keeps them, and memories have an age (`exact` in village.py)
+    resourceful = False # what gives the same is as good, and what was gone is looked at again (goals.py)
     invited = False     # by leave one may be beside what one may not use up, sparing it gives way to need, and "I'll go" makes one go (`invited` in village.py)
     by_way = False      # a need passes its urgency on to a store that would meet it once filled (older lives: it does not)
 
@@ -176,7 +177,7 @@ def moved(nature, instead):
         "skills": {k: moved_steps(rules, instead) for k, rules in t.get("skills", {}).items()},
         "goals": [moved_goal(g, instead) for g in t.get("goals", ())]}.items() if k in t}})
     new.exact = nature.exact
-    new.invited = nature.invited
+    new.invited, new.resourceful = nature.invited, nature.resourceful
     new.own_use = nature.own_use
     return new
 

@@ -218,6 +218,53 @@ def test_only_farming_puts_grain_away():
                 assert name == "farm", name
 
 
+# ---- other sources of the same, and looking again (`resourceful`)
+
+def knows(**more):
+    """Somebody who cuts reeds at the pond and has also seen some by the ditch. The reeds in the shed are somebody else's."""
+    from mind import Nature
+    n = Nature({"tick_seconds": 60, "body": {"calm": {"range": [0, 1], "best": 1, "text": ""}}, "verbs": {"cut": {"on": ["reeds"], "takes": {"reeds": "reed"}}, "pile": {"on": ["rack"]}, "fell": {"on": ["reeds"], "takes": {"reeds": "reed"}, "forever": True}}},
+               {"knows": {"pond": "reeds", "ditch": "reeds", "shed": "reeds", "rack": "rack"}, "mine": ["rack"], "theirs": {"ilse": ["shed"]},
+                "skills": {"reeds": [{"if": [{"sense": "carrying", "is": ["reed"]}], "do": ["pile", "rack"]}, {"if": [{"thing": "pond", "looks": ["reeds"]}], "do": ["cut", "pond"]}], "once": [{"if": [{"thing": "pond", "looks": ["reeds"]}], "do": ["fell", "pond"]}]}})
+    n.resourceful = True
+    return n
+
+
+def at(nature, pond, ditch, seen=(), far=(5, 9)):
+    known = {"pond": {"kind": pond, "minutes": far[0], "pos": None}, "ditch": {"kind": ditch, "minutes": far[1], "pos": None}, "rack": {"kind": "rack", "minutes": 0, "pos": None}}
+    return known, {"nature": nature, "seen": {n: known[n] for n in seen}, "senses": {"carrying": "nothing"}, "pos": None}
+
+
+def test_what_gives_the_same_is_as_good():
+    from goals import skills_of
+    n = knows()
+    rules = skills_of({}, n)
+    assert [r["do"] for r in rules["reeds"]] == [["pile", "rack"], ["cut", "pond"], ["cut", "ditch"]]       # not the shed
+    assert len(rules["once"]) == 1                          # nothing is done for good in another place than was said
+    step = lambda *a, **k: Goals().next_step(rules["reeds"], *at(n, *a, **k))
+    assert step("reeds", "reeds") == ["cut", "pond"] and step("reeds", "reeds", far=(9, 5)) == ["cut", "ditch"] and step("mud", "reeds") == ["cut", "ditch"]
+    n.resourceful = False
+    assert skills_of({}, n) is n.temperament["skills"]
+
+
+def test_what_was_gone_is_looked_at_again_and_less_often_in_vain():
+    from goals import skills_of
+    n, g = knows(), Goals()
+    rules, looks = skills_of({}, n)["reeds"], []
+    g.keep_looks(at(n, "mud", "mud", seen=("pond", "ditch"))[1])        # seen bare at the start
+    for g.clock in range(0, 20 * 1440, 60):
+        known, p = at(n, "mud", "mud")
+        if g.next_step(rules, known, p) == ["cut", "pond"]:
+            looks.append(g.clock / 1440)
+            p = at(n, "mud", "mud", seen=("pond", "ditch"))[1]
+            assert g.next_step(rules, known, p) is None     # one sees that there is nothing
+            g.keep_looks(p)
+    assert looks == [1, 3, 7, 15]
+    g.keep_looks(at(n, "reeds", "mud", seen=("pond",))[1])
+    assert g.looked["pond"][2] == 1440                      # it changed: a day again
+    assert g.next_step(rules, *at(n, "mud", "reeds")) == ["cut", "ditch"]       # what is sure comes first
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

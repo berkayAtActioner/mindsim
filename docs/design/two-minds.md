@@ -383,6 +383,47 @@ Lessons: that she goes is not yet that it helps, so look at the hours afterwards
 
 Not mended: "fetch wood" knows no driftwood, and nobody looks again at a wood seen bare. Not known: whether real models fill in `goes` rightly, and whether the planner spares more wisely now that it is told what it has leave to use.
 
+## Wood from elsewhere, and looking again (2027-01-01; written before the code)
+Switch `resourceful`, off by default, for any world. Plain code, no model.
+
+1. **What gives the same is as good.** A skill names one source ("gather at the fallen wood"). If the same act at something else one knows gives the same load, a step for that is added, and of those that have some the nearest is taken. Never from one's own stores or from what is somebody else's. The planner sees the added steps in the skill.
+2. **What was gone may be back.** A source last seen without what one seeks counts as worth a look after a day. If nothing has changed there, the next look waits twice as long (at most eight days); if it has, a day again. What is sure comes before what is only hoped for, among sources of the same thing. Nobody is told which things grow back: one finds out. It is the same rule for nuts, a dropped tool or a villager's empty stall.
+
+Marks, by code (`wood_check.py`). Scenes in winter, year 94 and 89, five chances each, three wood at home, a day and a half:
+- **P** the forest holds 20 wood but is remembered bare since two days, no driftwood: wood fetched there in 9 of 10, without the switch in at most 3.
+- **Q** driftwood lies there, the forest is bare and known to be: at least half again as much wood comes home as without.
+- **R** both gone for good, twelve days: at most five walks to the forest, at most one of them in its second half more than without.
+- **S** no harm: twelve fresh years (176 to 187), two houses, goals by hand and nobody talks: discomfort at most .005 worse on average, nobody dies who lived without, and no single life worse by more than .05 without my saying so.
+- **T**, a hint: the third real winter lived on from day 42.5 by code.
+
+**Marks P, Q and R set anew** after trying on years 1 and 11, and before the years that judge were run. As first set none of the three held. P and Q were wrong about how things are without the switch: the gut brings her to the forest by itself in 8 of 10, if late, and takes the driftwood anyway. R asked for five walks at most, and without the switch there were up to seven, since she goes to the forest for other things too.
+- **P** the first load is home within four hours in 9 of 10, and on average at least twelve hours sooner than without.
+- **Q** as much wood comes home (.9 or more of it) in a fifth fewer loads, since the arms are filled.
+- **R** on average at most one walk more than without.
+- **S** as before, and at least a quarter more wood is left at the end of the twelve winters together.
+
+**What came of it** (stand-ins and plain code only; `goals.py`, `wood_check.py`). **Q and P each miss a part, R and S hold.**
+
+| mark | with | without | |
+|---|---|---|---|
+| P, first load home within 4 hours | 10 of 10 | 2 of 10 | holds |
+| P, hours until the first load | 2.4 | 12.6 | 10.2 sooner where 12 was asked: **does not hold** |
+| Q, wood home | 228 | 200 | holds |
+| Q, loads | 43 | 50 | .86 where .8 was asked: **does not hold** |
+| R, walks to an empty forest in 9.5 days | 4.5 | 3.8 | holds |
+| S, Ada's discomfort, years 176 to 187 | .050 | .057 | holds; her winters .048 against .080 |
+| S, Tomas's | .040 | .042 | holds |
+| S, wood left at the end of twelve winters | 281 | 160 | holds |
+
+- Both marks that fail were set a second time after the trial years, and are left as they are now. Without the switch the gut did better in the judging years than in the trial years (12.6 hours against 20.0, by itself and with much luck in it: 2.6 to 36).
+- R was written with twelve days and run with nine and a half, since the year ends there.
+- The gain over years comes from four hard winters (179, 180, 182, 185); in three of them no wood was left without the switch; in most years nothing changes. On the trial years (0 to 7) the average did not move at all (+.000), so the gain is for hard winters.
+- T, the hint, shows nothing: from day 42.5 Ada .183 against .190, Tomas .170 against .162. They bring home more (291 armfuls against 262) until next to nothing lies about, and it is still not enough. Late in a hard winter the trouble is no longer where to look.
+- The older marks with the switch on (`asked-in anywhere`): A to D and K to N hold, **G and H do not**: in 2 of 12 lives, both of year 89, Ada never puts the grain by, so nothing is sown. The cause is older than the switch: a larder gives fresh food before grain, and nobody can say what they want out of it, so as long as a fish lies there she takes out fish and puts it back. With the switch she fishes more just then.
+  All six older stand-ins fail just where they should.
+  Not mended, since it is a matter of the world and the contract ("take out" would have to say what).
+- Not solved: a place that will never have anything again is still visited every eight days. Code could tell the difference only by being told.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 

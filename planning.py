@@ -371,6 +371,8 @@ class Planner(Module):
                 x = state["learned"][name]
                 lines[-1] += f" (NEW: {tell_record(x)})"
             lines += [f"  {i}. {x}" for i, x in enumerate(tell_skill(rules), 1)]
+        if nature.resourceful:
+            lines += ["", "Where a step needs something that was gone when you last saw the place, you look there again by yourself after about a day, and less often if nothing changes."]
         if proposal:
             lines += ["", "You were about to do something that cannot be undone. Weigh it once more; "
                           "it is fine to decide against it. Then give your whole list of goals. This "

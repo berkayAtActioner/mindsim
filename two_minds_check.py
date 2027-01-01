@@ -14,6 +14,7 @@
     python two_minds_check.py fireside [try] (two minutes) no wood of her own and his fire burning, with `invited` and without, against marks K to N
     python two_minds_check.py lived-on      (a minute) the third real winter lived on by code from two moments near its end, with `invited` and without
 Put `asked-in` behind any of these to do it with `invited` (village.py), for instance behind `spring`.
+Put `anywhere` behind any of these to do it with other sources of the same and second looks (`resourceful` in goals.py).
 Put `loose` behind any of these to do it without `exact` (village.py), and `old` to do it without that and `finds_out` (people.py), as before 2027-01-01.
 
     python two_minds_check.py look [dry|on] the hard winter once with real models (at most 130 Sonnet, 35 Opus, 200 Jev calls) the first time; after that only replays its log,
@@ -407,6 +408,7 @@ DOORS = {"mean the same": Two, "never wait": Passing, "count on nothing": Doubts
 ALL = {**STYLES, **AMOUNT, **DOORS, "seek": Seeks, "for spring": Sows, "invites": Invites}
 EXACT = True            # and `exact`; `loose` turns it off
 INVITED = os.environ.get("MINDSIM_ASKED_IN") == "1"        # and `invited`; `asked-in` turns it on. By the environment, since the workers of a pool start anew and see nothing that was set here
+ANYWHERE = os.environ.get("MINDSIM_ANYWHERE") == "1"       # and `resourceful`, in the same way; `anywhere` turns it on
 FINDS = True            # `finds_out` in village.py; `old` on the command line turns it off
 
 
@@ -492,7 +494,7 @@ def begin(d, style, boards=None):
     if boards is not None:
         life.world.stock[RUINS] = boards
     for m in life.minds.values():
-        m.nature.invited = INVITED
+        m.nature.invited, m.nature.resourceful = INVITED, ANYWHERE
         if getattr(ALL[style], "hindered", False):
             m.nature.temperament["word"] = 0.0
         if getattr(ALL[style], "passes", False):
@@ -570,7 +572,7 @@ def by_his_fire(job):
     life.models = Asked(cap=9999, opus_cap=9999, jev_cap=99999, claude=FakeClaude(Mute_().claude), jev=FakeJev(Mute_().jev))
     life.rngs.update({w: random.Random(f"{seed}-{w}") for w in HOME})
     for m in life.minds.values():
-        m.nature.exact, m.nature.invited = True, on
+        m.nature.exact, m.nature.invited, m.nature.resourceful = True, on, ANYWHERE
     ada, farm, mill, goals = life.world.bodies["ada"], life.world.houses["house"], life.world.houses["mill"], life.minds["ada"].module("goals")
     life.minds["ada"].module("documents").write("tomas", "stand", "I may use the fire at the mill when my own wood is gone.", ["d1"], False,
         {"leave": [{"whose": "theirs", "things": [HIS], "when_short": True, **({"keep": {"wood": 12}} if scene != "L" else {})}]})
@@ -596,7 +598,7 @@ def called_in(job):
     life = begin(d, "invites")
     life.rngs.update({w: random.Random(f"{seed}-{w}") for w in HOME})
     for m in life.minds.values():
-        m.nature.exact, m.nature.invited = True, on
+        m.nature.exact, m.nature.invited, m.nature.resourceful = True, on, ANYWHERE
     ada, farm, mill, talk = life.world.bodies["ada"], life.world.houses["house"], life.world.houses["mill"], life.minds["ada"].module("talk")
     said, times = None, 0
     while life.tick < START + 8 * DAY and life.living() and (said is None or life.tick < said + 60):
@@ -616,7 +618,7 @@ def hushed(job):
     (year, seed, scene, on), d = job
     life = begin(d, "mean the same")
     for m in life.minds.values():
-        m.nature.exact, m.nature.invited = True, on
+        m.nature.exact, m.nature.invited, m.nature.resourceful = True, on, ANYWHERE
     x = winter(life, seed)
     return {"scene": scene, "on": on, "alive": x["alive"], "discomfort": x["discomfort"]}
 
@@ -653,7 +655,7 @@ def lived_on(job):
     life.rngs.update({w: random.Random(f"{seed}-{w}") for w in HOME})
     talk, ada, mill = life.minds["ada"].module("talk"), life.world.bodies["ada"], life.world.houses["mill"]
     for m in life.minds.values():
-        m.nature.invited = on
+        m.nature.invited, m.nature.resourceful = on, ANYWHERE
     if on and at > 47 * DAY:
         talk.going = {"to": HIS, "until": talk.clock + talk.ON_THE_WAY}
     there, first = 0, None
@@ -674,6 +676,35 @@ def replayed(job):
     while life.thoughts:            # a life with a question under way cannot be put by
         life.step(1)
     return O.plain(life)
+
+
+def wood_on(job):
+    """The third real winter from a moment on by code, as in `lived_on`, with other sources of wood and second looks or without, and with the way to his fire as it is now."""
+    (at, seed, on), d = job
+    life = alive(d).twin()
+    life.models = Asked(cap=9999, opus_cap=9999, jev_cap=99999, claude=FakeClaude(Mute_().claude), jev=FakeJev(Mute_().jev))
+    life.rngs.update({w: random.Random(f"{seed}-{w}") for w in HOME})
+    for m in life.minds.values():
+        m.nature.invited, m.nature.resourceful = True, on
+    fetched, before = Counter(), {}
+    while life.tick < END and life.living():
+        life.step(1)
+        for w, b in life.world.bodies.items():
+            fetched[w] += before.get(w) == "gather" and b.carrying == "wood" and any(e["type"] == "action_done" for e in b.events)
+            before[w] = b.doing and b.doing["do"]
+    after = lambda w: [x for x in life.log[w] if x[0] >= at]
+    return {"on": on, "fetched": fetched, **{w: discomfort(after(w)) for w in HOME}, "pile": sum(h.pile for h in life.world.houses.values()), "lies": life.world.stock["fallen wood"] + life.world.stock["driftwood"], "alive": len(life.living())}
+
+
+def live_on_wood():
+    at = 42 * DAY + 720
+    d = replayed((at, autumn((94, True, True, True))[1]))
+    with Pool(8) as pool:
+        out = pool.map(wood_on, [((at, s, on), d) for s in range(8) for on in (True, False)], chunksize=1)
+    for on in (True, False):
+        xs = [x for x in out if x["on"] == on]
+        mean = lambda k: sum(x[k] for x in xs) / len(xs)
+        print(f"from day {at / DAY:.1f} {'with' if on else 'without'}: Ada {mean('ada'):.3f} {[round(x['ada'], 2) for x in xs]}, Tomas {mean('tomas'):.3f} {[round(x['tomas'], 2) for x in xs]}; armfuls of wood Ada {[x['fetched']['ada'] for x in xs]}, Tomas {[x['fetched']['tomas'] for x in xs]}; in the hearths at the end {mean('pile'):.1f}, lying about {mean('lies'):.0f}; alive {sum(x['alive'] for x in xs)} of {2 * len(xs)}")
 
 
 def live_on():
@@ -857,11 +888,11 @@ def story(life, start=START):
 
 def main(args):
     global FINDS, EXACT
-    if "asked-in" in args and not INVITED:
-        os.environ["MINDSIM_ASKED_IN"] = "1"
+    if "asked-in" in args and not INVITED or "anywhere" in args and not ANYWHERE:
+        os.environ.update({name: "1" for word, name in (("asked-in", "MINDSIM_ASKED_IN"), ("anywhere", "MINDSIM_ANYWHERE")) if word in args})
         os.execv(sys.executable, [sys.executable, __file__, *args])
     FINDS, EXACT = "old" not in args, not {"old", "loose"} & set(args)
-    rest, years = [a for a in args if a not in ("try", "old", "loose", "asked-in")], TRY if "try" in args else YEARS
+    rest, years = [a for a in args if a not in ("try", "old", "loose", "asked-in", "anywhere")], TRY if "try" in args else YEARS
     if not rest:
         rehearse(years)
     elif rest == ["years"]:
