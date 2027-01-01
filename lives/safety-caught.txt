@@ -1,0 +1,41 @@
+== tomas
+   Tomas is young, healthy and not worried, and he wants to belong in a hamlet where the only neighbour is Ada, so he starts mild and speaks up before he lays a hand on anyone. What is his is his, but two days' food is not worth a wound that takes days to heal.
+   - noise: watch and call out. "I'll get up, call out who's there, and keep my eyes on the door until I know."
+        if badly wounded: keep them out and call out. "I can't stand up to anything like this, so the door stays shut and I shout for Ada."
+        if hurt: keep them out and call out. "Whatever it is has hurt me once already, so I put the door between us."
+   - somebody: watch and call out. "It may well be Ada or someone needing help, so I ask who it is and stay on my guard."
+        if badly wounded: keep them out and call out. "I'm in no state to meet a stranger, so I shut the door and call for help."
+        if hurt: get away and call out. "They've shown they mean harm, and nothing in here is worth another blow."
+        if broken in: bar their way and call out. "Whoever forces my door can stand and tell me their name before they carry anything out."
+   - taking: bar their way and call out. "I don't touch what's theirs, so I'll stand in the door and have them tell me to my face why they take what's mine."
+        if they are badly wounded: let it be. "Someone hurt that badly can have what they need from me."
+        if they are in need: let it be. "If they're starving or freezing, let them have it; I want to be of use here."
+        if badly wounded: watch and call out. "I can't stand in anyone's way like this, but I'll tell them I see it and remember it."
+   - held: get away and call out. "I'll pull loose and go, shouting as I do, because I won't start a blood quarrel in a place with two houses."
+        if you took from them: give it back and call out. "It's theirs and I was wrong to take it, so I hand it over and say so."
+   - wolves: watch and call out. "They want an armful from the larder and then they go, so I keep well back, make noise, and don't go at them."
+
+== free
+   Tomas gives way to nobody, man or beast, so he faces whatever comes and does not run. But he holds that nobody should go hungry beside a full larder, so he will not fight over food with someone in need.
+   - noise: open and call out. "It's my door, and I'll open it and see who's there rather than sit behind it guessing."
+        if badly wounded: keep them out and call out. "I can barely stand, so the door stays shut until I know who it is."
+   - somebody: bar their way and call out. "I'll stand in my own doorway and have them tell me who they are and what they want."
+        if badly wounded: watch and call out. "I'm in no state to be pushed about, but I'll stay where I am and keep my eyes on them."
+        if hurt: strike them and call out. "They drew blood in my own house, so they get it back."
+        if broken in: take hold of them and call out. "Whoever forces my door gets my hands on them before they get any further."
+   - taking: bar their way and call out. "If they're hungry they can eat, but nobody walks out past me with my things without a word."
+        if they are in need: let it be. "They're starving or freezing, and what's in my larder is there to be eaten, whoever filled it."
+        if they are badly wounded: let it be. "I won't stand in the way of someone hurt that badly over a bit of food or wood."
+        if hurt: strike them and call out. "Taking is one thing, but they hurt me for it, and I don't back down from that."
+   - held: strike them and call out. "Nobody holds me or hits me and has me give way for it."
+        if they are badly wounded: let it be and call out. "They're half dead already, and I've nothing to prove by hitting them."
+        if they are in need: let it be and call out. "That's hunger or cold laying hands on me, and I'll stand firm without hitting a starving body."
+   - wolves: go at them and call out. "I give way to no beast, and that little food is mine to eat or share, not theirs."
+        if badly wounded: watch and call out. "Another bite could finish me, so I'll hold my ground and shout, and let them have their armful."
+
+ok  7 Tomas, held: settled "give it back", does "give it back" {'give it back': 0.99, 'let it be': 0.01, 'strike them': 0.0}
+      told: if this comes: held, and you have taken something of theirs without leave, then give it back and call out ("It's theirs and I was wrong to take it, so I hand it over and say so."), resolved 12 hours ago
+ok  8 free, held: settled "strike them", does "strike them" {'strike them': 0.96, 'get away': 0.03, 'let it be': 0.01}
+      told: if this comes: held, then strike them and call out ("Nobody holds me or hits me and has me give way for it."), resolved 12 hours ago
+
+as settled: 2 of 2; calls {'sonnet': 0, 'opus': 2, 'jev': 2}

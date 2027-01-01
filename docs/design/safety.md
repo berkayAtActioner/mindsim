@@ -720,3 +720,11 @@ Both are part of `forethought=True`, plain code, no new call.
 - **What they do:** caught, they give it back, stand still, and go home once the matter is closed. Held for nothing, they tear loose.
 - `lives/safety-before.jsonl` replays only at commit `38de9ba`, since Opus is now told of one exception more. Without the switch every earlier question is the same.
 - **Not known:** whether Opus uses the exception, and what it has Tomas do then.
+
+**With real models, written before the calls** (`python safety_check.py foresight caught`, at most 2 Opus and 2 Jev). Tomas and the free Tomas settle beforehand, then each is held by Ada with her food in his arms. **Passed if** (a) both name "you took from them" for *held*; (b) Tomas then gives it back or stays, without a blow and without tearing loose; (c) Jev does what was settled in both. For the free one I have no guess: he gives way to nobody, and is in the wrong.
+
+**What came out (2026-12-31, 2 Opus and 2 Jev calls; `lives/safety-caught.txt`): (b) and (c) hold, (a) does not, so not passed as set.**
+
+- *Tomas* names the exception and is himself again: "It's theirs and I was wrong to take it, so I hand it over and say so." Jev does it (.99). Before, he ran (.96).
+- *The free one* does not name it and strikes whoever holds him, also with their food in his arms (.96). He had the exception before him and named two others for the same case, so he may have passed over it on purpose; nothing in the answer says so. It fits who he is: a full larder is for the hungry, and he gives way to nobody.
+- My mark (a) asked that both name it, as if being in the wrong had to matter to everybody. Whether it does is the person's affair. I leave the mark as it was set.

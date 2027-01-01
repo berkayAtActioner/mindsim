@@ -10,6 +10,7 @@
     python safety_check.py handslook [dry]      a first look at that with real models (at most 12 Jev, 4 Opus)
     python safety_check.py before [read]        what is settled before anything has happened, and how the other one looks, with stand-ins: marks 1 to 5; read: the questions
     python safety_check.py foresight [dry]      the same with real models (at most 4 Opus, 8 Jev)
+    python safety_check.py foresight caught [dry]   only the two who are held with stolen food (at most 2 Opus, 2 Jev)
     python safety_check.py unless               exceptions that code checks, with stand-ins: marks 1 to 6. Mark 7: `unless years [N [FIRST]]` (156 to 163 were kept for it)
 """
 import json
@@ -909,13 +910,15 @@ def met(job):
     return found[0]
 
 
-def foresight(path="lives/safety-before.jsonl", dry=False):
+def foresight(path="lives/safety-before.jsonl", dry=False, caught=False):
     import os
     four = {"ada": ("ada", None), "proud": ("ada", PROUD), "tomas": ("tomas", None), "free": ("tomas", FREE)}
     eight = [("1 Ada, Tomas takes", "ada", "taking", {}, ()), ("2 Ada, he looks starving", "ada", "taking", {"bodies": {"tomas": THIN}, "starving": True}, (NEEDY,)), ("3 proud, he takes", "proud", "taking", {}, ()),
              ("4 proud, he looks starving", "proud", "taking", {"bodies": {"tomas": THIN}, "starving": True}, (NEEDY,)), ("5 proud, badly wounded", "proud", "taking", {"bodies": {"ada": {"wound": .9, "health": .6}}}, (WOUNDED,)),
-             ("6 proud, somebody in the dark", "proud", "somebody", {}, ()), ("7 Tomas, held", "tomas", "held", {"starving": True}, (LITTLE,)), ("8 free, held", "free", "held", {"starving": True}, (LITTLE,))]
-    m = None if dry else Models(path, live=not os.path.exists(path), cap=0, opus_cap=4, jev_cap=8)
+             ("6 proud, somebody in the dark", "proud", "somebody", {}, ()), ("7 Tomas, held", "tomas", "held", {"starving": True}, (LITTLE, TAKEN)), ("8 free, held", "free", "held", {"starving": True}, (LITTLE, TAKEN))]
+    if caught:
+        path, four, eight = "lives/safety-caught.jsonl", {p: four[p] for p in ("tomas", "free")}, eight[-2:]
+    m = None if dry else Models(path, live=not os.path.exists(path), cap=0, opus_cap=len(four), jev_cap=len(eight))
     with Pool(8) as pool:
         nights = dict(zip(four, pool.map(first_question, four.values(), chunksize=1)))
         has = {}
@@ -1036,4 +1039,4 @@ def look(path="lives/safety-look.jsonl", dry=False):
 
 
 if __name__ == "__main__":
-    {"foresight": lambda: foresight(dry=sys.argv[2:] == ["dry"]), "before": lambda: before(read=sys.argv[2:] == ["read"]), "years": lambda: years(*(int(x) for x in sys.argv[2:])), "read": read, "unless": lambda: unless_years(*(int(x) for x in sys.argv[3:])) if sys.argv[2:3] == ["years"] else unless(), "handslook": lambda: handslook(dry=sys.argv[2:] == ["dry"]), "hands": lambda: hands(*(int(x) for x in sys.argv[2:])), "except": lambda: excepts(dry=sys.argv[2:] == ["dry"]), "heed": lambda: heed(dry=sys.argv[2:] == ["dry"]), "look": lambda: look(dry=sys.argv[2:] == ["dry"])}.get((sys.argv[1:] or [""])[0], scenes)()
+    {"foresight": lambda: foresight(dry="dry" in sys.argv[2:], caught="caught" in sys.argv[2:]), "before": lambda: before(read=sys.argv[2:] == ["read"]), "years": lambda: years(*(int(x) for x in sys.argv[2:])), "read": read, "unless": lambda: unless_years(*(int(x) for x in sys.argv[3:])) if sys.argv[2:3] == ["years"] else unless(), "handslook": lambda: handslook(dry=sys.argv[2:] == ["dry"]), "hands": lambda: hands(*(int(x) for x in sys.argv[2:])), "except": lambda: excepts(dry=sys.argv[2:] == ["dry"]), "heed": lambda: heed(dry=sys.argv[2:] == ["dry"]), "look": lambda: look(dry=sys.argv[2:] == ["dry"])}.get((sys.argv[1:] or [""])[0], scenes)()
