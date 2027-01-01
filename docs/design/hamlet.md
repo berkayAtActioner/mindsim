@@ -124,7 +124,9 @@ and the urge to go and look grows with the need: at the worst .9, against .6 to 
 | 12 years (0 to 11), 192 mornings | 5 dead, 17 late | 2 dead, 8 late |
 | 8 fresh years (32 to 39), 128 mornings | 4 dead, 17 late | 1 dead, 7 late |
 | 24 whole years, goals by hand / a model's | discomfort .050 / .044, 24 of 24 alive | .049 / .043, 24 of 24 alive |
-| storm / spring day | .052 / .116 | the same |
+| storm / spring day | .052 / .116 | .057 / .116 |
+
+**Corrected later the same day:** the last line first said "the same". The check had never switched the mend on for those two days, so both columns were one and the same life. Measured properly the storm is .005 worse (± .004), just at the limit of mark 4, and spring the same. So mark 4 holds only barely, if at all; the whole years stand.
 
 The first form gave 7 to 4 dead and 23 to 13 late, not enough. Three things were changed after looking at single days of years 3 to 9, so years 32 to 39 are the ones that count:
 - **The scene was unfair.** The check makes the body hungry from one minute to the next, and the mind took that for the doing of the place where she stood: she fled from the river, and one felt drawn to the well. Mended in the check, for both sides; that is why "before" is 5 and 17 here and not 7 and 23.

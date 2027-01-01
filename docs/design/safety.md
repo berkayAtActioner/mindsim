@@ -639,3 +639,28 @@ The mind (`safety_check.py hands`, years 0 to 3, both people): 8 of 8 on every l
 - *Seen in the answers:* Ada says she took hold of him "four times". They were four tries that failed; her memory does not tell a try from a success.
 
 So the division of work holds: who somebody is should be settled slowly and beforehand, and Jev should act on it. What is missing is that nobody has settled anything before the first time, and that how the other one looks (starving, a child, badly hurt) is no exception one can name.
+
+### Settled beforehand, and how the other one looks
+`Village(..., worry="steps", forethought=True)`, off by default. One new call to Opus for each person and life, no other.
+
+1. **Before anything has happened** Opus settles, from who somebody is, what they would do in each case there can be: a noise, somebody in the dark, a theft before their eyes, being held, and the animals they know of. It is the night's question with other opening words, asked in the first minutes of a life. The first real event is thought about the night after as before; what was settled for other cases stays.
+2. **Two more exceptions**, for cases in which one sees the other: they look in need, they look badly wounded. What the signs are ("thin", "shivering") stands in the profile under `signs`, for that is knowledge of a world. Somebody one cannot make out has no looks. Three exceptions may be named now, not two.
+
+**Marks, set before** (`safety_check.py before`, stand-ins only; four years, both people)
+
+| | |
+|---|---|
+| 1. asked once | one question to Opus for each person within ten minutes, with every case; no second one in six quiet days, and the life is otherwise the same minute for minute |
+| 2. it holds the first time | settled "take hold" or "let it be": that is done at the first theft, 8 of 8 each |
+| 3. in need | "take hold, but if they look in need let it be": a thin thief is let be, a well one is not, 8 of 8 |
+| 4. badly wounded | "strike, but if they are badly wounded let it be": the blows end while he can still stand, 8 of 8 |
+| 5. life corrects it | the night after a theft is asked, is told what was settled before, and what it is not asked about stays, 8 of 8 |
+| 6. nothing else changes | without the switch every question asked of real models so far is the same word for word |
+
+**Result: rehearsed with stand-ins only, all six marks hold**, 8 of 8 on each line (years 0 to 3; `safety_check.py before`, 50 seconds; `before read` prints the questions).
+
+- **Mended in the building:** a later night asks only about some cases, and what it did not ask about was lost; now it stays. The opening words spoke of what "was really lost" where nothing had been.
+- **Changed after a result was seen:** in mark 5 the theft was first stopped before he had anything. Then nothing is lost, nobody worries and no night is asked, so the scene did not hold the theft the mark speaks of. Now he has the food in his arms.
+- **Seen, not mended:** that somebody was caught with a hand in the larder leaves no worry at all if they were stopped in time. People would think about it that night.
+- **A fault in saving, older than this:** two switches of `CARE` (`own_use`, `by_way`) were not part of a snapshot, so a restored or branched life went on without them. Mended (`SWITCHES` in `controller.py`). One reported result rested on it, see "Hungry with an empty larder" in `hamlet.md`.
+- **Not known:** whether Opus settles sensible things for somebody who has lived through none of it, whether the people differ in it, and whether it names the looks. In earlier real nights it wrote of "somebody in need" four times of its own accord, in sentences that code could not use.

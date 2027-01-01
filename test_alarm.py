@@ -1,10 +1,10 @@
 """Worry, resolves and the fast moment (worry.py, alarm.py). No model is called."""
 import copy
 
-from alarm import AWAY, CALL, CAN, GO, KEEP, LET, NOTHING, OPEN, SYSTEM, WATCH, Alarm, tell_resolve
+from alarm import AWAY, BLEEDS, CALL, CAN, GO, KEEP, LET, NEEDY, NOTHING, OPEN, SYSTEM, WATCH, Alarm, tell_resolve
 from heed import DANGER, form, questions
 from hamlet import DAY
-from safety_check import NIGHT, RESOLVES, Comes, Out, at_home, body as put, fixed, life, models, moment, night, stays
+from safety_check import SEIZE, SETTLED, beforehand, NIGHT, RESOLVES, Comes, Out, at_home, body as put, fixed, life, models, moment, night, stays
 from village import among
 from wolves import WOLVES
 from worry import Worry, tell_worry
@@ -230,6 +230,30 @@ def test_a_life_with_all_of_it_can_be_saved_and_goes_on():
     b = type(a).restore(a.snapshot(), models())
     a.step(300), b.step(300)
     assert a.log == b.log and a.minds["ada"].state["worry"] == b.minds["ada"].state["worry"]
+
+
+def test_without_forethought_nothing_is_asked_and_looks_do_not_count():
+    a = Alarm()
+    assert not a.forethought and "forethought" not in vars(a)       # so old lives are saved as they were
+    try:
+        life(3, worry=None, forethought=True)
+        assert False
+    except ValueError:
+        pass
+
+
+def test_what_was_settled_beforehand_is_kept_when_a_night_is_not_asked_about_it():
+    v = life(3, wolves=True, rough=True, forethought=True, models=beforehand({"ada": {"held": SETTLED(LET), "taking": SETTLED(SEIZE, NEEDY)}}))
+    v.step(40)
+    x = v.minds["ada"].module("alarm")
+    assert [r["when"] for r in x.resolves] == ["taking", "held"] and x.nights[0]["tier"] == "opus"
+    x.waiting = {"id": "q", "minute": x.clock, "tier": "sonnet", "whens": ["noise", "somebody", "taking"]}
+    x.settled({"why": "", "resolves": {"noise": {"do": WATCH, "so": ""}, "somebody": {"do": NOTHING, "so": ""}, "taking": {"do": WATCH, "so": "", "unless": [{"if": e, "do": LET, "so": ""} for e in (NEEDY, BLEEDS, "hurt", "little food")]}}})
+    assert {r["when"]: r["do"] for r in x.resolves} == {"noise": WATCH, "taking": WATCH, "held": LET} and len(x.resolves[1]["unless"]) == 3
+    b = type(v).restore(v.snapshot(), beforehand({}))
+    assert {k: n for k, n in vars(v.minds["ada"].nature).items() if isinstance(n, bool)} == {k: n for k, n in vars(b.minds["ada"].nature).items() if isinstance(n, bool)}       # switches set on a nature were lost once
+    v.step(100), b.step(100)
+    assert b.minds["ada"].module("alarm").forethought and v.log == b.log and len(b.minds["ada"].module("alarm").nights) == 2
 
 
 if __name__ == "__main__":

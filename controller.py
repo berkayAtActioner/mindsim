@@ -76,14 +76,18 @@ def load_module(name, inside):
     return m
 
 
+SWITCHES = ("own_use", "by_way")       # set on a nature after it was made (villager.py); without them a restored life goes another way
+
+
 def save_mind(mind):
-    return {"temperament": pack(mind.nature.temperament), "state": pack(mind.state),
+    return {"switches": {k: v for k, v in vars(mind.nature).items() if k in SWITCHES}, "temperament": pack(mind.nature.temperament), "state": pack(mind.state),
             "modules": [[type(m).__name__, pack(vars(m))] for m in mind.modules]}
 
 
 def load_mind(data, manifest):
     mind = Mind.__new__(Mind)
     mind.nature = Nature(manifest, unpack(data["temperament"]))
+    vars(mind.nature).update(data.get("switches", {}))         # snapshots from before 2026-12-31 have none
     mind.state = unpack(data["state"])
     mind.modules = [load_module(*x) for x in data["modules"]]
     return mind

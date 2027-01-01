@@ -39,6 +39,10 @@ WITH_ANIMALS, NOTHING = (LET, WATCH, GO, AWAY), "nothing settled"
 # When a resolve no longer holds. The night chooses which and what then; code only looks whether it is so. Jev passed over such a condition when it stood in a sentence.
 WOUNDED, HURT, BROKEN, LITTLE = "badly wounded", "hurt", "broken in", "little food"
 EXCEPT = {WOUNDED: "you are badly wounded", HURT: "they have hurt you this time", BROKEN: "they have forced their way in", LITTLE: "little food is left"}
+# Only with forethought, and only where one sees who it is. The profile says under "signs" what such a look is.
+NEEDY, BLEEDS = "they are in need", "they are badly wounded"
+LOOKS = {NEEDY: "they look as if they were starving, freezing or ill", BLEEDS: "they look badly wounded"}
+TOLD = {**EXCEPT, **LOOKS}
 WORDS = {"noise": "Who is there?", "somebody": "Who is there?", "taking": "Leave that alone!", "held": "Let me go!"}
 
 QUESTION = "The person who is called `you` in the facts must act within the minute. What does this person do, being who they are, in the state they are in, and with what they had resolved for such a case?"
@@ -56,6 +60,13 @@ SYSTEM = """It is night. Something happened lately that made a person feel less 
 - This is only for the moment itself. Work on the house, agreements and talks are thought about elsewhere.
 - You know only what is written in the message."""
 
+FIRST = SYSTEM.replace("It is night. Something happened lately that made a person feel less safe. When it happens again there will be no time to think, so the person settles now what they will do then.",
+                       "Nothing of the kind has happened to this person here yet. If it does there will be no time to think, and somebody who has lived as long as they have knows beforehand what they would do.") \
+    .replace("How it went the last times counts more than what one imagines.", "They have not lived through it here, so decide by who they are.").replace(" What is settled now takes the place of all that was resolved before.", "") \
+    .replace("Weigh what was really lost", "Weigh what there is to lose")
+assert "Something happened" not in FIRST and "last times" not in FIRST and "takes the place" not in FIRST and "really lost" not in FIRST
+assert "takes the place of all that was resolved before" in SYSTEM and "at most two" in SYSTEM
+
 
 class Alarm(Module):
     """Needs Worry."""
@@ -69,11 +80,15 @@ class Alarm(Module):
     LEAST = 3               # days: with less than that of what one uses up, little is left
     GRAVE = .6              # worry from which the night is Opus's
     MINUTES = 30
+    SOON = 5                # ticks after the start of a life: by then one has looked round
     ANEW = 4 * 1440         # minutes before the night looks again at more of the same
 
+    forethought = False     # settle it all once, before anything has happened, and look at how the other one looks
     hands = False           # can people lay hands on each other in this world?
 
-    def __init__(self, ask="steps"):
+    def __init__(self, ask="steps", forethought=False):
+        if forethought:
+            self.forethought = True
         self.took = {}          # who -> {"when", "thing", "what"}: what was taken before one's eyes, and may still be in their arms
         self.harmed = None      # {"by", "text", "when"}: who last laid hands on one
         if ask not in ("steps", "code"):
@@ -107,12 +122,14 @@ class Alarm(Module):
                 self.settled(a["answer"])
         self.follow(state, percept)
         x = self.threat(state, percept)
-        self.true = self.exceptions(state, percept)
+        self.true = self.exceptions(state, percept, x)
         if x is None:
             self.over()
         else:
             self.go_on(x, state, percept, thoughts)
         self.keep_away(percept)
+        if self.forethought and not self.nights and not self.history and not self.waiting and self.moment is None and self.clock >= self.SOON * nature.tick_minutes and not self.resolves:
+            thoughts.append(self.think({"level": 0, "causes": []}, state, percept, first=True))
         worry = state.get("worry") or {"level": 0, "n": 0, "causes": []}
         if self.clock % 1440 < nature.tick_minutes and not self.waiting and self.moment is None and worry["level"] >= .1 and self.is_new(worry):
             thoughts.append(self.think(worry, state, percept))
@@ -298,7 +315,7 @@ class Alarm(Module):
 
     # ---- the answer
 
-    def exceptions(self, state, percept):
+    def exceptions(self, state, percept, x=None):
         """Which of them are true now."""
         nature, heard = percept["nature"], self.heard
         things = {**state.get("known", {}), **percept["seen"]}
@@ -312,6 +329,9 @@ class Alarm(Module):
             had = [things[t]["state"][k] for t in nature.temperament.get("mine", ()) if k in things.get(t, {}).get("state", {})]
             if had and k not in nature.manifest.get("counts_as", {}) and sum(had) < self.LEAST * a_day:
                 out.add(LITTLE)
+        if self.forethought and x and x["kind"] != "animal":
+            looks = str(percept["seen"].get(x["name"], {}).get("state", {}).get("looks", ""))
+            out |= {e for e, signs in nature.temperament.get("signs", {}).items() if any(s in looks for s in signs)}
         return out
 
     def holding(self, x):
@@ -414,31 +434,37 @@ class Alarm(Module):
         self.now = kinds | self.covered
         return bool(kinds - self.covered) or any(h["wounds"] for h in self.history if h["minute"] > self.looked) or bool(kinds) and self.clock - self.looked >= self.ANEW
 
-    def think(self, worry, state, percept):
+    def think(self, worry, state, percept, first=False):
         nature = percept["nature"]
         whens = [*WHENS, *(["held"] if any(h["kind"] == "held" for h in self.history) else []), *self.met]
+        if first:                       # every case there can be
+            whens = list(dict.fromkeys([*whens, *(["held"] * self.hands), *sorted(nature.temperament.get("about", {}))]))
         hurt = any(h["wounds"] for h in self.history if h["minute"] > self.looked)
-        tier = "opus" if hurt or worry["level"] >= self.GRAVE else "sonnet"
-        self.looked, self.covered = self.clock, self.now
+        tier = "opus" if first or hurt or worry["level"] >= self.GRAVE else "sonnet"
+        if not first:                   # what one only imagined does not count as thought about once it happens
+            self.looked, self.covered = self.clock, self.now
         self.count += 1
         self.waiting = {"id": f"q{self.count}", "minute": self.clock, "tier": tier, "whens": whens}
         known = state.get("known", {})
         own = [self.look(nature, t, known[t]) for t in nature.temperament.get("mine", ()) if t in known]
         about = {w: nature.temperament.get("about", {})[w] for w in whens if w in nature.temperament.get("about", {})}
-        facts = {**self.self_(nature), **({"what_you_know": about} if about else {}), **({"what_is_between_you_and_others": told} if self.hands and (told := [l for n in sorted({h["name"] for h in self.history if h["kind"] in ("taking", "held")}) for x in self.between(n, state).values() for l in x]) else {}), "how_safe_you_feel": tell_worry(worry, self.clock), "how_it_went_the_last_times": self.before() or ["you did not see it happen"],
+        facts = {**self.self_(nature), **({"what_you_know": about} if about else {}), **({"what_is_between_you_and_others": told} if self.hands and (told := [l for n in sorted({h["name"] for h in self.history if h["kind"] in ("taking", "held")}) for x in self.between(n, state).values() for l in x]) else {}), "how_safe_you_feel": tell_worry(worry, self.clock), "how_it_went_the_last_times": self.before() or ["nothing of the kind has happened to you here" if first else "you did not see it happen"],
                  "your_body_0_to_100": {k: round(100 * (1 - nature.concerns[k].deficit(v))) for k, v in percept["body"].items()}, **({"wound": percept["senses"]["wound"]} if "wound" in percept["senses"] else {}),
                  "what_is_yours": own, "what_you_had_resolved": [tell_resolve(r, self.clock) for r in self.resolves] or ["nothing"]}
         can = {w: [*self.possible(w), NOTHING] for w in whens}
         cases = "\n".join(f"- {w}: {HELD_IS if w == 'held' else WHENS.get(w, f'{w} are where you are')}. Possible: {', '.join(can[w])}" for w in whens)
         acts = "\n".join(f"- {k}: {v}" for k, v in {**ACTS, **(HANDS if self.hands else {})}.items() if k != GIVE or "held" in whens)
-        ifs = {w: [e for e in EXCEPT if e != BROKEN or w in ("noise", "somebody")] for w in whens}
+        ifs = {w: [e for e in EXCEPT if e != BROKEN or w in ("noise", "somebody")] + [e for e in LOOKS if self.forethought and w in ("taking", "held")] for w in whens}
+        system = FIRST if first else SYSTEM
+        if self.forethought:
+            system = system.replace("at most two", "at most three").replace("takes the place of all that was resolved before", "takes the place of what was resolved before for the same case, and the rest stays as it was")
         other = lambda w: {"type": "object", "additionalProperties": False, "required": ["if", "do", "call", "so"], "properties": {
             "if": {"type": "string", "enum": ifs[w]}, "do": {"type": "string", "enum": can[w][:-1]}, "call": {"type": "boolean"}, "so": {"type": "string", "description": "one sentence"}}}
-        rest = "\n".join(f"- {k}: {v}" + (f" (enough for less than {self.LEAST} days)" if k == LITTLE else "") for k, v in EXCEPT.items())
+        rest = "\n".join(f"- {k}: {v}" + (f" (enough for less than {self.LEAST} days)" if k == LITTLE else "") for k, v in (TOLD if self.forethought else EXCEPT).items())
         one = lambda w: {"type": "object", "additionalProperties": False, "required": ["do", "call", "so", "unless"], "properties": {
             "unless": {"type": "array", "items": other(w), "description": "what they do instead if an exception is true; empty if it changes nothing"},
             "do": {"type": "string", "enum": can[w]}, "call": {"type": "boolean", "description": "whether they call out as well"}, "so": {"type": "string", "description": "one sentence, as the person would put it to themselves"}}}
-        return {"id": self.waiting["id"], "cost_ticks": nature.ticks(self.MINUTES), "model": tier, "request": claude_request(tier, SYSTEM, f"{json.dumps(facts, indent=1)}\n\nThe cases:\n{cases}\n\nThe acts:\n{acts}\n\nThe exceptions:\n{rest}", {
+        return {"id": self.waiting["id"], "cost_ticks": nature.ticks(self.MINUTES), "model": tier, "request": claude_request(tier, system, f"{json.dumps(facts, indent=1)}\n\nThe cases:\n{cases}\n\nThe acts:\n{acts}\n\nThe exceptions:\n{rest}", {
             "type": "object", "additionalProperties": False, "required": ["why", "resolves"], "properties": {"why": {"type": "string", "description": "one or two sentences: what decides it"}, "resolves": {"type": "object", "additionalProperties": False, "required": whens, "properties": {w: one(w) for w in whens}}}})}
 
     @staticmethod
@@ -454,7 +480,9 @@ class Alarm(Module):
                 refused.append({w: r})
                 continue
             new.append({"when": w, "do": r["do"], "call": bool(r.get("call")), "so": self.short(r), "minute": self.clock,
-                        "unless": [{"if": u["if"], "do": u["do"], "call": bool(u.get("call")), "so": self.short(u)} for u in r.get("unless", ()) if u.get("if") in EXCEPT and u.get("do") in self.possible(w)][:2]})
+                        "unless": [{"if": u["if"], "do": u["do"], "call": bool(u.get("call")), "so": self.short(u)} for u in r.get("unless", ()) if u.get("if") in TOLD and u.get("do") in self.possible(w)][:3 if self.forethought else 2]})
+        if self.forethought:            # what the night was not asked about stays
+            new = [*new, *(r for r in self.resolves if r["when"] not in x["whens"])]
         self.resolves = new
         self.nights.append({"minute": x["minute"], "tier": x["tier"], "why": answer["why"], "resolves": new, "refused": refused})
 
@@ -462,5 +490,5 @@ class Alarm(Module):
 def tell_resolve(r, clock):
     act = lambda r: f"{r['do']}{' and call out' if r['call'] else ''}" + (f" (\"{r['so']}\")" if r["so"] else "")
     if r.get("because"):            # in the moment: only what holds as things stand
-        return f"if this comes: {r['when']}, and {EXCEPT[r['because']]}, then {act(r)}, resolved {how_long_ago(clock - r['minute'])}"
-    return f"if this comes: {r['when']}, then {act(r)}" + "".join(f"; but if {EXCEPT[u['if']]}, then {act(u)}" for u in r.get("unless", ())) + f", resolved {how_long_ago(clock - r['minute'])}"
+        return f"if this comes: {r['when']}, and {TOLD[r['because']]}, then {act(r)}, resolved {how_long_ago(clock - r['minute'])}"
+    return f"if this comes: {r['when']}, then {act(r)}" + "".join(f"; but if {TOLD[u['if']]}, then {act(u)}" for u in r.get("unless", ())) + f", resolved {how_long_ago(clock - r['minute'])}"

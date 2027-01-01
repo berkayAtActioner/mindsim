@@ -57,6 +57,7 @@ MARA = {
 WHO = {"ada": (ADA_AND_NEIGHBOUR, "Ada, 34"), "tomas": (TOMAS, "Tomas, 24"), "mara": (MARA, "Mara, 47")}
 # What anyone here knows of them. Not how likely anything is, and not that two do better than one (docs/design/safety.md).
 WOLVES_ARE = "Wolves come on winter nights for the fresh food in a larder, grain they leave, and go when they have had about an armful. In a house they bite only whoever goes at them; in the wood they bite whoever is there. They fear fire, and a shut door holds them up."
+SIGNS = {"they are in need": ["thin", "shivering", "ill"], "they are badly wounded": ["badly wounded"]}        # by how somebody looks here (looks in neighbours.py and wolves.py)
 NUMBER = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 
 
@@ -73,7 +74,7 @@ def among(homes, empty=(), who=WHO, safety=False):
         lives = [f"{who[o][1]}, lives {'with you' if h == home else 'at ' + WHERE[h]}." for o, h in homes.items() if o != a] + [f"Nobody lives at {WHERE[h]}." for h in empty]
         out[a] = {**profile, "mine": [*inside, *outside(a)], "theirs": {o: [*(called(h) if h != home else []), *outside(o)] for o, h in homes.items() if o != a},
                   "knows": {**{t: k for t, k in profile["knows"].items() if t not in old}, **{world.name(b, f"{h} {t}"): world.kind(f"{h} {t}") for h in world.houses if h != home for t in inside}, **{t: world.kind(t) for t in world.drifts()}, **({"door": "door"} if safety else {})},
-                  **({"skills": {**profile["skills"], **DOOR}, "about": {"wolves": WOLVES_ARE}, "guard": "see to the door", "door": "door", "with": [o for o, h in homes.items() if o != a and h == home]} if safety else {}),
+                  **({"skills": {**profile["skills"], **DOOR}, "about": {"wolves": WOLVES_ARE}, "signs": SIGNS, "guard": "see to the door", "door": "door", "with": [o for o, h in homes.items() if o != a and h == home]} if safety else {}),
                   "who": " ".join([profile["who"].replace("a hamlet of two houses", f"a hamlet of {NUMBER[len(world.houses)]} houses"), *lives])}
     return out
 
@@ -84,7 +85,7 @@ assert set(IN_A_HOUSE) == {t for t, p in THINGS.items() if p == "house"} == {"be
 class Village(Life):
     World = Neighbours
 
-    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, **how):
+    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, forethought=False, **how):
         """`scripts`: who follows one, and which. `listen`: a module that understands words (see people.py).
         `heed`: "steps" judges whether what others say and do matters, by code, Jev and then Sonnet (see heed.py); it tells the planner, so it wants `plans`.
         `talk`: they answer, understand and promise in words (see talk.py), which wants `heed`.
@@ -100,6 +101,9 @@ class Village(Life):
             raise ValueError("rough needs wolves")
         if worry and not (safety and heed):
             raise ValueError("worry needs safety and heed")
+        if forethought and not worry:
+            raise ValueError("forethought needs worry")
+        self.forethought = forethought      # one call to Opus at the start settles what they would do, before anything has happened (alarm.py)
         self.worry = worry          # "steps": losses and strangers make them worry, and in the moment itself Jev decides, or what they resolved at night (worry.py, alarm.py). "code": that to the letter
         self.empty = empty          # houses in which nobody lives (neighbours.py)
         if tempted and not (talk and documents):
@@ -128,4 +132,4 @@ class Village(Life):
         return (Rough if "blows" in data else Wild if "pack" in data else Guarded if "tracks" in data else Neighbours).load(data)
 
     def more(self):
-        return [People(), Restraint(), Matters()] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk, lasting=self.documents, danger=bool(self.worry))] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else []) + ([Documents()] if self.documents else []) + ([Temptation(self.tempted)] if self.tempted else []) + ([Worry(), Alarm(self.worry)] if self.worry else [])
+        return [People(), Restraint(), Matters()] + ([self.listen] if self.listen else []) + ([Heed(self.heed, talks=self.talk, lasting=self.documents, danger=bool(self.worry))] if self.heed else []) + ([Talk()] if self.talk else []) + ([Impressions()] if self.impressions else []) + ([Documents()] if self.documents else []) + ([Temptation(self.tempted)] if self.tempted else []) + ([Worry(), Alarm(self.worry, self.forethought)] if self.worry else [])
