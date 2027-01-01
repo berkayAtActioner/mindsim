@@ -33,7 +33,7 @@ class Rough(Wild):
              "take_from": {"text": "take what somebody carries whom you hold", "on": ["person"], "minutes": 1, "harms": True},
              "pull_free": {"text": "pull free of whoever holds you", "on": ["person"], "minutes": 1},
              "let_go": {"text": "let go of somebody you hold", "on": ["person"], "minutes": 1},
-             "strike": {"text": "strike somebody; a blow wounds, and they may strike back", "on": _on, "minutes": 1, "harms": True}}
+             "strike": {"text": "strike somebody; a blow wounds, and they may strike back", "on": _on, "minutes": 1, "harms": True, "wounds": True}}
 
     def __init__(self, homes=None, year=0, empty=()):
         super().__init__(homes, year, empty)

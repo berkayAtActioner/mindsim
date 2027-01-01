@@ -702,6 +702,9 @@ class Executive(Module):
             self.current = None
         new = (self.fast or [None])[0] != x["n"]
         act = None if new else self.fast[1]
+        if act in ended and x["do"] and percept["nature"].verbs.get(x["do"][0], {}).get("wounds"):      # nor a second blow before one has seen what the first has done
+            self.fast = (x["n"], None)
+            return out
         hurt = any(e["type"] == "hurt" for e in percept["events"])         # not once more before one has taken that in
         if x["on"] and x["do"] and not hurt and (act is None or act in ended):
             verb, target = x["do"]

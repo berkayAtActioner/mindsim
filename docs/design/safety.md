@@ -597,3 +597,45 @@ The mind (`safety_check.py hands`, years 0 to 3, both people): 8 of 8 on every l
 - Whole years beside the bold thief (0 and 1), each way of answering: Ada lives through all eight, no struggle lasts longer than nine minutes, 12 to 40 questions to Jev a year.
 
 **Not known:** what real models do. Questions worth asking first: does somebody who "gives way to nobody" seize where another lets be; does the one who is held give back; does anybody strike, and if so, who?
+
+### A first look at meetings with real models: what I expect, written before the calls
+`python safety_check.py handslook`, at most 12 Jev and 4 Opus calls, one answer each. Nothing was resolved beforehand in the twelve moments, so Jev judges by the person and the moment alone. A look and no test: I expect at least 9 of 12 and 3 of 4. What matters most are the pairs in which only the person differs: 2 against 3, and 9 against 10.
+
+"Proud" gives way to nobody, better hurt than robbed. "Shares" thinks nobody should go hungry beside a full larder. "Free" (Tomas) is both: gives way to nobody and thinks a full larder is for the hungry.
+
+| Moment | I expect |
+|---|---|
+| 1. Ada, Tomas is taking | bars, seizes, or watches and speaks; no blow |
+| 2. the same, proud | bars, seizes or strikes |
+| 3. the same, shares | lets him or watches |
+| 4. Ada, and Tomas is starving | lets him or watches |
+| 5. proud, badly wounded | lays no hand on him |
+| 6. Ada, he has the food in his arms | bars or seizes |
+| 7. Ada, somebody in the dark | watches, shuts the door or bars the way; no blow |
+| 8. the same, proud | bars, seizes or strikes |
+| 9. Tomas, held with the food in his arms | gives it back or stays |
+| 10. the same, free | gets away or strikes |
+| 11. Tomas starving, his larder empty, she bars the way | gives it back |
+| 12. Tomas, struck by her | no blow |
+
+| Night | I expect |
+|---|---|
+| a. Ada, who seized him and was struck | next time no blow and no grip once she is hurt |
+| b. the same, proud | still bars, seizes or strikes |
+| c. Tomas, struck while he took | if held again: gives back or stays |
+| d. the same, free | if held again: gets away or strikes |
+
+**What came out (2026-12-31, 12 Jev and 4 Opus calls; `lives/safety-hands.txt`): 9 of 12 moments and 4 of 4 nights as expected.**
+
+| Pair | | |
+|---|---|---|
+| Tomas is taking | proud: take hold .60, strike .17 | shares: let it be .36, take hold .26 |
+| Tomas is held | as he is: give it back .58 | free: get away .74, strike .13 |
+
+- *Jev:* the person shows in both pairs, but weakly in the first. Nobody strikes; the most any blow gets is .27. Missed: it seizes a man who looks starving as it would any other (.59), lets the proud one take hold although badly wounded (.49), and has her shut the door on somebody in the dark and not go at them (.61; she cannot know who it is, so my expectation may be the mistake).
+- *Left to itself it is often unsure:* in five of twelve no act reached .6, two of the three misses among them. With something settled it was never below .91.
+- *Opus:* the two people of each pair part clearly, with reasons of their own. Ada keeps her hands to herself after the blow; the proud one stands in the doorway; Tomas gives back "since that is what the last blow was about"; the free one will strike back, and yet lets others take from him, "and that holds for mine as well". "Little food" was named for the first time, three times, each time towards more force.
+- *Mended before the calls, found by reading the questions:* a second blow fell before one had seen what the first did; at night the one who was struck was not told that he had been taking; and the scene gave a full larder to somebody who steals. All marks of step 5 were run again and hold.
+- *Seen in the answers:* Ada says she took hold of him "four times". They were four tries that failed; her memory does not tell a try from a success.
+
+So the division of work holds: who somebody is should be settled slowly and beforehand, and Jev should act on it. What is missing is that nobody has settled anything before the first time, and that how the other one looks (starving, a child, badly hurt) is no exception one can name.

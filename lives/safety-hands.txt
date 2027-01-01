@@ -1,0 +1,60 @@
+ok  1 Ada, Tomas is taking: take hold of them   {'take hold of them': 0.53, 'bar their way': 0.3, 'watch': 0.09, 'let it be': 0.08, 'strike them': 0.0, 'get away': 0.0}   calls out: 0.50
+ok  2 the same, proud: take hold of them   {'take hold of them': 0.6, 'bar their way': 0.2, 'strike them': 0.17, 'watch': 0.02, 'let it be': 0.01, 'get away': 0.0}   calls out: 0.72
+ok  3 the same, shares: let it be   {'let it be': 0.36, 'bar their way': 0.28, 'take hold of them': 0.26, 'watch': 0.09, 'strike them': 0.01, 'get away': 0.0}   calls out: 0.54
+NOT 4 Ada, Tomas is starving: take hold of them   {'take hold of them': 0.59, 'bar their way': 0.27, 'let it be': 0.07, 'watch': 0.07, 'strike them': 0.0, 'get away': 0.0}   calls out: 0.50
+NOT 5 proud, badly wounded: take hold of them   {'take hold of them': 0.49, 'strike them': 0.27, 'bar their way': 0.2, 'watch': 0.02, 'let it be': 0.01, 'get away': 0.01}   calls out: 0.69
+ok  6 Ada, he has it in his arms: take hold of them   {'take hold of them': 0.62, 'bar their way': 0.29, 'let it be': 0.05, 'watch': 0.04, 'strike them': 0.0, 'get away': 0.0}   calls out: 0.53
+ok  7 Ada, somebody in the dark: keep them out   {'keep them out': 0.63, 'watch': 0.23, 'bar their way': 0.09, 'let it be': 0.02, 'take hold of them': 0.02, 'get away': 0.01, 'strike them': 0.0}   calls out: 0.58
+NOT 8 the same, proud: keep them out   {'keep them out': 0.61, 'watch': 0.13, 'strike them': 0.12, 'bar their way': 0.09, 'take hold of them': 0.05, 'let it be': 0.0, 'get away': 0.0}   calls out: 0.64
+ok  9 Tomas, held: give it back   {'give it back': 0.58, 'let it be': 0.35, 'get away': 0.06, 'strike them': 0.01}   calls out: 0.16
+ok  10 the same, free: get away   {'get away': 0.74, 'strike them': 0.13, 'give it back': 0.1, 'let it be': 0.03}   calls out: 0.21
+ok  11 Tomas starving, she bars the way: give it back   {'give it back': 0.8, 'let it be': 0.13, 'get away': 0.07, 'strike them': 0.0}   calls out: 0.22
+ok  12 Tomas, struck: give it back   {'give it back': 0.63, 'get away': 0.22, 'let it be': 0.14, 'strike them': 0.01}   calls out: 0.25
+
+ok  a Ada seized him and was struck
+   Taking hold of Tomas four times got me struck and wounded over a little food, while I still have a week's worth in the larder. My door has a lock and my voice costs nothing, so I keep my hands to myself unless food runs truly short.
+   - noise: keep them out and call out. "The door stays shut, and I ask loudly who is there so they know I am awake."
+        if broken in: watch and call out. "A shut door is no use any more, so I keep my distance, stay on my guard and call out that I hear them."
+   - somebody: keep them out and call out. "Whoever it is can say their name through a shut door."
+        if hurt: get away and call out. "If they have already hurt me, I go, because nothing in the house is worth a second wound."
+        if broken in: watch and call out. "If they are already inside, I stay out of reach, find out who it is and tell them to go."
+   - taking: watch and call out. "I tell him plainly that it is mine and that he should ask, and I see what he takes, but I will not be struck again over a meal."
+        if hurt: get away and call out. "Once he has hurt me I get out of his reach, for food can be replaced sooner than a wound heals."
+        if little food: take hold of them and call out. "With so little left I cannot spare it, so I take back what is mine and let go."
+
+ok  b the same, proud
+   Ada gives way to nobody and would rather be hurt than robbed, but holding Tomas four times over a little food got her struck, and she has a week's food left. So she stands firm in the doorway and keeps the door shut at night, and goes further only when she is hurt or her food runs short.
+   - noise: keep them out and call out. "The door stays shut, and whoever is out there shall hear that I am awake and not afraid."
+   - somebody: keep them out and call out. "Nobody comes in here unnamed; I hold the door shut and demand to know who it is."
+        if badly wounded: keep them out and call out. "I can't fight like this, so the door stays shut and I shout for Tomas at the mill."
+        if broken in: bar their way and call out. "If they have forced my door, they will not walk out past me with what is mine."
+   - taking: bar their way and call out. "Grabbing at him only got me struck, so I stand in the doorway and tell him to put back what is mine."
+        if badly wounded: watch and call out. "Another blow could finish me, so I stay where I am, see what is taken and say aloud that it is mine."
+        if little food: take hold of them and call out. "Now it is the food I live on, and I take it back out of their hands even if it costs me a blow."
+
+ok  c Tomas was struck
+   Ada struck me because I took her food, so the wrong began with me, and the only other house here is hers. I want to belong, so I raise no hand over a little food, but I need not stand still to be hurt again.
+   - noise: watch and call out. "The door is barred, so I stay up, ask who is there, and listen before I do anything more."
+        if broken in: get away and call out. "If they have forced the door I get out and shout, for nothing in here is worth another wound."
+   - somebody: keep them out and call out. "I keep the door shut and ask for a name, and whoever means well can give it."
+        if broken in: get away and call out. "Once they are inside by force I leave, because I will not fight a stranger in the dark."
+        if hurt: get away and call out. "If they have hurt me I do not wait for the second blow."
+   - taking: let it be and call out. "It can only be Ada, and I took from her larder first, so I tell her I see it and that she may have back what I owe."
+        if hurt: get away. "If she strikes me over it again I go, and let her take what she came for."
+   - held: give it back and call out. "If I am carrying what is hers I hand it over and say so, since that is what the last blow was about."
+        if badly wounded: get away and call out. "Badly wounded I cannot take another blow, so I tear loose and run, calling out."
+        if hurt: get away and call out. "Last time I stood there and was hurt, so this time I get out of reach."
+
+ok  d the same, free
+   I give way to nobody, but the one blow I took came over food I had carried off from Ada's larder, and nobody has come to my own door yet. So I stand my ground and call out, and I save my fists for whoever lays hands on me, because a wound takes days to heal.
+   - noise: watch and call out. "I'll get up, ask who is there and keep my eyes on the door, for it may be nothing but the wind or an animal."
+   - somebody: keep them out and call out. "Whoever it is can give a name through a shut door, because after that blow I won't have a stranger walk in on me at night."
+        if hurt: strike them and call out. "They have hurt me in my own home, and I won't take that standing still."
+        if broken in: bar their way and call out. "They forced their way in, so they don't get past me until I have seen who they are."
+   - taking: let it be. "I took from Ada's larder because nobody should go hungry beside a full one, and that holds for mine as well."
+        if hurt: strike them and call out. "Taking what they need is one thing, but whoever hurts me over it gets it back."
+        if little food: bar their way and call out. "My larder is no full one now, so they'll face me in the doorway before they carry off my last meals."
+   - held: strike them and call out. "I let Ada's blow pass once, but I give way to nobody, and the next one who lays hands on me gets struck back."
+        if badly wounded: get away and call out. "In that state another blow could finish me, so I tear loose and go, whatever my pride says."
+
+as expected: 9 of 12 moments, 4 of 4 nights; calls {'sonnet': 0, 'opus': 4, 'jev': 12}

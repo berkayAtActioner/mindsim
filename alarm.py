@@ -373,7 +373,8 @@ class Alarm(Module):
 
     def facts(self, x, options, state, percept):
         nature, seen, m = percept["nature"], percept["seen"], self.moment
-        look = lambda t: self.look(nature, t, seen[t])
+        look, known = lambda t: self.look(nature, t, seen[t]), state.get("known", {})
+        look_known = lambda t: self.look(nature, t, known[t])
         people = [f"{n}, {'asleep' if y['state'].get('asleep') else y['state'].get('doing', 'here')}, looking {y['state'].get('looks', 'as usual')}" + (f", carrying {y['state'].get('carrying', 'nothing')}" if self.hands else "") for n, y in sorted(seen.items()) if y["kind"] == PERSON]
         name = x["name"] if x["kind"] == "animal" else x["kind"]
         return {**self.self_(nature), "just_now": x["text"], "how_long": how_long_ago(self.clock - m["minute"]), **({"since_it_began": list(m["events"])} if len(m["events"]) > 1 else {}),
@@ -381,7 +382,7 @@ class Alarm(Module):
                 "now": "; ".join(k if v is True else f"not {k}" if v is False else f"{k}: {v}" for k, v in sorted(percept["senses"].items()) if isinstance(v, (bool, str)) and k != "arms_full"),
                 "your_body_0_to_100": {k: f"{100 * (1 - nature.concerns[k].deficit(v)):.0f}" + " (you die at 0)" * (k in nature.vital) for k, v in percept["body"].items()},
                 **({"what_you_know_of_it": about} if (about := nature.temperament.get("about", {}).get(name)) else {}),
-                **(self.between(x["name"], state) if self.hands else {}), "who_else_is_here": people or ["nobody you know of"], "what_is_here": [look(t) for t in near(percept)],
+                **(self.between(x["name"], state) if self.hands else {}), **({"what_you_have_at_home": own} if self.hands and x["kind"] == "held" and not at_home(percept) and (own := [look_known(t) for t in nature.temperament.get("mine", ()) if t in known]) else {}), "who_else_is_here": people or ["nobody you know of"], "what_is_here": [look(t) for t in near(percept)],
                 "what_you_had_resolved": [tell_resolve({**r, "unless": []}, self.clock)] if (r := self.holding(x)) else ["nothing"],
                 "how_it_went_before": self.before(name) or ["it is the first time"]}
 
@@ -389,7 +390,7 @@ class Alarm(Module):
         """Somebody one knows is not anybody."""
         mine = {**{k: state[k] for k in ("documents", "impressions", "settled") if k in state}, "people": {who: state["people"][who]} if who in state.get("people", {}) else {},
                 "matters": [m for m in state.get("matters", ()) if m["with"] == who and m["kind"] != "taken by me"]}
-        took = [tell_taken(m, self.clock) for m in state.get("matters", ()) if m["with"] == who and m["kind"] == "taken by me"]
+        took = ["you took without leave: " + tell_taken(m, self.clock) for m in state.get("matters", ()) if m["with"] == who and m["kind"] == "taken by me"]
         lines = [l.strip(" -") for l in tell_people(mine, self.clock, last=5, sections=("think", "stand", "open"))]
         return {**({"what_you_took_from_them_without_leave": took} if took else {}), **({"what_is_between_you": lines} if lines else {})}
 
@@ -424,7 +425,7 @@ class Alarm(Module):
         known = state.get("known", {})
         own = [self.look(nature, t, known[t]) for t in nature.temperament.get("mine", ()) if t in known]
         about = {w: nature.temperament.get("about", {})[w] for w in whens if w in nature.temperament.get("about", {})}
-        facts = {**self.self_(nature), **({"what_you_know": about} if about else {}), "how_safe_you_feel": tell_worry(worry, self.clock), "how_it_went_the_last_times": self.before() or ["you did not see it happen"],
+        facts = {**self.self_(nature), **({"what_you_know": about} if about else {}), **({"what_is_between_you_and_others": told} if self.hands and (told := [l for n in sorted({h["name"] for h in self.history if h["kind"] in ("taking", "held")}) for x in self.between(n, state).values() for l in x]) else {}), "how_safe_you_feel": tell_worry(worry, self.clock), "how_it_went_the_last_times": self.before() or ["you did not see it happen"],
                  "your_body_0_to_100": {k: round(100 * (1 - nature.concerns[k].deficit(v))) for k, v in percept["body"].items()}, **({"wound": percept["senses"]["wound"]} if "wound" in percept["senses"] else {}),
                  "what_is_yours": own, "what_you_had_resolved": [tell_resolve(r, self.clock) for r in self.resolves] or ["nothing"]}
         can = {w: [*self.possible(w), NOTHING] for w in whens}

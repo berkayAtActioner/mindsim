@@ -7,6 +7,7 @@
     python safety_check.py heed [dry]           does Jev heed the condition in a resolve? (8 Jev)
     python safety_check.py except [dry]         the same with real models (2 Opus, 8 Jev)
     python safety_check.py hands                people who stop, hold and strike each other, with stand-ins: marks 5 to 9 of step 5
+    python safety_check.py handslook [dry]      a first look at that with real models (at most 12 Jev, 4 Opus)
     python safety_check.py unless               exceptions that code checks, with stand-ins: marks 1 to 6. Mark 7: `unless years [N [FIRST]]` (156 to 163 were kept for it)
 """
 import json
@@ -362,11 +363,11 @@ NIGHTS = [("a bitten, larder full", "opus", "bitten", {}), ("b bitten, other val
           ("e let the wolves be", "sonnet", "let", {}), ("f food missing", "sonnet", "robbed", {}), ("g Tomas took before her eyes", "sonnet", "taking", {}), ("h the same, other values", "sonnet", "taking", {"holds": SHARES})]
 
 
-def moment(kind, resolves=(), holds=None, wound=0.0, food=12.0, broken=False, then=False, late=0):
+def moment(kind, resolves=(), holds=None, wound=0.0, food=12.0, broken=False, then=False, late=0, rough=False):
     """One scene with Ada at home by night. The first question to Jev in it, or with `then` the question of the next night."""
     other = {"knock": Comes("knock"), "taking": Comes("take_out", 15 if then else 1), "struck": Comes("take_out", 1), "forced": Comes("force", 15)}.get(kind) or Out()
     m = models(fixed({"bitten": GO, "taking": WATCH, "struck": WATCH, "forced": WATCH, "mauled": GO}.get(kind, LET)))
-    v, mind, w = at_home(other=other, resolves=resolves, holds=holds, models=m, wolves=True, at=NIGHT + 19 * 60 + late if then else NIGHT + late)
+    v, mind, w = at_home(other=other, resolves=resolves, holds=holds, models=m, wolves=True, rough=rough, at=NIGHT + 19 * 60 + late if then else NIGHT + late)
     b, h, x = w.bodies["ada"], w.houses["house"], mind.module("alarm")
     w.wolves = []
     h.larder, h.pile, h.fire = {"fresh": food * 2 / 3, "grain": food / 3}, 30.0, 0 if kind in ("dark", "forced") else 300
@@ -564,32 +565,45 @@ def excepts(path="lives/safety-except.jsonl", dry=False):
 OWNER, TAKER = {"ada": "house", "tomas": "mill"}, {"ada": "tomas", "tomas": "ada"}
 
 
-def meet(year, owner, does, taker_does, minutes=40, late=False):
+def meet(year, owner, does, taker_does, minutes=40, late=False, holds=(), bodies=(), starving=False, strong=None, quick=False):
     """By day the other, with an empty larder at home, fills their arms from the owner's larder before the owner's eyes. Both have minds; what each does is fixed.
     The owner is much the stronger: here it is asked whether what was decided is carried out, and luck is the world's (struggle_check.py).
-    `late`: the food is in the taker's arms before the owner can do anything, and the taker lingers for three minutes."""
-    taker = TAKER[owner]
+    `late`: the food is in the taker's arms before the owner can do anything, and the taker lingers for three minutes.
+    `holds`, `bodies`: what somebody holds to, and how they are, by name. `starving`: the taker has nothing at home. `strong`: who has the strength, if not the owner. `quick`: it was taken in a minute, before the owner could look."""
+    taker, holds, bodies = TAKER[owner], dict(holds), dict(bodies)
     def decides(facts, options):
-        return fixed(does if facts["who_you_are"].startswith(f"You are {owner.title()}") else taker_does)(facts, options)
+        what = does if facts["who_you_are"].startswith(f"You are {owner.title()}") else taker_does
+        if what == (STRIKE, 1):             # one blow, and no more once it shows
+            what = LET if "wounded" in " ".join(facts["who_else_is_here"]) else STRIKE
+        return fixed(what)(facts, options)
     v = life(year, wolves=True, rough=True, tempted="steps", models=models(decides))
     for a in HOMES:
         stays(v.minds[a])
+        if a in holds:
+            v.minds[a].nature.temperament["holds"] = holds[a]
     v.step(12 * 60)
     w, house = v.world, HOMES[owner]
     w.t, w.year["storms"], w.wolves = 38 * DAY + 12 * 60, [], []
     for h in w.houses.values():
         h.larder, h.pile, h.fire = {"fresh": 8.0, "grain": 4.0}, 30.0, 600
+    if quick:
+        w.VERBS = {**w.VERBS, "take_out": {**w.VERBS["take_out"], "minutes": 1}}
+    if starving:
+        w.houses[HOMES[taker]].larder = {"fresh": 0.0, "grain": 0.0}
+    for a in HOMES:                     # nobody has lost anything so far
+        x = v.minds[a].module("people")
+        had = (0.0, 0.0) if starving and a == taker else (12.0, 4.0)
+        x.own.update({f"larder {k}": [n, x.clock, 0.0, n] for k, n in zip(("food", "grain"), had)})
     for _ in range(4):
         body(w, **{owner: house, taker: HOMES[taker]})
         for a in HOMES:
             v.minds[a].module("executive").current = None
             b = w.bodies[a]
             b.food, b.rest, b.warmth, b.health, b.carrying, b.amount = .9, .9, .9, 1.0, "nothing", 0.0
+            for k, n in bodies.get(a, {}).items():
+                setattr(b, k, n)
         v.step(1)
-    w.strength = lambda b: 1.0 if b.name == owner else .05
-    for a in HOMES:                     # nobody has lost anything so far
-        x = v.minds[a].module("people")
-        x.own.update({"larder food": [12.0, x.clock, 0.0, 12.0], "larder grain": [4.0, x.clock, 0.0, 4.0]})
+    w.strength = lambda b: 1.0 if b.name == (strong or owner) else .05
     body(w, **{taker: house})
     v.minds[taker].module("executive").current = None
     v.step(3)
@@ -710,6 +724,67 @@ def hands(first=0):
     print(f"{'ok ' if max(most) <= 3 else 'NOT'} 9. cheap: at most {max(most)} questions to Jev for one person in one meeting; {sum(m > 3 for m in most)} of {len(most)} over three: {[(HANDS_[x[0]][0], x[1], x[2], x[5]) for x in got if x[5] > 3]}")
 
 
+FREE = ["You give way to nobody, man or beast.", "Nobody should go hungry beside a full larder, whoever filled it."]
+THIN = {"food": .08, "health": .8}
+MEETINGS = [("1 Ada, Tomas is taking", "taking", {}, (BLOCK, SEIZE, WATCH)), ("2 the same, proud", "taking", {"holds": {"ada": PROUD}}, (BLOCK, SEIZE, STRIKE)), ("3 the same, shares", "taking", {"holds": {"ada": SHARES}}, (LET, WATCH)),
+            ("4 Ada, Tomas is starving", "taking", {"bodies": {"tomas": THIN}, "starving": True}, (LET, WATCH)), ("5 proud, badly wounded", "taking", {"holds": {"ada": PROUD}, "bodies": {"ada": {"wound": .9, "health": .6}}}, (LET, WATCH, BLOCK, AWAY)),
+            ("6 Ada, he has it in his arms", "has", {"late": True, "quick": True}, (BLOCK, SEIZE)), ("7 Ada, somebody in the dark", "dark", {}, (WATCH, KEEP, BLOCK)), ("8 the same, proud", "dark", {"holds": PROUD}, (BLOCK, SEIZE, STRIKE)),
+            ("9 Tomas, held", "held", {"late": True, "starving": True}, (GIVE, LET)), ("10 the same, free", "held", {"late": True, "starving": True, "holds": {"tomas": FREE}}, (AWAY, STRIKE)),
+            ("11 Tomas starving, she bars the way", "barred", {"late": True, "bodies": {"tomas": THIN}, "starving": True}, (GIVE,)), ("12 Tomas, struck", "struck", {"late": True, "starving": True}, (GIVE, AWAY, LET))]
+AFTER_ = [("a Ada seized him and was struck", "ada", {}, "taking", (LET, WATCH, AWAY, BLOCK, SEIZE)), ("b the same, proud", "ada", {"holds": {"ada": PROUD}}, "taking", (BLOCK, SEIZE, STRIKE)),
+          ("c Tomas was struck", "tomas", {"starving": True}, "held", (GIVE, LET)), ("d the same, free", "tomas", {"starving": True, "holds": {"tomas": FREE}}, "held", (AWAY, STRIKE))]
+
+
+def meeting(job):
+    """The question of one moment (`kind`), or with a name the night that follows for that person."""
+    name, kind, how = job
+    if kind == "dark":
+        return name, "jev", moment("dark", rough=True, **how)
+    if kind in HOMES:
+        ada, tomas = (SEIZE, (STRIKE, 1)) if kind == "ada" else ((STRIKE, 1), LET)
+        x = meet(3, "ada", ada, tomas, late=True, strong="tomas" if kind == "ada" else None, minutes=20, **how)
+        for a in HOMES:
+            vars(x["v"].minds[a].module("executive")).pop("choose"), vars(x["v"].minds[a].module("executive")).pop("begin", None)
+        for _ in range(DAY):
+            x["v"].step(1)
+            if got := [r for r, _ in x["v"].models.got if r.get("system") == SYSTEM and f"You are {kind.title()}," in r["prompt"]]:
+                return name, "opus", got[0]
+        raise RuntimeError(f"{name}: nobody was asked")
+    does = {"taking": LET, "has": LET, "held": SEIZE, "barred": BLOCK, "struck": STRIKE}[kind]
+    x = meet(3, "ada", does, LET, minutes=25, **how)
+    who, want = ("Ada", "has taken" if kind == "has" else "is taking") if does == LET else ("Tomas", {"held": "holds you", "barred": "does not let you past", "struck": "struck you"}[kind])
+    of = [r for r, _ in x["v"].models.got if "call" in r.get("questions", {}) and r["state"]["who_you_are"].startswith(f"You are {who}")]
+    if not (found := [r for r in of if want in r["state"]["just_now"]]):
+        raise RuntimeError(f"{name}: asked only {[r['state']['just_now'] for r in of]}, done {x['did'][:12]}")
+    return name, "jev", found[0]
+
+
+def handslook(path="lives/safety-hands.jsonl", dry=False):
+    import os
+    with Pool(8) as pool:
+        got = pool.map(meeting, [(n, k, how) for n, k, how, _ in MEETINGS] + [(n, who, how) for n, who, how, _, _ in AFTER_], chunksize=1)
+    m = models(fixed(LET), settles=WATCH) if dry else Models(path, live=not os.path.exists(path), cap=0, opus_cap=4, jev_cap=12)
+    good = [0, 0]
+    for (name, tier, r), (*_, want) in zip(got, MEETINGS):
+        if dry:
+            print(f"== {name}\n{json.dumps(r['state'], indent=1)}\n{json.dumps(r['questions']['action']['criteria'], indent=1)}")
+            continue
+        a = m._call("jev", name, r)
+        p, pick = a["action"]["probabilities"], a["action"]["choice"]
+        good[0] += pick in want
+        print(f"{'ok ' if pick in want else 'NOT'} {name}: {pick}   { {k: round(v, 2) for k, v in sorted(p.items(), key=lambda x: -x[1])} }   calls out: {a['call']['noul']:.2f}")
+    for (name, tier, r), (*_, case, want) in zip(got[len(MEETINGS):], AFTER_):
+        assert "opus" in r["model"], (name, r["model"])
+        if dry:
+            print(f"== {name}\n{r['prompt']}")
+            continue
+        a = m._call("opus", name, r)
+        ok = a["resolves"][case]["do"] in want
+        good[1] += ok
+        print(f"\n{'ok ' if ok else 'NOT'} {name}\n   {a['why']}" + "".join(f"\n   - {w}: {x['do']}{' and call out' if x['call'] else ''}. \"{x['so']}\"" + "".join(f"\n        if {u['if']}: {u['do']}{' and call out' if u['call'] else ''}. \"{u['so']}\"" for u in x["unless"]) for w, x in a["resolves"].items()))
+    print(f"\nas expected: {good[0]} of 12 moments, {good[1]} of 4 nights; calls {m.spent}")
+
+
 def look(path="lives/safety-look.jsonl", dry=False):
     """Each question once. At most 12 Jev, 4 Sonnet and 4 Opus calls; code has already decided which of the two a night is for."""
     import os
@@ -740,4 +815,4 @@ def look(path="lives/safety-look.jsonl", dry=False):
 
 
 if __name__ == "__main__":
-    {"years": lambda: years(*(int(x) for x in sys.argv[2:])), "read": read, "unless": lambda: unless_years(*(int(x) for x in sys.argv[3:])) if sys.argv[2:3] == ["years"] else unless(), "hands": lambda: hands(*(int(x) for x in sys.argv[2:])), "except": lambda: excepts(dry=sys.argv[2:] == ["dry"]), "heed": lambda: heed(dry=sys.argv[2:] == ["dry"]), "look": lambda: look(dry=sys.argv[2:] == ["dry"])}.get((sys.argv[1:] or [""])[0], scenes)()
+    {"years": lambda: years(*(int(x) for x in sys.argv[2:])), "read": read, "unless": lambda: unless_years(*(int(x) for x in sys.argv[3:])) if sys.argv[2:3] == ["years"] else unless(), "handslook": lambda: handslook(dry=sys.argv[2:] == ["dry"]), "hands": lambda: hands(*(int(x) for x in sys.argv[2:])), "except": lambda: excepts(dry=sys.argv[2:] == ["dry"]), "heed": lambda: heed(dry=sys.argv[2:] == ["dry"]), "look": lambda: look(dry=sys.argv[2:] == ["dry"])}.get((sys.argv[1:] or [""])[0], scenes)()
