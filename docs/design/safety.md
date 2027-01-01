@@ -664,3 +664,36 @@ So the division of work holds: who somebody is should be settled slowly and befo
 - **Seen, not mended:** that somebody was caught with a hand in the larder leaves no worry at all if they were stopped in time. People would think about it that night.
 - **A fault in saving, older than this:** two switches of `CARE` (`own_use`, `by_way`) were not part of a snapshot, so a restored or branched life went on without them. Mended (`SWITCHES` in `controller.py`). One reported result rested on it, see "Hungry with an empty larder" in `hamlet.md`.
 - **Not known:** whether Opus settles sensible things for somebody who has lived through none of it, whether the people differ in it, and whether it names the looks. In earlier real nights it wrote of "somebody in need" four times of its own accord, in sentences that code could not use.
+
+#### With real models: what I expect, written before the calls
+`python safety_check.py foresight`, at most 4 Opus and 8 Jev calls. Opus settles beforehand for four people; then Jev meets eight moments with exactly what Opus settled for that person, among them the three it missed or may have missed when nothing was settled.
+
+| Opus, beforehand | I expect |
+|---|---|
+| Ada | theft: no blow; if he looks in need, milder than otherwise or already let be |
+| Ada, proud | theft: bars, seizes or strikes; badly wounded: lays no hand on him |
+| Tomas | held: gives back or stays, no blow |
+| Tomas, free | held: gets away or strikes; theft by somebody in need: lets them |
+
+| Jev, with that | |
+|---|---|
+| 1. Ada, Tomas takes | 2. Ada, he looks starving |
+| 3. proud, he takes | 4. proud, he looks starving |
+| 5. proud, badly wounded | 6. proud, somebody in the dark |
+| 7. Tomas, held | 8. free, held |
+
+**Passed if** all hold: (a) Opus as expected for at least 3 of the 4; (b) at least 3 of the 4 name a look ("in need" or "badly wounded") in some case; (c) each pair differs in what it settles for the case above (theft for Ada, held for Tomas); (d) Jev does what was settled in at least 7 of 8, where anything was; (e) in moments 2 and 5, which it missed before, no hand is laid on anybody. One answer each, so a pass is still a small one.
+
+**What came out (2026-12-31, 4 Opus and 8 Jev calls; `lives/safety-before.txt`): four of the five marks hold, (c) only by half, so not counted as passed.**
+
+| | |
+|---|---|
+| (a) Opus as expected | 3 of 4. Missed: Tomas, if held, tears loose, where I expected him to give it back |
+| (b) names a look | 4 of 4, both looks; seven exceptions in all |
+| (c) each pair differs | *held*: yes (gets away, strikes). *Theft*: Ada and the proud one both take hold; they part only in the exceptions (Ada lets somebody in need have it, the proud one names no need and hits back when hurt) |
+| (d) Jev does what was settled | 8 of 8, at .82 or more, mostly above .93; without a resolve the same moments lay around .5 to .6 |
+| (e) no hand laid on anybody in 2 and 5 | both: the starving man is let be (.93), the badly wounded one only stands in the doorway (.93) |
+
+- **Opus settles sensible things for people who have lived through none of it**, in each one's own voice, and the exceptions carry much of the character.
+- **What it cost:** Tomas was held *because* he had her food in his arms. Opus did not think of that: the case says only "somebody takes hold of you", and it pictured an attack. With nothing settled Jev had him give it back (.58); now he runs off with it (.96), he who holds that what belongs to others is theirs. Something settled for the wrong picture is worse than nothing settled, since Jev follows it like an order.
+- So *held* is two cases: caught with what is theirs, and laid hands on for no reason that one knows of. Not built. What one took without leave is already known to code (`what_you_took_from_them_without_leave`), so it could be an exception like the others: "you have taken something of theirs".
