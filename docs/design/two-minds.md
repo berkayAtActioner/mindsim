@@ -301,6 +301,17 @@ Keeping these promises costs no comfort (-.000 against silence; without the swit
 
 Not known: whether Opus and Sonnet fill in `begins` rightly. Not mended: a wrong word noted when both speak at once, and a new call for each sentence that was not heard.
 
+## The same winter a third time, with `exact`
+*Written before the first call (2027-01-01). A look: it counts for no mark.* Year 94, `finds_out` and `exact`, limits 200 Sonnet, 35 Opus, 200 Jev. `python two_minds_check.py exact`. One life again, so it can show whether the faults come back, not how much was won.
+
+What I expect:
+1. What is meant for spring is noted as beginning in spring in most cases, in both heads. Nobody sows in winter. If one is wrong, it will be "at once" for something with no season in its words.
+2. Ada is on the road about as long as in silence (3.3 hours a day), not 9, and does clearly better than .261. Whether both stay within .04 of silence (.105 and .067) I would not bet on: they give away time and wood.
+3. Her wood runs out again around day 42. If she has leave by then, she sits by his fire.
+4. About as many calls as last time (128 Sonnet), since nothing was done about new plans and unheard sentences.
+5. Nothing that is for spring can be seen to be *kept*, since the life ends with winter.
+6. New faults in what nobody has promised yet.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 

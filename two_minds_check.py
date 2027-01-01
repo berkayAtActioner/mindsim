@@ -16,6 +16,7 @@ Put `loose` behind any of these to do it without `exact` (village.py), and `old`
     python two_minds_check.py look [dry|on] the hard winter once with real models (at most 130 Sonnet, 35 Opus, 200 Jev calls) the first time; after that only replays its log,
                                             which works only with the code of that day. `dry`: stand-ins. `on`: goes on where it was cut off
     python two_minds_check.py again [dry|on] the same winter with `finds_out` (at most 200 Sonnet, 35 Opus, 200 Jev calls), in a log of its own
+    python two_minds_check.py exact [dry|on] the same winter with `exact` as well (the same limits), in a log of its own
 
 The autumn is plain code and nobody speaks. From the evening before winter both minds ask models.
 """
@@ -36,7 +37,7 @@ from heed import SYSTEM as HEED
 from models import CapReached, FakeClaude, FakeJev, ModelError, NotInLog
 from past_check import ADA_AND_NEIGHBOUR, HOME, OTHER, SILENT, TOMAS, WHICH, Asked, Stage, alive, just
 from planning import SYSTEM as PLAN
-from talk import SYSTEM as TALK
+from talk import AFTER, SYSTEM as TALK
 from villager import CARE, discomfort
 
 START, END = O.WINTER * DAY - 4 * 60, O.END * DAY - 60
@@ -634,15 +635,15 @@ def one(style, year):
     return life, winter(life)
 
 
-LOOK, AGAIN = "lives/two-minds-94.jsonl", "lives/two-minds-94-again.jsonl"
+LOOK, AGAIN, EXACTLY = "lives/two-minds-94.jsonl", "lives/two-minds-94-again.jsonl", "lives/two-minds-94-exact.jsonl"
 
 
-def look(how=None, again=False):
-    """One winter with real models. A look: it counts for no mark. `again`: with `finds_out`."""
-    year, log, caps = YEARS[-1], AGAIN if again else LOOK, {"sonnet": 200 if again else 130, "opus": 35, "jev": 200}
-    life = alive(autumn((year, True, again))[1]).twin()
+def look(how=None, again=False, exact=False):
+    """One winter with real models. A look: it counts for no mark. `again`: with `finds_out`. `exact`: with that as well."""
+    year, log, caps = YEARS[-1], EXACTLY if exact else AGAIN if again else LOOK, {"sonnet": 200 if again else 130, "opus": 35, "jev": 200}
+    life = alive(autumn((year, True, again, exact))[1]).twin()
     if how == "dry":
-        life.models = models("seek" if again else "like real ones")
+        life.models = models("for spring" if exact else "seek" if again else "like real ones")
     else:
         had = Counter(json.loads(l)["client"] for l in open(log)) if os.path.exists(log) else Counter()       # what earlier parts used counts
         left = {k: max(0, v - had[k]) for k, v in caps.items()}
@@ -652,6 +653,8 @@ def look(how=None, again=False):
     print(f"calls {x['spent']}, by kind {dict(x['by system'])}\nmarks {x['marks']}, holds 0 to 4: {L.held(x['marks'])}, talks {x['talks']}")
     if again:
         print("\n==== promises to look, to tell, or that hang on how something looks\n" + found_out(life, x["there"]))
+    if exact:
+        print("\n==== when each promise or request was said to begin\n" + "\n".join(f"  {o['begins']}{' (%g)' % o['from_hours'] if o['begins'] == AFTER else ''}: {o['whose']}: {o['what']} [{o['act']} {o['thing']}]" for _, a in life.models.got if isinstance(a, dict) for o in a.get("opens") or () if "begins" in o))
     print("could not be expressed:", x["cannot"], "\nrefused by code:", x["refused"])
     print("\n==== what each holds of every promise and request\n" + x["ledger"])
     print("\n==== as it went\n" + story(life))
@@ -715,6 +718,8 @@ def main(args):
         look(*rest[1:])
     elif rest[0] == "again" and rest[1:] in ([], ["dry"], ["on"]):
         look(*rest[1:], again=True)
+    elif rest[0] == "exact" and rest[1:] in ([], ["dry"], ["on"]):
+        look(*rest[1:], again=True, exact=True)
     elif rest[0] == "say":
         life, x = one(" ".join(rest[1:]), years[-1])
         print(x["ledger"], x["refused"], x["marks"], x["talks"], x["by system"], sep="\n")
