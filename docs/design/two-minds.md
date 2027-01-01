@@ -227,6 +227,33 @@ What I expect:
 5. New faults behind the words, in kinds of promise that nobody has made yet.
 6. Something is really given or done for the other this time. Last time nothing was.
 
+### What came of it (2027-01-01; `lives/two-minds-94-again.txt`)
+128 Sonnet, 26 Opus and 91 Jev calls, and **the whole winter was lived**, both alive. Last time 130 Sonnet calls covered five and a half days. Comfort was bad: Ada .261, Tomas .087, against .105 and .067 in silence. So on average .088 worse, where mark 5 allows .04.
+
+**The story.** They agree on the first day to help each other: he may warm himself at her hearth, she may use his hearth and larder but must leave twelve wood and six food. They share the field: her seed and sowing, his weeding, a third of the crop for him. The next day she sows, in the middle of winter, and tells him so herself. From then on they look for seed. She says she will put five grain by, cannot, says so again and again, and in the end takes it back; he thanks her for telling him straight. By day 42 her wood is gone and she freezes.
+
+**The circle is gone.** Three of 58 sentences speak of the ruins or of boards, where 41 of 58 did. But both knew from the first hour that only rubble was left, so nobody promised to search there, and *the main mend was hardly tried*.
+
+**Why Ada did so badly is mostly our code again.** Two faults in one promise:
+1. **"In spring" had no start.** Opus filled in "sow the field in spring" without a start time, so code sent her off at once and the seed was lost. Tomas's note of the same words had the right start (in 270 hours). "Look at the field when spring starts" went the same way, in both heads.
+2. **What one does to one's own things never counts as keeping a word.** She did sow, but code only looks at what people do to each other, so the promise stayed open. She went on walking to the field, by night as well, with nothing to sow: about nine hours on the road every day instead of three, and much less sleep.
+
+Shown by code: the silent winter with only this promise put in gives Ada .176 instead of .105 and 8.8 hours of walking instead of 3.3. With the start set to spring it is the silent winter, to the last digit. So this one promise explains about half of what she lost. Where the other half went is not known.
+
+Other faults, the gravest first:
+3. **What one remembers of another's house is told as if it were fresh.** Tomas had not been at the farm all winter, yet he was told "the farm's hearth wood 42.6 (22 hours ago 42.6)", which was from autumn. So he doubted Ada when she was freezing, and asked her to put five grain by because he "saw" four or five in her larder when there were eighteen.
+4. **Steps that cannot be carried out.** To put grain into the seed sack, code could think only of taking it out of the seed sack. "Gather driftwood" was understood as: first have wood in your arms, then gather. Both promises could not be kept.
+5. **Leave to use his fire was hardly used.** Freezing and invited three times, she was at the mill for ten minutes in twelve days. Whether the walks to the field kept her from it or the pull is missing is not known.
+6. The wrong words are noted as the answer when both speak at once. And Tomas tried three times to ask the same thing while she was walking off, a Sonnet call each time.
+
+**Against what I expected.** (1) Right, but on easy ground. (2) Right: none of the notes was refused, where 24 were; what was told ended as kept. (3) Not tried: nobody made a promise that hangs on how something looks. "If I come by any seed" came up, and the form cannot hold it. (4) Better than expected: 11 Sonnet calls a day, where it was 24, and 23 plans in twelve days, where it was 28 in five and a half. (5) Right. (6) Hardly: one armful of wood given back, and nothing else.
+
+**The ledger:** 5 of 12 promises the same in both heads (2 of 8 last time), nine of nine requests answered, 5 of 14 talks cut off by the limit.
+
+**What is good.** They keep to their terms in words, correct each other ("my hearth, not my food"), and own up. Both nightly documents hold the same terms, and Ada's says that what Tomas tells of stores "may be honest error", which it was.
+
+Lessons: a promise has a season as well as a deed, and a stand-in that only ever promises for tomorrow never shows it. And look at the nights: twelve days of walking in the dark were in no count.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 

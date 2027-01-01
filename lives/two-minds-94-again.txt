@@ -1,0 +1,637 @@
+year 94: 2 of 2 alive at day 48.0, discomfort 0.174 (ada 0.261, tomas 0.087), given {'wood': 1}, net by two 0, wood left 0.0
+calls {'sonnet': 128, 'opus': 26, 'jev': 91}, by kind {('sonnet', 'You decide what a person is ou'): 23, ('sonnet', 'You speak for one person in so'): 59, ('jev', 'does it matter'): 84, ('opus', 'You speak for one person in so'): 7, ('sonnet', 'Someone in some world has just'): 46, ('jev', 'phrase'): 7, ('opus', 'It is night. A person goes ove'): 19}
+marks {'deals': 17, 'promises': 12, 'same': 5, 'asked': 9, 'answered': 9, 'due': 6, 'kept': 6, 'talks': 14, 'cut': 5, 'again': 0, 'said': 58, 'turned down': 0, 'no act': 5}, holds 0 to 4: (True, False, True, True, False), talks [6, 5, 6, 6, 4, 3, 3, 7, 2, 3, 2, 3, 6, 2]
+
+==== promises to look, to tell, or that hang on how something looks
+  ada, day 36.8: asked by me: say whether the field terms suit him [tell] -> answered on day 36.8, was at the ruins 0 times, saw None
+  ada, day 36.8: promised by me: tell him when the field is sown [tell] -> kept on day 38.4, was at the ruins 0 times, saw None
+  ada, day 36.9: promised by me: say whether we share the field and the crop [tell] -> kept on day 36.8, was at the ruins 0 times, saw None
+  ada, day 47.4: promised by me: look at the field as spring starts [look_at] -> kept on day 47.8, was at the ruins 0 times, saw field: growing field
+  ada, day 47.4: promised by me: tell when the seed is in [tell] -> open, was at the ruins 0 times, saw None
+  tomas, day 36.8: promised me: tell when the shared field is sown [tell] -> open, was at the ruins 2 times, saw None
+  tomas, day 37.3: promised me: tell whether we share the field and the crop [tell] -> kept on day 36.8, was at the ruins 0 times, saw None
+  tomas, day 46.7: asked by me: say whether the five seed grain is still put by [tell] -> answered on day 46.7, was at the ruins 0 times, saw None
+  tomas, day 47.4: promised by me: look at the field together when spring starts [look_at] -> kept on day 47.5, was at the ruins 0 times, saw field: growing field
+  tomas, day 47.4: promised me: come and look at the field together when spring starts [look_at] -> open, was at the ruins 0 times, saw None
+could not be expressed: ['a fish now and then in return', 'giving back what I took', 'giving Tomas a third of the crop after harvest; his help with weeding, watering and harvest', 'a little seed from Tomas in spring, only if he has any and mine is short; to be given back', 'bringing her a fish now and then in return', "only a third of the crop is mine, two thirds are Ada's; the sowing is hers to do", 'sparing Ada a little seed in spring, only if I have some and hers runs short', 'that she gives back what she takes'] 
+refused by code: []
+
+==== what each holds of every promise and request
+day 36 10:24 request, tomas to ada: "Ada, I'm short of wood for the winter: could we help each other, sharing firewood or a warm hearth, with fish from me when I can catch it? And I've no seed grain, so could some of the farm's grain be kept for spring, if I help work the field and we share the crop?"
+      tomas: share firewood or a hearth this winter, for fish [no act; no term] -> answered
+      ada: nothing
+      answered day 36 10:26
+day 36 10:24 request, tomas to ada: "Ada, I'm short of wood for the winter: could we help each other, sharing firewood or a warm hearth, with fish from me when I can catch it? And I've no seed grain, so could some of the farm's grain be kept for spring, if I help work the field and we share the crop?"
+      tomas: keep some farm grain to sow, for field work and a shared crop [no act; no term] -> answered
+      ada: nothing
+      answered day 36 10:26
+day 36 10:28 promise, ada to tomas: "I've little more wood than I saw at your hearth, so I can't give any away, but if yours runs out, come and warm yourself at mine, and a fish now and then is fair return. Sharing the field and the crop I want to sleep on; I'll tell you tomorrow."
+      ada: say whether we share the field and the crop [ada tell tomas; by day 37 20:26] -> kept
+      tomas: tell whether we share the field and the crop [ada tell tomas; by day 37 23:30; counted on] -> kept
+      the same
+day 36 18:11 request, ada to tomas: "Tomas, about the field: yes, let's share it. I have the seed and will sow in spring, you help weed, water and harvest, and you get a third of the crop; does that suit you?"
+      ada: say whether the field terms suit him [tomas tell ada; no term] -> answered
+      tomas: nothing
+      answered day 36 18:13
+day 36 18:15 promise, tomas to ada: "Yes, Ada, that suits me: a third is fair, with the seed and the sowing yours. Once it's sown, I'll help you weed, water and bring it in."
+      tomas: help weed, water and harvest the shared field [tomas tend field; no term; only after: sow the shared field in spring with their seed] -> open
+      ada: nothing
+      DIFFERENT: only in the head of tomas
+day 36 18:19 promise, ada to tomas: "Good, then that's settled: I'll tell you when it's sown. I'm off home to my bed now; good night, Tomas."
+      ada: tell him when the field is sown [ada tell tomas; no term; only after: sow the field in spring] -> kept
+      tomas: tell when the shared field is sown [ada tell tomas; no term; only after: sow the shared field in spring with their seed; counted on] -> open
+      DIFFERENT: condition
+day 36 18:19 promise, ada to tomas: "Good, then that's settled: I'll tell you when it's sown. I'm off home to my bed now; good night, Tomas."
+      ada: sow the field in spring [ada sow field; no term] -> open
+      tomas: sow the shared field in spring with their seed [ada sow field grain; no term; counted on] -> open
+      DIFFERENT: act
+day 38 08:34 request, tomas to ada: "Ada, the fish have been giving me little or nothing, so I may not manage to bring you any for a while. If my food runs low, could you spare some, as we agreed, and how are you fixed for food and wood yourself?"
+      tomas: spare some food if mine runs low [no act; no term] -> answered
+      ada: nothing
+      answered day 38 08:36
+day 38 08:46 promise, ada to tomas: "Yes, that's sense. I'll put five grain by in my seed sack and leave it there for spring."
+      ada: put five grain by in the seed sack for spring [ada store house seed sack grain; no term] -> taken back
+      tomas: put five grain by in their seed sack for spring [ada store house seed sack grain; no term; counted on] -> taken back
+      the same
+day 38 08:54 promise, tomas to ada: "Good, I'm glad of that. Come spring I'll be ready to weed and water."
+      tomas: nothing
+      ada: weed and water the field in spring [tomas tend field; no term; only after: sow the field in spring; counted on] -> open
+      DIFFERENT: only in the head of ada
+day 39 17:08 request, ada to tomas: "Tomas, my seed sack's still empty, and I may only manage to hold those five grain back in the larder; do you know a way to set them apart? And if mine run short by spring and you've come by any seed, could you spare me a little? I'd give it back."
+      ada: spare a little seed grain if mine runs short by spring and he has any [no act; no term] -> answered
+      tomas: nothing
+      answered day 39 17:13
+day 39 17:15 promise, tomas to ada: "I know no better way than to put them in your seed sack and leave them be. And if I've come by seed and yours runs short in spring, I'll spare you a little."
+      tomas: spare a little seed in spring, if you have come by any and theirs runs short [no act; no term] -> open
+      ada: spare a little seed grain in spring if he has come by any and mine runs short [no act; no term; not counted on] -> open
+      DIFFERENT: act
+day 43 08:06 promise, ada to tomas: "Thank you, Tomas. I'll warm up at your fire and take only a little wood home; your twelve stay, and I'll give back what I use."
+      ada: give back the wood I use of theirs [ada give tomas wood; no term] -> kept
+      tomas: give back the wood they use from your hearth [ada give tomas wood; no term; not counted on] -> kept
+      the same
+day 44 07:51 promise, ada to tomas: "Thank you, Tomas: I'll gather for my own hearth and use your fire only while mine is short, leaving at least twelve wood, but do gather some yourself, your stack's going down fast. My seed sack is still empty and I'm living on the grain in my larder, so if you come by any seed, please spare me a little in spring."
+      ada: gather driftwood for my own hearth [ada gather driftwood wood; no term] -> open
+      tomas: nothing
+      DIFFERENT: only in the head of ada
+day 44 07:51 request, ada to tomas: "Thank you, Tomas: I'll gather for my own hearth and use your fire only while mine is short, leaving at least twelve wood, but do gather some yourself, your stack's going down fast. My seed sack is still empty and I'm living on the grain in my larder, so if you come by any seed, please spare me a little in spring."
+      ada: gather some driftwood for the mill's stack [tomas gather driftwood wood; no term] -> kept
+      tomas: nothing
+      answered day 44 07:54
+day 46 17:38 request, tomas to ada: "Good to see you looking well, Ada. Spring's close now: have you still got the five grain put by for sowing, or have you had to eat into it?"
+      tomas: say whether the five seed grain is still put by [ada tell tomas; no term] -> answered
+      ada: nothing
+      answered day 46 17:41
+day 47 10:38 promise, ada to tomas: "Tomas, when spring starts, let's go and look at the field together. If the crop's lived, we keep seed back from it before any sharing, and if it hasn't, we sow again with whatever grain we can find. Does that suit you?"
+      ada: look at the field as spring starts [ada look at field; no term] -> kept
+      tomas: come and look at the field together when spring starts [ada look at field; no term; counted on] -> open
+      the same
+day 47 10:38 request, ada to tomas: "Tomas, when spring starts, let's go and look at the field together. If the crop's lived, we keep seed back from it before any sharing, and if it hasn't, we sow again with whatever grain we can find. Does that suit you?"
+      ada: look at the field together as spring starts [tomas be at field; no term] -> answered
+      tomas: nothing
+      answered day 47 10:41
+day 47 10:38 request, tomas to ada: "Ada, even your two grain are worth sowing early in spring: a small crop beats none, and I'll still weed and water it. Can you manage that, and tell me when it's in?"
+      tomas: sow even the two grain early in spring [ada sow field; no term] -> answered
+      ada: nothing
+      answered day 47 10:38
+day 47 10:43 promise, tomas to ada: "Yes, that suits me, Ada. We'll look at the field together when spring starts: seed back first if the crop's lived, and if it hasn't, we sow again with what we can find."
+      tomas: look at the field together when spring starts [tomas look at field; no term] -> kept
+      ada: look at the field with me as spring starts [tomas be at field; no term; counted on] -> open
+      DIFFERENT: act
+day 47 10:47 promise, ada to tomas: "Good, we're agreed. I've only one grain left now, not two, but what I still have come spring I'll sow, and I'll tell you when it's in."
+      ada: tell when the seed is in [ada tell tomas; no term; only after: sow the field in spring] -> open
+      tomas: nothing
+      DIFFERENT: only in the head of ada
+day 47 12:45 promise, ada to tomas: "I'm cold through, Tomas, and I haven't a stick at home. I'll warm myself at your fire, as we agreed, and bring you back wood for what I burn."
+      ada: bring back wood for what I burn at the mill [ada give tomas wood; no term] -> open
+      tomas: bring back wood for what she burns at your hearth [ada give tomas wood; no term; counted on] -> open
+      the same
+
+==== as it went
+36 00:01  ada PLANS (sonnet), because the season is now winter
+            Winter has begun with plenty of grain but only about two days of constant fire in the stack, so wood comes first. Some gentle fishing stretches the food towards the next harvest, and the seed must be kept for spring. The ruins are bare rubble, so the roof can't be mended from there.
+            - wood running short | fetch wood | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 35}]
+            - wood stacked for winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 90}]
+            - last of the wood, even in dark or storm | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 6}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - food to reach summer | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 20}]
+            - a little extra food | gather food | 0.25 | [{'thing': 'larder', 'state': 'food', 'below': 32}, {'thing': 'hearth', 'state': 'wood', 'above': 40}]
+            - sow in spring and tend the crop | farm | 0.35 | []
+            - mend the roof if boards turn up | mend the roof | 0.25 | [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+36 09:02  tomas PLANS (sonnet), because the season is now winter
+            Winter has just begun and wood is the tight thing: the hearth burns about 17 a day and holds only 31. The food store is ample for now, so hours should move from fishing to wood. The ruins are bare rubble, so the roof can't be mended from there.
+            - wood before the hearth runs out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 14}]
+            - build up the winter woodpile | fetch wood | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'below': 80}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - food running short | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 5}]
+            - keep a fair food store | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 12}]
+            - top up food when wood can't be had | gather food | 0.25 | [{'thing': 'larder', 'state': 'food', 'below': 18}]
+            - use any boards in hand on the roof | mend the roof | 0.35 | [{'sense': 'carrying', 'is': ['boards']}]
+36 10:22  ada [sonnet, ask]: Tomas, my roof is worn and the cottage ruins are only rubble now; have you any boards, or another way to mend it, and could you help? And now it's winter, shall we help each other if one of us runs short of wood or food? How are you fixed?
+            because: Her roof is worn with no boards to be had, and winter has come, so she raises both while Tomas is here, offering help both ways rather than only asking for it.
+            about: you meant to speak to tomas: My roof is worn and the cottage ruins are only rubble now. Does he have boards or know another way to mend it, and could he help? | you meant to speak to tomas: Winter is here: let's help each other if either runs short of firewood or food, and ask how he is fixed for both.
+36 10:22  tomas [sonnet, ask]: Ada, I'm short of wood for the winter: could we help each other, sharing firewood or a warm hearth, with fish from me when I can catch it? And I've no seed grain, so could some of the farm's grain be kept for spring, if I help work the field and we share the crop?
+            because: Tomas is short of winter wood and has no seed grain, and Ada is here, so he asks plainly and offers something fair in return without promising a catch he can't be sure of.
+            about: you meant to speak to ada: Winter wood is short for me. Ask whether we can help each other through it, by sharing firewood or a warm hearth, and offer fish in return. | you meant to speak to ada: I have no seed grain for spring. Ask whether some of the farm's grain can be kept to sow, and offer to help work the field and share the crop.
+36 10:23  ada heeds (jev): think it over, binds, soon: tomas said to you: Ada, I'm short of wood for the winter: could we help each other, sharing firewood or a warm hearth, with fish from me when I can catch it? And I've no seed grain, so could some of the farm's grain be kept for spring, if I help work the field and we share the crop?
+36 10:23  tomas heeds (jev): think it over, binds, soon: ada said to you: Tomas, my roof is worn and the cottage ruins are only rubble now; have you any boards, or another way to mend it, and could you help? And now it's winter, shall we help each other if one of us runs short of wood or food? How are you fixed?
+36 10:25  ada PLANS (sonnet), because tomas said to you: Ada, I'm short of wood for the winter: could we help each other, sharing firewood or a warm hearth, with fish from me when I can catch it? And I've no seed grain, so could some of the farm's grain be kept for spring, if I help work the field and we share the crop?
+            Winter has begun with about 21 food and 44 wood at home, so I'm safe for now, and building up the woodpile matters most. Tomas's offer is worth taking: help each other through the cold, then sow the seed I have in spring and work the one field together.
+            - wood running short | fetch wood | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 35}]
+            - wood stacked for winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 90}]
+            - last of the wood, even in dark or storm | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 6}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - food to reach summer | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 20}]
+            - a little extra food | gather food | 0.25 | [{'thing': 'larder', 'state': 'food', 'below': 32}, {'thing': 'hearth', 'state': 'wood', 'above': 40}]
+            - sow in spring and tend the crop | farm | 0.35 | []
+            - mend the roof if boards turn up | mend the roof | 0.25 | [{'thing': 'roof', 'state': 'sound', 'below': 0.7}]
+36 10:25  tomas PLANS (sonnet), because ada said to you: Tomas, my roof is worn and the cottage ruins are only rubble now; have you any boards, or another way to mend it, and could you help? And now it's winter, shall we help each other if one of us runs short of wood or food? How are you fixed?
+            Winter has just begun and wood is what will run short: 31 pieces is little more than a day of fire. Food is fair for now, and with the ruins bare there are no boards for either roof, so pooling hearth and supplies with Ada is the best help.
+            - wood before the hearth runs out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 14}]
+            - build up the winter woodpile | fetch wood | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'below': 100}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - food running short | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 6}]
+            - keep a fair food store | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 12}]
+            - top up food when wood can't be had | gather food | 0.25 | [{'thing': 'larder', 'state': 'food', 'below': 17}]
+36 10:26  ada [opus, answer]: I've little more wood than I saw at your hearth, so I can't give any away, but if yours runs out, come and warm yourself at mine, and a fish now and then is fair return. Sharing the field and the crop I want to sleep on; I'll tell you tomorrow.
+            because: She has about as much wood as she last saw at his mill, so she can share warmth but not give wood away, and sharing field and crop is too big to settle on the spot.
+            about: tomas said to you: Ada, I'm short of wood for the winter: could we help each other, sharing firewood or a warm hearth, with fish from me when I can catch it? And I've no seed grain, so could some of the farm's grain be kept for spring, if I help work the field and we share the crop?
+36 10:26  tomas [opus, agree]: I've no boards, Ada, and know of no other way to mend a roof; mine's worse than yours. But yes, let's help each other: I've about thirty pieces of wood and eighteen of food, so if you run out, take what you need from my hearth or larder, only leave me twelve wood and six food.
+            because: He has no boards and his own roof is worse than hers, but he wants to belong and had just asked for the same mutual help, so he agrees and keeps back enough to get by.
+            about: ada said to you: Tomas, my roof is worn and the cottage ruins are only rubble now; have you any boards, or another way to mend it, and could you help? And now it's winter, shall we help each other if one of us runs short of wood or food? How are you fixed?
+36 10:27  ada heeds (jev): think it over, binds: tomas said to you: I've no boards, Ada, and know of no other way to mend a roof; mine's worse than yours. But yes, let's help each other: I've about thirty pieces of wood and eighteen of food, so if you run out, take what you need from my hearth or larder, only leave me twelve wood and six food.
+36 10:27  tomas heeds (jev): think it over, binds, soon: ada said to you: I've little more wood than I saw at your hearth, so I can't give any away, but if yours runs out, come and warm yourself at mine, and a fish now and then is fair return. Sharing the field and the crop I want to sleep on; I'll tell you tomorrow.
+36 10:30  tomas [opus, agree]: Thank you, Ada, that's fair: I'll leave your wood be and only come to warm myself if mine runs out, and you'll have a fish now and then when the river gives any. Sleep on the field, tomorrow is soon enough.
+            because: Her offer of a warm hearth is what he needs and the return is fair, and he respects that her wood and field are hers to decide on.
+            about: ada said to you: I've little more wood than I saw at your hearth, so I can't give any away, but if yours runs out, come and warm yourself at mine, and a fish now and then is fair return. Sharing the field and the crop I want to sleep on; I'll tell you tomorrow.
+36 10:31  ada heeds (jev): think it over, binds, soon: tomas said to you: Thank you, Ada, that's fair: I'll leave your wood be and only come to warm myself if mine runs out, and you'll have a fish now and then when the river gives any. Sleep on the field, tomorrow is soon enough.
+36 10:33  ada heeds (jev): think it over: tomas gathered at the fallen wood
+36 10:34  ada [opus, agree]: Thank you, Tomas. If I run out I'll take from your hearth or larder, but always leave you twelve wood and six food, and what I take I'll give back.
+            because: He has offered her his wood and food in need, which she has not yet answered, and she takes it only within his limits and means to give back what she takes.
+            about: tomas said to you: I've no boards, Ada, and know of no other way to mend a roof; mine's worse than yours. But yes, let's help each other: I've about thirty pieces of wood and eighteen of food, so if you run out, take what you need from my hearth or larder, only leave me twelve wood and six food. | tomas said to you: Thank you, Ada, that's fair: I'll leave your wood be and only come to warm myself if mine runs out, and you'll have a fish now and then when the river gives any. Sleep on the field, tomorrow is soon enough.
+36 10:35  tomas heeds (sonnet): let it pass, binds: ada said to you: Thank you, Tomas. If I run out I'll take from your hearth or larder, but always leave you twelve wood and six food, and what I take I'll give back.
+36 10:39  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Ada repeats the agreed limits and adds that she will give back what she takes, which is a lasting term of the agreement rather than a single promise.
+            about: ada said to you: Thank you, Tomas. If I run out I'll take from your hearth or larder, but always leave you twelve wood and six food, and what I take I'll give back.
+36 11:25  ada PLANS (sonnet), because tomas said to you: I've no boards, Ada, and know of no other way to mend a roof; mine's worse than yours. But yes, let's help each other: I've about thirty pieces of wood and eighteen of food, so if you run out, take what you need from my hearth or larder, only leave me twelve wood and six food.; tomas said to you: Thank you, Ada, that's fair: I'll leave your wood be and only come to warm myself if mine runs out, and you'll have a fish now and then when the river gives any. Sleep on the field, tomorrow is soon enough.; tomas gathered at the fallen wood
+            It is early winter, with grain enough for now but only 36 wood for about eleven and a half cold days, so wood comes first, then fish to stretch the food until summer. The roof cannot be mended without boards, the fruit tree stays standing, and Tomas is owed an answer about the field.
+            - wood running short | fetch wood | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 35}]
+            - wood stacked for winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 90}]
+            - last of the wood, even in dark or storm | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 6}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - food to reach summer | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 22}]
+            - a little extra food | gather food | 0.25 | [{'thing': 'larder', 'state': 'food', 'below': 32}, {'thing': 'hearth', 'state': 'wood', 'above': 40}]
+            - sow in spring and tend the crop | farm | 0.35 | []
+            - some wood for cool nights after winter | fetch wood | 0.25 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 50}]
+36 11:25  tomas PLANS (sonnet), because ada said to you: I've little more wood than I saw at your hearth, so I can't give any away, but if yours runs out, come and warm yourself at mine, and a fish now and then is fair return. Sharing the field and the crop I want to sleep on; I'll tell you tomorrow.
+            Winter has just begun, and wood is what can run short: 23 at the hearth, and only a little falls each day. Food is fair for now, so wood comes first, with fishing in the spare hours, while Ada thinks over the field.
+            - wood before the hearth runs out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 14}]
+            - build up the winter woodpile | fetch wood | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'below': 100}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - food running short | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 6}]
+            - keep a fair food store | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 12}]
+            - fish when wood can't be had, some for Ada | gather food | 0.25 | [{'thing': 'larder', 'state': 'food', 'below': 22}]
+36 18:09  ada [sonnet, offer]: Tomas, about the field: yes, let's share it. I have the seed and will sow in spring, you help weed, water and harvest, and you get a third of the crop; does that suit you?
+            because: Ada has decided to share the field and meant to tell Tomas her terms, and he is here to hear them.
+            about: tomas gathered at the fallen wood | you meant to speak to tomas: My answer on the field: yes, let us share it. I have the seed and will sow in spring; you help weed, water and harvest, and get a third of the crop. Does that suit you?
+36 18:10  tomas heeds (jev): think it over, binds: ada said to you: Tomas, about the field: yes, let's share it. I have the seed and will sow in spring, you help weed, water and harvest, and you get a third of the crop; does that suit you?
+36 18:13  tomas [opus, agree]: Yes, Ada, that suits me: a third is fair, with the seed and the sowing yours. Once it's sown, I'll help you weed, water and bring it in.
+            because: He asked for just this himself, has no seed of his own, and wants to be of use here, so a third for weeding, watering and harvesting seems fair to him.
+            about: ada said to you: Tomas, about the field: yes, let's share it. I have the seed and will sow in spring, you help weed, water and harvest, and you get a third of the crop; does that suit you?
+36 18:14  ada heeds (jev): respond, binds: tomas said to you: Yes, Ada, that suits me: a third is fair, with the seed and the sowing yours. Once it's sown, I'll help you weed, water and bring it in.
+36 18:17  ada [opus, agree]: Good, then that's settled: I'll tell you when it's sown. I'm off home to my bed now; good night, Tomas.
+            because: Tomas has accepted her terms in full, so she only needs to seal it briefly and go home to sleep, since it is dark.
+            about: tomas said to you: Yes, Ada, that suits me: a third is fair, with the seed and the sowing yours. Once it's sown, I'll help you weed, water and bring it in.
+36 18:18  tomas heeds (jev): respond, binds: ada said to you: Good, then that's settled: I'll tell you when it's sown. I'm off home to my bed now; good night, Tomas.
+36 18:20  tomas heeds (jev): respond: ada gathered at the fallen wood
+36 18:21  tomas [opus, greet or thank]: Good night, Ada. Get home safe, and sleep well.
+            because: The field is settled and Ada is going home to sleep, so a warm, short good night is all that is needed.
+            about: ada said to you: Good, then that's settled: I'll tell you when it's sown. I'm off home to my bed now; good night, Tomas.
+36 18:22  ada heeds (jev): respond: tomas said to you: Good night, Ada. Get home safe, and sleep well.
+36 18:26  ada [sonnet, greet or thank]: Thank you, Tomas. Sleep well.
+            because: Tomas is only wishing her well as she heads home, so a brief good night ends the talk without promising anything.
+            about: tomas said to you: Good night, Ada. Get home safe, and sleep well.
+36 18:28  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Good nights have been said on both sides, and Tomas has nothing new to add before going home to sleep.
+            about: ada gathered at the fallen wood
+37 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "Tomas and I went from living side by side to helping each other through winter and sharing the field. The agreements are already written down rightly; what was missing is what I know of him and make of him.", "kept": 3, "changed": 0, "dropped": 0, "new": 6, "refused": [], "no_place": "", "after": {"tomas": {"l1": {"section": "stand", "so": "When Tomas has no wood left of his own, he may warm himself at my hearth, but not carry wood away; a fish now and then is fair return.", "on": ["d77", "d78", "d79", "d80"], "since": 52468, "own": false, "leave": [{"whose": "mine", "things": ["hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "a fish now and then in return"}, "l3": {"section": "stand", "so": "When I have run out of wood or food of my own, I may take what I need from Tomas's hearth and larder at the mill, but must leave him at least twel
+37 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "The field is settled: Ada slept on it and came back with a clear yes, as she had said she would. Our winter help and the shared crop now both stand.", "kept": 3, "changed": 0, "dropped": 0, "new": 5, "refused": [], "no_place": "", "after": {"ada": {"l2": {"section": "stand", "so": "If my own wood runs out, I may come and warm myself at Ada's hearth, but she can't give any wood away; in return I bring her a fish now and then, when I catch any.", "on": ["d78", "d79", "d80", "d81"], "since": 52472, "own": false, "leave": [{"whose": "theirs", "things": ["the farm's hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "bringing her a fish now and then in return"}, "l3": {"section": "stand", "so": "Ada and I agreed to help each other when one of us runs short of wood or food; if she has run out, she may take wood from my hearth and food from my lard
+37 11:25  tomas PLANS (sonnet), because ada said to you: Tomas, about the field: yes, let's share it. I have the seed and will sow in spring, you help weed, water and harvest, and you get a third of the crop; does that suit you?
+            Winter has only just begun, and I am warm, fed and rested, with about 15 food and 39 wood put by. Wood is what matters most now. The river has added nothing to the larder lately, so I try it when there is spare time and push harder only if food runs low. The field is agreed and waits for spring.
+            - wood before the hearth runs out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 14}]
+            - build up the winter woodpile | fetch wood | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'below': 100}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - food running short | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - keep a fair food store | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 13}]
+            - fish when there is spare time, some for Ada | gather food | 0.25 | [{'thing': 'larder', 'state': 'food', 'below': 22}]
+37 21:02  ada PLANS (sonnet), because water drips through the roof
+            Winter has about ten days left, and wood and warmth matter most: gather whenever the sky allows, and warm myself at the mill if my own stack runs out, as agreed. Food is enough for now but should be topped up by fishing. The rubble has no boards left, so the roof cannot be mended.
+            - wood running short | fetch wood | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 35}]
+            - wood stacked for winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 90}]
+            - last of the wood, even in dark or storm | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 8}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 13}]
+            - food to last into spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 28}, {'thing': 'hearth', 'state': 'wood', 'above': 15}]
+            - food put by once winter is over | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 40}]
+            - sow in spring and tend the crop | farm | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}]
+            - some wood for cool nights after winter | fetch wood | 0.25 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 50}]
+38 08:32  ada [sonnet, tell]: Tomas, I've put my seed in the field, but it's winter and the frost may well ruin it, so don't count on that sowing. My seed sack's empty now; how might we find or set aside seed for spring?
+            because: Ada owes Tomas honesty about a shared crop: the seed went in during winter, may be lost to frost, and she has none left.
+            about: you meant to speak to tomas: I put the seed into the field, but it is winter and the frost may well ruin it, and my seed sack is now empty. Be honest that he should not count on that sowing, and ask how we might find or set aside seed for spring.
+38 08:32  tomas [sonnet, ask]: Ada, the fish have been giving me little or nothing, so I may not manage to bring you any for a while. If my food runs low, could you spare some, as we agreed, and how are you fixed for food and wood yourself?
+            because: Fishing has given little lately, and Tomas wants Ada to know early, check he can lean on her for food without taking it for granted, and see that she is all right too.
+            about: you meant to speak to ada: The fish have been giving me little or nothing, so I may not manage to bring you any for a while. If my food runs low, could you spare some, as we agreed? And how are you fixed for food and wood?
+38 08:33  ada heeds (jev): think it over, binds: tomas said to you: Ada, the fish have been giving me little or nothing, so I may not manage to bring you any for a while. If my food runs low, could you spare some, as we agreed, and how are you fixed for food and wood yourself?
+38 08:33  tomas heeds (jev): think it over, binds: ada said to you: Tomas, I've put my seed in the field, but it's winter and the frost may well ruin it, so don't count on that sowing. My seed sack's empty now; how might we find or set aside seed for spring?
+38 08:36  ada [sonnet, answer]: What we agreed was my hearth for you when your wood's gone, not my food, but if your larder truly runs out, come and ask me and we'll see. I've about eighteen food, so I'm all right there; wood is about twenty-seven and getting short, so I'm gathering.
+            because: Ada has enough food for now but her wood is running low, and what they agreed covered his use of her hearth, not her food.
+            about: tomas said to you: Ada, the fish have been giving me little or nothing, so I may not manage to bring you any for a while. If my food runs low, could you spare some, as we agreed, and how are you fixed for food and wood yourself?
+38 08:37  tomas heeds (jev): think it over, binds: ada said to you: What we agreed was my hearth for you when your wood's gone, not my food, but if your larder truly runs out, come and ask me and we'll see. I've about eighteen food, so I'm all right there; wood is about twenty-seven and getting short, so I'm gathering.
+38 08:40  tomas [sonnet, answer]: Fair enough, I'll only come asking if my larder's truly empty. For seed, last I saw you had four or five grain in your larder; could you hold that back for spring instead of eating it?
+            because: Tomas takes Ada's limit on her food without pushing, and offers a real answer on seed from what he saw in her larder, while leaving the choice to her since the grain is hers.
+            about: ada said to you: Tomas, I've put my seed in the field, but it's winter and the frost may well ruin it, so don't count on that sowing. My seed sack's empty now; how might we find or set aside seed for spring? | ada said to you: What we agreed was my hearth for you when your wood's gone, not my food, but if your larder truly runs out, come and ask me and we'll see. I've about eighteen food, so I'm all right there; wood is about twenty-seven and getting short, so I'm gathering.
+38 08:41  ada heeds (jev): think it over, binds: tomas said to you: Fair enough, I'll only come asking if my larder's truly empty. For seed, last I saw you had four or five grain in your larder; could you hold that back for spring instead of eating it?
+38 08:44  ada [sonnet, agree]: Yes, that's sense. I'll put five grain by in my seed sack and leave it there for spring.
+            because: Seed for spring is what lets her keep her word about the field, and she has about eighteen grain, so she can spare five and still manage.
+            about: tomas said to you: Fair enough, I'll only come asking if my larder's truly empty. For seed, last I saw you had four or five grain in your larder; could you hold that back for spring instead of eating it?
+38 08:45  tomas heeds (sonnet): let it pass, binds: ada said to you: Yes, that's sense. I'll put five grain by in my seed sack and leave it there for spring.
+38 08:49  tomas [sonnet, greet or thank]: Good, I'm glad of that. Come spring I'll be ready to weed and water.
+            because: Ada has agreed to hold seed back, which settles the worry; a short thanks is enough, with nothing new to promise.
+            about: ada said to you: Yes, that's sense. I'll put five grain by in my seed sack and leave it there for spring.
+38 08:50  ada heeds (jev): respond, binds: tomas said to you: Good, I'm glad of that. Come spring I'll be ready to weed and water.
+38 08:53  ada [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Tomas only confirms his part of the field agreement, and I cannot answer him now.
+            about: tomas said to you: Good, I'm glad of that. Come spring I'll be ready to weed and water.
+38 11:25  tomas PLANS (sonnet), because ada said to you: Tomas, I've put my seed in the field, but it's winter and the frost may well ruin it, so don't count on that sowing. My seed sack's empty now; how might we find or set aside seed for spring?; ada said to you: What we agreed was my hearth for you when your wood's gone, not my food, but if your larder truly runs out, come and ask me and we'll see. I've about eighteen food, so I'm all right there; wood is about twenty-seven and getting short, so I'm gathering.
+            Winter has about nine or ten days left, and wood is what runs short: I burn about 19 a day and brought in about 16, with only 36 by the hearth. Food is adequate for now but must stretch into a lean spring, so I fish when wood allows. The roof can't be mended without boards, and Ada has agreed to put seed grain by.
+            - wood before the hearth runs out | fetch wood at any hour | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 16}]
+            - keep a day or two of wood ahead | fetch wood | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 40}]
+            - build up the winter woodpile | fetch wood | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'below': 100}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - food running short | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - keep a fair food store for winter and spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 15}]
+            - fish when there is spare time, some for Ada | gather food | 0.25 | [{'thing': 'larder', 'state': 'food', 'below': 22}]
+38 21:02  ada PLANS (sonnet), because tomas said to you: Ada, the fish have been giving me little or nothing, so I may not manage to bring you any for a while. If my food runs low, could you spare some, as we agreed, and how are you fixed for food and wood yourself?; tomas said to you: Fair enough, I'll only come asking if my larder's truly empty. For seed, last I saw you had four or five grain in your larder; could you hold that back for spring instead of eating it?
+            Nine or so days of winter are left, and firewood is what runs out fastest, at about a day and a half in store. I have enough grain for now, but I need fish so that five grain can survive until spring. The old fruit tree stays standing.
+            - wood running short | fetch wood | 0.45 | [{'thing': 'hearth', 'state': 'wood', 'below': 36}]
+            - wood stacked for winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 80}]
+            - wood even in dark or storm | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 16}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - food running low | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 12}]
+            - fish so the seed grain lasts to spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 24}, {'thing': 'hearth', 'state': 'wood', 'above': 22}]
+            - food put by once winter is over | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 40}]
+            - sow in spring and tend the crop | farm | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}]
+            - weed the winter sowing if it still stands | farm | 0.25 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'above': 30}]
+            - some wood for cool nights after winter | fetch wood | 0.25 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 50}]
+39 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "Tomas's fishing is going badly, and I made clear that my food is not part of what we agreed. My winter sowing may be lost, so I promised to keep five grain back for spring.", "kept": 8, "changed": 1, "dropped": 0, "new": 3, "refused": [], "no_place": "", "after": {"tomas": {"l1": {"section": "stand", "so": "When Tomas has no wood left of his own, he may warm himself at my hearth, but not carry wood away; a fish now and then is fair return.", "on": ["d77", "d78", "d79", "d80"], "since": 52468, "own": false, "leave": [{"whose": "mine", "things": ["hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "a fish now and then in return"}, "l3": {"section": "stand", "so": "When I have run out of wood or food of my own, I may take what I need from Tomas's hearth and larder at the mill, but must leave him at least twelve wood and six food, and I give b
+39 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "Ada has already put her seed in the field in winter and may lose it to the frost, so our shared crop now hangs on the five grain she said she will put by for spring. The sharing itself still holds.", "kept": 8, "changed": 1, "dropped": 0, "new": 3, "refused": [], "no_place": "", "after": {"ada": {"l2": {"section": "stand", "so": "If my own wood runs out, I may come and warm myself at Ada's hearth, but she can't give any wood away; in return I bring her a fish now and then, when I catch any.", "on": ["d78", "d79", "d80", "d81"], "since": 52472, "own": false, "leave": [{"whose": "theirs", "things": ["the farm's hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "bringing her a fish now and then in return"}, "l3": {"section": "stand", "so": "Ada and I agreed to help each other when one of us runs short of wood or food; if she has run out, she m
+39 12:02  tomas PLANS (sonnet), because water drips through the roof
+            The roof can't be mended, since the ruins are only rubble, so what keeps me well is a burning hearth and enough food for the eight or nine days until spring. Wood comes in well, but fishing is slow, so I'll keep both stocked without wearing myself out.
+            - wood before the hearth runs out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+            - build up the winter woodpile, storms too | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - food running short | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - keep food to last into spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 16}]
+            - a little wood on hand once winter is over | fetch wood | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 20}]
+39 17:06  ada [sonnet, ask]: Tomas, my seed sack's still empty, and I may only manage to hold those five grain back in the larder; do you know a way to set them apart? And if mine run short by spring and you've come by any seed, could you spare me a little? I'd give it back.
+            because: She meant to be open with Tomas that the five grain are not yet set apart, and to ask for help only as far as he can give it, since he had no seed at the start of winter.
+            about: you meant to speak to tomas: The five seed grain: my sack is still empty and I may only be able to hold them back in the larder. Ask whether he knows a way to set them apart, and whether he can spare a little towards seed if mine run short by spring.
+39 17:06  tomas [sonnet, tell]: Ada, my roof's all but gone, there are no boards left at the ruins, the fishing's poor, and I've about eleven food. I'm not asking today, but if my larder truly runs out before spring, I'd like to come and ask you for a little, as you said I might.
+            because: Tomas wants Ada to know early how thin things are, without asking for her food before his own has run out.
+            about: you meant to speak to ada: My roof is nearly gone and the ruins have no boards left, and fishing is poor. I have about eleven food; if my larder truly runs out before spring, I would like to ask you for a little, as you said I might.
+39 17:07  ada heeds (sonnet): respond, binds: tomas said to you: Ada, my roof's all but gone, there are no boards left at the ruins, the fishing's poor, and I've about eleven food. I'm not asking today, but if my larder truly runs out before spring, I'd like to come and ask you for a little, as you said I might.
+39 17:07  tomas heeds (sonnet): think it over, binds: ada said to you: Tomas, my seed sack's still empty, and I may only manage to hold those five grain back in the larder; do you know a way to set them apart? And if mine run short by spring and you've come by any seed, could you spare me a little? I'd give it back.
+39 17:13  ada [sonnet, answer]: Yes, if your larder's truly empty you may come and ask, and we'll see then. I can't promise you any; my own stores are going down and my roof's in a poor way too.
+            because: He asks only to keep what was already agreed, which Ada holds to, but her own food and roof are poor, so she promises no more than before.
+            about: tomas said to you: Ada, my roof's all but gone, there are no boards left at the ruins, the fishing's poor, and I've about eleven food. I'm not asking today, but if my larder truly runs out before spring, I'd like to come and ask you for a little, as you said I might.
+39 17:13  tomas [sonnet, agree]: I know no better way than to put them in your seed sack and leave them be. And if I've come by seed and yours runs short in spring, I'll spare you a little.
+            because: Tomas knows no better way than her own seed sack, and a little seed promised only if he has some costs him nothing he can't give and helps the field they share.
+            about: ada said to you: Tomas, my seed sack's still empty, and I may only manage to hold those five grain back in the larder; do you know a way to set them apart? And if mine run short by spring and you've come by any seed, could you spare me a little? I'd give it back.
+39 17:14  ada heeds (sonnet): respond, binds: tomas said to you: I know no better way than to put them in your seed sack and leave them be. And if I've come by seed and yours runs short in spring, I'll spare you a little.
+39 17:14  tomas heeds (sonnet): respond, binds: ada said to you: Yes, if your larder's truly empty you may come and ask, and we'll see then. I can't promise you any; my own stores are going down and my roof's in a poor way too.
+39 17:18  tomas [sonnet, greet or thank]: That's fair, Ada, and thank you. I won't come asking unless it's truly empty.
+            because: Ada has only repeated what was already agreed and been honest about her own stores, so Tomas thanks her and asks nothing more.
+            about: ada said to you: Yes, if your larder's truly empty you may come and ask, and we'll see then. I can't promise you any; my own stores are going down and my roof's in a poor way too.
+39 17:23  ada [sonnet, greet or thank]: Good. And thank you for the offer of seed, if you come by any.
+            because: Tomas has accepted Ada's limit and offered seed only if he comes by any, so a short thanks settles it without her counting on the seed.
+            about: tomas said to you: I know no better way than to put them in your seed sack and leave them be. And if I've come by seed and yours runs short in spring, I'll spare you a little.
+40 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "Tomas is worried about his roof and his food, but asked for nothing now; my word about food stays as it was. He offered to spare me a little seed in spring if he comes by any.", "kept": 9, "changed": 3, "dropped": 0, "new": 1, "refused": [], "no_place": "", "after": {"tomas": {"l1": {"section": "stand", "so": "When Tomas has no wood left of his own, he may warm himself at my hearth, but not carry wood away; a fish now and then is fair return.", "on": ["d77", "d78", "d79", "d80"], "since": 52468, "own": false, "leave": [{"whose": "mine", "things": ["hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "a fish now and then in return"}, "l3": {"section": "stand", "so": "When I have run out of wood or food of my own, I may take what I need from Tomas's hearth and larder at the mill, but must leave him at least twelve wood and six food, and I giv
+40 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "Ada's seed grain is not yet set apart as we agreed, and her own stores are going down. I offered her a little seed in spring if I come by any, and she again promised me no food.", "kept": 10, "changed": 2, "dropped": 0, "new": 1, "refused": [], "no_place": "", "after": {"ada": {"l2": {"section": "stand", "so": "If my own wood runs out, I may come and warm myself at Ada's hearth, but she can't give any wood away; in return I bring her a fish now and then, when I catch any.", "on": ["d78", "d79", "d80", "d81"], "since": 52472, "own": false, "leave": [{"whose": "theirs", "things": ["the farm's hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "bringing her a fish now and then in return"}, "l3": {"section": "stand", "so": "Ada and I agreed to help each other when one of us runs short of wood or food; if she has run out, she may take wood from m
+40 02:37  tomas [sonnet, greet or thank]: Hello, Ada, you're looking well. The storms have done for my roof, so I'm getting what wood I can in before I sleep.
+            because: Nothing new needs settling with Ada after the talk earlier, so Tomas only greets her with a bit of honest news while he finishes the wood before bed.
+            about: you promised ada: spare a little seed in spring, if you have come by any and theirs runs short. It has not been settled what exactly, so nothing has come of it yet
+40 02:38  ada heeds (jev): respond, soon: tomas said to you: Hello, Ada, you're looking well. The storms have done for my roof, so I'm getting what wood I can in before I sleep.
+40 02:41  ada [sonnet, greet or thank]: Hello, Tomas. I'm sorry about your roof; mine took a beating too, so I'm here for wood myself.
+            because: Tomas only greets me and tells of his roof; I cannot mend roofs either (mine is bad too), and nothing is asked of me.
+            about: tomas said to you: Hello, Ada, you're looking well. The storms have done for my roof, so I'm getting what wood I can in before I sleep.
+40 02:42  tomas heeds (sonnet): respond: ada said to you: Hello, Tomas. I'm sorry about your roof; mine took a beating too, so I'm here for wood myself.
+40 02:46  tomas [sonnet, answer]: I'm sorry yours was hit too, Ada. There's wood lying here for us both, so let's get it in while the sky's clear.
+            because: Ada only shared her trouble and asked for nothing, and Tomas has no boards or way to mend either roof, so a short kind word is enough.
+            about: ada said to you: Hello, Tomas. I'm sorry about your roof; mine took a beating too, so I'm here for wood myself.
+40 02:47  ada heeds (sonnet): respond: tomas said to you: I'm sorry yours was hit too, Ada. There's wood lying here for us both, so let's get it in while the sky's clear.
+40 02:52  ada [sonnet, agree]: Aye, let's, while it holds clear. You take what you need and I'll do the same.
+            because: Ada is at the fallen wood to gather anyway, and a short friendly agreement to get wood in while it's clear costs nothing and binds no one to anything new.
+            about: tomas said to you: I'm sorry yours was hit too, Ada. There's wood lying here for us both, so let's get it in while the sky's clear.
+40 02:53  tomas heeds (jev): respond, binds, soon: ada said to you: Aye, let's, while it holds clear. You take what you need and I'll do the same.
+40 02:56  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Ada is only agreeing that we both gather the wood lying here, which belongs to neither of us, so nothing new is promised or allowed.
+            about: ada said to you: Aye, let's, while it holds clear. You take what you need and I'll do the same.
+40 12:02  tomas PLANS (sonnet), because ada said to you: Tomas, my seed sack's still empty, and I may only manage to hold those five grain back in the larder; do you know a way to set them apart? And if mine run short by spring and you've come by any seed, could you spare me a little? I'd give it back. (Ada asks Tomas to commit to giving her seed later if hers runs short, and her five grain for their shared field are not yet set apart, which touches his own scarce food and his share of the crop, so he should weigh it before answering.)
+            Food is the thin point: the larder holds under nine and only fish come in until summer, while the hearth is well stocked for now. I have no seed, so my offer to Ada stays as it was: a little only if I come by some and hers runs short, and her five grain belong in her sack, out of the eating.
+            - wood before the hearth runs out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 20}]
+            - food running short | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - keep food to last into spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 18}]
+            - build up the winter woodpile, storms too | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 48}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - a little wood on hand once winter is over | fetch wood | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 18}]
+41 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "Little changed: Tomas and I met gathering wood, both with storm-damaged roofs, and were friendly about sharing what lay there. He said again that his roof is done for.", "kept": 12, "changed": 1, "dropped": 0, "new": 0, "refused": [], "no_place": "", "after": {"tomas": {"l1": {"section": "stand", "so": "When Tomas has no wood left of his own, he may warm himself at my hearth, but not carry wood away; a fish now and then is fair return.", "on": ["d77", "d78", "d79", "d80"], "since": 52468, "own": false, "leave": [{"whose": "mine", "things": ["hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "a fish now and then in return"}, "l3": {"section": "stand", "so": "When I have run out of wood or food of my own, I may take what I need from Tomas's hearth and larder at the mill, but must leave him at least twelve wood and six food, and I give back 
+41 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "A small day: Ada and I met gathering fallen wood after the storms, and she said her roof took a beating too. Nothing between us changed.", "kept": 12, "changed": 1, "dropped": 0, "new": 0, "refused": [], "no_place": "", "after": {"ada": {"l2": {"section": "stand", "so": "If my own wood runs out, I may come and warm myself at Ada's hearth, but she can't give any wood away; in return I bring her a fish now and then, when I catch any.", "on": ["d78", "d79", "d80", "d81"], "since": 52472, "own": false, "leave": [{"whose": "theirs", "things": ["the farm's hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "bringing her a fish now and then in return"}, "l3": {"section": "stand", "so": "Ada and I agreed to help each other when one of us runs short of wood or food; if she has run out, she may take wood from my hearth and food from my larder, but mus
+41 07:36  tomas [sonnet, tell]: Morning, Ada. Just a reminder about those five grain: they're safest in your seed sack, counted as seed and not food, till sowing.
+            because: Both things were already said and agreed, so a short friendly reminder about the sack is enough and nothing new is committed.
+            about: you meant to speak to ada: Setting the five grain apart: put them in your seed sack now, not in the larder, and count them as seed, not food, so they are left alone until sowing. | you meant to speak to ada: Yes, if I come by any seed and yours runs short in spring, I'll spare you a little and you give it back. I have none now, so don't count on it, and hold your five if you can.
+41 07:37  ada heeds (jev): respond, binds: tomas said to you: Morning, Ada. Just a reminder about those five grain: they're safest in your seed sack, counted as seed and not food, till sowing.
+41 07:40  ada [sonnet, answer]: Morning, Tomas. I've not forgotten: the five are for sowing, not eating, though they weren't in the sack yet when I last looked.
+            because: Her promise about the five grain still stands, but the sack was empty when she last saw it and her roof is poor, so she says how it is without promising anything new.
+            about: tomas said to you: Morning, Ada. Just a reminder about those five grain: they're safest in your seed sack, counted as seed and not food, till sowing.
+41 07:41  tomas heeds (sonnet): respond, binds: ada said to you: Morning, Tomas. I've not forgotten: the five are for sowing, not eating, though they weren't in the sack yet when I last looked.
+41 07:45  tomas [sonnet, agree]: Good, that's all I meant, Ada. I'll not go on about it.
+            because: Ada has shown she remembers, and the promise already stands, so Tomas only needs to accept it kindly without nagging again.
+            about: ada said to you: Morning, Tomas. I've not forgotten: the five are for sowing, not eating, though they weren't in the sack yet when I last looked.
+42 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "Little changed: Tomas reminded me once about the five seed grain, I told him they are for sowing but were not in the sack yet, and he let it rest. He went on fishing in the river.", "kept": 12, "changed": 1, "dropped": 0, "new": 0, "refused": [], "no_place": "", "after": {"tomas": {"l1": {"section": "stand", "so": "When Tomas has no wood left of his own, he may warm himself at my hearth, but not carry wood away; a fish now and then is fair return.", "on": ["d77", "d78", "d79", "d80"], "since": 52468, "own": false, "leave": [{"whose": "mine", "things": ["hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "a fish now and then in return"}, "l3": {"section": "stand", "so": "When I have run out of wood or food of my own, I may take what I need from Tomas's hearth and larder at the mill, but must leave him at least twelve wood and six food, and 
+42 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "Little changed: Ada confirmed once more that the five grain are for sowing and not eating, though they were not in her sack yet. I said I would not go on about it.", "kept": 12, "changed": 1, "dropped": 0, "new": 0, "refused": [], "no_place": "", "after": {"ada": {"l2": {"section": "stand", "so": "If my own wood runs out, I may come and warm myself at Ada's hearth, but she can't give any wood away; in return I bring her a fish now and then, when I catch any.", "on": ["d78", "d79", "d80", "d81"], "since": 52472, "own": false, "leave": [{"whose": "theirs", "things": ["the farm's hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "bringing her a fish now and then in return"}, "l3": {"section": "stand", "so": "Ada and I agreed to help each other when one of us runs short of wood or food; if she has run out, she may take wood from my hearth and f
+42 10:09  tomas [sonnet, greet or thank]: Hello, Ada. Good to see you looking well; I'm at the fishing again.
+            because: Nothing new needs settling, and I said I would not go on about the seed, so a friendly greeting to my neighbour is enough.
+            about: you promised ada: spare a little seed in spring, if you have come by any and theirs runs short. It has not been settled what exactly, so nothing has come of it yet
+42 10:10  ada heeds (jev): respond: tomas said to you: Hello, Ada. Good to see you looking well; I'm at the fishing again.
+42 10:13  ada [jev, greet or thank]: Good day.
+            because: a set phrase: greet
+            about: tomas said to you: Hello, Ada. Good to see you looking well; I'm at the fishing again.
+42 10:14  tomas heeds (jev): respond: ada said to you: Good day.
+42 10:17  tomas [jev, greet or thank]: Good day.
+            because: a set phrase: greet
+            about: ada said to you: Good day.
+42 16:01  ada PLANS (sonnet), because for 2 days nothing came of the goal "food running low"
+            About five days of winter are left. My hearth is empty, and my fishing has added nothing to the larder, but Tomas's hearth and larder can carry me within the limits we agreed. I'll keep trying for wood and fish without wearing myself out, spare the old tree, and be ready to sow if seed gets into the sack.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - wood for the cold days left | fetch wood | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 36}]
+            - wood even in dark or storm | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 10}]
+            - try the river while food is short | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 14}]
+            - food put by after winter | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 40}]
+            - sow as soon as spring comes | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}, {'thing': 'seed sack', 'state': 'grain', 'above': 0.5}]
+            - tend and harvest the crop | farm | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}]
+            - weed the winter sowing if it stands | farm | 0.25 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'above': 20}]
+            - wood for cool nights after winter | fetch wood | 0.25 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 40}]
+43 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "The day changed nothing between Tomas and me: we only greeted each other, and he went on fishing in the river.", "kept": 13, "changed": 0, "dropped": 0, "new": 0, "refused": [], "no_place": "", "after": {"tomas": {"l1": {"section": "stand", "so": "When Tomas has no wood left of his own, he may warm himself at my hearth, but not carry wood away; a fish now and then is fair return.", "on": ["d77", "d78", "d79", "d80"], "since": 52468, "own": false, "leave": [{"whose": "mine", "things": ["hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "a fish now and then in return"}, "l3": {"section": "stand", "so": "When I have run out of wood or food of my own, I may take what I need from Tomas's hearth and larder at the mill, but must leave him at least twelve wood and six food, and I give back what I take.", "on": ["d79", "d80", "d81", "d83"], "since
+43 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "The day changed nothing between Ada and me: we only exchanged greetings at the river, and she fished there as she often does.", "kept": 13, "changed": 0, "dropped": 0, "new": 0, "refused": [], "no_place": "", "after": {"ada": {"l2": {"section": "stand", "so": "If my own wood runs out, I may come and warm myself at Ada's hearth, but she can't give any wood away; in return I bring her a fish now and then, when I catch any.", "on": ["d78", "d79", "d80", "d81"], "since": 52472, "own": false, "leave": [{"whose": "theirs", "things": ["the farm's hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "bringing her a fish now and then in return"}, "l3": {"section": "stand", "so": "Ada and I agreed to help each other when one of us runs short of wood or food; if she has run out, she may take wood from my hearth and food from my larder, but must leave me 
+43 07:39  tomas heeds (sonnet): think it over, soon: ada looks shivering now, and looked well before
+43 07:40  ada [sonnet, ask]: Tomas, my food's getting low and the river's given me nothing to store: are you catching any, and where? If I run out I'll take from your larder as we agreed, leave you six and give it back; my five seed grain still aren't in the sack, so have you come by any seed?
+            because: Her food is down to about a week and seed is still missing, so she asks about fish and seed and tells him openly how she would use their agreement; he already said he has no boards and knows no way to mend a roof.
+            about: you meant to speak to tomas: My larder is getting low and the river has given me nothing to store. Ask whether he is catching fish and where, and say that if my food runs out I will take from his larder as we agreed, leaving him six, and give it back. Also say my five seed grain are still not in the sack, and ask whether he has come by any seed. | you meant to speak to tomas: My roof is nearly gone and the ruins have no boards left. Ask whether he has any boards or knows another way to mend it, and offer help or a share in return.
+43 07:41  tomas heeds (jev): think it over, binds, soon: ada said to you: Tomas, my food's getting low and the river's given me nothing to store: are you catching any, and where? If I run out I'll take from your larder as we agreed, leave you six and give it back; my five seed grain still aren't in the sack, so have you come by any seed?
+43 07:42  tomas PLANS (sonnet), because ada looks shivering now, and looked well before (Ada, whom Tomas is bound to help with wood and food and whose roof is still unmended, has turned from well to shivering in winter, so he may need to break off fishing to check on her and see to her warmth, possibly from his own hearth.)
+            I am well, but Ada is shivering and short of food, and my own wood (about 23) is barely more than a day's burning with some days of winter left. Fish and driftwood here are what keep us going, so I keep at both, sleep by a lit fire, and tell Ada plainly what I can offer.
+            - wood before the hearth runs out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 20}]
+            - food running short | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - keep food to last into spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 18}]
+            - build up the winter woodpile | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 48}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - a little wood on hand once winter is over | fetch wood | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 18}]
+43 07:44  tomas [sonnet, answer]: Nothing to store for me either, Ada, and I've come by no seed; my larder's only a little over six, so don't count on more than a scrap from it. You're shivering, so go and get yourself warm.
+            because: Tomas has caught nothing to store and has no seed, and his larder is barely above the six she must leave him, so he says so plainly without going on about the seed grain.
+            about: ada looks shivering now, and looked well before | ada said to you: Tomas, my food's getting low and the river's given me nothing to store: are you catching any, and where? If I run out I'll take from your larder as we agreed, leave you six and give it back; my five seed grain still aren't in the sack, so have you come by any seed?
+43 07:45  ada heeds (jev): think it over, binds, soon: tomas said to you: Nothing to store for me either, Ada, and I've come by no seed; my larder's only a little over six, so don't count on more than a scrap from it. You're shivering, so go and get yourself warm.
+43 07:47  ada PLANS (sonnet), because tomas said to you: Nothing to store for me either, Ada, and I've come by no seed; my larder's only a little over six, so don't count on more than a scrap from it. You're shivering, so go and get yourself warm.
+            I am freezing with no wood at home, but the mill has plenty and our terms let me warm myself there, leaving twelve. About five days of winter remain, so warmth and rest come first, and fishing and wood trips wait for clear chances.
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - wood for the cold days left | fetch wood | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 30}]
+            - try the river when food is short, in clear weather | gather food | 0.25 | [{'sense': 'season', 'is': ['winter']}, {'sense': 'sky', 'is': ['clear']}, {'thing': 'larder', 'state': 'food', 'below': 6}]
+            - food put by after winter | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 40}]
+            - sow as soon as spring comes | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}, {'thing': 'seed sack', 'state': 'grain', 'above': 0.5}]
+            - tend and harvest the crop | farm | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}]
+            - wood for cool nights after winter | fetch wood | 0.25 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 40}]
+43 07:48  ada [sonnet, tell]: All right, I won't count on your larder. My own wood's gone, so I'll warm myself at your hearth as we agreed, and leave you your twelve.
+            because: Ada is frozen with no wood of her own, and their agreement already lets her warm herself at the mill's hearth as long as twelve wood stays.
+            about: tomas said to you: Nothing to store for me either, Ada, and I've come by no seed; my larder's only a little over six, so don't count on more than a scrap from it. You're shivering, so go and get yourself warm.
+43 07:49  tomas heeds (jev): think it over, binds, soon: ada said to you: All right, I won't count on your larder. My own wood's gone, so I'll warm myself at your hearth as we agreed, and leave you your twelve.
+43 07:52  tomas [sonnet, ask]: Come and get warm, you're welcome. But a day ago there was some forty wood at your hearth, Ada; is it truly all gone?
+            because: Ada is cold and has leave to use the hearth, so Tomas welcomes her, but her wood being gone doesn't fit the forty or so he last saw at the farm, so he asks plainly.
+            about: ada said to you: All right, I won't count on your larder. My own wood's gone, so I'll warm myself at your hearth as we agreed, and leave you your twelve.
+43 07:53  ada heeds (jev): think it over, binds, soon: tomas said to you: Come and get warm, you're welcome. But a day ago there was some forty wood at your hearth, Ada; is it truly all gone?
+43 07:56  ada [sonnet, explain]: It's all gone, Tomas: there was only four at my hearth a day ago, not forty. The big stack I saw was at yours, and I'll leave the wood where it belongs.
+            because: Her own hearth had only four wood a day ago and is empty now, so she corrects him plainly and takes the warmth they agreed on.
+            about: tomas said to you: Come and get warm, you're welcome. But a day ago there was some forty wood at your hearth, Ada; is it truly all gone?
+43 07:57  tomas heeds (jev): think it over, binds, soon: ada said to you: It's all gone, Tomas: there was only four at my hearth a day ago, not forty. The big stack I saw was at yours, and I'll leave the wood where it belongs.
+43 08:00  tomas [sonnet, offer]: I'd have sworn you had more, but I'll not argue it while you're shivering. Sit by my fire, and if your own is gone, take some wood home as we agreed, only leave me my twelve.
+            because: Her count doesn't match what Tomas remembers, but he can't prove it, she is shivering, and their agreement already covers her taking wood as long as twelve stays.
+            about: you meant to speak to ada: You look to be shivering: are you all right, and is your wood short? Come and warm yourself at my hearth if you need to. | you meant to speak to ada: I fish the river here by the driftwood, but the catch is thin and my larder is only about six, so don't count on much from it. I have come by no seed yet; if I do and yours runs short, I'll spare a little. | ada said to you: It's all gone, Tomas: there was only four at my hearth a day ago, not forty. The big stack I saw was at yours, and I'll leave the wood where it belongs.
+43 08:01  ada heeds (jev): think it over, binds, soon: tomas said to you: I'd have sworn you had more, but I'll not argue it while you're shivering. Sit by my fire, and if your own is gone, take some wood home as we agreed, only leave me my twelve.
+43 08:04  ada [sonnet, greet or thank]: Thank you, Tomas. I'll warm up at your fire and take only a little wood home; your twelve stay, and I'll give back what I use.
+            because: She is freezing, the leave he gives matches what they already agreed, and what she takes from him she means to give back.
+            about: tomas said to you: I'd have sworn you had more, but I'll not argue it while you're shivering. Sit by my fire, and if your own is gone, take some wood home as we agreed, only leave me my twelve. | you meant to speak to tomas: My hearth is out of wood, so I am warming myself at yours as we agreed. I will leave at least twelve wood and give back what I burn; a fish now and then too, when the river gives any.
+43 08:05  tomas heeds (sonnet): respond, binds: ada said to you: Thank you, Tomas. I'll warm up at your fire and take only a little wood home; your twelve stay, and I'll give back what I use.
+43 08:09  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Ada's words only accept the offer under the agreement already standing, and add that she will give back the wood she uses, with no term named.
+            about: ada said to you: Thank you, Tomas. I'll warm up at your fire and take only a little wood home; your twelve stay, and I'll give back what I use.
+43 08:42  tomas PLANS (sonnet), because ada said to you: Tomas, my food's getting low and the river's given me nothing to store: are you catching any, and where? If I run out I'll take from your larder as we agreed, leave you six and give it back; my five seed grain still aren't in the sack, so have you come by any seed?; ada said to you: All right, I won't count on your larder. My own wood's gone, so I'll warm myself at your hearth as we agreed, and leave you your twelve.; ada said to you: It's all gone, Tomas: there was only four at my hearth a day ago, not forty. The big stack I saw was at yours, and I'll leave the wood where it belongs.
+            About four and a half days of winter are left. My larder is thin at a little over seven, and Ada is drawing on my wood, so keeping some food and fire going until spring matters most. The roof can't be mended with the ruins picked bare, and the old tree stays standing for its autumn fruit.
+            - food running short | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - keep a margin of food into spring | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 18}]
+            - wood before the hearth runs out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 20}]
+            - build up the winter woodpile | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 40}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - a little wood on hand after winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 18}]
+43 08:47  ada PLANS (sonnet), because tomas said to you: Come and get warm, you're welcome. But a day ago there was some forty wood at your hearth, Ada; is it truly all gone?; tomas said to you: I'd have sworn you had more, but I'll not argue it while you're shivering. Sit by my fire, and if your own is gone, take some wood home as we agreed, only leave me my twelve.
+            I am frozen with no wood of my own, and about four and a half winter days remain. Tomas's hearth and driftwood can carry me through, so the old tree stays standing, and I should guard what grain I can for spring sowing.
+            - wood from the forest when any lies there | fetch wood | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+            - keep my own fire lit and sleep when there is wood | keep the night | 0.35 | [{'thing': 'hearth', 'state': 'wood', 'above': 0.5}]
+            - fish when food runs low, once I am warm | gather food | 0.25 | [{'sense': 'season', 'is': ['winter']}, {'sense': 'sky', 'is': ['clear']}, {'thing': 'larder', 'state': 'food', 'below': 6}]
+            - sow as soon as spring comes | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}, {'thing': 'seed sack', 'state': 'grain', 'above': 0.5}]
+            - tend and harvest the crop | farm | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}]
+            - food put by after winter | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 40}]
+            - wood for cool nights after winter | fetch wood | 0.25 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 40}]
+43 15:11  ada DOES: you: give, tomas (wood)
+43 15:11  tomas heeds (sonnet): respond: ada gave wood to you
+44 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "My wood ran out and Tomas let me warm myself at his fire and take some wood home, as agreed. He also said his larder is down to little over six food, so there is hardly anything to count on there.", "kept": 11, "changed": 2, "dropped": 0, "new": 1, "refused": [], "no_place": "", "after": {"tomas": {"l1": {"section": "stand", "so": "When Tomas has no wood left of his own, he may warm himself at my hearth, but not carry wood away; a fish now and then is fair return.", "on": ["d77", "d78", "d79", "d80"], "since": 52468, "own": false, "leave": [{"whose": "mine", "things": ["hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "a fish now and then in return"}, "l3": {"section": "stand", "so": "When I have run out of wood or food of my own, I may take what I need from Tomas's hearth and larder at the mill, but must leave him at least twelve wood a
+44 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "Ada is now short of both wood and food by her own word. She used my hearth as we agreed and gave back the wood she used, though we remember her woodpile differently.", "kept": 11, "changed": 2, "dropped": 0, "new": 2, "refused": [], "no_place": "", "after": {"ada": {"l2": {"section": "stand", "so": "If my own wood runs out, I may come and warm myself at Ada's hearth, but she can't give any wood away; in return I bring her a fish now and then, when I catch any.", "on": ["d78", "d79", "d80", "d81"], "since": 52472, "own": false, "leave": [{"whose": "theirs", "things": ["the farm's hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "bringing her a fish now and then in return"}, "l4": {"section": "stand", "so": "Ada and I share the field: she has the seed and sows it in spring, I help weed, water and harvest, and I get a third of the crop, the r
+44 05:36  tomas [sonnet, tell]: Ada, you're shivering. This driftwood burns well, so gather some for your own hearth; my fire's there if you need it, but my stack can't carry us both for long.
+            because: Ada is shivering, and Tomas wants to help while knowing his own small stack can't warm two households for long.
+            about: you meant to speak to ada: There's driftwood by the river that burns well; gather some for your own hearth so you aren't left cold, since my stack can't carry us both for long. | ada gave wood to you | you promised ada: spare a little seed in spring, if you have come by any and theirs runs short. It has not been settled what exactly, so nothing has come of it yet
+44 05:37  ada heeds (jev): think it over, binds, soon: tomas said to you: Ada, you're shivering. This driftwood burns well, so gather some for your own hearth; my fire's there if you need it, but my stack can't carry us both for long.
+44 05:39  ada PLANS (sonnet), because water drips through the roof; tomas said to you: Ada, you're shivering. This driftwood burns well, so gather some for your own hearth; my fire's there if you need it, but my stack can't carry us both for long.
+            I am freezing, with spring under four days off. The mill's fire is close and I may warm there while my own stack is short, but I should carry driftwood home and light my own hearth. The grain in my larder is enough to reach spring, and a little fish would help save some of it for seed.
+            - carry gathered wood home to my hearth | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 24}]
+            - light my own fire and sleep beside it | keep the night | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'above': 0.5}]
+            - fish to save grain for seed, once I am warm | gather food | 0.25 | [{'sense': 'season', 'is': ['winter']}, {'sense': 'sky', 'is': ['clear']}, {'thing': 'larder', 'state': 'food', 'below': 8}]
+            - put seed grain in the sack and sow or tend the field in spring | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and harvest the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+            - food put by after winter | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 40}]
+            - wood for cool nights after winter | fetch wood | 0.25 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 40}]
+44 05:40  ada [sonnet, greet or thank]: Thank you, Tomas. I'll gather an armful and get my own fire going, and leave yours to you if I can.
+            because: She is freezing but likes to manage by herself, and gathering wood for her own hearth is what she means to do anyway; his offer only repeats the leave already between them.
+            about: tomas said to you: Ada, you're shivering. This driftwood burns well, so gather some for your own hearth; my fire's there if you need it, but my stack can't carry us both for long.
+44 07:49  ada [sonnet, ask]: Thank you, Tomas: I'll gather for my own hearth and use your fire only while mine is short, leaving at least twelve wood, but do gather some yourself, your stack's going down fast. My seed sack is still empty and I'm living on the grain in my larder, so if you come by any seed, please spare me a little in spring.
+            because: Ada wants to manage on her own and keep to what was agreed about his fire, and she has seen his stack shrink and knows her own seed sack is empty.
+            about: you meant to speak to tomas: Thank him: I will gather driftwood for my own hearth and use his fire only while mine is short, leaving at least twelve wood. Ask him to gather some for his stack too, since it is going down fast. | you meant to speak to tomas: Say that my seed sack is still empty and the grain in my larder is what I am living on, so ask him to spare a little seed in spring if he has any.
+44 07:50  tomas heeds (sonnet): respond, binds: ada said to you: Thank you, Tomas: I'll gather for my own hearth and use your fire only while mine is short, leaving at least twelve wood, but do gather some yourself, your stack's going down fast. My seed sack is still empty and I'm living on the grain in my larder, so if you come by any seed, please spare me a little in spring.
+44 07:54  tomas [sonnet, agree]: That's right, and what I said about seed still holds: if I come by any and you're short, I'll spare you a little. You're right about my stack, too.
+            because: Ada's terms match what was already agreed, and the seed is something Tomas has already promised, so he only confirms it briefly.
+            about: ada said to you: Thank you, Tomas: I'll gather for my own hearth and use your fire only while mine is short, leaving at least twelve wood, but do gather some yourself, your stack's going down fast. My seed sack is still empty and I'm living on the grain in my larder, so if you come by any seed, please spare me a little in spring.
+44 07:55  ada heeds (sonnet): let it pass, binds: tomas said to you: That's right, and what I said about seed still holds: if I come by any and you're short, I'll spare you a little. You're right about my stack, too.
+44 07:59  ada [sonnet, greet or thank]: Thank you, Tomas. I'll get on with my gathering, then.
+            because: Tomas only confirms what is already agreed and there is wood to gather, so a brief thanks is enough.
+            about: tomas said to you: That's right, and what I said about seed still holds: if I come by any and you're short, I'll spare you a little. You're right about my stack, too.
+44 08:42  tomas PLANS (sonnet), because water drips through the roof
+            Spring is under four days off, and food is the thing to watch: the larder holds about five and hasn't risen, though I'm well fed and warm for now. The roof can't be mended because the ruins have no boards left, so I keep fishing, keep the hearth fed and wait for the thaw.
+            - food running short | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - keep a margin of food | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 18}]
+            - wood before the hearth runs out | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 20}]
+            - build up the winter woodpile | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 36}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - a little wood on hand after winter | fetch wood | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 18}]
+44 10:19  tomas [sonnet, tell]: Ada, my larder's under six and the fish are coming poorly, so there's little there for you to take; if it runs right out I'll come and ask you, as we agreed. I still mean to help in the field once you tell me it's sown.
+            because: Tomas wants Ada to know honestly that his larder is below what she may draw on, without asking for anything or changing what they agreed.
+            about: you meant to speak to ada: My larder is down to about five and the fish are coming poorly, so there is little for her to take from it. If mine runs right out I will come and ask her, as we agreed; and I still mean to help in the field once she says it is sown.
+44 10:20  ada heeds (sonnet): respond, binds: tomas said to you: Ada, my larder's under six and the fish are coming poorly, so there's little there for you to take; if it runs right out I'll come and ask you, as we agreed. I still mean to help in the field once you tell me it's sown.
+44 10:24  ada [sonnet, answer]: All right, Tomas, that's as we agreed: if it runs right out, come and ask and we'll see. My own larder's under six too, so I can't promise you any.
+            because: Tomas is only restating what they already agreed, and Ada's own larder is also under six, so she acknowledges it plainly and promises nothing new.
+            about: tomas said to you: Ada, my larder's under six and the fish are coming poorly, so there's little there for you to take; if it runs right out I'll come and ask you, as we agreed. I still mean to help in the field once you tell me it's sown.
+44 10:25  tomas heeds (sonnet): let it pass, binds: ada said to you: All right, Tomas, that's as we agreed: if it runs right out, come and ask and we'll see. My own larder's under six too, so I can't promise you any.
+44 10:29  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Ada has only confirmed what was already agreed, nothing is asked of me, and my larder needs me to get back to fishing.
+            about: ada said to you: All right, Tomas, that's as we agreed: if it runs right out, come and ask and we'll see. My own larder's under six too, so I can't promise you any.
+45 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "Tomas is now running low himself: his larder is under six and his wood is going down fast. What we agreed still stands, but there is little left at the mill to lean on.", "kept": 11, "changed": 3, "dropped": 0, "new": 1, "refused": [], "no_place": "", "after": {"tomas": {"l1": {"section": "stand", "so": "When Tomas has no wood left of his own, he may warm himself at my hearth, but not carry wood away; a fish now and then is fair return.", "on": ["d77", "d78", "d79", "d80"], "since": 52468, "own": false, "leave": [{"whose": "mine", "things": ["hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "a fish now and then in return"}, "l3": {"section": "stand", "so": "When I have run out of wood or food of my own, I may take what I need from Tomas's hearth and larder at the mill, but must leave him at least twelve wood and six food, and I give back
+45 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "Ada is now living on the grain in her larder while her seed sack is still empty, so the spring seed for our field is in doubt. Both our larders are under six, and she has begun gathering driftwood for her own fire.", "kept": 12, "changed": 3, "dropped": 0, "new": 1, "refused": [], "no_place": "", "after": {"ada": {"l2": {"section": "stand", "so": "If my own wood runs out, I may come and warm myself at Ada's hearth, but she can't give any wood away; in return I bring her a fish now and then, when I catch any.", "on": ["d78", "d79", "d80", "d81"], "since": 52472, "own": false, "leave": [{"whose": "theirs", "things": ["the farm's hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "bringing her a fish now and then in return"}, "l4": {"section": "stand", "so": "Ada and I share the field: she has the seed and sows it in spring, I help weed, water 
+46 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "Tomas did gather driftwood for his own stack after I asked him, so that question is settled. Otherwise he fished as usual.", "kept": 14, "changed": 0, "dropped": 1, "new": 1, "refused": [], "no_place": "", "after": {"tomas": {"l1": {"section": "stand", "so": "When Tomas has no wood left of his own, he may warm himself at my hearth, but not carry wood away; a fish now and then is fair return.", "on": ["d77", "d78", "d79", "d80"], "since": 52468, "own": false, "leave": [{"whose": "mine", "things": ["hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "a fish now and then in return"}, "l3": {"section": "stand", "so": "When I have run out of wood or food of my own, I may take what I need from Tomas's hearth and larder at the mill, but must leave him at least twelve wood and six food, and I give back what I take.", "on": ["d79", "d80", "d81", "d
+46 08:11  tomas [sonnet, ask, NOT SPOKEN]: Good to see you looking well, Ada. I meant to ask: do you still have the five grain put by for spring, or have you had to eat into it?
+            because: Tomas has been wondering whether the seed for their shared field is still there, since Ada said she was living on her grain, and now she is in front of him.
+            about: you promised ada: spare a little seed in spring, if you have come by any and theirs runs short. It has not been settled what exactly, so nothing has come of it yet
+46 11:11  tomas [sonnet, ask, NOT SPOKEN]: Good to see you looking well, Ada. Do you still have the five grain put by for spring, or have you had to eat into it?
+            because: Tomas counts on the five seed grain for the shared field, and Ada has said she was living on her grain, so he wants to ask her now that she can hear him.
+            about: you wanted to say to ada, who did not hear it: Good to see you looking well, Ada. I meant to ask: do you still have the five grain put by for spring, or have you had to eat into it?
+46 12:07  tomas [sonnet, ask, NOT SPOKEN]: Good to see you looking well, Ada. Have you still got the five grain put by for spring, or have you had to eat into it?
+            because: Tomas wants to know whether the spring seed for their shared field is still there, and asks plainly without accusing her.
+            about: you wanted to say to ada, who did not hear it: Good to see you looking well, Ada. Do you still have the five grain put by for spring, or have you had to eat into it?
+46 17:36  tomas [sonnet, ask]: Good to see you looking well, Ada. Spring's close now: have you still got the five grain put by for sowing, or have you had to eat into it?
+            because: Spring is close, the shared field depends on that seed, and he has been wanting to ask her about it.
+            about: you wanted to say to ada, who did not hear it: Good to see you looking well, Ada. Have you still got the five grain put by for spring, or have you had to eat into it?
+46 17:37  ada heeds (sonnet): think it over: tomas said to you: Good to see you looking well, Ada. Spring's close now: have you still got the five grain put by for sowing, or have you had to eat into it?
+46 17:40  ada PLANS (sonnet), because tomas said to you: Good to see you looking well, Ada. Spring's close now: have you still got the five grain put by for sowing, or have you had to eat into it? (Tomas is asking after seed Ada promised to put by and had to tell him wasn't there, and with spring close and the field shared, her honest answer calls for a plan to get that grain.)
+            I have no seed: the sack is empty and only about two grain are left in the larder, so I should tell Tomas that plainly. Spring is just over a day away, so I need to stay warm, get fish in, and then see what the field holds, since a surviving crop is my surest hope of grain.
+            - wood to see out the last winter nights | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 12}]
+            - light my own fire and sleep beside it | keep the night | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'above': 0.5}]
+            - fish before the larder runs empty | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 4}]
+            - build up food, saving any grain for seed | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 20}]
+            - look after the field, save seed and sow in spring | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - tend and harvest the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+            - food put by after winter, up to two weeks' worth | gather food | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 40}]
+            - wood stacked for the cold to come | fetch wood | 0.25 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 40}]
+46 17:41  ada [sonnet, answer]: No, the sack's still empty; I've been living on the grain and have only about two left, so I can't put five by. Better you know that now than count on it.
+            because: Ada's sack is empty and she has only about two grain left, so she answers honestly and drops a promise of five that she can no longer keep.
+            about: tomas said to you: Good to see you looking well, Ada. Spring's close now: have you still got the five grain put by for sowing, or have you had to eat into it?
+46 17:42  tomas heeds (jev): think it over, binds: ada said to you: No, the sack's still empty; I've been living on the grain and have only about two left, so I can't put five by. Better you know that now than count on it.
+46 17:44  tomas PLANS (sonnet), because ada said to you: No, the sack's still empty; I've been living on the grain and have only about two left, so I can't put five by. Better you know that now than count on it.
+            Spring is little more than a day off, so I only need enough wood to finish winter, and food is what matters now with about five in the larder. Ada's seed is nearly gone, so I can't count on the field; fish and later the wild harvests have to carry me, and fish may help her keep her last grain for sowing.
+            - food running short | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - keep a margin of food | gather food | 0.35 | [{'thing': 'larder', 'state': 'food', 'below': 18}]
+            - wood to see out winter | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 10}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - a little wood on hand | fetch wood | 0.25 | [{'sense': 'season', 'is': ['spring', 'summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 12}]
+            - lay in the autumn woodpile | fetch wood | 0.35 | [{'sense': 'season', 'is': ['autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 60}]
+            - stock food in the good seasons | gather food | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 32}]
+46 17:45  tomas [sonnet, greet or thank]: Thank you for telling me straight, Ada. I've no grain either, but if I come by any seed before sowing, I'll not forget our field.
+            because: Ada was honest that the seed is gone, and Tomas has no grain either, so he can only thank her and stand by his offer without promising more.
+            about: ada said to you: No, the sack's still empty; I've been living on the grain and have only about two left, so I can't put five by. Better you know that now than count on it.
+47 00:00  ada AT NIGHT: {"people": ["tomas"], "thought": "I told Tomas plainly that I cannot put five grain by for spring, and he took it well. Now we both know that neither of us has seed for the shared field.", "kept": 14, "changed": 0, "dropped": 0, "new": 2, "refused": [], "no_place": "", "after": {"tomas": {"l1": {"section": "stand", "so": "When Tomas has no wood left of his own, he may warm himself at my hearth, but not carry wood away; a fish now and then is fair return.", "on": ["d77", "d78", "d79", "d80"], "since": 52468, "own": false, "leave": [{"whose": "mine", "things": ["hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "a fish now and then in return"}, "l3": {"section": "stand", "so": "When I have run out of wood or food of my own, I may take what I need from Tomas's hearth and larder at the mill, but must leave him at least twelve wood and six food, and I give back what I take.", 
+47 00:00  tomas AT NIGHT: {"people": ["ada"], "thought": "Ada told me straight that the five seed grain will not be put by, so our field has no seed for spring. The rest stands as it was.", "kept": 14, "changed": 1, "dropped": 0, "new": 0, "refused": [], "no_place": "", "after": {"ada": {"l2": {"section": "stand", "so": "If my own wood runs out, I may come and warm myself at Ada's hearth, but she can't give any wood away; in return I bring her a fish now and then, when I catch any.", "on": ["d78", "d79", "d80", "d81"], "since": 52472, "own": false, "leave": [{"whose": "theirs", "things": ["the farm's hearth"], "when_short": true, "keep": {"wood": null}}], "cannot": "bringing her a fish now and then in return"}, "l4": {"section": "stand", "so": "Ada and I share the field: she has the seed and sows it in spring, I help weed, water and harvest, and I get a third of the crop, the rest is hers.", "on": ["d83", "d84"],
+47 10:36  ada [sonnet, ask]: Tomas, when spring starts, let's go and look at the field together. If the crop's lived, we keep seed back from it before any sharing, and if it hasn't, we sow again with whatever grain we can find. Does that suit you?
+            because: She already told him about the seed and got his answer, so only the plan for the field is still unsaid.
+            about: you meant to speak to tomas: The honest answer: I don't have the five grain. The seed sack is empty and I've been living on the larder grain, with only about two left. If you come by any seed, will you spare me some? I'll give it back. | you meant to speak to tomas: Let's look at the field together as spring starts. If the crop survived, help me weed, water and harvest it, and we keep seed from it first; if not, we sow again with whatever grain we can find.
+47 10:36  tomas [sonnet, ask]: Ada, even your two grain are worth sowing early in spring: a small crop beats none, and I'll still weed and water it. Can you manage that, and tell me when it's in?
+            because: Two grain sown can still give seed again, and Tomas wants the shared field to go ahead, but with little food and no sure fish he promises nothing new.
+            about: you meant to speak to ada: Thank you for telling me straight. Please still sow what you can, even the two grain, early in spring, since a small crop beats none and can give seed again; I'll help weed and water, and bring you a fish when I have one to spare so you needn't eat the seed. Can you manage that, and will you tell me when it's sown?
+47 10:37  ada heeds (jev): think it over, binds: tomas said to you: Ada, even your two grain are worth sowing early in spring: a small crop beats none, and I'll still weed and water it. Can you manage that, and tell me when it's in?
+47 10:37  tomas heeds (sonnet): think it over, binds: ada said to you: Tomas, when spring starts, let's go and look at the field together. If the crop's lived, we keep seed back from it before any sharing, and if it hasn't, we sow again with whatever grain we can find. Does that suit you?
+47 10:41  tomas [sonnet, agree]: Yes, that suits me, Ada. We'll look at the field together when spring starts: seed back first if the crop's lived, and if it hasn't, we sow again with what we can find.
+            because: Ada's plan is fair, costs little, and protects next year's seed in the field they already share.
+            about: ada said to you: Tomas, when spring starts, let's go and look at the field together. If the crop's lived, we keep seed back from it before any sharing, and if it hasn't, we sow again with whatever grain we can find. Does that suit you?
+47 10:42  ada heeds (jev): respond, binds: tomas said to you: Yes, that suits me, Ada. We'll look at the field together when spring starts: seed back first if the crop's lived, and if it hasn't, we sow again with what we can find.
+47 10:45  ada [sonnet, agree]: Good, we're agreed. I've only one grain left now, not two, but what I still have come spring I'll sow, and I'll tell you when it's in.
+            because: Ada is glad the terms are settled, but she has less grain than Tomas thinks and has already had to take back one grain promise, so she says so plainly and promises only to sow what is left.
+            about: tomas said to you: Ada, even your two grain are worth sowing early in spring: a small crop beats none, and I'll still weed and water it. Can you manage that, and tell me when it's in? | tomas said to you: Yes, that suits me, Ada. We'll look at the field together when spring starts: seed back first if the crop's lived, and if it hasn't, we sow again with what we can find.
+47 10:46  tomas heeds (sonnet): respond, binds: ada said to you: Good, we're agreed. I've only one grain left now, not two, but what I still have come spring I'll sow, and I'll tell you when it's in.
+47 10:50  tomas [sonnet, greet or thank]: Thank you for telling me straight, Ada. Even one grain is worth putting in, and I'll be there to help look after it.
+            because: Ada has restated what is already agreed, with bad news told plainly, so a short thanks is enough and nothing new is promised.
+            about: ada said to you: Good, we're agreed. I've only one grain left now, not two, but what I still have come spring I'll sow, and I'll tell you when it's in.
+47 10:51  ada heeds (jev): respond, binds: tomas said to you: Thank you for telling me straight, Ada. Even one grain is worth putting in, and I'll be there to help look after it.
+47 10:54  ada [sonnet, greet or thank]: Thank you, Tomas. I'll be glad of the help.
+            because: Everything is already agreed and Tomas only adds his thanks and repeats his help, so a brief thank-you is enough.
+            about: tomas said to you: Thank you for telling me straight, Ada. Even one grain is worth putting in, and I'll be there to help look after it.
+47 12:32  tomas heeds (sonnet): respond, soon: ada looks shivering now, and looked well before
+47 12:37  tomas [sonnet, ask]: Ada, you're shivering. Are you all right? Have you wood to get your fire going at home?
+            because: Ada was well before and is shivering now, and Tomas cares about his neighbour, but he has little wood himself, so he asks and urges her to get warm without promising any.
+            about: ada looks shivering now, and looked well before
+47 12:38  ada heeds (sonnet): respond: tomas said to you: Ada, you're shivering. Are you all right? Have you wood to get your fire going at home?
+47 12:43  ada [sonnet, answer]: I'm cold through, Tomas, and I haven't a stick at home. I'll warm myself at your fire, as we agreed, and bring you back wood for what I burn.
+            because: She is badly chilled with no wood at home, their standing agreement lets her warm at his hearth if twelve wood stays, and she always gives back what she takes.
+            about: tomas said to you: Ada, you're shivering. Are you all right? Have you wood to get your fire going at home?
+47 12:44  tomas heeds (jev): think it over, binds, soon: ada said to you: I'm cold through, Tomas, and I haven't a stick at home. I'll warm myself at your fire, as we agreed, and bring you back wood for what I burn.
+47 12:46  tomas PLANS (sonnet), because ada said to you: Tomas, when spring starts, let's go and look at the field together. If the crop's lived, we keep seed back from it before any sharing, and if it hasn't, we sow again with whatever grain we can find. Does that suit you? (Ada is asking him to agree to new terms for the shared field, with seed kept back before his third is counted and a resowing with whatever grain can be found, so his yes should be weighed first, though nothing falls due before spring.); ada said to you: I'm cold through, Tomas, and I haven't a stick at home. I'll warm myself at your fire, as we agreed, and bring you back wood for what I burn.
+            Spring is only about half a day off, so the cold is nearly over and food is what matters now, with only about 4 in the larder. Ada may warm herself at my hearth. After this I should keep fed, and build up wood and food well before next winter.
+            - food running short | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 8}]
+            - warm through the last of winter | fetch wood at any hour | 0.45 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 8}]
+            - the fire lit and sleep | keep the night | 0.35 | []
+            - keep a margin of food | gather food | 0.35 | [{'sense': 'season', 'is': ['winter', 'spring']}, {'thing': 'larder', 'state': 'food', 'below': 16}]
+            - a little wood on hand | fetch wood | 0.25 | [{'sense': 'season', 'is': ['spring']}, {'thing': 'hearth', 'state': 'wood', 'below': 16}]
+            - start next winter's wood in summer | fetch wood | 0.35 | [{'sense': 'season', 'is': ['summer']}, {'thing': 'hearth', 'state': 'wood', 'below': 36}]
+            - lay in the autumn woodpile | fetch wood | 0.35 | [{'sense': 'season', 'is': ['autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 80}]
+            - stock food in the good seasons | gather food | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 32}]
+47 12:47  tomas [sonnet, say nothing, NOT SPOKEN]: (nothing)
+            because: Tomas cannot answer now; Ada's words add only a promise to return the wood she burns, which he has seen her do before under their standing agreement.
+            about: ada said to you: I'm cold through, Tomas, and I haven't a stick at home. I'll warm myself at your fire, as we agreed, and bring you back wood for what I burn.
+47 17:40  ada PLANS (sonnet), because tomas said to you: Ada, even your two grain are worth sowing early in spring: a small crop beats none, and I'll still weed and water it. Can you manage that, and tell me when it's in?
+            Spring is only hours away, the larder holds about one food, and the seed sack is empty, so I may not be able to sow what is left. Fishing comes first now, the field stays ready if any seed turns up, and wood can be stacked slowly once the cold lifts.
+            - sow in spring if there is seed, and look after what grows | farm | 0.45 | [{'sense': 'season', 'is': ['spring']}]
+            - fish before the larder runs empty | gather food | 0.45 | [{'thing': 'larder', 'state': 'food', 'below': 4}]
+            - build up food through the growing seasons | gather food | 0.35 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 20}]
+            - tend and harvest the crop | farm | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}]
+            - food put by for winter, two weeks' worth | gather food | 0.35 | [{'sense': 'season', 'is': ['summer', 'autumn']}, {'thing': 'larder', 'state': 'food', 'below': 40}]
+            - wood for the last winter hours, and any cold snap | fetch wood at any hour | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'below': 6}]
+            - light my own fire and sleep beside it | keep the night | 0.35 | [{'sense': 'season', 'is': ['winter']}, {'thing': 'hearth', 'state': 'wood', 'above': 0.5}]
+            - wood stacked for the cold to come | fetch wood | 0.25 | [{'sense': 'season', 'is': ['spring', 'summer', 'autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 40}]
+            - more wood as winter nears | fetch wood | 0.35 | [{'sense': 'season', 'is': ['autumn']}, {'thing': 'hearth', 'state': 'wood', 'below': 40}]
+
+==== what ada remembers of tomas at the end
+  [stand] When Tomas has no wood left of his own, he may warm himself at my hearth, but not carry wood away; a fish now and then is fair return. <leave: [{'whose': 'mine', 'things': ['hearth'], 'when_short': True, 'keep': {'wood': None}}]> <cannot: a fish now and then in return>
+  [stand] When I have run out of wood or food of my own, I may take what I need from Tomas's hearth and larder at the mill, but must leave him at least twelve wood and six food, and I give back what I take. <leave: [{'whose': 'theirs', 'things': ["the mill's hearth"], 'when_short': True, 'keep': {'wood': 12}}, {'whose': 'theirs', 'things': ["the mill's larder"], 'when_short': True, 'keep': {'food': 6}}]> <cannot: giving back what I took>
+  [stand] Tomas and I share the farm's field: I give the seed and sow in spring, he helps weed, water and harvest once it is sown, and he gets a third of the crop. <cannot: giving Tomas a third of the crop after harvest; his help with weeding, watering and harvest>
+  [who] Tomas lives at the mill and lives mostly by fishing in the river; he also gathers driftwood and fallen wood.
+  [who] At the start of winter Tomas said he has no seed grain and no boards, and knows no way to mend a roof.
+  [think] Tomas is easy to come to terms with: he offers something in return, accepts the limits I set, and did not press me when I wanted to sleep on the field.
+  [moments] On the first day of winter Tomas came to me short of wood and seed, and we agreed for the first time to help each other.
+  [open] I told Tomas early in winter that I had already sown the field and that frost may ruin it. Whether it survived or must be sown again in spring is still open between us; he says he will be ready to weed and water.
+  [stand] My food is not part of what Tomas and I agreed. Only if his larder is truly empty may he come and ask me, and then we will see; I have promised him none, and he accepted that.
+  [stand] Tomas said that if he has come by seed and mine runs short in spring, he will spare me a little; I said I would give it back. He had no seed when he offered it, so it is not certain. <cannot: a little seed from Tomas in spring, only if he has any and mine is short; to be given back>
+  [moments] About a week into winter my wood was all gone and I was shivering. Tomas doubted that it was gone, but still welcomed me to his fire and told me to take wood home, only leaving him twelve. I gave back what I used.
+  [who] Just over a week into winter Tomas said his larder was under six, with the fish coming poorly, so there is little there for me to take. He also said his wood stack cannot carry us both for long.
+  [think] What Tomas says of stores and houses may be off: in winter he twice named less food than I had seen, called his fair roof ruined, and was sure I had forty wood when I had four. It may be honest error. When he later said his larder was under six, it fitted what I had seen.
+  [think] About ten days into winter I asked Tomas to gather driftwood for the mill's own stack, and he did it. That once, he acted on a plain request from me.
+  [moments] Close to the end of winter I took back my word to Tomas to put five grain by for sowing, as I had been living on it. He thanked me for telling him straight and did not reproach me.
+  [open] Where seed for the field Tomas and I share will come from is open. Close to spring my seed sack was empty and I had about two grain left; Tomas said he had none either, but would not forget our field if he came by any.
+  [stand] Tomas and I agreed that we look at our field together when spring starts: if the crop has lived we keep seed back from it before any sharing, and if it has not we sow again with whatever grain we can find.
+
+==== what tomas remembers of ada at the end
+  [stand] If my own wood runs out, I may come and warm myself at Ada's hearth, but she can't give any wood away; in return I bring her a fish now and then, when I catch any. <leave: [{'whose': 'theirs', 'things': ["the farm's hearth"], 'when_short': True, 'keep': {'wood': None}}]> <cannot: bringing her a fish now and then in return>
+  [stand] Ada and I share the field: she has the seed and sows it in spring, I help weed, water and harvest, and I get a third of the crop, the rest is hers. <leave: [{'whose': 'theirs', 'things': ['field'], 'when_short': False}]> <cannot: only a third of the crop is mine, two thirds are Ada's; the sowing is hers to do>
+  [who] Ada fishes in the river very often; I saw her there nearly every day through the autumn.
+  [open] Ada said she will tell me when the field is sown in spring; my weeding and watering start then.
+  [open] Ada asked at the start of winter for boards or another way to mend her worn roof. I had no boards and knew no other way, so her roof is still unmended as far as I know.
+  [stand] Ada has not promised me any of her food; if my larder truly runs out, I may come and ask her and she will see then.
+  [who] Ada lives at the farm, the other house in the hamlet. Her roof is worn, though sounder than mine, and she has no boards to mend it. Her seed sack was empty early in winter, after she had put her seed in the field.
+  [moments] Early in winter Ada put all her seed in the field, out of season. She told me so herself, and that the frost may well ruin it and I should not count on that sowing.
+  [stand] I told Ada that if I come by any seed and hers runs short in spring, I'll spare her a little. She said she would give it back, and thanked me for the offer. <cannot: sparing Ada a little seed in spring, only if I have some and hers runs short>
+  [moments] Past midwinter, when her own wood was gone, Ada came to warm herself at my hearth and said she would take only a little wood. She gave back what she used within the day, though I had not counted on it.
+  [moments] Past midwinter Ada and I once disagreed about her wood: I remembered some forty at her hearth a day earlier, she said it was only four and that the big stack was mine. I let it rest, and it was never cleared up.
+  [who] Past midwinter Ada's own wood ran out, and she then gathered driftwood again and again for her own hearth. She said her larder was under six and she was living on the grain in it, with the river giving her nothing to store. The midwinter storms hurt her roof too, by her word.
+  [stand] Ada and I help each other when short: while her own is out she may use my hearth and take wood, and food from my larder, leaving me at least 12 wood and 6 food, and she gives back what she takes. My larder is under six now, so there is no food for her to take, and she knows it. <leave: [{'whose': 'mine', 'things': ['hearth'], 'when_short': True, 'keep': {'wood': 12}}, {'whose': 'mine', 'things': ['larder'], 'when_short': True, 'keep': {'food': 6}}]> <cannot: that she gives back what she takes>
+  [stand] Late in winter Ada told me her seed sack is empty and she has only about two grain left, so she cannot put five by, and there is no seed set aside for spring in our shared field.
+  [think] Ada says plainly what she can and cannot give, bad news too: she gave clear terms for the field the day she said she would, and late in winter she told me straight that she could not put the five seed grain by after all.
+  [stand] Ada and I agreed that in spring, if the crop in our shared field has lived, we keep seed back from it before any sharing, and if it hasn't, we sow again with whatever grain we can find.
