@@ -255,6 +255,23 @@ def test_a_plan_hears_what_it_will_be_like_when_the_time_of_a_promise_is_up():
         assert can_begin(rules, {**senses, "dark": True}) or by_night is None
 
 
+def test_to_know_no_way_any_more_leads_to_thought_within_hours():
+    from planning import Planner
+    life_, _ = life(lambda r, n: {})
+    m = life_.minds["ada"]
+    p = {**m.sense(life_.world.observe()["ada"], []), "events": []}
+    loss = {"aim": "wood at home", "lacks": "hearth wood", "thing": "hearth", "what": "wood", "left": 12, "bare": ["fallen wood"], "for": 60}
+    def reasons(x, **how):
+        a = Planner()
+        a.clock, a.last, a.turning = 20000, 19000, None
+        vars(a).update(how)
+        a.notice({"goals": [], "at_a_loss": [x]}, p)
+        return [k for k in a.reasons if k.startswith("loss")]
+    assert reasons(loss) == [] and reasons({**loss, "for": 120}) == ["loss hearth wood"]
+    thought = {"told": {"hearth wood": (1, 19000)}, "lost": {"hearth wood": 12}}
+    assert reasons({**loss, "for": 900}, **thought) == [] and reasons({**loss, "for": 900, "left": 6}, **thought) == ["loss hearth wood"]      # half is gone
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

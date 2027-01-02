@@ -16,7 +16,7 @@ Not in MODULES: pass it as an extra, together with people.py and heed.py (`Villa
 """
 import agreed
 from describe import describe
-from goals import skills_of
+from goals import halved, skills_of, tell_lack
 from mind import PERSON, Module
 from models import claude_request, jev_request
 from people import how_long_ago, names, tell_been, tell_kept_from, tell_matter, tell_people, tell_when, told_of
@@ -96,6 +96,9 @@ SHARES = """
 
 - `stays_hours`, for every entry of `opens` with "be there": for how many hours whoever comes is to stay, such as 3 for an evening by the fire or 10 for a night. 0 if it is only to meet, or for any other act. They then stay that long unless a need calls them away, and leave when it is over. \
 Two who want to save wood by sharing one fire save it only for as long as they both sit there. Whoever is to sleep there needs leave to use the bed. How long somebody has really stayed is told below."""
+SPEAKS_UP = """
+
+- Among what there is to say may be something that this person is short of and knows no way to get. Nobody has asked about it, and the other can hardly know. It is up to them: they can ask for help, or for leave to use something, or what the other would do, offer something in return, or keep it to themselves and say nothing of it."""
 AT_ONCE, AFTER = "at once", "after from_hours"
 
 
@@ -112,6 +115,8 @@ class Talk(Module):
     REST = 60           # after a talk that was cut off
     OF_OTHERS = 6       # how many of the last things between oneself and a third person are shown when they come up
     looked = {}         # thing -> when one last saw how much there was (only with `exact`)
+    brought_up = {}     # (person, what is short) -> (when it last came to mind before them, how much was left)
+    DAILY, SELDOM = 1440, 4 * 1440      # minutes until it does so again: if what is left has halved, and if not
     WAITS = 4           # minutes one stands still for an answer, one's own or the other's
     URGENT = 0.8        # not with a bodily need this far gone
     night_said = 0      # the last of what the night wants said (documents.py)
@@ -215,6 +220,8 @@ class Talk(Module):
         if opens or closes:
             self.settled_at = self.clock
         self.gather(state)
+        if nature.speaks_up:
+            self.bring_up({n: x for n, x in percept["seen"].items() if n in here}, state, nature)
         for who in sorted(set(self.items) - heard - set(state.get("judging", ()))):       # what they just said is taken in first, or it is answered twice
             question = self.turn(who, who in here, state, percept, percept["seen"].get(who, {}).get("state", {}).get("asleep", False))
             if question:
@@ -279,6 +286,25 @@ class Talk(Module):
                 self.taken_up[m["id"]] = self.clock
                 add(m["with"], f"you promised {m['with']}: {m['what']}. It has not been settled what exactly, so nothing has come of it yet", False, key=m["id"])
 
+    def bring_up(self, here, state, nature):
+        """Whoever knows no way to get what they are short of has it in mind when somebody they know stands before them. Whether they speak of it is for whoever answers in words."""
+        for who in list(self.items):
+            self.items[who] = [i for i in self.items[who] if i["key"] != "trouble"]
+        known, may = state.get("known", {}), (state.get("agreed") or {}).get("may", {})
+        use = lambda t: set(nature.uses(known[t]["kind"])) if t in known else set()
+        for x in state.get("at_a_loss", ()):
+            if any(use(t) & use(x["thing"]) for t in may):          # one has leave to use another's for it
+                continue
+            for who, seen in here.items():
+                when, was = self.brought_up.get((who, x["lacks"]), (-self.SELDOM, None))
+                if who not in state.get("people", {}) or seen.get("state", {}).get("asleep") or x["for"] < self.LOST or not self.may_speak(who, ()) or self.clock - when < (self.DAILY if halved(x["left"], was) else self.SELDOM) \
+                        or any(q["with"] == who for q in (*self.asking.values(), *self.speaking.values())) or self.clock < self.gives_way.get(who, 0) \
+                        or any(m["with"] == who and m["kind"] in ("asked by me", "promised me") and (x["what"] in ((m["needs"] or {}).get("what") or ()) or names(x["what"], m["what"])) for m in state.get("matters", ())):
+                    continue
+                self.items.setdefault(who, []).append({"text": f"something weighs on you, and {who} is before you: you know no sure way any more to come nearer to \"{x['aim']}\". {tell_lack(x)[0].upper() + tell_lack(x)[1:]}", "when": self.clock, "words": False, "soon": False,
+                                                       "binds": False, "level": "respond", "grave": False, "facts": None, "key": "trouble", "claims": False, "lacks": (x["lacks"], x["left"])})
+
+    LOST = 120          # minutes without any way, before it does
     HURRY = 360         # minutes before its time is up that something one has promised to tell comes to mind
 
     def remind(self, m, state, add):
@@ -292,6 +318,9 @@ class Talk(Module):
 
     def keep_for_later(self, x):
         """The words were not heard. They bind nobody, and are weighed again when the two next meet."""
+        unheard = {(x["with"], i["lacks"][0]) for i in x.get("items", ()) if "lacks" in i}
+        if unheard:
+            self.brought_up = {k: v for k, v in self.brought_up.items() if k not in unheard}         # it has not been brought up yet
         self.items.setdefault(x["with"], []).append({"text": f"you wanted to say to {x['with']}, who did not hear it: {x['words']}", "when": self.clock, "words": False, "soon": False, "binds": False,
                                                      "level": "respond", "grave": False, "facts": None, "key": None})
 
@@ -311,7 +340,7 @@ class Talk(Module):
             if any(x["with"] == who for x in self.speaking.values()) or self.clock - self.settled_at <= 1:         # first what one is just saying is heard, and counts
                 return None
             still = {m["id"] for m in state.get("matters", ())}
-            self.items[who] = [i for i in self.items[who] if i["key"] is None or i["key"] in ("raise", "own") or i["key"] in still]
+            self.items[who] = [i for i in self.items[who] if i["key"] is None or i["key"] in ("raise", "own", "trouble") or i["key"] in still]
         items = self.items[who] = [i for i in self.items[who] if self.clock - i["when"] <= (self.WORDS if i["words"] and not i["binds"] and i["level"] == "respond" else self.KEEPS)]
         if not items:
             del self.items[who]
@@ -403,6 +432,8 @@ class Talk(Module):
     def ask(self, who, items, state, percept, tier, speak=True):
         nature, profile = percept["nature"], percept["nature"].temperament
         self.count += 1
+        for k, left in [i["lacks"] for i in items if "lacks" in i] if speak else ():
+            self.brought_up = {**self.brought_up, (who, k): (self.clock, left)}
         self.asking[f"w{self.count}"] = {"with": who, "items": items, "tier": tier, "speak": speak}
         known, amounts = self.things(state, percept), self.amounts(state, percept)
         between = {"people": {who: state["people"][who]} if who in state.get("people", {}) else {}, "settled": state.get("settled", ()),
@@ -430,7 +461,7 @@ class Talk(Module):
         lines += ["", describe(state, percept), "", "Amounts, as last seen: " + (", ".join(self.tell_level(k, v) for k, v in sorted(amounts.items())) or "none known")]
         matters, took = [m["what"] for m in between["matters"]], any(m["kind"] == "taken by me" for m in between["matters"])
         return {"id": f"w{self.count}", "cost_ticks": nature.ticks(1), "model": tier,
-                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took + FINDS_OUT * self.finds_out + EXACT * nature.exact + INVITED * nature.invited + SEES_THROUGH * nature.sees_through + SHARES * nature.shares, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
+                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took + FINDS_OUT * self.finds_out + EXACT * nature.exact + INVITED * nature.invited + SEES_THROUGH * nature.sees_through + SHARES * nature.shares + SPEAKS_UP * nature.speaks_up, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
 
     @staticmethod
     def spoken_of(who, items, matters, state):

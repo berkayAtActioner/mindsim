@@ -87,7 +87,7 @@ assert set(IN_A_HOUSE) == {t for t, p in THINGS.items() if p == "house"} == {"be
 class Village(Life):
     World = Neighbours
 
-    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, forethought=False, recalls=False, waits=False, finds_out=False, exact=False, invited=False, says_which=False, sees_through=False, shares=False, **how):
+    def __init__(self, year=0, people=None, homes=None, scripts=None, listen=None, heed=None, talk=False, impressions=False, documents=False, tempted=None, empty=(), safety=False, wolves=False, rough=False, worry=None, forethought=False, recalls=False, waits=False, finds_out=False, exact=False, invited=False, says_which=False, sees_through=False, shares=False, speaks_up=False, **how):
         """`scripts`: who follows one, and which. `listen`: a module that understands words (see people.py).
         `heed`: "steps" judges whether what others say and do matters, by code, Jev and then Sonnet (see heed.py); it tells the planner, so it wants `plans`.
         `talk`: they answer, understand and promise in words (see talk.py), which wants `heed`.
@@ -137,6 +137,8 @@ class Village(Life):
             m.nature.sees_through = True        # what was laid in somebody's store is given, "I'm off" ends the waiting, they know what kept them from it, and a talk leads to one plan (goals.py, people.py, talk.py, planning.py)
         for m in self.minds.values() if shares else ():
             m.nature.shares = True              # wood that went into the fire where it lay is no loss, and a promise to be somewhere can say for how long (people.py, talk.py)
+        for m in self.minds.values() if speaks_up else ():
+            m.nature.speaks_up = True           # whoever knows no way any more thinks at once, and has it in mind when they meet somebody (goals.py, planning.py, talk.py)
         for m in self.minds.values() if waits else ():
             m.module("goals").not_in_vain = True
         self.minds.update(self.scripts)

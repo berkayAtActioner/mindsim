@@ -734,6 +734,89 @@ def test_shares_reaches_everybody_and_is_saved():
     assert all(load_mind(save_mind(m), life.world.manifest()).nature.shares for m in life.minds.values()) and not Village(1).minds["ada"].nature.shares
 
 
+# ---- what weighs on one comes up (`speaks_up`)
+
+def at_a_loss(looks="forest floor", pull=.45, hour=12, carrying="nothing", below=15):
+    """Ada at home with little wood. How the forest looked when she was last there."""
+    from hamlet import DAY
+    from villager import Life
+    life = Life(0).step(2)
+    m, b = life.minds["ada"], life.world.bodies["ada"]
+    life.world.t, goals = hour * 60, m.module("goals")
+    b.carrying, b.amount = carrying, 0 if carrying == "nothing" else 4
+    p = m.sense(life.world.observe()["ada"], [])
+    known = {**m.state["known"], **p["seen"]}
+    known["hearth"] = {**known["hearth"], "state": {**known["hearth"].get("state", {}), "wood": 9}}
+    for t in ("fallen wood", "driftwood"):
+        if t in known:
+            known[t] = {**known[t], "kind": looks}
+    goal = {"aim": "wood at home", "skill": "fetch wood", "pull": pull, "while": [{"thing": "hearth", "state": "wood", "below": below}]}
+    from goals import skills_of
+    return goals, goals.at_a_loss([goal], [], skills_of(m.state, m.nature), known, p)
+
+
+def test_to_know_no_source_is_to_be_at_a_loss():
+    goals, out = at_a_loss()
+    assert [(x["lacks"], x["left"], x["for"]) for x in out] == [("hearth wood", 9, 0)] and "fallen wood" in out[0]["bare"]
+    assert at_a_loss("firewood")[1] == []           # there is some to be had
+
+
+def test_darkness_is_no_loss_and_a_fish_in_hand_is_no_way():
+    assert at_a_loss("firewood", hour=1)[1] == []
+    assert at_a_loss(carrying="food")[1] != []
+
+
+def test_only_what_is_important_and_short_weighs_on_one():
+    assert at_a_loss(pull=.25)[1] == [] and at_a_loss(below=5)[1] == []
+
+
+LOSS = {"aim": "saws at hand", "lacks": "my rack saws", "thing": "my rack", "what": "saws", "left": 2, "bare": ["the yard"], "for": 200}
+
+
+def weighing(loss=LOSS, seen=None, clock=9000, **state):
+    talk, nature = Talk(), Shop().mind.nature
+    talk.clock = clock
+    state = {"people": {"ilse": {}}, "matters": [], "at_a_loss": [loss] if loss else [], "known": {"my rack": {"kind": "rack"}, "ilse's rack": {"kind": "rack"}}, **state}
+    again = lambda: (talk.bring_up({"ilse": seen or {"state": {}}}, state, nature), [i["text"] for i in talk.items.get("ilse", ())])[1]
+    return talk, state, again
+
+
+def test_meeting_somebody_brings_it_to_mind():
+    _, _, again = weighing()
+    assert len(again()) == 1 and len(again()) == 1 and "2 saws" in again()[0] and "the yard" in again()[0]      # it does not pile up
+    assert weighing(seen={"state": {"asleep": True}})[2]() == [] and weighing({**LOSS, "for": 30})[2]() == [] and weighing(people={})[2]() == []
+
+
+def test_it_does_not_come_up_all_the_time():
+    talk, state, again = weighing()
+    talk.brought_up = {("ilse", "my rack saws"): (8900, 2)}
+    assert again() == []
+    talk.clock = 8900 + 1500
+    assert again() == []
+    state["at_a_loss"] = [{**LOSS, "left": 1}]      # half of it is gone since
+    assert len(again()) == 1
+    state["at_a_loss"], talk.clock = [LOSS], 8900 + 4 * 1440
+    assert len(again()) == 1
+
+
+def test_not_while_something_about_it_is_open_or_one_has_leave():
+    m = {"with": "ilse", "kind": "promised me", "what": "bring some saws", "needs": {"what": ["saws"]}}
+    assert weighing(matters=[m])[2]() == [] and len(weighing(matters=[{**m, "what": "sing", "needs": None}])[2]()) == 1
+    assert weighing(agreed={"may": {"ilse's rack": {}}})[2]() == []
+
+
+def test_words_that_nobody_heard_did_not_bring_it_up():
+    talk, _, _ = weighing()
+    talk.brought_up = {("ilse", "my rack saws"): (8900, 2)}
+    talk.keep_for_later({"with": "ilse", "words": "Have you any saws?", "items": [{"lacks": ("my rack saws", 2)}]})
+    assert talk.brought_up == {}
+
+
+def test_speaks_up_reaches_everybody_and_is_saved():
+    life = Village(1, documents=True, heed="steps", talk=True, plans=True, speaks_up=True)
+    assert all(load_mind(save_mind(m), life.world.manifest()).nature.speaks_up for m in life.minds.values()) and not Village(1).minds["ada"].nature.speaks_up
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

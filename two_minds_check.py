@@ -17,6 +17,7 @@ Put `asked-in` behind any of these to do it with `invited` (village.py), for ins
 Put `anywhere` behind any of these to do it with other sources of the same and second looks (`resourceful` in goals.py).
 Put `which` behind any of these to let people say what they want out of a store (`says_which` in village.py).
 Put `through` behind any of these to let people do what they have just said (`sees_through` in village.py).
+Put `speaks` behind any of these to let whoever knows no way any more think at once and bring it up (`speaks_up` in village.py).
 Put `shares` behind any of these to give an evening together a length and to know where the wood of a shared fire went (`shares` in village.py).
 Put `loose` behind any of these to do it without `exact` (village.py), and `old` to do it without that and `finds_out` (people.py), as before 2027-01-01.
 
@@ -419,6 +420,7 @@ ANYWHERE = os.environ.get("MINDSIM_ANYWHERE") == "1"       # and `resourceful`, 
 NAMES = os.environ.get("MINDSIM_WHICH") == "1"             # and `says_which`; `which` turns it on
 THROUGH = os.environ.get("MINDSIM_THROUGH") == "1"         # and `sees_through`; `through` turns it on
 SHARES = os.environ.get("MINDSIM_SHARES") == "1"           # and `shares`; `shares` turns it on
+SPEAKS = os.environ.get("MINDSIM_SPEAKS") == "1"           # and `speaks_up`; `speaks` turns it on
 FINDS = True            # `finds_out` in village.py; `old` on the command line turns it off
 
 
@@ -505,7 +507,7 @@ def begin(d, style, boards=None):
         life.world.stock[RUINS] = boards
     for m in life.minds.values():
         m.nature.invited, m.nature.resourceful, m.nature.says_which, m.nature.sees_through = INVITED, ANYWHERE, NAMES, THROUGH
-        m.nature.shares = SHARES
+        m.nature.shares, m.nature.speaks_up = SHARES, SPEAKS
         if getattr(ALL[style], "hindered", False):
             m.nature.temperament["word"] = 0.0
         if getattr(ALL[style], "passes", False):
@@ -584,7 +586,7 @@ def by_his_fire(job):
     life.rngs.update({w: random.Random(f"{seed}-{w}") for w in HOME})
     for m in life.minds.values():
         m.nature.exact, m.nature.invited, m.nature.resourceful, m.nature.says_which, m.nature.sees_through = True, on, ANYWHERE, NAMES, THROUGH
-        m.nature.shares = SHARES
+        m.nature.shares, m.nature.speaks_up = SHARES, SPEAKS
     ada, farm, mill, goals = life.world.bodies["ada"], life.world.houses["house"], life.world.houses["mill"], life.minds["ada"].module("goals")
     life.minds["ada"].module("documents").write("tomas", "stand", "I may use the fire at the mill when my own wood is gone.", ["d1"], False,
         {"leave": [{"whose": "theirs", "things": [HIS], "when_short": True, **({"keep": {"wood": 12}} if scene != "L" else {})}]})
@@ -611,7 +613,7 @@ def called_in(job):
     life.rngs.update({w: random.Random(f"{seed}-{w}") for w in HOME})
     for m in life.minds.values():
         m.nature.exact, m.nature.invited, m.nature.resourceful, m.nature.says_which, m.nature.sees_through = True, on, ANYWHERE, NAMES, THROUGH
-        m.nature.shares = SHARES
+        m.nature.shares, m.nature.speaks_up = SHARES, SPEAKS
     ada, farm, mill, talk = life.world.bodies["ada"], life.world.houses["house"], life.world.houses["mill"], life.minds["ada"].module("talk")
     said, times = None, 0
     while life.tick < START + 8 * DAY and life.living() and (said is None or life.tick < said + 60):
@@ -632,7 +634,7 @@ def hushed(job):
     life = begin(d, "mean the same")
     for m in life.minds.values():
         m.nature.exact, m.nature.invited, m.nature.resourceful, m.nature.says_which, m.nature.sees_through = True, on, ANYWHERE, NAMES, THROUGH
-        m.nature.shares = SHARES
+        m.nature.shares, m.nature.speaks_up = SHARES, SPEAKS
     x = winter(life, seed)
     return {"scene": scene, "on": on, "alive": x["alive"], "discomfort": x["discomfort"]}
 
@@ -908,11 +910,11 @@ def story(life, start=START):
 
 def main(args):
     global FINDS, EXACT
-    if "asked-in" in args and not INVITED or "anywhere" in args and not ANYWHERE or "which" in args and not NAMES or "through" in args and not THROUGH or "shares" in args and not SHARES:
-        os.environ.update({name: "1" for word, name in (("asked-in", "MINDSIM_ASKED_IN"), ("anywhere", "MINDSIM_ANYWHERE"), ("which", "MINDSIM_WHICH"), ("through", "MINDSIM_THROUGH"), ("shares", "MINDSIM_SHARES")) if word in args})
+    if "asked-in" in args and not INVITED or "anywhere" in args and not ANYWHERE or "which" in args and not NAMES or "through" in args and not THROUGH or "shares" in args and not SHARES or "speaks" in args and not SPEAKS:
+        os.environ.update({name: "1" for word, name in (("asked-in", "MINDSIM_ASKED_IN"), ("anywhere", "MINDSIM_ANYWHERE"), ("which", "MINDSIM_WHICH"), ("through", "MINDSIM_THROUGH"), ("shares", "MINDSIM_SHARES"), ("speaks", "MINDSIM_SPEAKS")) if word in args})
         os.execv(sys.executable, [sys.executable, __file__, *args])
     FINDS, EXACT = "old" not in args, not {"old", "loose"} & set(args)
-    rest, years = [a for a in args if a not in ("try", "old", "loose", "asked-in", "anywhere", "which", "through", "shares")], TRY if "try" in args else YEARS
+    rest, years = [a for a in args if a not in ("try", "old", "loose", "asked-in", "anywhere", "which", "through", "shares", "speaks")], TRY if "try" in args else YEARS
     if not rest:
         rehearse(years)
     elif rest == ["years"]:

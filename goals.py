@@ -63,6 +63,17 @@ def wants(rule, nature):
     return looks if looks and looks <= set(takes or ()) else set()
 
 
+def halved(left, was):
+    """Is there so much less than when it last came to mind that it is news?"""
+    return left is not None and was is not None and was > 0 and left <= was / 2
+
+
+def tell_lack(x):
+    """What one is at a loss for (`at_a_loss`), in words."""
+    return (f"the {x['thing']} had {x['left']:.0f} {x['what']} when you last saw it" if isinstance(x["left"], (int, float)) else f"it is about the {x['thing']}") + (
+        f", and there was nothing to be had when you were last at: {', '.join(x['bare'])}" if x["bare"] else ", and you do not know where to get more")
+
+
 def with_skills(nature, skills):
     """The same nature as if these were the skills of the profile."""
     twin = copy.copy(nature)
@@ -214,6 +225,29 @@ class Goals(Conditions, Module):
         when, _, wait = self.looked.get(thing, (0, None, self.AGAIN))
         return thing not in percept["seen"] and (self.clock - when >= wait or self.said_to_go.get(thing, -1) > when)      # one has said that one goes there, and one's word ends the waiting
 
+    at_loss = {}                # what is short -> since when one has known no way to get it (only with `speaks_up`)
+    WEIGHS = 0.4                # only what one has set oneself as important weighs on one (STRENGTHS in planning.py): a roof to be mended "when there is time" does not
+    HANDS = ("carrying", "arms_full")
+
+    def at_a_loss(self, goals, rests, skills, known, percept):
+        """Goals that are short of something, for which one knows no source, not even by day, in any weather and with empty hands. Not the same as not having got round to it.
+        To put away what one holds first is a step but no way, and that there may be some again by now is a hope."""
+        nature, out = percept["nature"], {}
+        empty = {**percept, "senses": {**percept["senses"], "carrying": "nothing", "arms_full": False}}
+        for g in goals:
+            tests, skill = [x for x in g.get("while", ()) if "below" in x and "thing" in x], skills.get(g["skill"], ())
+            if "steps" in g or g["pull"] < self.WEIGHS or not tests or not skill or not all(self.holds(x, known, percept) for x in g.get("while", ())) or any(sees_to(skill, act, known, nature) for act in rests):
+                continue
+            free = [{**r, "if": [x for x in r["if"] if "need" not in x and ("sense" not in x or x["sense"] in self.HANDS)]} for r in skill]
+            if any(r["do"][1] in known and all(self.holds(x, known, empty) for x in r["if"]) for r in free):
+                continue                                    # it is only dark, or raining
+            x, lacks = tests[0], " and ".join(f"{x['thing']} {x['state']}" for x in tests)
+            bare = sorted({r["do"][1] for r in free for t in r["if"] if "looks" in t and t["thing"] == r["do"][1] and r["do"][1] in known and not self.holds(t, known, empty)
+                           and nature.verbs.get(r["do"][0], {}).get("takes")})
+            out.setdefault(lacks, {"aim": g["aim"], "lacks": lacks, "thing": x["thing"], "what": x["state"], "left": known.get(x["thing"], {}).get("state", {}).get(x["state"]), "bare": bare})
+        self.at_loss = {k: self.at_loss.get(k, self.clock) for k in out}
+        return [{**x, "for": self.clock - self.at_loss[k]} for k, x in out.items()]
+
     FIRM = (0.3, 0.6)           # lacks between which what one has just said gives way to a need (`yields` is for all other goals)
     REMEMBERS = 1440            # minutes for which one knows what kept one from what one said
 
@@ -345,6 +379,8 @@ class Goals(Conditions, Module):
             bids = {**{t: b - stays for t, b in {**dict.fromkeys(known, 0.0), **bids}.items() if t not in at_hand}, **{t: b for t, b in bids.items() if t in at_hand}}
         for thing, firmly in spare.items():             # unless a goal needs it right now
             bids.setdefault(thing, -firmly)
+        if nature.speaks_up:
+            told["at_a_loss"] = self.at_a_loss(goals, rests, skills, known, percept)
         return {**({"seen_as": {t: sorted(ks) for t, ks in self.seen_as.items() if len(ks) > 1}} if nature.resourceful else {}), **told, "goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, **({"goal_loads": {t: w for t, w in loads.items() if w}} if nature.says_which else {}), "done_so_far": self.done,
                 "load_wanted": wanted, **({"left": left} if self.theirs else {"left": {}} if "left" in state else {}), **({"spoken_for": spoken_for} if "word_given" in state else {}), **({"in_vain": {**self.vain, **self.wrong}} if nature.exact else {})}
 

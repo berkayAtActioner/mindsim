@@ -655,6 +655,46 @@ Smaller things:
 - "You may shelter by my fire if my roof gets bad" can be written down by neither of them as a limit; she noted it as leave without the limit, he as no leave at all. Two heads, two different agreements.
 - On the last evening he sold her his last 12 wood for grain in the coming summer, and slept with what was in the fire. It went well.
 
+## Mending the silence
+*Design and marks, written before anything was built (2027-01-01).* Plain code that decides when a model is asked; what is thought and said stays with the model. Switch: `speaks_up` on `Village` and on a nature. No world is named in it.
+
+**1. To be at a loss is news.** A goal is short of something, and even by daylight, in good weather and with empty hands there is no step for it: every source one knows was bare when last seen, and it is too early to look again. That is different from "not got round to it". After two hours of it the planner is asked, and told what is short, how much is left and what was found bare. Again only as before (the wait doubles), or once what is left has halved. Whoever has left the matter to somebody else is not at a loss.
+
+**2. Meeting somebody brings one's trouble to mind.** While one is at a loss and somebody one knows is there and awake, code puts it among the things there are to say to them. The model that speaks (Sonnet) decides: ask for help, for leave, for advice, offer something for it, or keep it to oneself. Once per person and trouble, and again after a day only if what is left has halved, else after four. Not while something about it is open between the two.
+
+Not built: that the *other* one sees that somebody is freezing and asks. Nor trouble that no goal speaks of, such as an illness.
+
+**Marks** (stand-ins; years 214 and 215, five lives each; the stand-in asks for a place at the fire when her trouble is put before her, and the other says yes):
+- **HH** The real winter of year 198 lived on from day 44.5 with stand-ins: she has asked by the evening of day 45 in at least 9 of 10 lives, without the switch in at most 1. Her discomfort to the end of winter is lower by at least .08 on average.
+- **II** Fresh years: her wood is down to ten and the forest and the bank are bare, by hand, from the second day of winter on; he has plenty. She has asked within an hour of their first being together by day after that (plus the two hours) in at least 9 of 10, without the switch in at most 2.
+- **JJ** Nobody is pestered: where the other always says no, the trouble comes up at most once a day and at most three times in eight days; with enough of everything it never comes up. In ordinary winters with stand-ins Sonnet calls rise by at most 15%.
+- **KK** Silent winters no worse than .005, nobody dies who lived.
+- All older marks as before, and the real winters replay.
+
+*Changed after tries on years 1 and 11 and on the real winter, before 214 and 215 were run:*
+- In the design: only goals that the plan itself calls important (or urgent) weigh on one. With every goal counted, the roof without boards came up again and again and Sonnet calls rose by 64%. To put away a fish is no way to get wood, and to hope that some has come back is none either; both had set the clock back. Who has leave to use the other's thing for it does not bring it up. Words that nobody heard do not count as having brought it up.
+- In the marks: to pass each other on the road is no chance to ask, so HH and II count from the first time they were together for five minutes on end by day, and HH asks for "within an hour of that" in place of "by the evening of day 45". As first worded HH was missed (2 of 10), since in the lives with stand-ins the two did not always meet on day 45. II is watched for six days instead of four, and the stand-in says again what was not heard, as the older ones do.
+
+### What came of it
+Stand-ins only; `python speaks_check.py real | (nothing) | often | silent`, each with `later` for years 216 and 217.
+
+| | with | without |
+|---|---|---|
+| HH real winter 198 from day 44.5: asked within an hour of the first chance | 10 of 10 | 0 of 10 |
+| HH her discomfort to the end of winter | .146 | .301 (his .040 against .049) |
+| II years 214 and 215: asked in time | 10 of 10 | 0 of 9 |
+| II years 216 and 217, final code | 7 of 7 | 0 of 7 (in three lives of each they never met) |
+| JJ always refused: how often in eight days | 1 to 3 times | |
+| JJ nothing short | never | |
+| JJ ordinary winters, Sonnet calls, years 216 and 217 | 37.2 | 32.9 (13% more; 15% allowed) |
+| KK silent winters | .0524 | .0524 (the planner is asked more often, but the stand-in always answers with the same goals) |
+
+**JJ was missed on years 214 and 215** (36.4 calls against 24.0): as the last wood went from 6 to 2 to 0, each halving led to another plan within hours. Now half a day must lie between. And attempts that nobody heard had been counted as pestering. Mended after the fact, and judged on two new years, where it holds, though not by much.
+
+With `speaks_up` on as well, A to D, F to J and K to N hold; of the older stand-ins the same one misses as before ("mean the same" asks again once).
+
+Not known: whether a real Sonnet speaks when the trouble is put before it. It may well be too proud: Ada "likes to manage by herself". That would be her, and no fault; but then the planner should have thought of something else. Also seen: in real lives the two pass each other more often than they stand together, and what she calls after him is not heard.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 

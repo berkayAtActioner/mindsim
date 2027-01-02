@@ -15,7 +15,7 @@ This module never calls a model itself; it files the request, like deliberation.
 from contract import CORE_EVENTS
 from costs import since, tell_change, tell_hours, tell_low
 from describe import describe, tell_skill, tell_test
-from goals import skills_of, still_theirs
+from goals import halved, skills_of, still_theirs, tell_lack
 from learning import tell_record
 from lessons import tell_lesson
 from mind import Module
@@ -100,6 +100,9 @@ class Planner(Module):
     WORRIED, worried = 0.4, False   # once when worry passes this, and again only after it has gone
     SOON_OVER = 180                 # minutes: with less light than this left, say what cannot be begun in the dark
     HEARS_OUT = 60                  # minutes at most that a plan waits for a talk to end (only with `sees_through`)
+    ANEW = 720                      # minutes at least before one thinks about it again because what is left has halved
+    LOST = 120                      # minutes without any way to get what is short, before one thinks about it (only with `speaks_up`)
+    lost = {}                       # what is short -> how much was left when it last led to a thought
     SOON = 60                       # minutes between thoughts when something said or done cannot wait
 
     def __init__(self, gap=1440, again=4 * 1440, stuck=2 * 1440, danger=0.4, expecting=False, learning=False, talking=False, leaving=None):
@@ -150,7 +153,7 @@ class Planner(Module):
                     self.last is None or self.clock - self.last >= self.gap
                     or "danger" in self.reasons
                     or any(k.startswith(("skill ", "unease ", "worry")) for k in self.reasons)
-                    or self.clock - self.last >= self.SOON and any(k.startswith("heed!") for k in self.reasons)):
+                    or self.clock - self.last >= self.SOON and any(k.startswith(("heed!", "loss ")) for k in self.reasons)):
                 grave = "danger" in self.reasons or any(k.startswith("again") for k in self.reasons)
                 thoughts = [self.think("; ".join(self.reasons.values()),
                                        "opus" if grave else "sonnet", state, percept)]
@@ -158,6 +161,9 @@ class Planner(Module):
                 for k in self.reasons:
                     if k.startswith(("stuck ", "again ")):
                         self.told[k[6:]] = (self.told.get(k[6:], (0, 0))[0] + 1, self.clock)
+                    elif k.startswith("loss "):
+                        self.told[k[5:]] = (self.told.get(k[5:], (0, 0))[0] + 1, self.clock)
+                        self.lost = {**self.lost, k[5:]: next((x["left"] for x in state.get("at_a_loss", ()) if x["lacks"] == k[5:]), None)}
                 self.reasons = {}
         return {"thoughts": thoughts, **({"wish": self.wish} if self.learning else {}), **({"to_raise": self.to_raise} if self.talking else {}), **({"expected": self.expected} if self.expecting else {}), "new_goals": {"n": self.version, "goals": self.goals},
                 "choosing_goals": self.waiting and self.waiting["reason"]}
@@ -239,6 +245,10 @@ class Planner(Module):
                     self.reasons[("again " if times == 1 else "stuck ") + g["lacks"]] = (
                         f"for {g['idle'] / self.DAY:.0f} days nothing came of the goal "
                         f"\"{g['aim']}\"" + (", again" if times else ""))
+        for x in state.get("at_a_loss", ()):                # one has not merely not got round to it: there is no way left that one knows
+            times, when = self.told.get(x["lacks"], (0, -1e9))
+            if x["for"] >= self.LOST and not any(k.endswith(x["lacks"]) for k in self.reasons) and (self.clock - when >= self.stuck * 2 ** times or self.clock - when >= self.ANEW and halved(x["left"], self.lost.get(x["lacks"]))):
+                self.reasons[f"loss {x['lacks']}"] = f"you know no sure way any more to come nearer to \"{x['aim']}\": {tell_lack(x)}"
         worst = max((percept["deficit"][k] for k in nature.vital), default=0.0)
         if worst >= self.danger and not self.alarmed:
             self.alarmed = True
