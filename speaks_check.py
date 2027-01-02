@@ -3,9 +3,11 @@
     python speaks_check.py real         mark HH: the real winter of year 198 lived on from day 44.5
     python speaks_check.py [try]        mark II on years 214 and 215; `try`: 1 and 11
     python speaks_check.py often [try|later]  mark JJ: where the other always says no, where nothing is short, and how many calls an ordinary winter takes
+    python speaks_check.py live 1|2 [dry|on]    the same end of winter with real models (at most 30 Sonnet, 8 Opus, 25 Jev calls each), in a log of its own; again without `on`: from the log
     python speaks_check.py silent [try] mark KK
     python speaks_check.py read [try]   the whole question that comes of it, and the one to the planner
 """
+import os
 import pickle
 import random
 import sys
@@ -171,7 +173,36 @@ def year(job):
     return {"on": on, "alive": x["alive"], "discomfort": x["discomfort"], "calls": x["spent"], "troubles": len(told(life))}
 
 
+def live(n, how=None):
+    """From day 44.5 of the real winter to its end, all switches on. A look: it counts for no mark."""
+    log = f"lives/speaks-198-{n}.jsonl"
+    life = alive(to_44(0)).twin()
+    switches(life, True)
+    life.models = T.models("asks") if how == "dry" else Asked(log, live=how == "on", cap=30, opus_cap=8, jev_cap=25)
+    if how == "on" and os.path.exists(log):
+        sys.exit("lived already: leave out `on`")
+    start, chance = life.tick, Chance()
+    step = life.step
+
+    def watched(k=1):
+        out = step(k)
+        chance.look(life, lost(life))
+        return out
+    life.step = watched
+    x = T.winter(life, int(n))
+    after = lambda w: discomfort([r for r in life.log[w] if r[0] >= start])
+    print(f"life {n}: {x['alive']} of 2 alive at day {life.tick / DAY:.1f}, discomfort from day 44.5 on: " + ", ".join(f"{w} {after(w):.3f}" for w in HOME) + f"; wood left {x['wood']:.1f}; first chance to ask {chance.at and round(chance.at / DAY, 2)}, her trouble came up {[round(t / DAY, 2) for t in told(life)]}")
+    print(f"calls {x['spent']}, by kind {dict(x['by system'])}\ncould not be expressed: {x['cannot']}\nrefused by code: {x['refused']}\n\n==== as it went\n" + T.story(life, start))
+    for w in HOME:
+        print(f"\n==== what {w} remembers at the end of how things stand")
+        for l in life.minds[w].module("documents").of.get(T.OTHER[w], {"lines": {}})["lines"].values():
+            if l["section"] == "stand":
+                print(f"  {l['so']}" + "".join(f" <{k}: {l[k]}>" for k in ("leave", "instead", "cannot") if l.get(k)))
+
+
 def main(args):
+    if args[:1] == ["live"]:
+        return live(*args[1:])
     years = T.TRY if "try" in args else LATER if "later" in args else YEARS
     rest = [a for a in args if a not in ("try", "later")]
     mean = lambda xs: sum(xs) / max(1, len(xs))

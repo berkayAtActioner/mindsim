@@ -695,6 +695,30 @@ With `speaks_up` on as well, A to D, F to J and K to N hold; of the older stand-
 
 Not known: whether a real Sonnet speaks when the trouble is put before it. It may well be too proud: Ada "likes to manage by herself". That would be her, and no fault; but then the planner should have thought of something else. Also seen: in real lives the two pass each other more often than they stand together, and what she calls after him is not heard.
 
+## Does she ask?
+*Written before the first call (2027-01-01). A look: it counts for no mark.* The last three and a half days of the real winter of year 198 (from day 44.5), lived twice more with real models and `speaks_up`. `python speaks_check.py live 1` and `live 2`, at most 30 Sonnet, 8 Opus and 25 Jev calls each. Before, she kept silent until day 47.4 and had a discomfort of about .30 in these days; with stand-ins who ask it was .106 to .190.
+
+What I expect:
+1. Ada asks in both lives, at the first or second chance, and offers something for it. (She likes to manage by herself, but she has asked him for wood before.)
+2. Tomas says yes in both.
+3. She then sits by his fire before her warmth is gone, and her discomfort is below .20 in both.
+4. Nobody is pestered: the trouble comes up at most three times in a life.
+5. What I would count as a failure of the mend: the trouble is put before her and she speaks of something else, or she asks and nothing comes of it.
+
+### What came of it
+60 Sonnet, 2 Opus and 41 Jev calls; `lives/speaks-198-1.txt` and `-2.txt`. **Neither life reached the end**: both used up their 30 Sonnet calls, the first on day 45.6, the second on day 47.0. The allowance was reckoned from stand-ins, who needed 11; real people thank each other and answer the thanks.
+
+1. **She asks, in both.** In the first as soon as she meets him with her trouble in mind (day 45.31): an armful before dark, for two food. In the second when they first meet (46.31), because her plan had sent the request along: may she sit by his fire, or could he spare an armful, to be made good later. In the real winter before, she said nothing until day 47.4.
+2. **Tomas says yes**, in the second only to the fire, since he was short himself and was asking her for the same thing in the same minute. In the first the wood was in her hands an hour later and paid for two hours after that.
+3. **Warm in time: missed.** In the second she reached his burning fire at warmth .42, turned back into the storm at once, came again, turned back again, and sat down at .01. In the first she got wood and had no need to go.
+4. Nobody was pestered: the trouble was put before her once and not at all.
+
+Lived on by code from where they stopped (six lives each), her discomfort from day 44.5 to the end of winter is .23 and .21; the old real winter lived on from the same two moments gives .34 and .29, and was .26 in truth. The right direction, but two lives, and one of six ranges from .15 to .37.
+
+**Why she turned back.** `comfort.py` learns what being at a *place* costs in each kind of weather, but not whether a fire was burning there. She knew her own bed on a winter night of storm from nights when her hearth was lit, and his house hardly at all. So with her own hearth cold and his alight, her bed still called (.69) and staying was pushed away (-.53). When she forgets those places, she freezes to nothing in 0 of 6 lives instead of 5 of 6, and the six hours cost .38 instead of .63; without `comfort` at all 1.33. Not mended yet.
+
+Also seen: six of the twelve plans came from "no way left". Two of them led to her asking; the other four set nearly the same goals again in other words.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 
