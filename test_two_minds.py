@@ -7,7 +7,7 @@ from controller import load_mind, save_mind
 from goals import Goals
 from ledger import Ledger, held, same_act
 from mind import PERSON, Mind
-from people import Matters, People, Restraint, tell_been, tell_kept_from, tell_matter, tell_people, tell_promises
+from people import Matters, People, Restraint, tell_been, tell_kept_from, tell_loss, tell_matter, tell_people, tell_promises
 from talk import Talk
 from test_people import ILSE, ME, RACK, SHOP
 from village import Village
@@ -661,6 +661,77 @@ def test_one_talk_one_plan():
 def test_sees_through_reaches_everybody_and_is_saved():
     life = Village(1, documents=True, heed="steps", talk=True, exact=True, invited=True, sees_through=True)
     assert all(load_mind(save_mind(m), life.world.manifest()).nature.sees_through for m in life.minds.values()) and not Village(1).minds["ada"].nature.sees_through
+
+
+# ---- sharing a fire and an evening (`shares`)
+
+def sharing(may=("ilse",), **first):
+    """One's own rack, in which a press uses up saws where they lie."""
+    s = Shop()
+    s.mind.nature.shares = True
+    s.mind.nature.verbs = {**s.mind.nature.verbs, "press": {"text": "press", "on": ["rack", "busy rack"], "serves": ["food"], "minutes": 5, "into": {"what": "saws", "shows": "busy rack", "at_most": 8}}}
+    people = s.mind.module("people")
+    return s, people, s.mind.nature, {"my rack": dict.fromkeys(may, {})} if may else {}
+
+
+def lost(people, nature, lets, kind, was, now, before="rack", near_by="ilse"):
+    people.clock += 30
+    people.own, people.looked, people.spent = {"my rack saws": [was, people.clock - 30, 0.0, was]}, {"my rack": before}, set()
+    people.person(near_by)["seen"] = {"when": people.clock - 10, "at": ["my rack"]}
+    people.look_after(nature, {"seen": {"my rack": {"kind": kind, "minutes": 0, "state": {"saws": now}}}, "events": []}, {"my rack"}, ["my rack"], [], [], lets)
+    return people.missing
+
+
+def test_what_went_into_the_fire_is_told_as_that_and_as_one_thing():
+    s, people, nature, lets = sharing()
+    lost(people, nature, lets, "busy rack", 20, 16)
+    x = lost(people, nature, lets, "busy rack", 16, 12, before="busy rack")
+    assert len(x) == 1 and (x[0]["times"], x[0]["much"]) == (2, 8) and "went into the busy rack" in tell_loss(x[0]) and "ilse was near" in tell_loss(x[0])
+
+
+def test_what_a_fire_cannot_explain_is_still_a_loss():
+    for kind, was, now, before, may in (("rack", 20, 16, "rack", ("ilse",)), ("busy rack", 30, 16, "rack", ("ilse",)), ("busy rack", 20, 16, "busy rack", ())):
+        s, people, nature, lets = sharing(may)
+        assert not lost(people, nature, lets, kind, was, now, before)[0].get("into"), (kind, was, now, before, may)
+    s, people, nature, lets = sharing()
+    nature.shares = False
+    assert not lost(people, nature, lets, "busy rack", 20, 16)[0].get("into")
+
+
+def evening(minutes, hours=1, gone=(), asleep=()):
+    """Ilse promised to be at one's rack for so long. Minutes in `gone` she is not seen there, and in `asleep` one sees nobody."""
+    s = Shop()
+    s.mind.nature.verbs = {**s.mind.nature.verbs, "nap": {"text": "nap", "on": ["rack"], "serves": ["rest"], "unaware": True}}
+    m = s.mind.module("matters")
+    x = {"id": "m1", "with": "ilse", "kind": "promised me", "what": "sit with me", "from": 0, "by": 90, "needs": {"who": "ilse", "at": "my rack", "hours": hours}, "state": "open", "said": 0, "there": 0, "minutes": 0, "rose": [], "then": {}, "trace": None, "steps": None, "own": False}
+    m.open, m.clock = [x], 0
+    for t in range(minutes):
+        m.clock += 1
+        seen = {"my rack": {"kind": "rack", "minutes": 0}, **({} if t in gone or t in asleep else {"ilse": {"kind": "person", "minutes": 0, "state": {}}})}
+        if x in m.open:
+            m.stays(x, x["needs"], {"errand": "nap", "intention": "my rack"} if t in asleep else {}, {"nature": s.mind.nature, "seen": seen}, [])
+    return x
+
+
+def test_an_evening_is_not_over_on_arrival():
+    assert evening(1)["state"] == "open" and evening(50)["state"] == "kept"
+
+
+def test_who_leaves_at_once_has_not_kept_it_and_who_leaves_early_is_known_to():
+    assert evening(70, gone=range(2, 99))["state"] == "broken"
+    x = evening(70, gone=range(30, 99))
+    assert x["state"] == "kept" and "stayed for 30 minutes of the 1 hours" in tell_matter(x)
+
+
+def test_what_one_slept_through_is_not_held_against_anybody():
+    assert evening(50, asleep=range(5, 45))["state"] == "kept" and evening(50, asleep=range(5, 45))["stayed"] >= 45
+    x = evening(70, asleep=range(5, 40), gone=range(40, 99))
+    assert x["state"] == "kept" and "at least 5 minutes" in tell_matter(x) and "for 35 minutes more you were asleep or out" in tell_matter(x)
+
+
+def test_shares_reaches_everybody_and_is_saved():
+    life = Village(1, documents=True, heed="steps", talk=True, exact=True, shares=True)
+    assert all(load_mind(save_mind(m), life.world.manifest()).nature.shares for m in life.minds.values()) and not Village(1).minds["ada"].nature.shares
 
 
 if __name__ == "__main__":

@@ -55,6 +55,10 @@ What merely being beside a thing does, without any act, the world may say too: `
 
 A verb may name what it uses of the actor's own from afar: `"spends": ["seed sack"]` for sowing. Otherwise an empty sack at home looks like a theft.
 
+A verb that uses up what lies in the thing itself may say how that shows: `"into": {"what": "wood", "shows": "burning hearth", "at_most": 8}` for feeding a fire. Whoever finds less wood beside a burning fire then knows where it most likely went, if it is no more than `at_most`.
+
+A verb during which one sees nobody says `"unaware": true`, such as sleeping. Otherwise somebody who was there all night seems to have gone.
+
 A verb that damages what it is done to says what becomes of it: `"spoils": {"locked door": "broken door"}`. It then counts as using up what is another's, and the owner can tell that something was broken. A verb that closes a way in says `"shuts": true`, one that opens it `"opens": true`: in a moment of danger the mind knows by this what would keep others out.
 
 A verb marked `"forever": true` does something that cannot be undone. A mind should think harder first.

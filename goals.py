@@ -311,6 +311,7 @@ class Goals(Conditions, Module):
             spare = self.in_want(spare, state, known, percept)
         lost = cost_of_dropping(known, felt(nature, {"left": left}, percept["deficit"]), percept, wanted)
         needy = self.needy(known, {*spare, *state.get("restraint", ())} - set(state.get("beside", ())) | set(spare), percept, state.get("beside", ())) if self.yields else {}
+        may, stays = (state.get("agreed") or {}).get("may", {}), 0.0
         for g, step in zip(goals, steps):
             what = next((r["what"] for r in g.get("steps") or () if r["do"] == step and "what" in r), None)
             now.append({"aim": g["aim"], "step": step, "pull": g["pull"], **self.progress(g, profile, known, percept)})
@@ -318,10 +319,11 @@ class Goals(Conditions, Module):
             if step:
                 verb, thing = step
                 # An aim makes the walk worth it: make up for the gut's dislike of distance.
-                meets = self.good_for(known[thing].get("kind"), nature) if g.get("going") else nature.verbs[verb].get("serves", ())      # whoever goes to get warm does not put it off because of the cold
+                meets = self.good_for(known[thing].get("kind"), nature) if g.get("going") or g.get("stay") and (thing in may or thing in nature.temperament.get("mine", ())) \
+                    else nature.manifest.get("beside", {}).get(known[thing].get("kind"), ()) if g.get("stay") else nature.verbs[verb].get("serves", ())      # whoever goes to get warm does not put it off because of the cold
                 own_need = max((percept["deficit"].get(n, -1) for n in meets), default=-1) if g.get("going") else percept["deficit"].get(g.get("for"), -1)
                 over = needy
-                if sees_through and thing in off_to:        # one has just said so: small needs can wait
+                if sees_through and thing in off_to or g.get("stay"):      # an evening somewhere is not broken off for a little hunger, and one has just said so: small needs can wait
                     low, high = self.FIRM
                     over = {n: min(x, max(0.0, (percept["deficit"][n] - low) / (high - low))) for n, x in needy.items()}
                 give, need = max(((x, n) for n, x in over.items() if n not in meets and not percept["deficit"][n] <= own_need), default=(0.0, None))       # an errand for a need gives way only to a greater one
@@ -332,9 +334,15 @@ class Goals(Conditions, Module):
                 pull = g["pull"] * (1 - give) + walk * (1 - give if self.wholly else 1)
                 if nature.drops(verb, known[thing]["kind"], percept["senses"]):
                     pull -= lost
+                if g.get("stay") and not walk:          # once there, one sleeps or eats there as one likes. It only keeps one from leaving
+                    stays = max(stays, pull)
+                    pull = self.SITS
                 if pull > bids.get(thing, 0.0):
                     bids[thing], acts[thing], loads[thing] = pull, verb, what
         told = {"kept_from": self.note_kept_from(goals, steps, gives, known, away, state, percept)} if sees_through else {}
+        if stays:
+            at_hand = {n for n, x in percept["seen"].items() if x.get("minutes") == 0}
+            bids = {**{t: b - stays for t, b in {**dict.fromkeys(known, 0.0), **bids}.items() if t not in at_hand}, **{t: b for t, b in bids.items() if t in at_hand}}
         for thing, firmly in spare.items():             # unless a goal needs it right now
             bids.setdefault(thing, -firmly)
         return {**({"seen_as": {t: sorted(ks) for t, ks in self.seen_as.items() if len(ks) > 1}} if nature.resourceful else {}), **told, "goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, **({"goal_loads": {t: w for t, w in loads.items() if w}} if nature.says_which else {}), "done_so_far": self.done,
@@ -381,6 +389,7 @@ class Goals(Conditions, Module):
                     rests.append(act)
         return left, rests
 
+    SITS = 0.2              # how much sitting where one promised to be draws, once one is there
     NEARLY = 0.1            # a lack this small is as good as none
     WANT = (0.4, 0.8)       # the same lack at which respect for what is another's gives way (people.py)
 

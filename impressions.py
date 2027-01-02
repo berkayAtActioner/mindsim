@@ -13,7 +13,7 @@ Not in MODULES: pass it as an extra, together with people.py (`Village(..., impr
 """
 from mind import Module
 from models import claude_request
-from people import how_long_ago, tell_deal, tell_matter, tell_may, told_of, tell_signs
+from people import how_long_ago, tell_deal, tell_loss, tell_matter, tell_may, told_of, tell_signs
 
 SYSTEM = """It is night, and a person thinks about somebody they know. From the record of what was between the two you say what they make of the other: what this one is like to deal with, what can be relied on, what this one seems to want. \
 They will read your lines for weeks before they speak with the other, promise something or believe something. An unfair line does harm, and so does a blind one.
@@ -77,7 +77,9 @@ class Impressions(Module):
                 promised = m["kind"] == "promised me"
                 out.append((m["id"], m["ended"], 3 if promised and m["state"] != "taken back" else 1, promised and m["state"] == "broken", None, False, tell_matter(m)))
         for i, x in enumerate(state.get("missing", ())):
-            if who in x["about"]:
+            if who in x["about"] and x.get("into"):
+                out.append((f"x{i + 1}", x["when"], .2 if x.get("may") else .5, False, None, False, f"{tell_loss(x)}{tell_may(x)}"))
+            elif who in x["about"]:
                 out.append((f"x{i + 1}", x["when"], .5 if x.get("may") else 2, not x.get("may"), None, False, (x["text"] if "text" in x else f"there was less {x['what']} in your {x['thing']} than you had left") + f", and you did not see why{tell_signs(x)}; seen near in the hours before: {', '.join(x['about'])}{tell_may(x)}"))
         return sorted(out, key=lambda e: e[1])
 

@@ -8,7 +8,7 @@ Published: state["worry"] = {"level": 0 to 1, "n": how often something of one's 
 """
 from agreed import granted
 from mind import PERSON, Module
-from people import how_long_ago, near, uses_up
+from people import how_long_ago, near, tell_loss, uses_up
 
 NOT_THEMSELVES = (PERSON, "somebody", "tracks")     # kinds of things that are not in `paths` and no animals either
 
@@ -84,7 +84,9 @@ class Worry(Module):
         for x in new:
             if x.get("may") and set(x["about"]) <= set(x["may"]):
                 continue                # whoever may use it has used it
-            if "text" in x:
+            if x.get("into"):
+                self.raise_(f"loss {x['thing']}", .1, tell_loss(x))
+            elif "text" in x:
                 self.raise_(f"broken {x['thing']}", .4, f"you found that {x['text']}")
             else:
                 self.raise_(f"loss {x['thing']}", .15 + .35 * (x["was"] - x["is"]) / max(x["was"], 1), f"there was less {x['what']} in your {x['thing']} than you had left, and you did not see why")

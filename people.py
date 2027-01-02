@@ -99,6 +99,7 @@ class People(Hands, Module):
     SINKS_IN = 3        # minutes
     found = []             # what there is more of than before, and one neither did it nor saw it done (only told with `sees_through`)
     more = []              # the same while it is not yet sure that one did not see who it was
+    looked = {}            # thing -> what kind it was when one last saw it (only with `shares`)
     brought = {}           # thing -> when somebody was last seen putting something there
     BEEN = 2 * 1440     # for so long
     STROLL = 30         # minutes out of sight of a place, and nowhere else, that are still the same stay
@@ -235,7 +236,24 @@ class People(Hands, Module):
 
     def lose(self, since, **what):
         signs = [s for s, w in self.signs.items() if w >= since - self.LATELY]       # who slept saw it a minute ago, as far as they know
-        self.missing.append({"when": self.clock, **what, "since": since, "about": sorted(n for n, p in self.met.items() if p["seen"] and p["seen"]["when"] >= since - self.LATELY), **({"signs": signs} if signs else {})})
+        self.missing.append({"when": self.clock, **what, "since": since, "about": self.near_since(since), **({"signs": signs} if signs else {})})
+
+    def near_since(self, since):
+        return sorted(n for n, p in self.met.items() if p["seen"] and p["seen"]["when"] >= since - self.LATELY)
+
+    def used_there(self, nature, thing, kind, what, lost, since, may):
+        """Did it most likely go into what one sees there, such as a fire that burns? Not if it burned before already and somebody was near who has no leave."""
+        if not any(x and (x["what"], x["shows"]) == (what, kind) and lost <= x["at_most"] + 0.1 for v in nature.verbs.values() for x in [v.get("into")]):
+            return False
+        return bool(may) and set(self.near_since(since)) <= set(may) or self.looked.get(thing) not in (None, kind)
+
+    def lose_into(self, since, was, now, thing, kind, what, may):
+        """Several times in a day are one thing. It is no news then, if whoever was near may do it."""
+        x = next((x for x in reversed(self.missing) if x.get("into") and x["thing"] == thing and self.clock - x["first"] < 1440 and x.get("may") == (may or None)), None)
+        if x:
+            x.update(when=self.clock, times=x["times"] + 1, much=round(x["much"] + was - now, 2), about=sorted({*x["about"], *self.near_since(since)}), **{"is": now})
+        else:
+            self.lose(since, thing=thing, what=what, was=was, **{"is": now}, first=self.clock, times=1, much=round(was - now, 2), into=kind, may=may or None)
 
     def look_after(self, nature, percept, mine, here, acts, dealt, lets):
         """Has something of one's own become less than it should be? Only what can be taken counts."""
@@ -261,13 +279,19 @@ class People(Hands, Module):
                 was, when, usual, most = self.own.get(key, (v, self.clock, 0.0, v))
                 hours, lost = (self.clock - when) / 60, was - v
                 if self.takable(nature, t) and t not in touched | self.spent and lost > 0.05 * most + 3 * usual * hours * was:
-                    self.lose(when, thing=t, what=k, was=was, **{"is": v}, **({"may": ok} if (ok := sorted(n for n in lets.get(t, ()) if agreed.granted(lets, t, n, k, v))) else {}))
+                    ok = sorted(n for n in lets.get(t, ()) if agreed.granted(lets, t, n, k, v))
+                    if nature.shares and self.used_there(nature, t, thing["kind"], k, lost, when, ok):
+                        self.lose_into(when, was, v, t, thing["kind"], k, ok)
+                    else:
+                        self.lose(when, thing=t, what=k, was=was, **{"is": v}, **({"may": ok} if ok else {}))
                 elif nature.sees_through and v > was + 0.3 and t not in touched:
                     self.more.append({"thing": t, "what": k, "more": round(v - was, 2), "since": when, "at": self.clock})
                 elif t not in touched and hours >= 1 and was > 0:
                     usual += 0.3 * (max(0.0, lost) / was / hours - usual)
                 self.own[key] = [v, self.clock, usual, max(most, v)]
             self.spent.discard(t)
+            if nature.shares:
+                self.looked = {**self.looked, t: thing["kind"]}
 
     @staticmethod
     def takable(nature, thing):
@@ -358,7 +382,7 @@ class Matters(Conditions, Module):
                     self.over.remove(x)         # one owes it after all, but how is to be thought about again
                     self.open.append({**x, "state": "open", "steps": None, "from": self.clock, "by": None})
         return {**({"asked_before": [m for m in self.over if m["kind"].startswith("asked") and m["state"] in ("answered", "kept")]} if self.answers else {}), "matters": self.open, "settled": self.over, "own_events": events, "word_given": [
-            {"aim": f"keep your word to {m['with']}: {m['what']}", "skill": m["id"], "steps": m["steps"], "pull": percept["nature"].temperament.get("word", 0.7)}
+            {"aim": f"keep your word to {m['with']}: {m['what']}", "skill": m["id"], "steps": m["steps"], "pull": percept["nature"].temperament.get("word", 0.7), **({"stay": True} if (m["needs"] or {}).get("hours") else {})}
             for m in self.open if m["kind"] == "promised by me" and m["steps"] and m["state"] == "open" and not m.get("after") and not m.get("if") and not m.get("when") and self.clock >= m["from"] - self.way(m, percept) and self.time_to_tell(m)] + [
             {"aim": f"give back to {m['with']} what you took: {m['what']}", "skill": m["id"], "steps": m["steps"], "pull": percept["nature"].temperament.get("word", 0.7)}
             for m in self.open if m["kind"] == "taken by me" and m["steps"]]}
@@ -468,7 +492,7 @@ class Matters(Conditions, Module):
         if "look_at" in n:
             return n["look_at"] in near(percept) and (n["who"] == "me" or n["who"] in percept["seen"])
         if "at" in n:
-            return n["at"] in near(percept) and (n["with"] if n["who"] == "me" else n["who"]) in percept["seen"]
+            return not n.get("hours") and n["at"] in near(percept) and (n["with"] if n["who"] == "me" else n["who"]) in percept["seen"]
         return self.doing_it(n, state) is not None or self.laid(m, state, percept) is not None
 
     def laid(self, m, state, percept):
@@ -504,8 +528,40 @@ class Matters(Conditions, Module):
                 return put
         return next((i for i, d in enumerate([*state.get("dealt", ()), *state.get("own_acts", ())]) if i not in self.counted and d["by"] == n["who"] and d["did"] == n["did"] and d["target"] == n["target"] and (n.get("what") is None or d["what"] in (n["what"] if isinstance(n["what"], list) else [n["what"]]))), None)
 
+    ENOUGH, HARDLY = 0.75, 0.25         # of the time that was said: kept, and below the second not kept
+
+    def stays(self, m, n, state, percept, events):
+        """To be somewhere for some hours is not over on arrival. What one cannot see of it is not held against anybody. Returns whether that settles what is to be done with it now."""
+        tick, mine = percept["nature"].tick_minutes, n["who"] == "me"
+        here = n["at"] in near(percept)
+        there = here and (mine or n["who"] in percept["seen"])
+        if self.clock < m["from"] or not there and "came" not in m:
+            return False
+        m.setdefault("came", self.clock)
+        long, act = 60 * n["hours"], state.get("errand")
+        blind = not mine and here and not there and percept["nature"].verbs.get(act, {}).get("unaware") and state.get("intention") in near(percept)
+        if blind or not mine and not here:      # asleep one sees nobody, and out neither
+            m["dark"] = m.get("dark", 0) + tick
+            return blind or self.clock <= m["came"] + long or self.judge_stay(m, long, events)
+        if there:
+            m["stayed"] = m.get("stayed", 0) + tick + m.pop("dark", 0)          # there before and there after: all the while
+        elif "dark" in m:
+            m["maybe"] = m.get("maybe", 0) + m.pop("dark")
+        if m.get("stayed", 0) >= self.ENOUGH * long:
+            self.settle(m, "kept", events)
+        elif self.clock > m["came"] + long:
+            self.judge_stay(m, long, events)
+        return True
+
+    def judge_stay(self, m, long, events):
+        """Only what one has seen of it counts against them."""
+        self.settle(m, "kept" if m["stayed"] + m.get("maybe", 0) + m.get("dark", 0) >= self.HARDLY * long else "broken", events)
+        return True
+
     def look(self, m, state, percept, events):
         n = m["needs"] or {}
+        if n.get("hours") and self.stays(m, n, state, percept, events):
+            return
         if "tell" in n and n["who"] == "me" and self.clock >= m["from"] and (x := percept["seen"].get(m["with"])) and not x.get("state", {}).get("asleep"):
             m["beside"] = m.get("beside", 0) + percept["nature"].tick_minutes
         if self.met(m, state, percept):
@@ -641,9 +697,30 @@ def tell_matter(m, clock=None):
            "asked by me": f"you asked {m['with']}"}[m["kind"]]
     if m["state"] in ("open", "due"):
         left = "" if m["by"] is None or clock is None else ("; the time is up, and it has not been told yet" if "tell" in (m["needs"] or {}) else "; the time is up, and you have not seen whether it was done") if clock > m["by"] else f"; {(m['by'] - clock) / 60:.0f} hours left"
-        return f"{who}: {m['what']}{left}" + ("" if m.get("counts") is None else "; you count on it" if m["counts"] else "; you do not count on it") + (f"; only after this is done: {m['after']}" if m.get("after") else "") + (f"; only if {tell_if(m['if'])}" if m.get("if") else "") + tell_begin(m, clock)
+        return f"{who}: {m['what']}{left}{tell_stay(m)}" + ("" if m.get("counts") is None else "; you count on it" if m["counts"] else "; you do not count on it") + (f"; only after this is done: {m['after']}" if m.get("after") else "") + (f"; only if {tell_if(m['if'])}" if m.get("if") else "") + tell_begin(m, clock)
     return f"{who}: {m['what']}: " + ENDS.get(m["state"], "it did not happen, and they had not said that they would" if m["kind"] == "asked by me" and m["needs"] else "it was not answered in time" if m["kind"].startswith("asked") else "it was not done") \
-        + ("; you did not see it done, but there was more of it at home than before, and not by you" if m.get("found") else "") + (f"; what you saw there: {m['saw'].split(': ', 1)[1]}" if m.get("saw") and "look_at" in (m["needs"] or {}) else "") + (", though you had counted on it" if m.get("counts") and m["state"] == "broken" else ", though you had not counted on it" if m.get("counts") is False and m["state"] in ("kept", "kept late") else "")
+        + tell_stay(m) + ("; you did not see it done, but there was more of it at home than before, and not by you" if m.get("found") else "") + (f"; what you saw there: {m['saw'].split(': ', 1)[1]}" if m.get("saw") and "look_at" in (m["needs"] or {}) else "") + (", though you had counted on it" if m.get("counts") and m["state"] == "broken" else ", though you had not counted on it" if m.get("counts") is False and m["state"] in ("kept", "kept late") else "")
+
+
+def tell_stay(m):
+    """How long it was to be and how long it was, for a promise to be somewhere for some hours (`shares`)."""
+    n = m.get("needs") or {}
+    if not n.get("hours"):
+        return ""
+    who, been = ("you", "you have been") if n["who"] == "me" else (n["who"], f"{n['who']} has been")
+    if m["state"] in ("open", "due"):
+        return f"; for {n['hours']:g} hours, and {been} there for {m.get('stayed', 0)} minutes of it" if "came" in m else f"; for {n['hours']:g} hours"
+    if "came" not in m or m.get("stayed", 0) >= Matters.ENOUGH * 60 * n["hours"]:
+        return ""
+    long, unseen = lambda x: f"{x} minutes" if x < 90 else f"about {x / 60:.0f} hours", m.get("maybe", 0) + m.get("dark", 0)
+    return f"; {who} came and stayed for {'at least ' * (unseen >= 10)}{long(m.get('stayed', 0))} of the {n['hours']:g} hours" + (f"; for {long(unseen)} more you were asleep or out and cannot say" if unseen >= 10 else "")
+
+
+def tell_loss(x):
+    """Something of one's own has become less."""
+    if x.get("into"):
+        return f"{x['much']:g} {x['what']} from your {x['thing']} went into the {x['into']} there while you did not see it" + (f", {x['times']} times in a day" if x["times"] > 1 else "") + (f" ({' and '.join(x['about'])} was near)" if x["about"] else "")
+    return f"there was less {x['what']} in your {x['thing']} than you had left"
 
 
 def how_long_ago(minutes):
@@ -758,6 +835,6 @@ def tell_people(state, clock, last=6, sections=None, ids=False):
         out += [f"  - {ago(d['when'])}: {tell_deal(d)}" + " (you have only their word for it)" * bool(d.get("claim"))
                 for d in (p["dealings"][-last:] if not written else since_then(p["dealings"], state["documents"].get(name), last))]
     out += [f"open: {tell_matter(m, clock)}" for m in state.get("matters", ())]
-    out += [f"missing: {ago(x['when'])} " + (f"you found that {x['text']}" if "text" in x else f"there was less {x['what']} in your {x['thing']} than you had left ({x['was']:g}, now {x['is']:g})") + "; you did not see why" + tell_may(x) + tell_signs(x)
+    out += [f"used: {ago(x['when'])} {tell_loss(x)}{tell_may(x)}" if x.get("into") else f"missing: {ago(x['when'])} " + (f"you found that {x['text']}" if "text" in x else f"there was less {x['what']} in your {x['thing']} than you had left ({x['was']:g}, now {x['is']:g})") + "; you did not see why" + tell_may(x) + tell_signs(x)
             for x in state.get("missing", ())[-3:]]
     return out

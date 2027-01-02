@@ -17,7 +17,7 @@ import json
 from agreed import granted
 from mind import IDLE, PERSON, WANDER, Module
 from models import claude_request, jev_request
-from people import tell_matter, tell_may, tell_people, tell_signs
+from people import tell_loss, tell_matter, tell_may, tell_people, tell_signs
 
 LEVELS = ("let it pass", "respond", "think it over")
 _ask = lambda text, yes, no: {"type": "noul", "instructions": text, "criteria": {"true": yes, "false": no}}
@@ -255,6 +255,11 @@ class Heed(Module):
         lost = state.get("missing", ())
         new, self.lost = lost[self.lost:], len(lost)
         for x in new:
+            if x.get("into") and set(x["about"]) <= set(x["may"] or ()):
+                continue            # it warmed the house
+            if x.get("into"):
+                see(f"{tell_loss(x)}{tell_may(x)}", "found out", touches=[f"their {x['thing']}"], who=x["about"])
+                continue
             if set(x["about"]) <= set(x.get("may", ())) and x.get("may") and "text" not in x and x["is"] >= x["was"] / 2:
                 continue            # whoever may use it has used it. If most of it is gone, that is news all the same
             see((x["text"] if "text" in x else f"there is less {x['what']} in your {x['thing']} than you had left ({x['was']:.3g}, now {x['is']:.3g})") + f"; you did not see why{tell_may(x)}{tell_signs(x)}"

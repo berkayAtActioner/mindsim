@@ -92,6 +92,10 @@ INVITED = """
 SEES_THROUGH = """
 
 - What has kept this person from what they said they would do is written below, if anything has. If the same will keep them from it again, they do not say once more that they do it now. They say what stands in the way and when they can, or they take it back. What is laid in the other's store counts as given, also when the other is out."""
+SHARES = """
+
+- `stays_hours`, for every entry of `opens` with "be there": for how many hours whoever comes is to stay, such as 3 for an evening by the fire or 10 for a night. 0 if it is only to meet, or for any other act. They then stay that long unless a need calls them away, and leave when it is over. \
+Two who want to save wood by sharing one fire save it only for as long as they both sit there. Whoever is to sleep there needs leave to use the bed. How long somebody has really stayed is told below."""
 AT_ONCE, AFTER = "at once", "after from_hours"
 
 
@@ -426,7 +430,7 @@ class Talk(Module):
         lines += ["", describe(state, percept), "", "Amounts, as last seen: " + (", ".join(self.tell_level(k, v) for k, v in sorted(amounts.items())) or "none known")]
         matters, took = [m["what"] for m in between["matters"]], any(m["kind"] == "taken by me" for m in between["matters"])
         return {"id": f"w{self.count}", "cost_ticks": nature.ticks(1), "model": tier,
-                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took + FINDS_OUT * self.finds_out + EXACT * nature.exact + INVITED * nature.invited + SEES_THROUGH * nature.sees_through, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
+                "request": claude_request(tier, SYSTEM + (NOTES + agreed.how(tier == "opus") if "documents" in state else "") + TAKEN * took + FINDS_OUT * self.finds_out + EXACT * nature.exact + INVITED * nature.invited + SEES_THROUGH * nature.sees_through + SHARES * nature.shares, "\n".join(lines), self.schema(who, nature, known, amounts, matters, state, tier))}
 
     @staticmethod
     def spoken_of(who, items, matters, state):
@@ -471,7 +475,7 @@ class Talk(Module):
                 whose=one_of(KINDS), what=text, act=one_of([*verbs, BE_THERE, *[LOOK_AT, TELL] * more, NONE]), thing=one_of([*known, who, "you", NONE]),
                 loads={"type": "array", "items": one_of(loads) if loads else text}, from_hours=number, by_hours=number, shows=one_of([NONE, *sorted(amounts)]), only_after=text, counts_on={"type": "boolean"},
                 **({"if_thing": one_of([NONE, *known]), "if_is": one_of(["it looks so", "it does not look so"]), "if_looks": one_of([NONE, *kinds])} if more else {}),
-                **({"begins": one_of([AT_ONCE, AFTER, *self.moments(state, nature)])} if nature.exact else {}))},
+                **({"begins": one_of([AT_ONCE, AFTER, *self.moments(state, nature)])} if nature.exact else {}), **({"stays_hours": number} if nature.shares else {}))},
             **({"goes": one_of([NONE, *known])} if nature.invited else {}),
             closes={"type": "array", "items": thing(what=one_of(matters or [NONE]), how=one_of([*ENDS, *["done"] * more, *["told"] * any(m["kind"] == "taken by me" and m["with"] == who for m in state.get("matters", ()))]))},
             **({"notes": {"type": "array", "items": thing(section=one_of(["stand", "open"]), so=text, ends={"type": "array", "items": one_of([*state["documents"].get(who, {"lines": {}})["lines"], NONE])}, **agreed.fields(nature, (), tier == "opus", who))}} if "documents" in state else {}))
@@ -574,7 +578,10 @@ class Talk(Module):
                 raise ValueError("it names no place")
             if x["act"] == LOOK_AT:
                 return {**m, "needs": {"who": doer, "look_at": target}, **({"steps": [{"if": [], "do": ["wait", target]}]} if mine else {})}
-            return {**m, "needs": {"who": doer, "at": target, **({"with": who} if doer == "me" else {})}, **({"steps": [{"if": [], "do": ["wait", target]}]} if mine else {})}
+            hours = float(x.get("stays_hours") or 0) if nature.shares else 0
+            if not 0 <= hours <= 24:
+                raise ValueError("nobody stays that long for one promise")
+            return {**m, "needs": {"who": doer, "at": target, **({"with": who} if doer == "me" else {}), **({"hours": hours} if hours else {})}, **({"steps": [{"if": [], "do": ["wait", target]}]} if mine else {})}
         how = nature.verbs.get(x["act"])
         if how is None or (target in ("me", who)) != (PERSON in how.get("on", ())):
             raise ValueError(f"one cannot {x['act']} {x['thing']}")

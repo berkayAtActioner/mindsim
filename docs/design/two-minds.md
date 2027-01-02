@@ -574,6 +574,44 @@ Against what I expected:
 
 Lesson: a copy of a life taken for later must be a real copy. My first comparison of before and after gave the same start twice, because both still pointed at the life that went on.
 
+## Sharing a fire and an evening
+*Written before the building (2027-01-01).* Plain code, no model is called. Switch: `shares=True` on `Village`, off by default, to be used with all the others.
+
+**The shared fire.** The world says in the contract what an act turns a store into where it stands: `"into"` for feeding a fire, with how it then looks and how much can go in at once. If there is less wood than before, no more than that, and a fire burns there, then it is told as what it most likely is: "it went into the fire that burns there". Only if whoever was near has leave to use it, or if no fire burned when one last looked. Several times in a day are one thing with one sum. Where there was leave it is no news, no worry and nothing against anybody. What a fire cannot explain is told as before.
+
+**The evening.** Whoever takes down a promise to be somewhere also says for how many hours: 0 if it is only to meet. Then it is not over on arrival: one stays, as long as no need is greater, and both heads count the time that they can see. Three quarters of it is enough. Who stays less than a quarter has not kept it, and in between it counts as kept, but both are told how long it was. Sleeping there wants leave for the bed, which is for them to give. Code does not decide that an evening should be long.
+
+Marks, all with stand-ins (`shares_check.py`), on years 192 and 193, tried before on 1 and 11:
+- **CC** The fifth real winter lived on by code from day 40.5, when he lives with her, eight times: at most one loss a life by the fire is told as "you did not see why", and at least three without the switch.
+- **DD** The same, but by hand 12 wood are taken while she is not looking and the fire burns: noticed as a loss in 8 of 8.
+- **EE** He promises to come and sit by her fire for three hours. He is there for 135 minutes or more in 9 of 10, in 3 of 10 at most without the switch; held for kept by both in 8 of 10.
+- **FF** He promises three evenings in a row to stay over night, and has leave for the bed: less wood is burned in both houses together than without the switch in 9 of 10, and nobody is worse off by more than .01.
+  *Changed after trying it on years 1 and 11, before 192 and 193 were run:* he may also eat there, since a guest without food just went hungry until morning; burned is counted in hours of fire from noon to noon over the same three days, not from the first time he says it; and .01 is asked of the average, since luck alone moved one of ten by .012.
+- **GG** Silent winters no different (within .01), nobody dies, and A to D, F to J, K to N and the older stand-ins as before with every switch on.
+
+### What came of it
+Stand-ins only.
+
+| | with | without |
+|---|---|---|
+| CC wood told as missing for no known reason, in a life from day 40.5 | 0 in 8 of 8 | 6 to 13 |
+| DD 12 wood really taken beside a burning fire: noticed | 8 of 8 | 8 of 8 |
+| EE "for three hours": there for 135 minutes or more | 10 of 10 | 5 of 10 |
+| EE held for kept by both | 10 of 10 | 6 of 10 |
+| FF nights three times: hours of fire in both houses over three days | 86.9 | 109.7 (fewer in 10 of 10) |
+| FF discomfort | +.002 | |
+| GG silent winters | .067 | .067 |
+
+CC, DD and FF hold. **EE missed in its second half:** without the switch he stayed long in 5 of 10 where 3 were allowed, since somebody with leave for bed, fire and larder lingers anyway (1 to 3 of 10 on the trial years). The silent winters are the same to the last digit, and here that is right: nobody has leave and nobody promises, so there is nothing for the switch to do. With every switch on A to D, F to J and K to N hold and nobody dies. Of the older stand-ins one misses as it did before this change: "mean the same" asks again once in eight winters, where none is allowed. So GG is as before, not clean.
+
+What the building showed:
+- To say "three hours" alone did nothing. At her burning fire a little cold, hunger or tiredness still sent him home, to his own fire. Now such a promise gives way only to real need, and what the place itself is good for does not count against staying.
+- Then he sat by the fire awake all night, beside a bed he might use. Now the promise draws one there, and once there it only keeps one from leaving.
+- She held it against him that she had not seen him while she slept. Now what she slept through or was out for is not counted, and she is told so ("for about 2 hours more you were asleep or out and cannot say"). The first wording said "stayed for 10 minutes of the 3 hours", which no mark showed; reading the sentences did.
+- A theft no larger than what a fire takes, by somebody with leave, beside a burning fire, is no longer noticed. I think that is as it would be with people.
+
+Not known: whether real models fill in `stays_hours` sensibly, and whether they then think of giving leave for the bed.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 
