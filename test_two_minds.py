@@ -812,6 +812,24 @@ def test_words_that_nobody_heard_did_not_bring_it_up():
     assert talk.brought_up == {}
 
 
+def tired(may=(), rest=.4, asleep=False, near=True):
+    """Ada tired beside Ilse's cot. Her own is far off, in a room gone cold."""
+    talk, nature = Talk(), Shop().mind.nature
+    talk.clock, nature.temperament = 9000, {**nature.temperament, "mine": ["my cot"], "theirs": {"ilse": ["her cot"]}}
+    nature.uses, nature.serves = lambda kind: ["nap"] if kind == "cot" else [], lambda kind, senses=None: ["rest"] if kind == "cot" else []
+    cot = lambda m: {"kind": "cot", "minutes": m, "pos": None}
+    state = {"people": {"ilse": {}}, "matters": [], "known": {"my cot": cot(20), "her cot": cot(0), "my lamp": {"kind": "dead lamp"}}, "agreed": {"may": dict.fromkeys(may, {})},
+             "harsh": {"my cot": {"needs": ["rest"], "price": .4, "beside": ["my lamp"]}}}
+    percept = {"deficit": {"rest": rest}, "seen": {"her cot": cot(0)} if near else {}, "pos": None}
+    talk.bring_up({"ilse": {"state": {"asleep": asleep}}}, state, nature, percept)
+    return [i["text"] for i in talk.items.get("ilse", ())]
+
+
+def test_to_need_a_bed_beside_somebody_s_bed_comes_up():
+    assert len(tired()) == 1 and all(x in tired()[0] for x in ("my cot", "20 minutes", "dead lamp", "her cot", "no leave"))
+    assert tired(may=["her cot"]) == tired(rest=.1) == tired(asleep=True) == tired(near=False) == []
+
+
 def test_speaks_up_reaches_everybody_and_is_saved():
     life = Village(1, documents=True, heed="steps", talk=True, plans=True, speaks_up=True)
     assert all(load_mind(save_mind(m), life.world.manifest()).nature.speaks_up for m in life.minds.values()) and not Village(1).minds["ada"].nature.speaks_up

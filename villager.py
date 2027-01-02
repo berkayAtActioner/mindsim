@@ -197,7 +197,7 @@ class Life(Controller):
     World = Hamlet
 
     def __init__(self, year=0, people=None, seed=0, models=None, router="code", rules=False,
-                 goals=True, curiosity=True, plans=False, reflect=False, learn=False, yields=None, upkeep=False, comfort=False, second_look=None, unease=None, enough=False, wholly=False, turns_back=False, own_use=False, puts_away=False, by_way=False, resourceful=False):
+                 goals=True, curiosity=True, plans=False, reflect=False, learn=False, yields=None, upkeep=False, comfort=False, second_look=None, unease=None, enough=False, wholly=False, turns_back=False, own_use=False, puts_away=False, by_way=False, resourceful=False, by_state=False):
         """`curiosity`: whether the pull to wander fades. `goals`: whether they act on theirs.
         `plans`: they start with no goals, and a model chooses them (see planning.py). That
         replaces the slow thinking of deliberation.py, to keep the two apart. `reflect`: with
@@ -226,6 +226,7 @@ class Life(Controller):
         for m in self.minds.values():
             m.module("executive").turns_back, m.nature.own_use, m.nature.by_way = turns_back, own_use, by_way
             m.nature.resourceful = resourceful      # other sources of the same will do, and what was gone may be back (goals.py)
+            m.nature.by_state = by_state            # comfort remembers whether the fire burned there (comfort.py)
             if goals:
                 m.module("goals").puts_away = puts_away
         self.log = {a: [] for a in people}

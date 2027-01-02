@@ -719,6 +719,45 @@ Lived on by code from where they stopped (six lives each), her discomfort from d
 
 Also seen: six of the twelve plans came from "no way left". Two of them led to her asking; the other four set nearly the same goals again in other words.
 
+## What state a place was in
+*Written before building (2027-01-02).* Plain code, no model. Switch `by_state` on `Life` and `Village`, off by default, so that older lives stay what they were.
+
+`comfort.py` keeps, for each place and each kind of weather, how fast every need gets worse there. With the switch on it also keeps **what state the place was in**: which of the things there were helping somebody just by being near (in this world a burning hearth). The world says which looks do that, in `beside` and in `into` of its manifest, so nothing about hearths stands in the mind; where a world says neither, nothing changes.
+- What it costs to be *here* is judged only from times when the place was in the same state. If there are none, one does not know, and stays until one has felt it for ten minutes.
+- What it would cost to be *there* is judged from the state in which one last saw it. That may be out of date; on arrival one sees it, and it is put right.
+- People who happen to stand about are no part of a place any more. Before, "the river" and "the river with Tomas" were two places.
+
+Marks, with stand-ins only:
+- **LL**, the real second life from day 46.765, ten lives of six hours each: warmth falls to nothing in at most 1 of 10 (without the switch in at least 7), and the discomfort of these hours is lower by at least .15.
+- **MM**, years 218 and 219, a storm on a winter night, her own hearth cold and without wood, his lit, with leave to sit by it, and she knows both places from storms in which it was the other way round: she does not leave his fire while her warmth is below .6, in at least 9 of 10 lives; without the switch she does so in at least half.
+- **NN**, no harm in ordinary years: two houses, 12 fresh years (220 to 231), goals by hand: discomfort at most .003 worse on average, nobody dies who did not before, no life worse by more than .05.
+- Found behind it, on years 218 and 219, which are used for that now: every part of the mind reads what the others published a minute ago. In the minute she stepped into his warm house she still decided by the pull from out in the storm, and turned round. Now what comfort said about one place does not count for a decision made in another. **MM is judged again on 232 and 233**, with the same marks but for the control: turning away in at least 3 of 10 without the switch (half had been asked, and it was 4 and 3 of 10).
+- **PP** (added after the first tries on LL and on years 1 and 11): once warm again she walked home through the storm to sleep in her freezing house, woke cold and walked back, all night long. First try: a sleep elsewhere is weighed against what being there costs. Dropped: she left his fire for the river instead, and the night got worse (.447 against .412). Second: **it comes up before whoever is there**. If what she needs next is her own but a hard way off in a place she knows to be much worse than here (price .25 or more), and the like of it is right here and belongs to the one before her, without leave, then that is put before whoever speaks for her, once a day at most, as with the wood (`speaks_up`). Whether she asks for a bed is up to them. With leave, a goal to sleep makes do with the bed that is here (`like_it_here` in `goals.py`). Mark, in the night of LL with a stand-in who asks and one who says yes, twelve hours: she asks in at least 8 of 10 (changed after the first run: of those in which he is awake for five minutes while she is there and tired; nobody wakes him for it) and never sleeps in the cold house after the yes; her discomfort is lower by at least .05 than when it does not come up. In ordinary winters it comes up on at most one day in four.
+- **OO**, the hard days: the storm day of the yardstick at most .005 worse, and every older mark as before.
+
+### What came of it
+Stand-ins only, no model called; `python state_check.py real | (nothing) | bed | ordinary | years | hard | days`.
+
+| | with | without |
+|---|---|---|
+| LL the real night, six hours: warmth falls to nothing | 0 of 10 | 9 of 10 |
+| LL her discomfort in those hours | .41 | .65 |
+| MM years 232 and 233: turns away from his fire while still cold | 0 of 10 | 4 of 10 |
+| MM discomfort | .19 | .28 |
+| PP the same night, twelve hours, it comes up that she needs a bed | .29 | .42 |
+| NN 12 whole years, two houses | +.0002 | |
+| years 224 and 225, the hardest, six other seeds each: alive | 24 of 24 | 20 of 24 |
+| ordinary winters, Sonnet calls | 7.4 | 7.0 |
+| OO storm day, spring day | .056, .118 | .057, .116 |
+
+**PP is half missed.** She asks in each of the eight lives in which he is awake for a while when she is tired, and in one more, and it helps more than asked. But "never in the cold house again after the yes" holds only in 4 of these 9: she goes home for something to eat, or out for wood, and then lies down where she is. For MM the script had first counted only lives in which she came to his fire at all; the mark as written does not ask for that, and three lives never needed it.
+
+In ordinary winters nobody is ever in this position, so it never came up and cost nothing. Year 225 looked like harm at first (worst day 1.46 against .82, one seed). With six more seeds the worst days are milder with the switch and nobody dies; discomfort is higher on average (.20 against .16 for Ada), at least in part because who dies is no longer counted.
+
+With `by_state` on as well, F to J and K to N and the searching stand-ins hold. Of the stand-ins of marks 0 to 4 "mean the same", which missed before, now holds, and "kept from it" asks one question twice, as it did when `exact` came.
+
+Not known: whether a real Sonnet asks for the bed, and whether a real Tomas gives it.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 

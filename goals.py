@@ -339,6 +339,8 @@ class Goals(Conditions, Module):
                 step = ["wait", away[step[1]]] if away[step[1]] in known else None
             if nature.exact and "steps" in g:
                 step = self.not_again(step, g["steps"], percept)
+            if nature.by_state and step and step[1] in state.get("harsh", {}):
+                step = self.like_it_here(step, state, known, percept)
             steps.append(step)
         percept = plain
         if nature.invited:
@@ -383,6 +385,15 @@ class Goals(Conditions, Module):
             told["at_a_loss"] = self.at_a_loss(goals, rests, skills, known, percept)
         return {**({"seen_as": {t: sorted(ks) for t, ks in self.seen_as.items() if len(ks) > 1}} if nature.resourceful else {}), **told, "goals": now, "goal_list": self.goals, "goal_bids": bids, "goal_acts": acts, **({"goal_loads": {t: w for t, w in loads.items() if w}} if nature.says_which else {}), "done_so_far": self.done,
                 "load_wanted": wanted, **({"left": left} if self.theirs else {"left": {}} if "left" in state else {}), **({"spoken_for": spoken_for} if "word_given" in state else {}), **({"in_vain": {**self.vain, **self.wrong}} if nature.exact else {})}
+
+    def like_it_here(self, step, state, known, percept):
+        """One's own bed is a hard way off (`harsh`, comfort.py), and here is one that one may use: then that will do."""
+        verb, thing = step
+        if not set(percept["nature"].verbs[verb].get("serves", ())) & set(state["harsh"][thing]["needs"]):
+            return step
+        here = [t for t in sorted((state.get("agreed") or {}).get("may", {})) if t not in state.get("restraint", ()) and percept["seen"].get(t, {}).get("minutes") == 0
+                and verb in percept["nature"].uses(percept["seen"][t]["kind"])]
+        return [verb, here[0]] if here else step
 
     def not_again(self, step, steps, percept):
         """What could not be done a moment ago cannot be done now either: nobody walks to a field all night with nothing to sow."""

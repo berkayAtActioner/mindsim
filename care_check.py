@@ -65,7 +65,7 @@ def one_day(job):
         mind = life.minds["ada"]
         mind.module("goals").yields, mind.module("goals").wholly = how.get("yields"), how.get("wholly", False)
         mind.module("comfort").on = how.get("comfort", False)
-        mind.module("executive").turns_back, mind.nature.own_use, mind.nature.by_way = (how.get(k, False) for k in ("turns_back", "own_use", "by_way"))        # forgotten until 2026-12-31: both columns of starving_check.py days were the same life
+        mind.module("executive").turns_back, mind.nature.own_use, mind.nature.by_way, mind.nature.by_state = (how.get(k, False) for k in ("turns_back", "own_use", "by_way", "by_state"))        # forgotten until 2026-12-31: both columns of starving_check.py days were the same life
         if how.get("enough"):
             mind.modules.append(Enough())
         if how.get("upkeep"):

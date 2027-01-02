@@ -153,6 +153,7 @@ class Nature:
     says_which = False  # out of a store that holds several things one names what one wants (goals.py, talk.py)
     sees_through = False # what one has just said one does outweighs small needs, and one knows what kept one from it (`sees_through` in village.py)
     shares = False      # wood that went into a shared fire is no loss, and an evening together has a length (`shares` in village.py)
+    by_state = False    # what it costs to be somewhere is remembered with the state the place was in, such as a fire that burned (comfort.py)
     speaks_up = False   # to know no way any more is a reason to think, and meeting somebody brings it to mind (`speaks_up` in village.py)
     resourceful = False # what gives the same is as good, and what was gone is looked at again (goals.py)
     invited = False     # by leave one may be beside what one may not use up, sparing it gives way to need, and "I'll go" makes one go (`invited` in village.py)
@@ -183,6 +184,7 @@ def moved(nature, instead):
     new.exact = nature.exact
     new.invited, new.resourceful, new.says_which = nature.invited, nature.resourceful, nature.says_which
     new.sees_through, new.shares, new.speaks_up = nature.sees_through, nature.shares, nature.speaks_up
+    new.by_state = nature.by_state
     new.own_use = nature.own_use
     return new
 
@@ -648,6 +650,10 @@ class Executive(Module):
         return rng.choices(opts, w)[0]
 
     def step(self, state, percept, rng):
+        nature = percept["nature"]
+        if nature.by_state and state.get("comfort_at") != sorted(t for t, x in percept["seen"].items() if x["minutes"] == 0 and x.get("kind") != PERSON):
+            # That was felt a minute ago and somewhere else: who steps in from the storm does not turn round because it was bad outside.
+            state = {**state, "comfort_bids": {t: b for t, b in state.get("comfort_bids", {}).items() if t == WANDER}, "comfort_acts": {}}
         episode, commands = None, []
         changed, self.sensed = percept["senses"] != self.sensed, percept["senses"]
         if self.current is not None and not self.using and state.get("turn_back") == self.decisions:

@@ -17,7 +17,7 @@ Not in MODULES: pass it as an extra, together with people.py and heed.py (`Villa
 import agreed
 from describe import describe
 from goals import halved, skills_of, tell_lack
-from mind import PERSON, Module
+from mind import PERSON, Module, minutes_to
 from models import claude_request, jev_request
 from people import how_long_ago, names, tell_been, tell_kept_from, tell_matter, tell_people, tell_when, told_of
 
@@ -221,7 +221,7 @@ class Talk(Module):
             self.settled_at = self.clock
         self.gather(state)
         if nature.speaks_up:
-            self.bring_up({n: x for n, x in percept["seen"].items() if n in here}, state, nature)
+            self.bring_up({n: x for n, x in percept["seen"].items() if n in here}, state, nature, percept)
         for who in sorted(set(self.items) - heard - set(state.get("judging", ()))):       # what they just said is taken in first, or it is answered twice
             question = self.turn(who, who in here, state, percept, percept["seen"].get(who, {}).get("state", {}).get("asleep", False))
             if question:
@@ -286,24 +286,41 @@ class Talk(Module):
                 self.taken_up[m["id"]] = self.clock
                 add(m["with"], f"you promised {m['with']}: {m['what']}. It has not been settled what exactly, so nothing has come of it yet", False, key=m["id"])
 
-    def bring_up(self, here, state, nature):
+    def bring_up(self, here, state, nature, percept=None):
         """Whoever knows no way to get what they are short of has it in mind when somebody they know stands before them. Whether they speak of it is for whoever answers in words."""
         for who in list(self.items):
             self.items[who] = [i for i in self.items[who] if i["key"] != "trouble"]
         known, may = state.get("known", {}), (state.get("agreed") or {}).get("may", {})
         use = lambda t: set(nature.uses(known[t]["kind"])) if t in known else set()
+        deficit, near = (percept["deficit"], {t for t, x in percept["seen"].items() if x["minutes"] == 0}) if percept else ({}, ())
         for x in state.get("at_a_loss", ()):
             if any(use(t) & use(x["thing"]) for t in may):          # one has leave to use another's for it
                 continue
             for who, seen in here.items():
                 when, was = self.brought_up.get((who, x["lacks"]), (-self.SELDOM, None))
-                if who not in state.get("people", {}) or seen.get("state", {}).get("asleep") or x["for"] < self.LOST or not self.may_speak(who, ()) or self.clock - when < (self.DAILY if halved(x["left"], was) else self.SELDOM) \
-                        or any(q["with"] == who for q in (*self.asking.values(), *self.speaking.values())) or self.clock < self.gives_way.get(who, 0) \
+                if self.unfit(who, seen, state) or x["for"] < self.LOST or self.clock - when < (self.DAILY if halved(x["left"], was) else self.SELDOM) \
                         or any(m["with"] == who and m["kind"] in ("asked by me", "promised me") and (x["what"] in ((m["needs"] or {}).get("what") or ()) or names(x["what"], m["what"])) for m in state.get("matters", ())):
                     continue
                 self.items.setdefault(who, []).append({"text": f"something weighs on you, and {who} is before you: you know no sure way any more to come nearer to \"{x['aim']}\". {tell_lack(x)[0].upper() + tell_lack(x)[1:]}", "when": self.clock, "words": False, "soon": False,
                                                        "binds": False, "level": "respond", "grave": False, "facts": None, "key": "trouble", "claims": False, "lacks": (x["lacks"], x["left"])})
 
+        for mine, x in state.get("harsh", {}).items():              # what one needs next is a hard way off, and here is the like of it (comfort.py)
+            need = max(x["needs"], key=lambda n: deficit.get(n, 0.0))
+            for who, seen in here.items():
+                theirs = [t for t in nature.temperament.get("theirs", {}).get(who, ()) if t in near and use(t) & use(mine) and set(nature.serves(known[t]["kind"], {})) & {need}]
+                when, _ = self.brought_up.get((who, mine), (-self.SELDOM, None))
+                if deficit.get(need, 0.0) < self.WANTS or not theirs or any(t in may for t in theirs) or self.clock - when < self.DAILY or self.unfit(who, seen, state):
+                    continue
+                self.items.setdefault(who, []).append({"text": f"something weighs on you, and {who} is before you: you will soon need your {mine}, for your {need}, but it is {minutes_to(known[mine], percept, mine):.0f} minutes away, and as you know it, it is much worse there than here"
+                                                       + "".join(f" (the {t} there was a {known[t]['kind']} when you last saw it)" for t in x["beside"]) + f". Here is {theirs[0]}, and you have no leave to use it", "when": self.clock, "words": False, "binds": False, "level": "respond",
+                                                       "grave": False, "facts": None, "key": "trouble", "claims": False, "lacks": (mine, None)})
+
+    def unfit(self, who, seen, state):
+        """This is no moment to bring something up before them."""
+        return (who not in state.get("people", {}) or seen.get("state", {}).get("asleep") or not self.may_speak(who, ()) or self.clock < self.gives_way.get(who, 0)
+                or any(q["with"] == who for q in (*self.asking.values(), *self.speaking.values())))
+
+    WANTS = 0.25        # how great the need must be by then
     LOST = 120          # minutes without any way, before it does
     HURRY = 360         # minutes before its time is up that something one has promised to tell comes to mind
 
