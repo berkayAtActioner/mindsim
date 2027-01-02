@@ -24,6 +24,8 @@ Put `loose` behind any of these to do it without `exact` (village.py), and `old`
                                             which works only with the code of that day. `dry`: stand-ins. `on`: goes on where it was cut off
     python two_minds_check.py again [dry|on] the same winter with `finds_out` (at most 200 Sonnet, 35 Opus, 200 Jev calls), in a log of its own
     python two_minds_check.py exact [dry|on] the same winter with `exact` as well (the same limits), in a log of its own
+    python two_minds_check.py fresh [dry|on] another hard winter, year 198, with `shares` as well (at most 220 Sonnet, 55 Opus, 200 Jev calls), in a log of its own
+    python two_minds_check.py years fresh asked-in anywhere which through shares     how that year was chosen
     python two_minds_check.py fifth [dry|on] the same winter with `sees_through` as well (at most 220 Sonnet, 35 Opus, 200 Jev calls), in a log of its own
     python two_minds_check.py mended [dry|on] the same winter with `invited`, `resourceful` and `says_which` as well (the same limits), in a log of its own
 
@@ -838,15 +840,16 @@ def one(style, year):
 LOOK, AGAIN, EXACTLY = "lives/two-minds-94.jsonl", "lives/two-minds-94-again.jsonl", "lives/two-minds-94-exact.jsonl"
 MENDED = "lives/two-minds-94-mended.jsonl"
 FIFTH = "lives/two-minds-94-fifth.jsonl"
+FRESH_YEAR, FRESH = 198, "lives/two-minds-198.jsonl"         # hard, chosen by `years fresh` from 194 to 213
 
 
-def look(how=None, again=False, exact=False, mended=False, fifth=False):
+def look(how=None, again=False, exact=False, mended=False, fifth=False, fresh=False):
     """One winter with real models. A look: it counts for no mark. `again`: with `finds_out`. `exact`: with that as well. `mended`: with `invited`, `resourceful` and `says_which` too, from the evening before winter on, so that the autumn is that of the other three."""
-    year, log, caps = YEARS[-1], FIFTH if fifth else MENDED if mended else EXACTLY if exact else AGAIN if again else LOOK, {"sonnet": 220 if fifth else 200 if again else 130, "opus": 35, "jev": 200}
+    year, log, caps = FRESH_YEAR if fresh else YEARS[-1], FRESH if fresh else FIFTH if fifth else MENDED if mended else EXACTLY if exact else AGAIN if again else LOOK, {"sonnet": 220 if fifth else 200 if again else 130, "opus": 55 if fresh else 35, "jev": 200}
     life = alive(autumn((year, True, again, exact))[1]).twin()
     for m in life.minds.values() if mended else ():
         m.nature.invited = m.nature.resourceful = m.nature.says_which = True
-        m.nature.sees_through = fifth
+        m.nature.sees_through, m.nature.shares = fifth, fresh
     if how == "dry":
         life.models = models("for spring" if exact else "seek" if again else "like real ones")
     else:
@@ -914,6 +917,8 @@ def main(args):
         rehearse(years)
     elif rest == ["years"]:
         choose(range(12) if "try" in args else range(76, 96))
+    elif rest == ["years", "fresh"]:
+        choose(range(194, 214))
     elif rest == ["cost"]:
         rehearse(years, AMOUNT)
     elif rest == ["seek"]:
@@ -936,6 +941,8 @@ def main(args):
         look(*rest[1:], again=True, exact=True, mended=True)
     elif rest[0] == "fifth" and rest[1:] in ([], ["dry"], ["on"]):
         look(*rest[1:], again=True, exact=True, mended=True, fifth=True)
+    elif rest[0] == "fresh" and rest[1:] in ([], ["dry"], ["on"]):
+        look(*rest[1:], again=True, exact=True, mended=True, fifth=True, fresh=True)
     elif rest[0] == "say":
         life, x = one(" ".join(rest[1:]), years[-1])
         print(x["ledger"], x["refused"], x["marks"], x["talks"], x["by system"], sep="\n")

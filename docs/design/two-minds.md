@@ -612,6 +612,49 @@ What the building showed:
 
 Not known: whether real models fill in `stays_hours` sensibly, and whether they then think of giving leave for the bed.
 
+## A hard winter in another year
+*Written before the first call (2027-01-01). A look: it counts for no mark.* Five winters of year 94 in a row may have fitted the mind to that one. By the old rule (both live in silence, least wood left, the middle one by discomfort) code chose **year 198** from 194 to 213, which were only looked at in silence. All switches and `shares`, limits 220 Sonnet, 55 Opus, 200 Jev. `python two_minds_check.py fresh`. Nine silent winters of the same year stand beside it.
+
+What I expect:
+1. They agree on help with food and wood in the first days, as in every winter so far.
+2. They may or may not move in together. I would not be surprised either way; whoever does burns less wood.
+3. A promise to sit by the other's fire gets hours that make sense (1 to 4 for an evening, 8 to 12 for a night), and both heads note about the same. If somebody is to stay over night, the bed is offered in most cases.
+4. No sentence and no line in a document takes wood burned in a shared fire for a loss.
+5. Discomfort within the spread of the nine silent winters. One life cannot show more.
+6. 130 to 200 Sonnet and 30 to 50 Opus calls, and it reaches the end.
+7. Something new goes wrong that no stand-in showed.
+
+### What came of it
+109 Sonnet, 12 Opus and 94 Jev calls; the whole winter was lived (`lives/two-minds-198.txt`). Both alive, discomfort **.085** (Ada .125, Tomas .045). Nine silent winters: .060 to .112, on average .090. So one cannot say that talking helped.
+
+Against what I expected:
+1. Yes. Within half an hour they had traded an armful of wood for two food, later three more deals. Every promise that fell due was kept.
+2. They did not move in together, and neither spoke of it.
+3. **Not tried.** Nobody promised an evening or a night, so `stays_hours` is as unknown as before.
+4. Not tried either: no wood was ever put on the other's fire.
+5. Yes.
+6. Fewer calls than I thought (12 Opus against 30 to 50): with no lasting agreement there is little for Opus.
+7. Yes, see below.
+
+**She stood beside him and did not ask.** Late on day 44 the forest and the bank were bare. From then on her goal "wood before the fire runs out" had no step that could be done. On day 45 she was at the river together with Tomas for 137 minutes, on day 46 for 226 minutes; her hearth had been empty since midnight, his held 20. Neither said a word. Only on the evening of day 46 did she think again, and that because the roof dripped. That thought told her to ask, and next morning she did, after a night at warmth 0. He said yes at once.
+
+Two causes, both in code:
+- **A goal that can no longer be worked at is no news.** Code raises a goal of which nothing came only after two days, and it does not tell "I have not got round to it" from "I know no way any more". In the second case one should think at once, above all if the need is hours away.
+- **One speaks first only of what a plan has put on the list.** Meeting somebody who could help does not by itself bring one's own trouble to mind.
+
+What asking would have been worth, by code, from the real life on, five times each (Ada's discomfort to the end of winter; nobody speaks any more):
+
+| Asked at | nothing agreed | may use his fire | his fire, bed and larder |
+|---|---|---|---|
+| day 45, 9:36 | .337 | .207 | .165 |
+| day 46, 9:36 | .559 | .235 | .171 |
+
+Better in every single life, and it costs Tomas nothing that shows (.046 against .039 and .042; .055 against .051 and .051). It is the largest gain from two minds seen so far, and it is lost because nothing makes her open her mouth.
+
+Smaller things:
+- "You may shelter by my fire if my roof gets bad" can be written down by neither of them as a limit; she noted it as leave without the limit, he as no leave at all. Two heads, two different agreements.
+- On the last evening he sold her his last 12 wood for grain in the coming summer, and slept with what was in the fire. It went well.
+
 ## In other worlds
 Nothing here names the hamlet: promises, requests and their terms come from the contract (`verbs`, `takes`, `counts_as`). In Minecraft two players would settle who mines and who builds in the same way, and mark 1 would read the same. What would differ: there one can speak from afar, so meeting is no limit and talk could run on far more. The brake must then be that nothing is worth saying, not that nobody is near.
 
